@@ -385,7 +385,7 @@ export const chapitre: Chapitre = {
     "La distance arbre – bâtiment n’est enregistrée dans aucune table : le SIG la **calcule** à partir des géométries, exprimées dans un repère commun.",
     "Critère simplifié et purement géométrique : un arbre pourrait atteindre le bâtiment si la distance minimale *d* à son emprise est inférieure ou égale à sa hauteur *h* ; un contact (*d* = *h*) compte. Marge = *h* − *d*.",
     "Zone tampon de rayon *h* puis intersection avec le bâtiment, ou comparaison *d* ≤ *h* : deux démarches, un même test.",
-    `Scénario initial : ${RES.map((r) => `${r.id} (${m(r.distance)} pour ${m(r.hauteur)}) : ${r.atteintePossible ? "atteinte possible" : "non"}`).join(" ; ")}.`,
+    `Scénario initial : ${RES.map((r) => `${r.id}, à ${m(r.distance)} pour ${m(r.hauteur)} de hauteur : ${r.atteintePossible ? "atteinte possible" : "pas d’atteinte"}`).join(" ; ")}.`,
     "Les observations (essence, hauteur, position) et les résultats dérivés (distance, marge, atteinte possible) n’ont pas la même nature : les seconds changent dès que les premières changent.",
   ],
   presentation: [

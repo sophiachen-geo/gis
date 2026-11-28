@@ -40,6 +40,13 @@ export const REFERENCES: Reference[] = [
     usage: "Implantations (point, ligne, zone) et variables visuelles ; fondement du langage graphique de ce module.",
   },
   {
+    id: "clark-evans-1954",
+    categorie: "article",
+    notice: "Clark, P. J. et Evans, F. C. « Distance to nearest neighbor as a measure of spatial relationships in populations ». *Ecology*, vol. 35, nᵒ 4, 1954, p. 445-453. doi:10.2307/1931034.",
+    url: "https://doi.org/10.2307/1931034",
+    usage: "Indice du plus proche voisin : distance moyenne observée comparée à la distance attendue pour une répartition aléatoire.",
+  },
+  {
     id: "iso-19111",
     categorie: "norme",
     notice: "ISO 19111:2019. *Information géographique — Référencement par coordonnées*. Genève : Organisation internationale de normalisation, 2019 (amendements 2021 et 2023).",

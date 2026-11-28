@@ -6,9 +6,9 @@
  * Les coordonnées géographiques et projetées de l’arbre A sont CALCULÉES à partir du repère
  * local par la géodésie du dépôt (src/core/geodesy.ts) : elles sont cohérentes entre elles.
  */
-import type { Arbre } from "../../../geometrie/exposition";
-import type { Rect, Point } from "../../../geometrie/plan";
-import { tmInverse, tmDirect, SCR, GRS80, type LonLat, type EN } from "../../../core/geodesy";
+import type { Arbre } from "../../../geometrie/exposition.ts";
+import type { Rect, Point } from "../../../geometrie/plan.ts";
+import { tmInverse, tmDirect, SCR, GRS80, type LonLat, type EN } from "../../../core/geodesy.ts";
 
 /** Le repère local du site : origine à la borne B-0 (coin sud-ouest du terrain), axes parallèles au quadrillage MTM 7, en mètres. */
 export const REPERE_LOCAL = {
