@@ -211,7 +211,9 @@ export function Exp3() {
       if (E) for (const l of E.lacs) occupe.push({ x0: l.x, y0: l.y - u * 0.7, x1: l.x + l.nom.length * u * 0.5, y1: l.y + u * 0.7 });
     }
     if (on("lieux")) for (let k = -3; k <= 3; k++) { const px = v.x(350600) + k * u * 1.75 * Math.cos(-0.593), py = v.y(5200300) + k * u * 1.75 * Math.sin(-0.593); occupe.push({ x0: px - u, y0: py - u, x1: px + u, y1: py + u }); }
+    const petit = v.largeur < 480;
     const candidats = LIEUX_CARTE
+      .filter((l) => !petit || l.rang <= 2 || ["Beauport", "Sainte-Foy", "Stoneham", "Saint-Henri", "Château-Richer", "Saint-Nicolas"].includes(l.nom))
       .map((l) => {
         const [x, y] = v.pt(l.x, l.y);
         return { l, x, y, texte: abrege(l.nom), corps: l.rang === 1 ? u * 1.5 : l.rang === 2 ? u * 1.3 : u * 1.05, r: l.rang === 1 ? u * 0.5 : l.rang === 2 ? u * 0.38 : u * 0.22 };
@@ -221,7 +223,7 @@ export function Exp3() {
     const grands = placer(candidats.filter((l) => l.l.rang <= 2).map((l) => ({ ...l, texte: l.l.rang === 1 ? l.texte + "xx" : l.texte })), occupe, v);
     const lieux = [...grands, ...placer(candidats.filter((l) => l.l.rang > 2), occupe, v)];
     const ecus: { ref: string; x: number; y: number; lw: number }[] = [];
-    if (on("routes"))
+    if (on("routes") && !petit)
       for (const r of region.routes.filter((x) => x.classe === "autoroute" && x.ref)) {
         const lw = r.ref.length * u * 0.62 + u * 0.5;
         const ls = r.lignes.slice().sort((a, b) => b.length - a.length).slice(0, 3);
@@ -323,7 +325,7 @@ export function Exp3() {
                   {l.nom}
                 </text>
               ))}
-              {E.nomsRivieres.map((r) => (
+              {v.largeur >= 480 && E.nomsRivieres.map((r) => (
                 <text key={r.nom} x={r.x} y={r.y} dy={-u * 0.4} textAnchor="middle" transform={`rotate(${r.angle} ${r.x} ${r.y})`} className="at-hydronyme at-hydronyme--petit" fontSize={u * 1.08}>
                   {r.nom}
                 </text>
@@ -352,9 +354,11 @@ export function Exp3() {
           ),
           lieux: (
             <g key="lieux">
-              <text className="at-oronyme" fontSize={u * 1.25} textAnchor="middle" transform={`translate(${v.x(350600)} ${v.y(5200300)}) rotate(-34)`}>
-                Île d’Orléans
-              </text>
+              {v.largeur >= 480 && (
+                <text className="at-oronyme" fontSize={u * 1.25} textAnchor="middle" transform={`translate(${v.x(350600)} ${v.y(5200300)}) rotate(-34)`}>
+                  Île d’Orléans
+                </text>
+              )}
               {ecritures.lieux.map((l) => (
                 <g key={l.l.nom} className={`at-lieu at-lieu--r${Math.min(3, l.l.rang)}`}>
                   <circle cx={l.x} cy={l.y} r={l.r} />
@@ -409,7 +413,7 @@ export function Exp3() {
     <div className="at-pied3">
       <EchelleGraphique v={v} nominal={echelleNominale(v.emprise)} />
       <div className="at-hypso" aria-label="Teintes hypsométriques, en mètres" role="img">
-        <p className="at-rubrique">Teintes hypsométriques (m)</p>
+        <p className="at-rubrique">Teintes hypsométriques <span className="at-unite">(m)</span></p>
         <svg width={u * 22} height={u * 2.3} viewBox={`0 0 ${u * 22} ${u * 2.3}`}>
           {TEINTES.map((t, i) => (
             <g key={i}>
