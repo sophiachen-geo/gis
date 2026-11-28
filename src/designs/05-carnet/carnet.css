@@ -23,6 +23,7 @@
   --ke: 1;
   --ki: 1;
   --kt: 1;
+  --kf: 1; /* frappe */
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -111,13 +112,13 @@
 .d-carnet__vide--case { grid-row: 1 / span 2; font-size: calc(var(--u) * 2 * var(--ke)); }
 .d-carnet__vide:hover { background: rgba(255, 255, 255, 0.6); border-style: solid; }
 
-.d-carnet__notion { display: flex; align-items: center; overflow: visible; translate: 0 calc(var(--u) * 0.22); }
+.d-carnet__notion { display: flex; align-items: center; overflow: visible; translate: 0 calc(var(--u) * 0.3); }
 .d-carnet__tampon {
   display: inline-block; font: 700 calc(var(--u) * 1.18 * var(--ki)) / 1 "Courier Prime", "Courier New", monospace; letter-spacing: 0.07em; text-transform: uppercase;
   color: var(--bleu); border: 2px solid var(--bleu); padding: calc(var(--u) * 0.5) calc(var(--u) * 0.8) calc(var(--u) * 0.36);
-  transform: rotate(-1.2deg); white-space: nowrap; animation: d-carnet-tamponner 0.22s ease-out both;
+  transform: rotate(-0.6deg); white-space: nowrap; animation: d-carnet-tamponner 0.22s ease-out both;
 }
-@keyframes d-carnet-tamponner { from { opacity: 0; transform: rotate(-1.2deg) scale(1.12); } to { opacity: 1; transform: rotate(-1.2deg) scale(1); } }
+@keyframes d-carnet-tamponner { from { opacity: 0; transform: rotate(-0.6deg) scale(1.12); } to { opacity: 1; transform: rotate(-0.6deg) scale(1); } }
 .d-carnet__remarque, .d-carnet__lecture, .d-carnet__note { text-wrap: pretty; }
 .d-carnet__lecture { font-weight: 400; }
 .d-carnet__question { white-space: nowrap; }
@@ -147,7 +148,7 @@
 .d-carnet__saisie {
   padding: 0 !important; background: var(--blanc); color: var(--frappe); border: 1px solid rgba(27, 27, 30, 0.6);
   display: grid; grid-template-rows: repeat(5, calc(var(--u) * 2.6));
-  font: 400 calc(var(--u) * 1.12 * var(--ki)) / calc(var(--u) * 2.6) "Courier Prime", "Courier New", monospace;
+  font: 400 calc(var(--u) * 1.12 * var(--kf)) / calc(var(--u) * 2.6) "Courier Prime", "Courier New", monospace;
 }
 .d-carnet__saisie > * { margin: 0; padding: 0 calc(var(--u) * 0.6); min-width: 0; white-space: nowrap; overflow: hidden; }
 .d-carnet__saisie-tete { display: flex; justify-content: space-between; gap: calc(var(--u) * 1); border-bottom: 1px solid rgba(27, 27, 30, 0.6); }
@@ -162,6 +163,8 @@
 /* une case restée vide sur le papier : NULL, en toutes lettres et barré d’un pointillé */
 .d-carnet__nul { font-weight: 400 !important; color: var(--frappe-pale); letter-spacing: 0.08em; text-decoration: underline dotted; text-underline-offset: 0.28em; }
 .d-carnet__saisie-note { border-top: 1px solid rgba(27, 27, 30, 0.6); color: var(--frappe); }
+.d-carnet__saisie--deux { grid-template-rows: repeat(2, calc(var(--u) * 2.6)); }
+.d-carnet__saisie--deux .d-carnet__saisie-note { border-top-color: rgba(27, 27, 30, 0.28); }
 .d-carnet__saisie-note::before { content: "› "; white-space: pre; color: var(--frappe-pale); }
 
 /* ───────────── tableaux manuscrits (expériences II et III) : calés sur les colonnes imprimées */
@@ -172,7 +175,7 @@
 .d-carnet__rang--tete .d-carnet__marge { font-size: calc(var(--u) * 1.3 * var(--ke)); }
 .d-carnet__num { font-size: calc(var(--u) * 1.55 * var(--ke)); letter-spacing: -0.015em; padding: 0 calc(var(--u) * 0.35) !important; }
 .d-carnet__fort { font-weight: 700; }
-.d-carnet__rang--saisi { background: var(--blanc); color: var(--frappe); box-shadow: inset 0 0 0 1px rgba(27, 27, 30, 0.6); font: 400 calc(var(--u) * 1.12 * var(--ki)) / calc(var(--u) * 2.6) "Courier Prime", "Courier New", monospace; }
+.d-carnet__rang--saisi { background: var(--blanc); color: var(--frappe); box-shadow: inset 0 0 0 1px rgba(27, 27, 30, 0.6); font: 400 calc(var(--u) * 1.12 * var(--kf)) / calc(var(--u) * 2.6) "Courier Prime", "Courier New", monospace; }
 .d-carnet__rang--saisi > * { font: inherit; letter-spacing: 0; overflow: hidden; }
 .d-carnet__rang--saisi .d-carnet__fort, .d-carnet__rang--saisi b { font-weight: 700; }
 .d-carnet__rang--saisi .d-carnet__marge { padding: 0 calc(var(--u) * 0.3) 0 0 !important; font-weight: 700; }
@@ -200,6 +203,16 @@
 .d-carnet__nomcalque:hover { text-decoration-style: solid; }
 .d-carnet__nomcalque[aria-current="true"] { font-weight: 700; text-decoration: underline solid var(--graphite); text-decoration-thickness: 1.5px; }
 .d-carnet__champs { display: block; color: #4a4a50; font-weight: 300; }
+/* l’état d’un calque : « croquis » au crayon, « numérisé » en frappe */
+.d-carnet__etat { border: 0; background: none; padding: 0; position: relative; top: calc(var(--u) * 0.32); line-height: calc(var(--u) * 2.2); text-decoration: underline dotted rgba(47, 47, 51, 0.6); text-underline-offset: 0.2em; }
+.d-carnet__etat::before { content: "☐ "; white-space: pre; }
+.d-carnet__etat[aria-pressed="true"]::before { content: "☑ "; }
+.d-carnet__etat:hover { text-decoration-style: solid; }
+.d-carnet__rang--saisi .d-carnet__etat, .d-carnet__rang--saisi .d-carnet__nomcalque { font: inherit; top: 0; line-height: inherit; }
+.d-carnet__rang--saisi .d-carnet__etat { font-weight: 700; text-decoration: none; }
+.d-carnet__rang--saisi .d-carnet__nomcalque[aria-current="true"] { font-weight: 700; }
+.d-carnet__rang--saisi.d-carnet__rang--choisi { background: #fff; }
+.d-carnet__rang--saisi.d-carnet__rang--leve { background: rgba(249, 249, 243, 0.55); }
 .d-carnet__invite { color: #4a4a50; font-weight: 300; font-size: calc(var(--u) * 1.48 * var(--ke)); }
 .d-carnet__radios { display: flex; gap: 0; }
 .d-carnet__radios .d-carnet__bouton + .d-carnet__bouton { border-left: 0; }
@@ -215,6 +228,17 @@
 .d-carnet__calque--leve { transform: scaleY(0.035) skewX(-14deg); background: rgba(253, 253, 246, 0.72); border-color: rgba(47, 47, 51, 0.5); }
 .d-carnet__calque--leve svg { opacity: 0; }
 .d-carnet__calque--attenue { opacity: 0.22; }
+/* le calque numérisé : tracé à la règle, sommets marqués, plus de tremblé */
+.d-carnet__numerise { animation: d-carnet-poser 0.45s ease-out both; }
+.d-carnet__net { fill: none; stroke-linejoin: miter; stroke-linecap: butt; }
+.d-carnet__net--plein { fill: var(--blanc); }
+.d-carnet__sommets { stroke: none; }
+.d-carnet__sommets--graphite { fill: var(--graphite); }
+.d-carnet__sommets--bleu { fill: var(--bleu); }
+.d-carnet__sommets--rouge { fill: var(--rouge); }
+.d-carnet__aplat { stroke: none; }
+.d-carnet__aplat--bleu { fill: var(--bleu); fill-opacity: 0.16; }
+.d-carnet__grille { image-rendering: pixelated; }
 .d-carnet__station { position: absolute; width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); translate: -50% -50%; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: auto; }
 .d-carnet__station:hover { background: rgba(255, 255, 255, 0.45); }
 .d-carnet__calque--leve .d-carnet__station { display: none; }
@@ -320,6 +344,15 @@
   .d-carnet__coin { display: none; }
 }
 @container scene (max-width: 520px) {
-  .d-carnet { --ke: 1; --ki: 1.42; --kt: 1.15; }
+  .d-carnet { --ke: 1; --ki: 1.42; --kt: 1.15; --kf: 1.2; }
   .d-carnet__consigne { white-space: normal; line-height: 1.25; align-self: center; }
+  .d-carnet__consigne--clavier { display: none; }
+  /* le bordereau gagne une ligne : sa note tient sur deux */
+  .d-carnet__saisie:not(.d-carnet__saisie--deux) { grid-row: 15 / span 6 !important; grid-template-rows: repeat(6, calc(var(--u) * 2.6)); }
+  .d-carnet__saisie:not(.d-carnet__saisie--deux) .d-carnet__saisie-note { grid-row: span 2; white-space: normal; line-height: 1.35; padding-top: calc(var(--u) * 0.5); }
+  .d-carnet__saisie .d-carnet__frappe { white-space: inherit; }
+  .d-carnet__fiche { grid-template-columns: 66% 34%; }
+  .d-carnet__fiche dl > div { grid-template-columns: calc(var(--u) * 9.3) minmax(0, 1fr); padding: 0 calc(var(--u) * 0.4); }
+  .d-carnet__fiche dl + dl > div { grid-template-columns: calc(var(--u) * 3.4) minmax(0, 1fr); }
+  .d-carnet__question { grid-row: 21 !important; }
 }

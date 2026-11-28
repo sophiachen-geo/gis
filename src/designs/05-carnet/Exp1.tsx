@@ -228,7 +228,7 @@ function Croquis({ n }: { n: number }) {
             {n === 4 && (
               <>
                 <Tr d={g.parIci} c="rouge" e={1.6} />
-                <text x={g.S[0] - 38} y={g.S[1] - 26} textAnchor="end" className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo">station : par ici ?</text>
+                <text x={g.S[0] - 38} y={g.S[1] - 26} textAnchor="end" className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo">station : par ici ?</text>
               </>
             )}
           </g>
@@ -241,15 +241,15 @@ function Croquis({ n }: { n: number }) {
               <Tr d={g.rappelLon} tirets e={1} />
               <Tr d={g.croixS} e={2.2} />
               <text x={F.x - 6} y={g.S[1] + 4} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="end">{degres(stationVQ.lat, "lat")}</text>
-              <text x={g.S[0]} y={F.y + F.h + 18} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">{degres(stationVQ.lon, "lon")}</text>
+              <text x={g.S[0] + 18} y={F.y + F.h + 18} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="end">{degres(stationVQ.lon, "lon")}</text>
               {n === 5 && (
                 <>
                   {/* sans système de référence : la même latitude et la même longitude, lues en NAD27 */}
                   <Tr d={g.croixDoute} c="rouge" e={1.9} />
                   <Tr d={g.coteDoute} c="rouge" e={1.1} />
-                  <text x={g.S27[0] + 12} y={g.S27[1] - 8} className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo">ou ici ?</text>
+                  <text x={g.S27[0] + 12} y={g.S27[1] - 8} className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo">ou ici ?</text>
                   <text x={(g.S[0] + g.S27[0]) / 2} y={g.S[1] + 42} textAnchor="middle" className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo">{distanceLisible(AMBIGUITE_GEO.ecart)}</text>
-                  <text x={gx(40)} y={gy(32.8)} className="d-carnet__lettre d-carnet__lettre--rouge" textAnchor="end">NAD83 ou NAD27 ? selon quel système ?</text>
+                  <text x={gx(40)} y={gy(32.8)} className="d-carnet__lettre d-carnet__lettre--rouge" textAnchor="end">NAD83 ou NAD27 ? selon quel système ?</text>
                 </>
               )}
             </g>
@@ -286,10 +286,10 @@ function Croquis({ n }: { n: number }) {
               </g>
             );
           })}
-          <text x={R.x} y={R.y + R.h + 23} className="d-carnet__lettre d-carnet__lettre--fort">Le fleuve à {MESURE.heure} — niveaux en m, d’aval en amont :</text>
+          <text x={R.x} y={R.y + R.h + 23} className="d-carnet__lettre d-carnet__lettre--fort">Le fleuve à {MESURE.heure} — niveaux en m, d’aval en amont :</text>
           {AVAL_AMONT.map((s, i) => (
             <text key={s.id} x={R.x + (i < 3 ? 0 : 218)} y={R.y + R.h + 46 + (i % 3) * 21} className={"d-carnet__lettre" + (s.id === stationVQ.id ? " d-carnet__lettre--fort" : "")}>
-              {nomCourt(s.nom)} : {nb(s.niveau, 2)}
+              {nomCourt(s.nom)} : {nb(s.niveau, 2)}
             </text>
           ))}
           <text x={R.x + 218} y={R.y + R.h + 46 + 2 * 21} className="d-carnet__lettre d-carnet__lettre--bleu">↙ la marée remonte</text>
@@ -491,7 +491,7 @@ export function Exp1() {
         )}
       </p>
 
-      <p className="d-carnet__consigne" style={case_(21, 1, 6)} aria-hidden="true">↓ noter · ↑ gommer · ← → pages</p>
+      <p className="d-carnet__consigne d-carnet__consigne--clavier" style={case_(21, 1, 6)} aria-hidden="true">↓ noter · ↑ gommer · ← → pages</p>
       <div className="d-carnet__actions" style={case_(22, 1, 6)}>
         <button className="d-carnet__bouton d-carnet__bouton--suite" onClick={noter} disabled={!suite}>
           Noter la suite{suite ? ` : ${suite.ajout.toLowerCase()}` : ""}

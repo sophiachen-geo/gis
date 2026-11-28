@@ -12,10 +12,10 @@ import { SCR, depuisPlan, exprimer, lire, versPlan, type EN, type ScrId } from "
 import { pasClavier, useTaille } from "../../core/hooks";
 import { borne, decouper, dedans, grain, longueur, pasRond, r1 } from "./util";
 
-const L_MIN = 700, L_MAX = 260000;
+const L_MIN = 420, L_MAX = 260000;
 const largeurDe = (z: number) => L_MIN * Math.pow(L_MAX / L_MIN, z / 1000);
 const zoomDe = (l: number) => Math.round((1000 * Math.log(l / L_MIN)) / Math.log(L_MAX / L_MIN));
-const Z0 = zoomDe(1200);
+const Z0 = zoomDe(760);
 /** Le plan reste centré entre la station et sa lecture en NAD27. */
 const CENTRE = { x: COORD.E + 20, y: COORD.N + 110 };
 
@@ -113,15 +113,15 @@ export function Exp2({ fs }: { fs: number }) {
   };
   const raide = Math.abs(by - ay) >= Math.abs(bx - ax);
 
-  // construction de la rotation : par A, l’axe des abscisses de chaque quadrillage
+  // construction de la rotation : par A, le nord de chaque quadrillage (son axe des ordonnées)
   const rot = useMemo(() => {
     if (Math.abs(sim.rotation) < 0.05) return null;
     const a2 = exprimer(depuisPlan({ E: A.x, N: A.y }), scr2);
-    const p = versPlan(lire({ E: a2.E + 1000, N: a2.N }, scr2));
+    const p = versPlan(lire({ E: a2.E, N: a2.N + 1000 }, scr2));
     const d = Math.hypot(p.E - A.x, p.N - A.y);
     return { ux: (p.E - A.x) / d, uy: -(p.N - A.y) / d };
   }, [sim.rotation, scr2, A.x, A.y]);
-  const finRot = rot && rot.ux > 0 ? (w - fs * 0.4 - ax) / rot.ux : 0;
+  const finRot = rot && rot.uy < 0 ? (ay - fs * 0.5) / -rot.uy : 0;
 
   // ── interaction : glisser le point A, ou flèches
   const versCoord = (ev: PointerEvent) => {
@@ -222,12 +222,18 @@ export function Exp2({ fs }: { fs: number }) {
                 </g>
 
                 <g clipPath="url(#gr2-plan)">
-                  {/* la rotation : deux axes des abscisses issus du même point */}
+                  {/* la rotation : les deux nords du quadrillage, issus du même point */}
                   {rot && finRot > fs * 6 && (
                     <g aria-hidden="true">
-                      <line x1={ax} y1={ay} x2={ax + finRot} y2={ay} className="gr-rappel" />
+                      <line x1={ax} y1={ay} x2={ax} y2={ay - finRot} className="gr-rappel" />
                       <line x1={ax} y1={ay} x2={ax + finRot * rot.ux} y2={ay + finRot * rot.uy} className="gr-rappel gr-rappel--accent" />
-                      <text x={w - fs * 0.6} y={Math.min(ay, ay + finRot * rot.uy) - fs * 0.5} textAnchor="end" className="gr-fort gr-masque">
+                      <text x={ax - fs * 0.6} y={fs * 1.5} textAnchor="end" className="gr-masque">
+                        nord du quadrillage UTM
+                      </text>
+                      <text x={ax + finRot * rot.ux + fs * 0.6} y={fs * 1.5} className="gr-encre-accent gr-masque">
+                        nord du quadrillage MTM
+                      </text>
+                      <text x={ax + finRot * rot.ux + fs * 0.6} y={fs * 2.9} className="gr-fort gr-masque">
                         rotation {nb(Math.abs(sim.rotation), 2)}°
                       </text>
                     </g>
@@ -240,12 +246,16 @@ export function Exp2({ fs }: { fs: number }) {
                       {Math.abs(bx - ax) > fs * 0.9 && Math.abs(by - ay) > fs * 0.9 && (
                         <path d={`M${r1(bx - Math.sign(bx - ax) * fs * 0.5)} ${r1(ay)}v${r1(Math.sign(by - ay) * fs * 0.5)}h${r1(Math.sign(bx - ax) * fs * 0.5)}`} className="gr-cote" fill="none" />
                       )}
-                      <text x={(ax + bx) / 2} y={by < ay ? ay + fs * 1.25 : ay - fs * 0.55} textAnchor="middle" className="gr-masque">
-                        ΔE {signe(S.dE)}
-                      </text>
-                      <text x={bx + (bx >= ax ? fs * 0.6 : -fs * 0.6)} y={(ay + by) / 2 + fsP * 0.35} textAnchor={bx >= ax ? "start" : "end"} className="gr-masque">
-                        ΔN {signe(S.dN)}
-                      </text>
+                      {Math.abs(bx - ax) > fs * 1.4 && (
+                        <text x={(ax + bx) / 2} y={by < ay ? ay + fs * 2.1 : ay - fs * 1.4} textAnchor="middle" className="gr-masque">
+                          ΔE {signe(S.dE)}
+                        </text>
+                      )}
+                      {Math.abs(by - ay) > fs * 1.4 && (
+                        <text x={bx + (bx >= ax ? fs * 0.6 : -fs * 0.6)} y={(ay + by) / 2 + fsP * 0.35} textAnchor={bx >= ax ? "start" : "end"} className="gr-masque">
+                          ΔN {signe(S.dN)}
+                        </text>
+                      )}
                       {raide && hyp > fs * 6 && (
                         <>
                           <line x1={ax} y1={ay} x2={ax} y2={ay - Math.min(hyp * 0.42, fs * 4.4)} className="gr-rappel" />
@@ -257,6 +267,9 @@ export function Exp2({ fs }: { fs: number }) {
                             className="gr-cote"
                             fill="none"
                           />
+                          <text x={ax - fs * 0.5} y={ay - Math.min(hyp * 0.42, fs * 4.4) + fsP * 0.8} textAnchor="end" className="gr-masque">
+                            gisement {nb(gisement, 1)}°
+                          </text>
                         </>
                       )}
                     </g>
@@ -269,16 +282,13 @@ export function Exp2({ fs }: { fs: number }) {
                   )}
                   {lisible ? (
                     <text
-                      x={raide ? (ax + bx) / 2 - Math.sign(bx - ax || 1) * fs * 0.9 : (ax + bx) / 2}
-                      y={raide ? (ay + by) / 2 : (ay + by) / 2 + (by <= ay ? -fs * 0.7 : fs * 1.5)}
+                      x={raide ? ax + (bx - ax) * 0.66 - Math.sign(bx - ax || 1) * fs * 0.9 : (ax + bx) / 2}
+                      y={raide ? ay + (by - ay) * 0.66 : (ay + by) / 2 + (by <= ay ? -fs * 0.7 : fs * 1.5)}
                       textAnchor={raide ? (bx >= ax ? "end" : "start") : "middle"}
                       className="gr-fort gr-masque gr-masque--large"
                       fontSize={fs * 1.5}
                     >
                       {distanceLisible(S.ecart)}
-                      <tspan x={raide ? (ax + bx) / 2 - Math.sign(bx - ax || 1) * fs * 0.9 : (ax + bx) / 2} dy={fs * 1.2} fontSize={fsP} className="gr-normal">
-                        gisement {nb(gisement, 1)}°
-                      </tspan>
                     </text>
                   ) : bDedans ? (
                     <text x={ax + fs * 1.1} y={ay - fs * 1.1} className="gr-fort gr-masque gr-masque--large" fontSize={fs * 1.15}>
@@ -311,8 +321,8 @@ export function Exp2({ fs }: { fs: number }) {
                   className="gr-poignee"
                   role="slider"
                   tabIndex={0}
-                  aria-label="Point A : déplacer la paire de coordonnées (flèches ; Maj = dix fois plus vite)"
-                  aria-valuetext={`E ${nb(coord.E)} m, N ${nb(coord.N)} m. Écart avec B : ${distanceLisible(S.ecart)}.`}
+                  aria-label="Point A : déplacer la paire de coordonnées (flèches ; Maj = dix fois plus vite)"
+                  aria-valuetext={`E ${nb(coord.E)} m, N ${nb(coord.N)} m. Écart avec B : ${distanceLisible(S.ecart)}.`}
                   aria-valuenow={coord.E}
                   aria-valuemin={Math.round(e.xmin)}
                   aria-valuemax={Math.round(e.xmax)}
@@ -323,7 +333,7 @@ export function Exp2({ fs }: { fs: number }) {
                   <circle cx={ax} cy={ay} r={fs * 0.95} className="gr-poignee__halo" />
                   <circle cx={ax} cy={ay} r={fs * 0.42} className="gr-plein gr-detoure" />
                 </g>
-                <text x={ax - fs * 0.9} y={ay + fs * 1.5} textAnchor="end" className="gr-fort gr-masque" aria-hidden="true">
+                <text x={ax - fs * 1.35} y={ay + fsP * 0.35} textAnchor="end" className="gr-fort gr-masque" aria-hidden="true">
                   A · lu en NAD83
                 </text>
               </g>
@@ -342,7 +352,7 @@ export function Exp2({ fs }: { fs: number }) {
             step={5}
             value={zoom}
             onChange={(ev) => setZoom(Number(ev.target.value))}
-            aria-valuetext={`Plan large de ${longueur(Math.round(largeurM / (largeurM < 3000 ? 10 : 1000)) * (largeurM < 3000 ? 10 : 1000))} ; un carreau vaut ${longueur(pas)}.`}
+            aria-valuetext={`Plan large de ${longueur(Math.round(largeurM / (largeurM < 3000 ? 10 : 1000)) * (largeurM < 3000 ? 10 : 1000))} ; un carreau vaut ${longueur(pas)}.`}
           />
           <span aria-hidden="true">région</span>
           <output htmlFor="gr2-zoom">
@@ -413,7 +423,7 @@ export function Exp2({ fs }: { fs: number }) {
           </dl>
         </div>
 
-        <p className="gr-expl gr-expl--court">{largeurM > 20000 ? NOTIONS_SCR.echelle : second === "B" ? NOTIONS_SCR.referentiel : NOTIONS_SCR.projection}</p>
+        <p className="gr-expl gr-expl--court">{bDedans && !lisible ? NOTIONS_SCR.echelle : second === "B" ? NOTIONS_SCR.referentiel : NOTIONS_SCR.projection}</p>
         <p className="gr-lecture">
           {NOTIONS_SCR.lecon}
           {deplace && (

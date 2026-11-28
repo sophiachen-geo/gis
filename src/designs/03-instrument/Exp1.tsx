@@ -178,7 +178,7 @@ export function Exp1({ e }: { e: number }) {
     <>
       <header className="i-tete">
         <h1>{EXPERIENCES[1].titre}</h1>
-        <p className="i-tete__geste">{plan ? "Tirez un chariot ou l’aiguille : les règles lisent sa position." : etape >= 3 ? "Tirez l’heure : le niveau suit la marée." : "Tirez le chariot de gauche : la valeur suit."}</p>
+        <p className="i-tete__geste">{plan ? "Tirez un chariot ou l’aiguille." : etape >= 3 ? "Tirez l’heure : le niveau suit la marée." : "Tirez le chariot de gauche : la valeur suit."}</p>
       </header>
 
       <div className="i-zone">

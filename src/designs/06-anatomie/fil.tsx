@@ -36,11 +36,12 @@ export function useFil() {
   const { actif, survoler, epingler } = useContext(FilCtx);
   /** Attributs à étaler sur un élément pour le lier à une clé. */
   const lier = useCallback(
-    (cle: string, o: { ancre?: Ancre; nature?: Nature; xy?: [number, number] } = {}) => ({
+    (cle: string, o: { ancre?: Ancre; nature?: Nature; xy?: [number, number]; sortie?: "bas" | "droite" } = {}) => ({
       "data-fil": cle,
       "data-fil-ancre": o.ancre ?? "ligne",
       "data-fil-nature": o.nature,
       "data-fil-xy": o.xy ? `${o.xy[0].toFixed(1)},${o.xy[1].toFixed(1)}` : undefined,
+      "data-fil-sortie": o.sortie,
       "data-fil-on": actif === cle ? "" : undefined,
       onPointerEnter: () => survoler(cle),
       onPointerLeave: () => survoler(null),
@@ -73,6 +74,8 @@ interface Boite {
   point: [number, number] | null;
   /** Bord bas du canevas qui contient le point (pour contourner les étiquettes). */
   bas: number | null;
+  /** Par où le fil quitte le symbole pour rejoindre la chaîne : par le bas (défaut) ou par la droite. */
+  sortie: string | null;
 }
 interface Trace {
   d: string;
@@ -140,6 +143,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
         nature: e.getAttribute("data-fil-nature"),
         point,
         bas,
+        sortie: e.getAttribute("data-fil-sortie"),
       };
       const g = groupes.get(col);
       if (!g) groupes.set(col, b);
@@ -150,6 +154,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
         g.y1 = Math.max(g.y1, b.y1);
         g.point = g.point ?? b.point;
         g.bas = g.bas ?? b.bas;
+        g.sortie = g.sortie ?? b.sortie;
         g.nature = g.nature ?? b.nature;
       }
     }
@@ -212,7 +217,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
           const colEl = el.querySelector('[data-col="2"]')!.getBoundingClientRect();
           const xd = colEl.right - r0.left - 5;
           const sx = cx(a), sy = cy(a);
-          const bas = a.bas != null ? Math.min(a.bas, yHaut) : sy;
+          const bas = a.bas != null && a.sortie !== "droite" ? Math.min(a.bas, yHaut) : sy;
           d += `M${f(sx)} ${f(sy)}V${f(bas)}H${f(xd)}V${f(yHaut)}H${f(tx)}`;
           if (arrets.length < 2) bouts.push([sx, sy]);
           bouts.push([tx, yHaut]);

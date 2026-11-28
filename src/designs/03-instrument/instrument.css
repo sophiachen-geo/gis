@@ -108,7 +108,7 @@
 .d-instrument .i-courbe--maitresse { stroke: #6a665e; stroke-width: 0.9; }
 .d-instrument .i-lieux { font-family: "B612", sans-serif; }
 .d-instrument .i-lieux rect { fill: var(--papier); stroke: var(--encre); stroke-width: 1.2; }
-.d-instrument .i-lieux text { fill: var(--encre-2); paint-order: stroke; stroke: var(--papier); stroke-width: 3.5px; stroke-linejoin: round; }
+.d-instrument .i-lieux text { fill: var(--encre); paint-order: stroke; stroke: var(--papier); stroke-width: 3.5px; stroke-linejoin: round; }
 .d-instrument .i-lieux text.i-lieux__grand { fill: var(--encre); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .d-instrument .i-gomme { fill: var(--papier); }
 .d-instrument .i-bati { fill: #dad5c9; }
@@ -149,7 +149,7 @@
 .d-instrument .i-coupe__mire { fill: #fff; stroke: var(--encre); stroke-width: 1.2; }
 .d-instrument .i-coupe__traits { fill: none; stroke: var(--encre); stroke-width: 1; }
 .d-instrument .i-coupe__chiffres { font-family: "B612 Mono", monospace; }
-.d-instrument .i-coupe__chiffres text { fill: var(--encre); paint-order: stroke; stroke: var(--eau); stroke-width: 3px; stroke-linejoin: round; }
+.d-instrument .i-coupe__chiffres text { fill: var(--encre); }
 .d-instrument .i-coupe__plaque { letter-spacing: 0.08em; text-transform: uppercase; }
 .d-instrument .i-coupe__plaque rect { fill: var(--noir); stroke: var(--noir); stroke-width: 1; }
 .d-instrument .i-coupe__plaque text { fill: var(--gris); }
@@ -163,7 +163,7 @@
 .d-instrument .i-tete { grid-area: tete; padding: calc(12px * var(--e)) calc(20px * var(--e)) calc(10px * var(--e)); border-left: 1px solid var(--filet); }
 .d-instrument .i-tete h1 { font-size: calc(20px * var(--e)); line-height: 1.18; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
 .d-instrument .i-tete__geste { margin-top: calc(4px * var(--e)); font-size: calc(15px * var(--e)); line-height: 1.25; color: var(--gris); }
-.d-instrument .i-lect { grid-area: lect; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--sourd) transparent; display: flex; flex-direction: column; gap: calc(10px * var(--e)); padding: 0 calc(20px * var(--e)) calc(14px * var(--e)); border-left: 1px solid var(--filet); }
+.d-instrument .i-lect { grid-area: lect; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--sourd) transparent; display: flex; flex-direction: column; gap: calc(8px * var(--e)); padding: 0 calc(20px * var(--e)) calc(12px * var(--e)); border-left: 1px solid var(--filet); }
 
 /* 1. le réglage : la plaque maîtresse */
 .d-instrument .i-reglage { padding: calc(6px * var(--e)) calc(12px * var(--e)) calc(8px * var(--e)); border: 1px solid var(--blanc); }
@@ -173,8 +173,8 @@
 .d-instrument .i-reglage__val--paire span { display: inline-block; width: 1.2em; color: var(--gris); font-weight: 400; }
 .d-instrument .i-reglage small { display: block; margin-top: calc(3px * var(--e)); font-size: calc(15px * var(--e)); line-height: 1.25; color: var(--gris); }
 .d-instrument .i-reglage .i-reglage__alerte { color: var(--rouge-t); }
-.d-instrument .i-reglage__geo { display: grid; margin-top: calc(1px * var(--e)); font-family: "B612 Mono", monospace; font-weight: 700; font-size: calc(22px * var(--e)); line-height: 1.16; white-space: nowrap; }
-.d-instrument .i-reglage__sep { display: block; margin-top: calc(6px * var(--e)); padding-top: calc(5px * var(--e)); border-top: 1px solid var(--filet); }
+.d-instrument .i-reglage__geo { display: flex; flex-wrap: wrap; gap: 0 0.7em; margin-top: calc(1px * var(--e)); font-weight: 700; font-size: calc(22px * var(--e)); line-height: 1.16; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.d-instrument .i-reglage__sep { display: block; margin-top: calc(5px * var(--e)); padding-top: calc(4px * var(--e)); border-top: 1px solid var(--filet); }
 /* la valeur telle qu’elle s’écrit : immense quand elle est seule, puis phrase */
 .d-instrument .i-afficheur { font-family: "B612", sans-serif; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
 .d-instrument .i-afficheur--xl { font-size: calc(84px * var(--e)); line-height: 1; }
@@ -184,16 +184,16 @@
 .d-instrument .i-afficheur--xs { font-size: calc(18px * var(--e)); font-weight: 400; line-height: 1.26; }
 
 /* 2. les lectures : des plaques empilées, repère carré à la couleur de la graduation */
-.d-instrument .i-lectures { display: grid; border: 1px solid var(--filet); border-bottom: 0; }
-.d-instrument .i-lecture { padding: calc(4px * var(--e)) calc(12px * var(--e)) calc(5px * var(--e)); border-bottom: 1px solid var(--filet); }
-.d-instrument .i-lecture dt { display: flex; align-items: baseline; gap: 0.6em; }
-.d-instrument .i-lecture dt::before { content: ""; flex: none; width: 0.62em; height: 0.62em; background: var(--blanc); }
+.d-instrument .i-lectures { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--filet); border-bottom: 0; }
+.d-instrument .i-lecture { min-width: 0; padding: calc(4px * var(--e)) calc(12px * var(--e)) calc(5px * var(--e)); border-bottom: 1px solid var(--filet); }
+.d-instrument .i-lecture dt { position: relative; padding-left: 1.25em; }
+.d-instrument .i-lecture dt::before { content: ""; position: absolute; left: 0; top: 0.3em; width: 0.62em; height: 0.62em; background: var(--blanc); }
 .d-instrument .i-lecture--jaune dt::before { background: var(--jaune); }
 .d-instrument .i-lecture--rouge dt::before { background: var(--rouge); }
 .d-instrument .i-lecture--jaune dt { color: var(--jaune); }
-.d-instrument .i-lecture dt i { font-style: normal; color: var(--sourd); letter-spacing: 0.04em; text-transform: none; }
+.d-instrument .i-lecture dt i { display: inline-block; margin-left: 0.35em; font-style: normal; color: var(--sourd); letter-spacing: 0.04em; text-transform: none; }
 .d-instrument .i-lecture__val { display: block; font-size: calc(22px * var(--e)); line-height: 1.2; }
-.d-instrument .i-lecture--mono .i-lecture__val { font-family: "B612 Mono", monospace; font-weight: 700; white-space: nowrap; }
+.d-instrument .i-lecture--mono .i-lecture__val { font-family: "B612 Mono", monospace; font-weight: 700; }
 .d-instrument .i-lecture--petit .i-lecture__val { font-size: calc(18px * var(--e)); line-height: 1.25; }
 .d-instrument .i-lecture--grand .i-lecture__val { font-size: calc(42px * var(--e)); font-weight: 700; line-height: 1.05; }
 .d-instrument .i-lecture__note { display: block; font-size: calc(15px * var(--e)); line-height: 1.25; color: var(--gris); }
@@ -201,14 +201,14 @@
 .d-instrument .i-lectures--sonde .i-lecture__note { display: inline; margin-left: 0.7em; white-space: nowrap; }
 .d-instrument .i-retiree { color: var(--sourd); font-weight: 400; font-style: italic; }
 /* montage I : une plaque par échelle montée — nom à gauche, valeur à droite */
-.d-instrument .i-lectures--pile .i-lecture { display: grid; grid-template-columns: calc(112px * var(--e)) minmax(0, 1fr); column-gap: calc(10px * var(--e)); align-items: baseline; }
+.d-instrument .i-lectures--pile .i-lecture { display: grid; grid-template-columns: calc(126px * var(--e)) minmax(0, 1fr); column-gap: calc(8px * var(--e)); align-items: baseline; padding-top: calc(3px * var(--e)); padding-bottom: calc(4px * var(--e)); }
 .d-instrument .i-lectures--pile .i-lecture__val { font-size: calc(20px * var(--e)); line-height: 1.18; }
 .d-instrument .i-lectures--pile .i-lecture[data-courant] dt { color: var(--blanc); }
 .d-instrument .i-lectures--pile .i-lecture[data-courant] dt::before { background: var(--rouge); }
 .d-instrument .i-lectures--pile .i-lecture[data-courant] .i-lecture__val { font-weight: 700; }
 .d-instrument .i-loupe { display: grid; gap: calc(4px * var(--e)); }
 .d-instrument .i-loupe__grille { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--filet); border-left: 1px solid var(--filet); font-family: "B612 Mono", monospace; font-size: calc(14px * var(--e)); line-height: 1; }
-.d-instrument .i-loupe__grille span { padding: calc(2px * var(--e)) calc(6px * var(--e)); text-align: right; border-right: 1px solid var(--filet); border-bottom: 1px solid var(--filet); color: var(--gris); }
+.d-instrument .i-loupe__grille span { padding: calc(1px * var(--e)) calc(6px * var(--e)); text-align: right; border-right: 1px solid var(--filet); border-bottom: 1px solid var(--filet); color: var(--gris); }
 .d-instrument .i-loupe__grille span[data-centre] { color: var(--noir); background: var(--blanc); font-weight: 700; }
 
 /* 3. la notice : secondaire, sous les plaques */

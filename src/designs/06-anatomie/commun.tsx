@@ -123,8 +123,8 @@ export function Chaine({ entite, etages, legende }: { entite: ReactNode; etages:
                     {e.effet === "change" ? "≠" : "="}
                   </span>
                 )}
-                <span className="an-etage__etat">
-                  <span aria-hidden="true">{SIGNE[e.etat]}</span> {DIT_ETAT[e.etat]}
+                <span className="an-etage__etat" title={DIT_ETAT[e.etat]}>
+                  <span aria-hidden="true">{SIGNE[e.etat]}</span>
                 </span>
               </h3>
               <div className="an-etage__v">
@@ -171,19 +171,23 @@ function Coordonnees({ repli }: { repli: Pos }) {
   const c = useSyncExternalStore(abonner, () => posCurseur);
   const p = c ?? repli;
   return (
-    <span className="an-barre__val an-vivant" data-n="G">
-      {p ? (
-        <>
-          E{" "}
-          {nb(Math.round(p.E))}
-          {" "}N{" "}
-          {nb(Math.round(p.N))}
-          <small> {c ? "curseur" : "entité désignée"}</small>
-        </>
-      ) : (
-        "—"
-      )}
-    </span>
+    <>
+      <dt className="an-vivant">coordonnées{p ? (c ? " · curseur" : " · entité désignée") : ""}</dt>
+      <dd>
+        <span className="an-barre__val an-vivant" data-n="G">
+          {p ? (
+            <>
+              E{"\u00a0"}
+              {nb(Math.round(p.E))}
+              {"\u2003"}N{"\u00a0"}
+              {nb(Math.round(p.N))}
+            </>
+          ) : (
+            "—"
+          )}
+        </span>
+      </dd>
+    </>
   );
 }
 
@@ -199,9 +203,17 @@ export function BarreEtat({ v, repli, niveau = "info", children }: { v: Vue | nu
         <b className="an-no">5</b>barre d’état
       </h2>
       <dl>
-        <div>
-          <dt>coordonnées</dt>
-          <dd>{v ? <Coordonnees repli={repli} /> : <span className="an-barre__val">—</span>}</dd>
+        <div className="an-barre__coord">
+          {v ? (
+            <Coordonnees repli={repli} />
+          ) : (
+            <>
+              <dt>coordonnées</dt>
+              <dd>
+                <span className="an-barre__val">—</span>
+              </dd>
+            </>
+          )}
         </div>
         <div tabIndex={0} {...lier("echelle")}>
           <dt>échelle</dt>
@@ -214,7 +226,7 @@ export function BarreEtat({ v, repli, niveau = "info", children }: { v: Vue | nu
             <Marque n="S" /> SCR du projet
           </dt>
           <dd>
-            <span className="an-barre__val">EPSG:{PROJET.epsg}</span> <small>{PROJET.nom}</small>
+            <span className="an-barre__val">EPSG:{PROJET.epsg}</span> <small>· UTM 19N</small>
           </dd>
         </div>
       </dl>

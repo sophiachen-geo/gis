@@ -14,24 +14,24 @@ import { decouper, grain, longueur, pasRond, r1 } from "./util";
 /** Ce que chaque étape ajoute à la grammaire. */
 const GRAMMAIRE: { role: string; texte: string }[] = [
   { role: "Aucune implantation", texte: "Sans position, un nombre reste hors du plan." },
-  { role: "Variable : la taille", texte: "Une longueur se dessine par une longueur : 4,38 unités le long d’un axe gradué." },
-  { role: "Variable : l’orientation", texte: "Dressée sur une ligne de base — le zéro des cartes —, la longueur devient une hauteur." },
-  { role: "Variable : la position", texte: "Sur l’axe du temps, la barre prend sa place parmi les vingt-quatre heures du jour." },
-  { role: "Implantation : la zone", texte: "Un toponyme désigne une étendue au contour indéterminé, pas encore un point." },
-  { role: "Implantation : le point", texte: `Deux axes se croisent en un point — mais dans quel repère ? Les deux candidats sont à ${distanceLisible(AMBIGUITE_GEO.ecart)} l’un de l’autre.` },
-  { role: "Implantation : le point", texte: "Le repère nommé, il ne reste qu’un point : la mesure a une position." },
-  { role: "Relation : l’ordre, le voisinage", texte: "Cinq points ordonnés le long du fleuve : leurs tailles se comparent, d’amont en aval." },
+  { role: "Variable : la taille", texte: "Une longueur se dessine par une longueur : 4,38 unités le long d’un axe gradué." },
+  { role: "Variable : l’orientation", texte: "Dressée sur une ligne de base — le zéro des cartes —, la longueur devient une hauteur." },
+  { role: "Variable : la position", texte: "Sur l’axe du temps, la barre prend sa place parmi les vingt-quatre heures du jour." },
+  { role: "Implantation : la zone", texte: "Un toponyme désigne une étendue au contour indéterminé, pas encore un point." },
+  { role: "Implantation : le point", texte: `Deux axes se croisent en un point — mais dans quel repère ? Les deux candidats sont à ${distanceLisible(AMBIGUITE_GEO.ecart)} l’un de l’autre.` },
+  { role: "Implantation : le point", texte: "Le repère nommé, il ne reste qu’un point : la mesure a une position." },
+  { role: "Relation : l’ordre, le voisinage", texte: "Cinq points ordonnés le long du fleuve : leurs tailles se comparent, d’amont en aval." },
 ];
 
 const DESCRIPTION: string[] = [
   "Un plan vide, avec son origine et ses deux axes. Le nombre 4,38 reste en dehors.",
   "Une barre horizontale de 4,38 unités posée sur un axe gradué de 0 à 6 mètres.",
   "La barre, dressée sur la ligne du zéro des cartes, atteint 4,38 mètres sur l’axe vertical.",
-  "Vingt-quatre barres, une par heure ; celle de 7 h 30 atteint 4,38 mètres.",
+  "Vingt-quatre barres, une par heure ; celle de 7 h 30 atteint 4,38 mètres.",
   "Le rivage du Vieux-Port et une zone au contour indéterminé nommée Vieux-Québec, où se trouve la mesure.",
   "Deux paires d’axes portant la même latitude et la même longitude se croisent en deux points distants de 36 mètres.",
-  "Un seul repère, NAD83 (SCRS) : un seul point, sur le quai, qui porte la mesure de 4,38 mètres.",
-  "Le fleuve et cinq stations reliées d’amont en aval ; chaque station porte une barre proportionnelle à son niveau d’eau.",
+  "Un seul repère, NAD83 (SCRS) : un seul point, sur le quai, qui porte la mesure de 4,38 mètres.",
+  "Le fleuve et cinq stations reliées d’amont en aval ; chaque station porte une barre proportionnelle à son niveau d’eau.",
 ];
 
 /** Placement des étiquettes des cinq stations (côté de la barre). */
@@ -176,7 +176,7 @@ export function Exp1({ fs }: { fs: number }) {
                       {MESURE.valeurTexte} m
                     </text>
                     <text x={zone.cx + tb} y={zone.cy + zone.ry * 0.42 - fsP * 0.15} className="gr-masque gr-masque--large">
-                      où, dans la zone ?
+                      où, dans la zone ?
                     </text>
                     <text x={w - fs * 0.6} y={h - fs * 0.7} textAnchor="end" className="gr-capitales gr-masque gr-masque--large">
                       fleuve Saint-Laurent
@@ -209,7 +209,7 @@ export function Exp1({ fs }: { fs: number }) {
                       </text>
                       <circle cx={reperes.b.pt[0]} cy={reperes.b.pt[1]} r={fs * 0.42} className="gr-creux gr-creux--accent" />
                       <text x={reperes.b.pt[0] + fs * 0.9} y={reperes.b.pt[1] + fs * 1.5} className="gr-encre-accent gr-fort gr-masque">
-                        lu en NAD27 ?
+                        lu en NAD27 ?
                       </text>
                     </g>
                     {/* repère NAD83 (noir) */}
@@ -235,7 +235,7 @@ export function Exp1({ fs }: { fs: number }) {
                     )}
                     <circle cx={reperes.a.pt[0]} cy={reperes.a.pt[1]} r={fs * 0.42} className={etape === 6 ? "gr-plein gr-detoure" : "gr-creux"} />
                     <text x={reperes.a.pt[0] - fs * 0.9} y={reperes.a.pt[1] + fs * 1.5 + (etape === 6 ? 0 : 0)} textAnchor="end" className="gr-fort gr-masque">
-                      {etape === 6 ? "NAD83 (SCRS) · EPSG:4617" : "lu en NAD83 ?"}
+                      {etape === 6 ? "NAD83 (SCRS) · EPSG:4617" : "lu en NAD83 ?"}
                     </text>
                     <text x={w - fs * 0.6} y={h - fs * 0.7} textAnchor="end" className="gr-capitales gr-masque gr-masque--large">
                       fleuve Saint-Laurent
@@ -276,11 +276,21 @@ export function Exp1({ fs }: { fs: number }) {
 
               {/* ── le plan abstrait (étapes 0 à 3) */}
               <g className="gr-fondu" opacity={abstrait ? 1 : 0} aria-hidden="true">
-                {etape === 0 && (
-                  <text x={x0 + w / 2} y={yH + h / 2} textAnchor="middle" className="gr-gris" fontSize={fs}>
+                {/* étape 0 : deux axes sans grandeur, une origine, aucun signe */}
+                <g className="gr-fondu" opacity={etape === 0 ? 1 : 0}>
+                  <text x={x0 + w / 2} y={yH + h / 2} textAnchor="middle" fontSize={fs}>
                     plan vide — aucun signe n’y a de place
                   </text>
-                )}
+                  <text x={x0 + fs * 0.6} y={yB - fs * 0.6} className="gr-capitales">
+                    origine
+                  </text>
+                  <text x={x0 + w} y={yB - fs * 0.6} textAnchor="end" className="gr-capitales">
+                    axe sans grandeur
+                  </text>
+                  <text x={x0 + fs * 0.6} y={yH + fs * 0.9} className="gr-capitales">
+                    axe sans grandeur
+                  </text>
+                </g>
                 {/* étape 1 : l’axe gradué des longueurs */}
                 <g className="gr-fondu" opacity={etape === 1 ? 1 : 0}>
                   {Array.from({ length: 13 }, (_, i) => i / 2).map((m) => (
@@ -327,7 +337,7 @@ export function Exp1({ fs }: { fs: number }) {
                     </text>
                   )}
                   <text x={x0 + w} y={etape === 2 ? yB - fs * 0.55 : yB + fs * 2.85} textAnchor="end" className="gr-capitales">
-                    ligne de base : zéro des cartes
+                    ligne de base : zéro des cartes
                   </text>
                 </g>
                 {/* étape 3 : vingt-quatre heures */}

@@ -156,11 +156,11 @@ export function Exp1() {
   const etages: Etage[] = [
     geo
       ? { nom: "données", etat: "passe", lignes: [<b data-n="G">{stocke}</b>, "longitude, latitude (°)"], note: "← clé « geometry » de la source", cle: cleEntite, nature: "G", vers: "gauche", dit: `Coordonnées stockées : ${stocke}.` }
-      : { nom: "données", etat: "bloque", lignes: ["aucune coordonnée"], note: "clé « geometry » absente : rien à placer", cle: "coordonnees", nature: "G", vers: "gauche", dit: "Aucune coordonnée stockée : rien à placer." },
+      : { nom: "données", etat: "bloque", lignes: ["aucune coordonnée"], note: "bloqué ici : clé « geometry » absente", cle: "coordonnees", nature: "G", vers: "gauche", dit: "Aucune coordonnée stockée : rien à placer." },
     !geo
       ? { nom: "SCR de la couche", etat: "attente", lignes: [scr ? <b data-n="S">EPSG:4617 déclaré</b> : "—"], note: scr ? "mais aucune coordonnée à y lire" : "← clé « crs » de la source", cle: "scr", nature: "S", vers: "gauche", dit: scr ? "Un système est déclaré, sans coordonnée à y lire." : "Aucun système déclaré." }
       : !scr
-        ? { nom: "SCR de la couche", etat: "bloque", lignes: [<b data-n="S">SCR ?</b>, "NAD83 · GRS 80 ?", "NAD27 · Clarke 1866 ?"], note: "clé « crs » absente : deux lectures possibles", cle: "scr", nature: "S", vers: "gauche", dit: "Aucun système déclaré : les mêmes degrés peuvent se lire en NAD83 ou en NAD27." }
+        ? { nom: "SCR de la couche", etat: "bloque", lignes: [<b data-n="S">SCR ?</b>, "NAD83 · GRS 80 ?", "NAD27 · Clarke 1866 ?"], note: "bloqué ici : clé « crs » absente", cle: "scr", nature: "S", vers: "gauche", dit: "Aucun système déclaré : les mêmes degrés peuvent se lire en NAD83 ou en NAD27." }
         : { nom: "SCR de la couche", etat: "passe", lignes: [<b data-n="S">EPSG:4617 · NAD83 (SCRS)</b>, `ellipsoïde ${GRS80.nom}`, `a = ${nb(GRS80.a)} m`], note: "← clé « crs » : des degrés sur cet ellipsoïde", cle: "scr", nature: "S", vers: "gauche", dit: "Les degrés se lisent sur l’ellipsoïde GRS 80 du NAD83." },
     cap.cartographiable
       ? { nom: "projection", etat: "passe", lignes: [<>E <b data-n="G">{nb(p83.E, 2)}</b>{" "}m</>, <>N <b data-n="G">{nb(p83.N, 2)}</b>{" "}m</>], note: `vers le SCR du projet, EPSG:${PROJET.epsg} (UTM 19N)`, cle: "projet", nature: "S", vers: "bas", dit: `Projetée dans le système du projet : E ${Math.round(p83.E)}, N ${Math.round(p83.N)}.` }
@@ -177,20 +177,19 @@ export function Exp1() {
       </Enonce>
 
       <div className="an-cols an-cols--1">
-        <Partie i={0} titre="liste des couches" sous="1 couche, et sa source">
+        <Partie i={0} titre="liste des couches" sous="une couche, et sa source">
           <ol className="an-couches" aria-label="Couches du projet">
             <li className="an-couche" data-sel="">
               <div className="an-couche__l1">
                 <span className="an-couche__nom">mesure</span>
-                <span className="an-couche__scr" data-n="S" {...lier("scr", { nature: "S" })}>
+                <span className="an-couche__scr" data-n="S" data-fil-on={actif === "scr" ? "" : undefined}>
                   <Marque n="S" /> {scr ? "EPSG:4617" : "SCR ?"}
                 </span>
               </div>
               <div className="an-couche__l2">
                 <span>
-                  {geo ? "points" : "table seule, sans géométrie"} · {nEnr} entité{nEnr > 1 ? "s" : ""}
+                  {geo ? "points" : "table seule"} · {nEnr} entité{nEnr > 1 ? "s" : ""} · source : mesure.geojson
                 </span>
-                <span>source : mesure.geojson</span>
               </div>
             </li>
           </ol>
@@ -206,7 +205,7 @@ export function Exp1() {
             {ligne("temps", kv("date", `"${MESURE.dateISO}"`, "temps"), true, "temps")}
             {ligne("lieu", kv("station", `"${MESURE.station}"`, "lieu"), true, "lieu")}
             {ligne("coordonnees", <>{"  "}<span className="an-k">"geometry"</span>: {"{ "}<span className="an-k">"type"</span>: <span className="an-v">"Point"</span>,</>, true, "g0")}
-            {ligne("coordonnees", <>{"    "}<span className="an-k">"coordinates"</span>: <span className="an-v">[{MESURE.lon.toFixed(5)}, {MESURE.lat.toFixed(5)}]</span>{" }"}{virg("coordonnees")}</>, false, "g1")}
+            {ligne("coordonnees", <>{"   "}<span className="an-k">"coordinates"</span>: <span className="an-v">[{MESURE.lon.toFixed(5)}, {MESURE.lat.toFixed(5)}]</span>{" }"}{virg("coordonnees")}</>, false, "g1")}
             {ligne("scr", kv("crs", '"EPSG:4617"', "scr"), true, "scr")}
             <div className="an-ligne an-ligne--nue">
               <span />
@@ -218,10 +217,9 @@ export function Exp1() {
               voisines.map((s) => (
                 <div key={s.id} className="an-ligne an-ligne--voisine" tabIndex={0} {...lier(`st-${s.id}`, { nature: "G" })}>
                   <span />
-                  <span />
                   <code>
                     {"{ "}
-                    <span className="an-k">"station"</span>: "{court(s.nom)}", <span className="an-k">"valeur"</span>: {s.niveau.toFixed(2)} … {"}"}
+                    <span className="an-k">"station"</span>: "{court(s.nom)}", <span className="an-k">"valeur"</span>: {s.niveau.toFixed(2)}, … {"}"}
                   </code>
                 </div>
               ))}
@@ -294,7 +292,7 @@ export function Exp1() {
         </Partie>
       </div>
 
-      <Chaine entite={<><b>{court(suivie.nom)}</b>{!geo && " (sans géométrie)"}</>} etages={etages} />
+      <Chaine entite={<><b>{court(suivie.nom).replace(/-/g, "\u2011")}</b><span>{geo ? "station · un point" : "sans géométrie"}</span></>} etages={etages} />
 
       <BarreEtat v={v} repli={cap.cartographiable ? p83 : null} niveau={cap.complete ? "ok" : cap.ambigue ? "alerte" : "info"}>
         <b>{verdict}</b>
@@ -384,18 +382,18 @@ function Rendu1({ cles, regarder, surVue }: { cles: ReadonlySet<EtapeId>; regard
             {mode === "ambigu" && (
               <g>
                 <path className="an-cote" d={`M${v.x(stationVQ.x)} ${v.y(stationVQ.y)}L${v.x(ambi.bx)} ${v.y(ambi.by)}`} />
-                <text className="an-txt an-txt--halo" x={(v.x(stationVQ.x) + v.x(ambi.bx)) / 2} y={(v.y(stationVQ.y) + v.y(ambi.by)) / 2 - fs} textAnchor="middle">
-                  {distanceLisible(ambi.d)}
-                </text>
-                <g {...lien("coordonnees", "G")} data-n="G">
+                <g {...lien("coordonnees", "G")} data-n="G" data-fil-xy={`${((v.x(stationVQ.x) + v.x(ambi.bx)) / 2).toFixed(1)},${((v.y(stationVQ.y) + v.y(ambi.by)) / 2).toFixed(1)}`}>
                   <Carre x={v.x(stationVQ.x)} y={v.y(stationVQ.y)} c={13} className="an-pt an-pt--creux" />
                   <Carre x={v.x(ambi.bx)} y={v.y(ambi.by)} c={13} className="an-pt an-pt--creux" />
                 </g>
-                <text className="an-txt an-txt--halo" x={v.x(stationVQ.x) - 13} y={v.y(stationVQ.y) + fs * 0.35} textAnchor="end">
-                  EPSG:4617 ?
+                <text className="an-txt an-txt--halo" data-n="S" x={v.x(stationVQ.x) - 4} y={v.y(stationVQ.y) - fs * 1.1} textAnchor="end">
+                  si NAD83
                 </text>
-                <text className="an-txt an-txt--halo" x={v.x(ambi.bx) + 13} y={v.y(ambi.by) + fs * 0.35} textAnchor="start">
-                  EPSG:4267 ?
+                <text className="an-txt an-txt--halo" data-n="S" x={v.x(ambi.bx) + 4} y={v.y(ambi.by) - fs * 1.1} textAnchor="start">
+                  si NAD27
+                </text>
+                <text className="an-txt an-txt--halo" x={v.x(ambi.bx) + 14} y={v.y(ambi.by) + fs * 0.35} textAnchor="start">
+                  {distanceLisible(ambi.d)} plus à l’est
                 </text>
               </g>
             )}
@@ -431,12 +429,6 @@ function Rendu1({ cles, regarder, surVue }: { cles: ReadonlySet<EtapeId>; regard
               </g>
             )}
 
-            <g className="an-carte__scr" {...lien("scr", "S", "ligne")}>
-              <rect x={8} y={8} width={(mode === "ambigu" ? 14 : 18) * fs * 0.6 + 14} height={fs * 1.8} className="an-plaque" />
-              <text className="an-txt" x={15} y={8 + fs * 1.25} data-n="S">
-                couche : {mode === "ambigu" ? "SCR ?" : "EPSG:4617"}
-              </text>
-            </g>
             <BarreEchelle v={v} x={12} y={H - 12} />
           </svg>
         )}

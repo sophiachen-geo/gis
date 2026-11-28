@@ -17,6 +17,8 @@ export interface Ctx {
   u: number;
   /** Mise en page étroite (marge sous la carte). */
   etroit: boolean;
+  /** Largeur de la scène (px). */
+  largeur: number;
   exp: NumExperience;
   surExp: (e: NumExperience) => void;
   /** Dernière emprise montrée par le cadre : la caméra repart de là quand la planche ou l’échelle change. */
@@ -590,7 +592,6 @@ export function Cartons({ niveaux, largeurs, actif, surChoix, point, mode, etiqu
   etiquette: string;
 }) {
   const { u } = useAtlas();
-  const id = useId().replace(/:/g, "");
   const g = Math.round(u * 1.9);
   const dims = niveaux.map((n, i) => {
     const w = Math.round(largeurs[i] * u);
@@ -659,12 +660,7 @@ export function Cartons({ niveaux, largeurs, actif, surChoix, point, mode, etiqu
           </button>
         );
       })}
-      <svg className="at-cartons__rappels" width={largeur + u * 9} height={H} viewBox={`0 0 ${largeur + u * 9} ${H}`} aria-hidden="true" focusable="false">
-        <defs>
-          <clipPath id={`cl-${id}`}>
-            <rect x={0} y={0} width={largeur + u * 9} height={H} />
-          </clipPath>
-        </defs>
+      <svg className="at-cartons__rappels" width={largeur + (point ? u : 0)} height={H} viewBox={`0 0 ${largeur + (point ? u : 0)} ${H}`} aria-hidden="true" focusable="false">
         {empreintes.map((e, i) => (
           <g key={i} className="at-cartons__rappel">
             <line x1={pos[i].x + e.x1} y1={pos[i].y + e.y0} x2={pos[i + 1].x} y2={pos[i + 1].y} />
@@ -679,18 +675,13 @@ export function Cartons({ niveaux, largeurs, actif, surChoix, point, mode, etiqu
         )}
       </svg>
       {point && pt && (
-        <button
-          type="button"
-          className="at-cartons__point"
-          style={{ left: pointX, top: pointY, width: largeur + u * 8.6 - pointX }}
-          aria-label={point.aria}
-          aria-current={point.actif ? "page" : undefined}
-          onClick={point.surChoix}
-        >
-          <span className="at-cartons__leg at-cartons__leg--point" style={{ left: largeur + u * 1.1 - pointX }}>
-            {point.legende}
-          </span>
-        </button>
+        <>
+          {/* le symbole lui-même se clique ; le bouton accessible est la légende, hors du carton */}
+          <span className="at-cartons__cible" style={{ left: pointX, top: pointY }} onClick={point.surChoix} aria-hidden="true" />
+          <button type="button" className="at-cartons__point" style={{ left: largeur + u * 0.9, top: pointY }} aria-label={point.aria} aria-current={point.actif ? "page" : undefined} onClick={point.surChoix}>
+            <span className="at-cartons__leg">{point.legende}</span>
+          </button>
+        </>
       )}
     </div>
   );
@@ -702,7 +693,9 @@ export function Cartons({ niveaux, largeurs, actif, surChoix, point, mode, etiqu
  * port (planche II), agrandie à côté ; celle-ci porte le point de la station (planche I).
  */
 export function Assemblage() {
-  const { exp, surExp } = useAtlas();
+  const { exp, surExp, largeur } = useAtlas();
+  // sur écran très étroit, les cartons se resserrent pour que la légende de la planche I reste lisible
+  const serre = largeur < 520;
   const niveaux = useMemo<NiveauCarton[]>(
     () => [
       { cle: "III", emprise: REGION, aria: `Planche III — ${EXPERIENCES[3].titre} : la feuille de la région`, legende: <><b>III</b> {COURT[3]}</>, chiffre: "III" },
@@ -717,7 +710,7 @@ export function Assemblage() {
         mode="page"
         etiquette="Trois planches, trois cadrages du même territoire"
         niveaux={niveaux}
-        largeurs={[13.2, 9.2]}
+        largeurs={serre ? [8.6, 6.4] : [11.8, 8.6]}
         actif={exp === 3 ? 0 : exp === 2 ? 1 : null}
         surChoix={(i) => surExp(i === 0 ? 3 : 2)}
         point={{ x: stationVQ.x, y: stationVQ.y, aria: `Planche I — ${EXPERIENCES[1].titre} : le point de la station`, legende: <><b>I</b> {COURT[1]}</>, actif: exp === 1, surChoix: () => surExp(1) }}

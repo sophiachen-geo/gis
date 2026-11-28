@@ -4,7 +4,7 @@
  * C’est ce qui permet à la caméra de passer continûment d’un cadrage à l’autre : la géométrie
  * ne change pas, seul change le cadre qui la regarde.
  */
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { PORT, REGION, port, region, relief, type Trace, type Vue } from "../../core/geo";
 
 const OX = REGION.xmin, OY = REGION.ymax;
@@ -76,22 +76,34 @@ export function Hydro({ v, ruisseaux = false }: { v: Vue; ruisseaux?: boolean })
   );
 }
 
-/** Levé détaillé du port : il recouvre le rivage généralisé de la région là où il existe. */
+/**
+ * Levé détaillé du port : il recouvre le rivage généralisé de la région là où il existe.
+ * Découpé un peu en retrait de son emprise, pour que le bord du levé ne se lise pas comme un rivage.
+ */
 export function PortDetail({ v, opacite = 1, planimetrie = true }: { v: Vue; opacite?: number; planimetrie?: boolean }) {
+  const id = useId().replace(/:/g, "");
   if (opacite <= 0) return null;
+  const x0 = v.x(PORT.xmin) + 1.5, x1 = v.x(PORT.xmax) - 1.5, y0 = v.y(PORT.ymax) + 1.5, y1 = v.y(PORT.ymin) - 1.5;
   return (
-    <Plan v={v} opacite={opacite}>
-      <path d={TRACES.portCadre} className="at-cache" />
-      <path d={TRACES.portEau} className="at-eau" fillRule="evenodd" />
-      {planimetrie && (
-        <>
-          <path d={TRACES.portBati} className="at-bati" />
-          <path d={TRACES.portLocales} className="at-rue at-rue--locale" />
-          <path d={TRACES.portCollectrices} className="at-rue at-rue--collectrice" />
-          <path d={TRACES.portPrincipales} className="at-rue at-rue--principale" />
-        </>
-      )}
-    </Plan>
+    <g opacity={opacite}>
+      <clipPath id={`port-${id}`}>
+        <rect x={x0} y={y0} width={Math.max(0, x1 - x0)} height={Math.max(0, y1 - y0)} />
+      </clipPath>
+      <g clipPath={`url(#port-${id})`}>
+        <Plan v={v}>
+          <path d={TRACES.portCadre} className="at-cache" />
+          <path d={TRACES.portEau} className="at-eau" fillRule="evenodd" />
+          {planimetrie && (
+            <>
+              <path d={TRACES.portBati} className="at-bati" />
+              <path d={TRACES.portLocales} className="at-rue at-rue--locale" />
+              <path d={TRACES.portCollectrices} className="at-rue at-rue--collectrice" />
+              <path d={TRACES.portPrincipales} className="at-rue at-rue--principale" />
+            </>
+          )}
+        </Plan>
+      </g>
+    </g>
   );
 }
 

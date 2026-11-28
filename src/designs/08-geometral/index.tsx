@@ -9,11 +9,12 @@ import { Exp1 } from "./Exp1";
 import { Exp2 } from "./Exp2";
 import { Exp3 } from "./Exp3";
 
-const VUES: { n: NumExperience; nom: string; axes: string; dessin: string; feuille: string }[] = [
-  { n: 1, nom: "Coupe", axes: "Z", dessin: "Coupe A–A′", feuille: "G-01" },
-  { n: 2, nom: "Plan", axes: "XY", dessin: "Coupe terrestre et plan", feuille: "G-02" },
-  { n: 3, nom: "Axonométrie", axes: "XYZ", dessin: "Axonométrie éclatée", feuille: "G-03" },
+const VUES: { n: NumExperience; nom: string; axes: string; dessin: string; feuille: string; note: string }[] = [
+  { n: 1, nom: "Coupe", axes: "Z", dessin: "Coupe A–A′", feuille: "AT-01", note: "Plan orienté au nord." },
+  { n: 2, nom: "Plan", axes: "XY", dessin: "Coupe terrestre et plan", feuille: "AT-02", note: "Plan orienté au nord." },
+  { n: 3, nom: "Axonométrie", axes: "XYZ", dessin: "Axonométrie éclatée", feuille: "AT-03", note: "Axonométrie : plan tourné de 30°." },
 ];
+const JEU = "Anatomie du territoire";
 
 /** Trièdre : la même origine, trois façons de regarder. */
 function Triedre({ vue }: { vue: NumExperience }) {
@@ -60,7 +61,7 @@ export default function Geometral({ exp, surExp }: DesignProps) {
   }, [exp, surExp]);
 
   return (
-    <div ref={ref} className={"d-geometral" + (t.compact ? " d-geometral--compact" : "")} style={{ "--ep": t.ep } as CSSProperties}>
+    <div ref={ref} className={"d-geometral" + (t.compact ? " d-geometral--compact" : "")} style={{ "--ep": t.ep } as CSSProperties} role="region" aria-label={`${JEU} — feuille ${vue.feuille} : ${vue.dessin}`}>
       <div className="geo-feuille">
         <div className="geo-corps">
           {exp === 1 && <Exp1 t={t} />}
@@ -69,9 +70,11 @@ export default function Geometral({ exp, surExp }: DesignProps) {
         </div>
         <footer className="geo-cartouche">
           <div className="geo-case geo-case--projet">
-            <span className="geo-case__champ">Projet</span>
-            <strong>{MODULE.titre}</strong>
-            <span className="geo-case__fin">{MODULE.sousTitre}</span>
+            <span className="geo-case__champ">Jeu de dessins</span>
+            <strong>{JEU}</strong>
+            <span className="geo-case__fin">
+              {MODULE.titre} {MODULE.sousTitre}
+            </span>
           </div>
           <div className="geo-case geo-case--dessin">
             <span className="geo-case__champ">Dessin</span>
@@ -91,7 +94,7 @@ export default function Geometral({ exp, surExp }: DesignProps) {
               <span>
                 Échelles graphiques sur les dessins.
                 <br />
-                {exp === 3 ? "Axonométrie : plan tourné de 30°." : "Plans orientés au nord."}
+                {vue.note}
               </span>
             </span>
           </div>

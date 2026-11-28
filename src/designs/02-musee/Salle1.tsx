@@ -10,7 +10,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { AMBIGUITE_GEO, ETAPES, MAREE, MESURE, VALEUR, capacites, degres, distanceLisible, maree, nb, type EtapeId } from "../../core/content";
 import { REGION, cadre, chemin, cheminEau, port, region, stations, vue } from "../../core/geo";
-import { Cartel, Objet, Repere, Verdict } from "./commun";
+import { Cartel, Objet, Repere, Teintes, Verdict } from "./commun";
 
 const ORDRE: EtapeId[] = ["unite", "grandeur", "temps", "lieu", "coordonnees", "scr", "contexte"];
 const NUMERO = Object.fromEntries(ORDRE.map((id, i) => [id, i + 1])) as Record<EtapeId, number>;
@@ -157,24 +157,24 @@ function Documents({ a }: { a: Pose }) {
       : "emplacement vide pour le repère géodésique",
   ].join(" ; ");
   return (
-    <svg viewBox="0 0 240 420" role="img" aria-label={`Documents de la station : ${decrit}.`}>
+    <svg viewBox="0 0 500 172" role="img" aria-label={`Documents de la station : ${decrit}.`}>
       {/* 3 — la table des marées (valeurs d’exemple) */}
-      <rect x="6" y="6" width="228" height="172" className={a("temps") ? "d-musee__plaquette" : "d-musee__plaquette d-musee__plaquette--vide"} />
+      <rect x="6" y="6" width="174" height="160" className={a("temps") ? "d-musee__plaquette" : "d-musee__plaquette d-musee__plaquette--vide"} />
       {a("temps") ? (
         <>
-          <text x="18" y="36" className="d-musee__gravure d-musee__gravure--forte">
+          <text x="16" y="33" className="d-musee__gravure d-musee__gravure--forte">
             {MESURE.date}
           </text>
-          <line x1="6" x2="234" y1="47" y2="47" className="d-musee__trait d-musee__trait--fort" />
+          <line x1="6" x2="180" y1="43" y2="43" className="d-musee__trait d-musee__trait--fort" />
           {HEURES.map((h, i) => {
-            const y = 71 + i * 25, ici = h === 7.5;
+            const y = 65 + i * 23.5, ici = h === 7.5;
             return (
               <g key={h} className={ici ? "d-musee__ligne-ici" : undefined}>
-                {ici && <rect x="7" y={y - 19} width="226" height="25" />}
-                <text x="18" y={y} className={"d-musee__gravure" + (ici ? " d-musee__gravure--forte" : "")}>
+                {ici && <rect x="7" y={y - 18} width="172" height="23.5" />}
+                <text x="16" y={y} className={"d-musee__gravure" + (ici ? " d-musee__gravure--forte" : "")}>
                   {heureTxt(h)}
                 </text>
-                <text x="222" y={y} textAnchor="end" className={"d-musee__gravure" + (ici ? " d-musee__gravure--forte" : "")}>
+                <text x="170" y={y} textAnchor="end" className={"d-musee__gravure" + (ici ? " d-musee__gravure--forte" : "")}>
                   {nb(maree(h), 2)} m
                 </text>
               </g>
@@ -182,19 +182,19 @@ function Documents({ a }: { a: Pose }) {
           })}
         </>
       ) : (
-        <text x="120" y="100" textAnchor="middle" className="d-musee__gravure d-musee__gravure--absente">
+        <text x="93" y="94" textAnchor="middle" className="d-musee__gravure d-musee__gravure--absente">
           date ? heure ?
         </text>
       )}
-      <Repere x={212} y={27} n={3} pose={a("temps")} />
+      <Repere x={159} y={25} n={3} pose={a("temps")} />
 
       {/* 5 et 6 — le repère géodésique : son médaillon, puis sa fiche (coordonnées, système) */}
-      <circle cx="120" cy="262" r="64" className={repere ? "d-musee__medaille" : "d-musee__medaille d-musee__medaille--vide"} />
+      <circle cx="246" cy="86" r="58" className={repere ? "d-musee__medaille" : "d-musee__medaille d-musee__medaille--vide"} />
       {repere && (
         <>
-          <circle cx="120" cy="262" r="43" className="d-musee__medaille-cercle" />
-          <path id="musee-arc-haut" d="M74 262A46 46 0 0 1 166 262" fill="none" />
-          <path id="musee-arc-bas" d="M58 262A62 62 0 0 0 182 262" fill="none" />
+          <circle cx="246" cy="86" r="38" className="d-musee__medaille-cercle" />
+          <path id="musee-arc-haut" d="M205 86A41 41 0 0 1 287 86" fill="none" />
+          <path id="musee-arc-bas" d="M190 86A56 56 0 0 0 302 86" fill="none" />
           <text className="d-musee__gravure d-musee__gravure--forte d-musee__gravure--ronde">
             <textPath href="#musee-arc-haut" startOffset="50%" textAnchor="middle">
               REPÈRE
@@ -205,49 +205,50 @@ function Documents({ a }: { a: Pose }) {
               GÉODÉSIQUE
             </textPath>
           </text>
-          <path d="M120 243L136.5 271.5H103.5Z" className="d-musee__medaille-cercle" />
-          <circle cx="120" cy="262" r="3.6" className="d-musee__index" />
+          <path d="M246 69L260.7 94.5H231.3Z" className="d-musee__medaille-cercle" />
+          <circle cx="246" cy="86" r="3.6" className="d-musee__index" />
         </>
       )}
-      <rect x="6" y="338" width="228" height="78" className={repere ? "d-musee__plaquette" : "d-musee__plaquette d-musee__plaquette--vide"} />
+      <rect x="314" y="16" width="180" height="140" className={repere ? "d-musee__plaquette" : "d-musee__plaquette d-musee__plaquette--vide"} />
+      <line x1="314" x2="494" y1="96" y2="96" className={repere ? "d-musee__trait" : "d-musee__trait d-musee__trait--absent"} />
       {a("coordonnees") ? (
         <>
-          <text x="16" y="362" className="d-musee__gravure">
+          <text x="356" y="48" className="d-musee__gravure">
             {degres(MESURE.lat, "lat")}
           </text>
-          <text x="16" y="385" className="d-musee__gravure">
+          <text x="356" y="76" className="d-musee__gravure">
             {degres(MESURE.lon, "lon")}
           </text>
         </>
       ) : (
-        <text x="16" y="374" className="d-musee__gravure d-musee__gravure--absente">
+        <text x="356" y="63" className="d-musee__gravure d-musee__gravure--absente">
           coordonnées ?
         </text>
       )}
       {a("scr") ? (
-        <text x="16" y="408" className="d-musee__gravure d-musee__gravure--forte">
+        <text x="356" y="134" className="d-musee__gravure d-musee__gravure--forte">
           {MESURE.scr.datumNom}
         </text>
       ) : (
-        <text x="16" y="408" className="d-musee__gravure d-musee__gravure--absente">
+        <text x="356" y="134" className="d-musee__gravure d-musee__gravure--absente">
           système ?
         </text>
       )}
-      <Repere x={214} y={360} n={5} pose={a("coordonnees")} />
-      <Repere x={214} y={396} n={6} pose={a("scr")} />
+      <Repere x={335} y={56} n={5} pose={a("coordonnees")} />
+      <Repere x={335} y={127} n={6} pose={a("scr")} />
     </svg>
   );
 }
 
 // ───────────────────────────────────────────── C. la carte : ce qu’un SIG peut dessiner
 type ModeCarte = "vide" | "nom" | "ambigue" | "point" | "voisinage";
-const CW = 500, CH = 400;
+const CW = 500, CH = 232;
 const DECALAGE: Record<string, [number, number, "start" | "end"]> = {
-  neuville: [4, -18, "start"],
-  "saint-nicolas": [0, 38, "start"],
-  "vieux-quebec": [-18, 34, "end"],
-  lauzon: [16, -12, "start"],
-  "saint-francois": [-14, -16, "end"],
+  neuville: [6, -14, "start"],
+  "saint-nicolas": [2, 34, "start"],
+  "vieux-quebec": [-16, 30, "end"],
+  lauzon: [14, -10, "start"],
+  "saint-francois": [-14, 34, "end"],
 };
 const ETAT_CARTE: Record<ModeCarte, string> = {
   vide: "— rien à dessiner.",
@@ -281,10 +282,10 @@ function CarteMurale({ mode }: { mode: ModeCarte }) {
     return (
       <svg viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label={mode === "nom" ? "Feuille blanche : un nom de lieu, mais aucun point à dessiner." : "Feuille blanche : aucune position, rien à dessiner."}>
         <rect width={CW} height={CH} className="d-musee__feuille-vierge" />
-        <text x={CW / 2} y={CH / 2 - 14} textAnchor="middle" className="d-musee__valeur">
+        <text x={CW / 2} y={CH / 2 - 6} textAnchor="middle" className="d-musee__valeur">
           {mode === "nom" ? `« ${MESURE.station} »` : "?"}
         </text>
-        <text x={CW / 2} y={CH / 2 + 34} textAnchor="middle" className="d-musee__cote d-musee__cote--nue">
+        <text x={CW / 2} y={CH / 2 + 36} textAnchor="middle" className="d-musee__cote d-musee__cote--nue">
           {mode === "nom" ? "Un nom. Pas encore un point." : "Aucune position : rien à dessiner."}
         </text>
         {repere}
@@ -413,7 +414,7 @@ export function Salle1() {
         : a("grandeur")
           ? `— de l’eau au-dessus du zéro. Mais ${MESURE.valeurTexte} quoi ?`
           : "— une règle nue, un index.";
-  const docs = [a("temps") && "table des marées (valeurs d’exemple)", (a("coordonnees") || a("scr")) && "repère géodésique et sa fiche"].filter(Boolean) as string[];
+  const docs = [a("temps") && "marées du jour (valeurs d’exemple)", (a("coordonnees") || a("scr")) && "repère géodésique"].filter(Boolean) as string[];
 
   return (
     <>
@@ -451,6 +452,12 @@ export function Salle1() {
             {"."}
           </span>
         </p>
+        <ul className="d-musee__verdicts" aria-label="Ce que l’on peut faire de la valeur">
+          <Verdict oui={cap.mesurable}>C’est une mesure</Verdict>
+          <Verdict oui={cap.datee}>On peut la dater</Verdict>
+          <Verdict oui={cap.cartographiable}>Un SIG peut la cartographier</Verdict>
+        </ul>
+        <Teintes />
       </div>
 
       <div className="d-musee__mur">
@@ -458,18 +465,13 @@ export function Salle1() {
           <Objet nom="Échelle limnimétrique" etat={etatEchelle}>
             <Echelle a={a} />
           </Objet>
-          <Objet nom="Documents de la station" etat={docs.length ? `— ${docs.join(", ")}.` : "— emplacements vides."}>
-            <Documents a={a} />
-          </Objet>
           <div className="d-musee__objet-colonne">
             <Objet nom="Carte" etat={ETAT_CARTE[mode]}>
               <CarteMurale mode={mode} />
             </Objet>
-            <ul className="d-musee__verdicts" aria-label="Ce que l’on peut faire de la valeur">
-              <Verdict oui={cap.mesurable}>C’est une mesure</Verdict>
-              <Verdict oui={cap.datee}>On peut la dater</Verdict>
-              <Verdict oui={cap.cartographiable}>Un SIG peut la cartographier</Verdict>
-            </ul>
+            <Objet nom="Documents" etat={docs.length ? `— ${docs.join(", ")}.` : "— emplacements vides."}>
+              <Documents a={a} />
+            </Objet>
           </div>
         </div>
         <p className="d-musee__annonce" role="status">

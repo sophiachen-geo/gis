@@ -57,7 +57,7 @@ export function Exp3({ e }: { e: number }) {
     <>
       <header className="i-tete">
         <h1>{EXPERIENCES[3].titre}</h1>
-        <p className="i-tete__geste">Tirez la sonde ; dosez chaque plaque.</p>
+        <p className="i-tete__geste">Tirez la sonde ; poussez ou dosez les plaques.</p>
       </header>
 
       <div className="i-zone">
@@ -103,7 +103,6 @@ export function Exp3({ e }: { e: number }) {
                 <span className="i-lame__etat">{s.visible ? "montée" : "retirée"}</span>
               </button>
               <label className="i-densite">
-                <span className="i-cap">Densité</span>
                 <input type="range" min={0} max={100} step={5} value={pc} disabled={!s.visible} aria-label={`Densité de la plaque ${k.nom}`} aria-valuetext={`${pc} %`} onChange={(ev) => opacite(k.id, Number(ev.target.value) / 100)} />
                 <output>{s.visible ? `${pc}\u00a0%` : "—"}</output>
               </label>
@@ -115,7 +114,7 @@ export function Exp3({ e }: { e: number }) {
       <section className="i-lect" aria-label="Lectures de la sonde et notice">
         {/* 1. ce que la main règle */}
         <div className="i-reglage">
-          <span className="i-cap">Réglé · la sonde · NAD83 (SCRS) / UTM 19N</span>
+          <span className="i-cap">Réglé · la sonde · UTM 19N, NAD83</span>
           <p className="i-reglage__val i-reglage__val--paire"><span aria-hidden="true">E</span> {metres(sonde.E)}</p>
           <p className="i-reglage__val i-reglage__val--paire"><span aria-hidden="true">N</span> {metres(sonde.N)}</p>
           <small>{dms(geo.lat, "lat")} · {dms(geo.lon, "lon")}</small>
@@ -140,7 +139,7 @@ export function Exp3({ e }: { e: number }) {
         </dl>
         {etat.relief.visible && voisines && (
           <div className="i-loupe">
-            <span className="i-cap">La plaque 1 de près · altitudes des 25 cellules voisines, en mètres</span>
+            <span className="i-cap">Plaque 1 de près · altitudes (m)</span>
             <div className="i-loupe__grille" role="img" aria-label={`Matrice de 5 par 5 cellules autour de la sonde ; cellule centrale : ${c ? nb(c.altitude) : ""} mètres.`}>
               {voisines.map((a, n) => (
                 <span key={n} data-centre={n === 12 || undefined}>{a == null ? "·" : nb(a)}</span>
@@ -172,7 +171,7 @@ const Plaques = memo(function Plaques({ v, e, relief: oRelief, eau, routes, lieu
     [v],
   );
   // Les niveaux des stations passent d’abord : un toponyme qui les gênerait se place ailleurs, ou se tait.
-  const ancres = { "vieux-quebec": "fin", "saint-francois": "fin" } as Record<string, "debut" | "fin">;
+  const ancres = { "saint-francois": "fin" } as Record<string, "debut" | "fin">;
   const noms = useMemo(() => etiquettesLieux(v, e, 3, boitesStations(v, e, { valeur: true, ancres })), [v, e]);
   return (
     <g className="i-fond">
@@ -219,7 +218,7 @@ function teintes(): HTMLCanvasElement {
   for (let n = 0; n < g.nx * g.ny; n++) {
     // Teintes plates sur le papier : classes de 50 m, comme les courbes ; plus haut = plus dense.
     const classe = Math.min(15, Math.max(0, Math.floor(g.v[n] / 50)));
-    const gris = 242 - classe * 5.6;
+    const gris = 242 - classe * 5;
     img.data[n * 4] = gris;
     img.data[n * 4 + 1] = gris - 3;
     img.data[n * 4 + 2] = gris - 11;

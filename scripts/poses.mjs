@@ -42,7 +42,7 @@ export const POSES = {
     2: async (p) => { await bouton(p, /^Assigner NAD27/).click(); await p.waitForTimeout(500); },
   },
   grammaire: {
-    1: (p) => fois(p, /suivant ›/, 7, 260),
+    1: (p) => fois(p, /^Étape suivante/, 7, 260),
   },
   territoire: {
     1: (p) => fois(p, /^Ajouter/, 7, 220),

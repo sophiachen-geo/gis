@@ -1,7 +1,12 @@
-/** Pièces communes aux trois chapitres : pas de texte, bouées, petites échelles de station, échelle graphique. */
+/**
+ * Pièces communes aux trois chapitres : le récit (phrases posées dans la scène), les notes
+ * (les termes de la discipline, attachés par un filet à ce qui les rend nécessaires), l’encre
+ * bicolore (sombre sur la terre, claire sur l’eau, la coupure suivant la rive), bouées,
+ * stations, échelle graphique.
+ */
 import type { CSSProperties, ReactNode } from "react";
 import { nb } from "../../core/content";
-import { TEINTES } from "./outils";
+import { TEINTES, borne, pl, presence } from "./outils";
 
 /** Espaces insécables de la typographie française (fine avant ? ! ; — pleine avant : et dans les guillemets). */
 export const typo = (s: string) =>
@@ -13,67 +18,178 @@ export const typo = (s: string) =>
     .replace(/'/g, "’");
 const soigner = (n: ReactNode) => (typeof n === "string" ? typo(n) : n);
 
+export interface Pose {
+  /** Coin haut-gauche et largeur de la phrase, en fractions de la scène. */
+  x: number;
+  y: number;
+  l?: number;
+  /** Encre claire quand la phrase repose sur l’eau. */
+  clair?: boolean;
+}
+
 export interface PasDef {
   /** La phrase adressée au lecteur. */
   dit: ReactNode;
-  /** La notion de géomatique (ETAPES[].concept, etc.). */
+  /** La notion de géomatique. En paysage elle vit dans la scène (voir Note) ; en portrait, sous la phrase. */
   notion?: string;
-  /** L’explication. */
+  /** L’explication : même règle. */
   texte?: ReactNode;
-  /** Variante typographique : « grand » pour un chiffre-clé. */
-  ton?: "grand";
+  /** L’explication reste sous la phrase même en paysage (quand rien, dans la scène, ne la porte). */
+  garder?: boolean;
+  /** Où la phrase se pose en paysage : près de ce dont elle parle, sur un fond calme. */
+  ou?: Pose;
 }
 
+const POSE_DEFAUT: Pose = { x: 0.084, y: 0.13, l: 0.32 };
+
 /**
- * Les pas de texte défilent par-dessus la scène collante.
- * mode « immerge » : l’encre change à la ligne d’eau (--ligne, en px depuis le haut du pas) ;
- * mode « halo » : encre sombre cernée de brume, comme une étiquette de carte.
+ * Le récit. Chaque phrase se pose à sa place dans la scène quand le défilement atteint son pas,
+ * puis s’efface : sa présence est une fonction de t, dans les deux sens (rien n’est déclenché).
+ * Toutes les phrases restent dans le document, dans l’ordre, pour les lecteurs d’écran.
  */
-export function ListePas({
+export function Recit({
   pas,
+  t,
+  W,
+  H,
+  portrait,
+  reduit,
   numero,
   titre,
   idTitre,
-  mode,
-  ligne,
   fin,
+  finOu,
   surFocusFin,
 }: {
   pas: PasDef[];
+  t: number;
+  W: number;
+  H: number;
+  portrait: boolean;
+  reduit: boolean;
   numero: string;
   titre: string;
   idTitre: string;
-  mode: (i: number) => "immerge" | "halo";
-  ligne?: (i: number) => number;
-  /** Dernier pas, « à vous » : il reste en place (collant) pendant que le lecteur manipule la scène. */
+  /** Dernier pas, « à vous » : il reste en place pendant que le lecteur manipule la scène. */
   fin?: ReactNode;
-  /** Un contrôle du dernier pas reçoit le focus (au clavier, il peut être hors de l’écran). */
+  finOu?: Pose;
+  /** Un contrôle du dernier pas reçoit le focus (au clavier, il peut ne pas être encore à l’écran). */
   surFocusFin?: () => void;
 }) {
+  const style = (i: number, o: number, ou: Pose | undefined, l0: number): CSSProperties => {
+    const p = portrait ? { x: 0.12, y: 0.055, l: 0.8 } : (ou ?? POSE_DEFAUT);
+    // Un léger déplacement lié au défilement garde la phrase solidaire du geste.
+    const derive = reduit ? 0 : borne(i - t, -1, 1) * 0.035 * H;
+    return {
+      left: p.x * W,
+      top: p.y * H,
+      width: (p.l ?? l0) * W,
+      opacity: o,
+      transform: `translate3d(0, ${derive.toFixed(1)}px, 0)`,
+      visibility: o < 0.004 ? "hidden" : "visible",
+    };
+  };
+  const oFin = pl(t, pas.length - 0.46, pas.length - 0.2);
   return (
-    <ol className="d-essai__pas">
+    <ol className="d-essai__recit">
       {pas.map((p, i) => {
-        const m = mode(i);
-        const style = { "--i": i, ...(m === "immerge" && ligne ? { "--ligne": `${Math.round(ligne(i))}px` } : {}) } as CSSProperties;
+        const o = presence(t, i, { premier: i === 0, dernier: !fin && i === pas.length - 1 });
+        const clair = !portrait && p.ou?.clair;
         return (
-          <li key={i} className={`d-essai__pas-i d-essai__pas-i--${m}`} style={style}>
+          // visibility: hidden retirerait le texte aux lecteurs d’écran : on ne s’en sert que pour l’affichage.
+          <li key={i} className={"d-essai__pas-i" + (clair ? " d-essai__pas-i--clair" : "")} style={{ ...style(i, o, p.ou, 0.32), visibility: undefined }} aria-hidden={undefined}>
             {i === 0 && (
               <h2 className="d-essai__chapitre" id={idTitre}>
                 <span>{numero}</span> {titre}
               </h2>
             )}
-            <p className={"d-essai__dit" + (p.ton === "grand" ? " d-essai__dit--grand" : "")}>{soigner(p.dit)}</p>
-            {p.notion && <p className="d-essai__notion">{typo(p.notion)}</p>}
-            {p.texte && <p className="d-essai__expl">{soigner(p.texte)}</p>}
+            <p className="d-essai__dit">{soigner(p.dit)}</p>
+            {(portrait || p.garder) && p.notion && <p className="d-essai__notion">{typo(p.notion)}</p>}
+            {(portrait || p.garder) && p.texte && <p className="d-essai__expl">{soigner(p.texte)}</p>}
           </li>
         );
       })}
       {fin && (
-        <li className="d-essai__pas-fin d-essai__pas-i--halo" style={{ "--i": pas.length } as CSSProperties} onFocus={surFocusFin}>
+        <li
+          className={"d-essai__pas-i d-essai__pas-fin" + (!portrait && finOu?.clair ? " d-essai__pas-i--clair" : "") + (oFin > 0.5 ? " d-essai__pas-fin--actif" : "")}
+          style={{ ...style(pas.length, oFin, finOu, 0.34), visibility: undefined, transform: undefined }}
+          onFocus={surFocusFin}
+        >
           {fin}
         </li>
       )}
     </ol>
+  );
+}
+
+/**
+ * Encre bicolore : le contenu est tracé deux fois — sombre partout, puis clair là où il y a de l’eau.
+ * La coupure suit exactement la rive (ou la ligne d’eau) : c’est la règle de l’essai, sans cerne.
+ */
+export function Bi({ clip, children }: { clip: string; children: ReactNode }) {
+  return (
+    <>
+      <g className="d-essai__sur-terre">{children}</g>
+      <g className="d-essai__sur-eau" clipPath={`url(#${clip})`} aria-hidden="true">
+        {children}
+      </g>
+    </>
+  );
+}
+
+/**
+ * Une note : un terme de la discipline et sa définition, posés là où le graphique les rend
+ * nécessaires. Un filet la coiffe ; un fil le relie à l’élément désigné (petit cercle).
+ * Positions en pixels de la scène. `pied` : la note s’élève au-dessus de y (le filet est en bas).
+ */
+export function Note({
+  W,
+  H,
+  x,
+  y,
+  l,
+  vers,
+  terme,
+  children,
+  op = 1,
+  clair = false,
+  pied = false,
+  clip,
+}: {
+  W: number;
+  H: number;
+  x: number;
+  y: number;
+  l: number;
+  /** Ce que la note désigne ; sans cible, la note n’a que son filet. */
+  vers?: [number, number];
+  terme?: string;
+  children?: ReactNode;
+  op?: number;
+  clair?: boolean;
+  pied?: boolean;
+  /** Identifiant d’un clipPath « eau » : le fil change d’encre à la rive. */
+  clip?: string;
+}) {
+  if (op <= 0.004) return null;
+  const xr = vers ? borne(vers[0], x, x + l) : x;
+  const d = `M${x.toFixed(1)} ${y.toFixed(1)} H${(x + l).toFixed(1)}` + (vers ? ` M${xr.toFixed(1)} ${y.toFixed(1)} L${vers[0].toFixed(1)} ${vers[1].toFixed(1)}` : "");
+  const trait = (
+    <>
+      <path d={d} className="d-essai__fil-trait d-essai__bi" />
+      {vers && <circle cx={vers[0]} cy={vers[1]} r={3.2} className="d-essai__fil-cible d-essai__bi" />}
+    </>
+  );
+  return (
+    <>
+      <svg className={"d-essai__svg d-essai__fil" + (clair ? " d-essai__fil--clair" : "")} width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ opacity: op }} aria-hidden="true">
+        {clip ? <Bi clip={clip}>{trait}</Bi> : trait}
+      </svg>
+      <p className={"d-essai__note" + (clair ? " d-essai__note--clair" : "") + (pied ? " d-essai__note--pied" : "")} style={{ left: x, width: l, opacity: op, ...(pied ? { bottom: H - y } : { top: y }) }}>
+        {terme && <b>{typo(terme)}</b>}
+        {children && <span>{soigner(children)}</span>}
+      </p>
+    </>
   );
 }
 
@@ -90,8 +206,8 @@ export function Bouee({ x, y, s, genre }: { x: number; y: number; s: number; gen
   return (
     <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
       <path d={`M0 ${-0.1 * s} V${-0.34 * s}`} stroke={TEINTES.encre} strokeWidth={1.6} />
-      <path d={corps} fill={c} stroke={TEINTES.brume} strokeWidth={1.8} strokeLinejoin="round" />
-      <circle r={0.12 * s} fill={TEINTES.brume} stroke={TEINTES.encre} strokeWidth={1.6} />
+      <path d={corps} fill={c} stroke={TEINTES.ecume} strokeWidth={1.8} strokeLinejoin="round" />
+      <circle r={0.12 * s} fill={TEINTES.ecume} stroke={TEINTES.encre} strokeWidth={1.6} />
     </g>
   );
 }
@@ -105,10 +221,11 @@ const PLACE: Record<string, { pos: "haut" | "bas" | "cote"; a: "start" | "end" }
   "saint-francois": { pos: "bas", a: "end" },
 };
 /** Position de la ligne de base de la valeur d’une station, selon sa place. */
-export function placeValeur(id: string, x: number, y: number, uR: number, niveau: number, taille: number, tailleNom: number, r: number) {
+export function placeValeur(id: string, x: number, y: number, uR: number, _niveau: number, taille: number, tailleNom: number, r: number) {
   const p = PLACE[id] ?? { pos: "cote", a: "start" };
   const dx = (p.a === "end" ? 1 : -1) * r;
-  if (p.pos === "cote") return { x: x + (p.a === "end" ? -1 : 1) * r * 2.6, y: y - niveau * uR + 0.34 * taille, a: p.a };
+  // « cote » : à hauteur du point (et non de son niveau), pour rester sur la terre ferme au sud de l’estuaire de la Saint-Charles.
+  if (p.pos === "cote") return { x: x + (p.a === "end" ? -1 : 1) * r * 2.6, y: y + 0.3 * taille, a: p.a };
   if (p.pos === "haut") return { x: x + dx, y: y - 6 * uR - tailleNom * 1.75, a: p.a };
   return { x: x + dx, y: y + r + taille * 0.98, a: p.a };
 }
@@ -142,8 +259,8 @@ export function StationValeur({
   const e = placeValeur(id, x, y, uR, niveau, taille, nom ? tailleNom : tailleNom * 0.2, r);
   return (
     <>
-      <line x1={x} y1={y} x2={x} y2={y - 6 * uR} className="d-essai__mire" />
-      <line x1={x} y1={y} x2={x} y2={y - niveau * uR} className="d-essai__mire d-essai__mire--eau" />
+      <line x1={x} y1={y} x2={x} y2={y - 6 * uR} className="d-essai__mire d-essai__bi" />
+      <line x1={x} y1={y} x2={x} y2={y - niveau * uR} className="d-essai__mire d-essai__mire--eau d-essai__bi" />
       <circle cx={x} cy={y} r={r} className={"d-essai__point" + (vu ? " d-essai__point--vu" : "")} />
       {!sansValeur && (
         <>
@@ -164,12 +281,11 @@ export function StationValeur({
   );
 }
 
-/** Échelle graphique, toujours juste : elle suit le zoom. */
+/** Échelle graphique, toujours juste : elle suit le zoom. À placer dans <Bi> si elle peut chevaucher la rive. */
 export function Echelle({ x, y, px, texte, taille }: { x: number; y: number; px: number; texte: string; taille: number }) {
   return (
     <g className="d-essai__echelle" transform={`translate(${(x - px).toFixed(1)} ${y.toFixed(1)})`}>
-      <path d={`M0 -6 V0 H${px.toFixed(1)} V-6`} className="d-essai__cerne" />
-      <path d={`M0 -6 V0 H${px.toFixed(1)} V-6`} className="d-essai__trait" />
+      <path d={`M0 -6 V0 H${px.toFixed(1)} V-6`} className="d-essai__trait d-essai__bi" />
       <text x={px / 2} y={-taille * 0.6} textAnchor="middle" fontSize={taille} className="d-essai__etq">
         {texte}
       </text>

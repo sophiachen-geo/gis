@@ -100,6 +100,27 @@
 .d-geometral .geo-nomen small em { display: block; font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 600; }
 .d-geometral .geo-nomen button[aria-pressed="false"] b { text-decoration: line-through; text-decoration-thickness: 1px; }
 
+/* le nom d’un plan, posé sur le dessin, est sa commande (case cochée = sur la pile) */
+.d-geometral .geo-plan-bouton { position: absolute; display: flex; align-items: center; gap: 0.6em; padding: 0 0.5em 0 0; background: var(--carton); border: 0; color: var(--encre); font: inherit; font-size: var(--t-min); line-height: 1; text-transform: uppercase; letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.d-geometral .geo-plan-bouton b { font-weight: 600; }
+.d-geometral .geo-plan-bouton small { font-size: 1em; font-weight: 400; letter-spacing: 0.08em; }
+.d-geometral .geo-plan-bouton .geo-case-x { flex: none; width: 1.2em; height: 1.2em; border: 1.5px solid var(--encre); position: relative; }
+.d-geometral .geo-plan-bouton[aria-pressed="true"] .geo-case-x::before, .d-geometral .geo-plan-bouton[aria-pressed="true"] .geo-case-x::after { content: ""; position: absolute; left: 50%; top: -12%; width: 1.6px; height: 124%; margin-left: -0.8px; background: var(--encre); transform: rotate(45deg); }
+.d-geometral .geo-plan-bouton[aria-pressed="true"] .geo-case-x::after { transform: rotate(-45deg); }
+.d-geometral .geo-plan-bouton[aria-pressed="false"] b { text-decoration: line-through; text-decoration-thickness: 1.5px; font-weight: 400; }
+.d-geometral .geo-plan-bouton:hover b { text-decoration: underline; text-underline-offset: 0.18em; }
+.d-geometral .geo-plan-bouton[aria-pressed="false"]:hover b { text-decoration: line-through underline; }
+.d-geometral .geo-plan-bouton:focus-visible { outline-offset: 1px; }
+
+/* clef des teintes du relief : l’encre pour les bas, le carton nu, la gouache pour les hauts */
+.d-geometral .geo-teintes p { margin: 0; font-size: var(--t-min); line-height: 1.3; }
+.d-geometral .geo-teintes p b { text-transform: uppercase; letter-spacing: 0.13em; font-weight: 600; }
+.d-geometral .geo-teintes ol { list-style: none; margin: 0.4em 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
+.d-geometral .geo-teintes li { display: grid; gap: 0.15em; font-size: var(--t-min); line-height: 1.1; font-variant-numeric: tabular-nums lining-nums; }
+.d-geometral .geo-teintes__case { display: block; height: 1.25em; border: 1px solid var(--encre); border-left-width: 0; }
+.d-geometral .geo-teintes li:first-child .geo-teintes__case { border-left-width: 1px; }
+.d-geometral .geo-teintes__case i { display: block; height: 100%; }
+
 .d-geometral .geo-coord { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0 0.7em; align-items: baseline; font-variant-numeric: tabular-nums lining-nums; }
 .d-geometral .geo-coord dt { font-size: var(--t-lab); font-weight: 600; letter-spacing: 0.1em; }
 .d-geometral .geo-coord dd { margin: 0; font-size: var(--t-quest); line-height: 1.1; font-weight: 400; }

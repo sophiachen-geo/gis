@@ -11,11 +11,11 @@ import { useId, useMemo, useRef, useState } from "react";
 import { COORD, LECTURES, NOTIONS_SCR, distanceLisible, lectures, metres, nb, type LectureId } from "../../core/content";
 import { SCR } from "../../core/geodesy";
 import { PORT, REGION, cadre, interpolerEmprise, port, region } from "../../core/geo";
-import { Cartel, Objet } from "./commun";
+import { Cartel, Objet, Teintes } from "./commun";
 import { cheminLocal, mesureDuCorps, typo } from "./plan";
 
 // La feuille : un cadre de carte et, dessous, sa marge (échelle graphique, note de système).
-const W = 880, H = 500, MX = 14, MY = 14, MW = 852, MH = 410;
+const W = 880, H = 438, MX = 14, MY = 14, MW = 852, MH = 356;
 const CHOIX: { id: LectureId; l1: string; l2: string }[] = [
   { id: "A", l1: "NAD83", l2: "UTM 19N" },
   { id: "B", l1: "NAD27", l2: "UTM 19N" },
@@ -74,7 +74,7 @@ function Recepteur({ choix }: { choix: LectureId }) {
       <text x="38" y="235" className="d-musee__affichage d-musee__affichage--chiffres d-musee__affichage--inverse">
         {systeme}
       </text>
-      <text x="38" y="272" className="d-musee__affichage">
+      <text x="38" y="272" className="d-musee__affichage d-musee__affichage--titre">
         {format}
       </text>
       <text x="110" y="337" textAnchor="middle" className="d-musee__affichage d-musee__affichage--titre d-musee__affichage--inverse">
@@ -189,13 +189,14 @@ export function Salle2() {
             On relève sur la carte les coordonnées de la station. On les saisit dans un récepteur réglé sur un autre système géodésique, le NAD27, puis on le suit. Arrive-t-on à la station ?
           </Cartel>
         )}
+        <Teintes />
       </div>
 
       <div className="d-musee__mur">
         <div className="d-musee__vitrine d-musee__vitrine--2">
           <Objet
-            nom="Carte du port"
-            etat={revele ? "— A : les coordonnées reportées sur la carte. B : là où mène le récepteur." : "— établie en NAD83 (SCRS). A : la station, là où ses coordonnées ont été relevées."}
+            nom="Carte"
+            etat={revele ? "— A : le point reporté sur la carte. B : là où mène le récepteur." : "— A : la station, là où ses coordonnées ont été relevées."}
           >
             <svg
               viewBox={`0 0 ${W} ${H}`}
@@ -257,14 +258,14 @@ export function Salle2() {
               <rect x={MX} y={MY} width={MW} height={MH} className="d-musee__cadre-carte" />
 
               {/* la marge : échelle graphique à gauche, note de système à droite */}
-              <rect x={MX} y="446" width={barre * k} height="11" fill="#111" />
-              <text x={MX} y="484" className="d-musee__marge">
+              <rect x={MX} y="386" width={barre * k} height="11" fill="#111" />
+              <text x={MX} y="424" className="d-musee__marge">
                 {barre < 1000 ? `${barre} m` : `${barre / 1000} km`}
               </text>
-              <text x={MX + MW} y="456" textAnchor="end" className="d-musee__marge d-musee__marge--forte">
+              <text x={MX + MW} y="398" textAnchor="end" className="d-musee__marge d-musee__marge--forte">
                 Système géodésique : NAD83 (SCRS)
               </text>
-              <text x={MX + MW} y="484" textAnchor="end" className="d-musee__marge">
+              <text x={MX + MW} y="424" textAnchor="end" className="d-musee__marge">
                 Projection UTM, fuseau 19N
               </text>
             </svg>
@@ -274,19 +275,23 @@ export function Salle2() {
           </Objet>
         </div>
 
-        {revele && (
-          <div className="d-musee__resultat" aria-live="polite">
-            <p className="d-musee__ecart">
-              <span>Entre A et B</span>
-              <b>{ecartTxt}</b>
-            </p>
-            <p className="d-musee__corps">
-              <b>{corps.texte}</b>
-              {corps.hypothese && <small>{corps.hypothese}</small>}
-            </p>
-            <p className="d-musee__ou">{typo(def.ou)}</p>
-          </div>
-        )}
+        <div className="d-musee__resultat" aria-live="polite">
+          <p className="d-musee__ecart">
+            <span>Entre A et B</span>
+            <b>{revele ? ecartTxt : "?"}</b>
+          </p>
+          {revele ? (
+            <>
+              <p className="d-musee__corps">
+                <b>{corps.texte}</b>
+                {corps.hypothese && <small>{corps.hypothese}</small>}
+              </p>
+              <p className="d-musee__ou">{typo(def.ou)}</p>
+            </>
+          ) : (
+            <p className="d-musee__ou d-musee__ou--large">La carte est établie en NAD83. Le récepteur est réglé sur NAD27. Les chiffres, eux, sont les mêmes.</p>
+          )}
+        </div>
         <p className="d-musee__annonce" role="status">
           {typo(annonce)}
         </p>
@@ -326,17 +331,15 @@ export function Salle2() {
               {CHOIX.map((c) => (
                 <button key={c.id} role="radio" aria-checked={choix === c.id} tabIndex={choix === c.id ? 0 : -1} onClick={() => setChoix(c.id)} ref={(el) => { radios.current[c.id] = el; }}>
                   <b>{c.l1}</b>
-                  <span>
-                    {c.l2}
-                    {c.id === "A" && " · comme la carte"}
-                  </span>
+                  <span>{c.l2}</span>
+                  <span>{c.id === "A" ? "comme la carte" : "\u00a0"}</span>
                 </button>
               ))}
             </div>
           </div>
           <div className="d-musee__levier-bloc">
             <label htmlFor={`${uid}-recul`} className="d-musee__pupitre-titre">
-              Reculer <span>— carte large de {largeurTxt}</span>
+              Reculer <span>— carte de {largeurTxt}</span>
             </label>
             <div className="d-musee__levier">
               <span aria-hidden="true">le quai</span>

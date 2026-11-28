@@ -16,7 +16,7 @@ import { pasClavier, useGlisser, useTaille } from "../../core/hooks";
 import { Bulle, Cap, Cote, EchelleGraphique, Hachures, Nord, Plaque, TitreVue, Txt, borne, vueLibre, type Tailles } from "./outils";
 
 const RAD = Math.PI / 180;
-const INSEC = " ";
+const INSEC = "\u00a0";
 const EXAG = [1, 10, 100, 500, 1000, 2000, 3000, 4000, 5000];
 /** Translation moyenne NAD27 → WGS 84, est du Canada (NIMA TR 8350.2), en mètres. */
 const T_NAD27 = [-22, 160, 190];
@@ -454,7 +454,7 @@ export function Exp2({ t }: { t: Tailles }) {
             </div>
             <p className="geo-n-petit">{NOTIONS_SCR.referentiel}</p>
             <p className="geo-n-source">
-              À latitude et longitude égales, l’écart serait de {nb(memeLatLon, 0)}{INSEC}m. Transformation : grille NTv2 (RNCan). Décalage des centres : valeur moyenne pour l’est du Canada (NIMA TR 8350.2).
+              À latitude et longitude égales, l’écart serait de {nb(memeLatLon, 0)}{INSEC}m. Transformation{INSEC}: grille NTv2 (RNCan). Décalage des centres{INSEC}: valeur moyenne pour l’est du Canada (NIMA TR 8350.2).
             </p>
           </>
         ) : (

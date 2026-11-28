@@ -32,8 +32,8 @@ export default function Atlas({ exp, surExp }: DesignProps) {
   const [second, setSecond] = useState<"B" | "C">("B");
   const [coord, setCoord] = useState<EN>(COORD);
   const ctx = useMemo<Ctx>(
-    () => ({ u, etroit, exp, surExp, camera, etape, setEtape, ech, setEch, second, setSecond, coord, setCoord }),
-    [u, etroit, exp, surExp, etape, ech, second, coord],
+    () => ({ u, etroit, largeur: t.largeur, exp, surExp, camera, etape, setEtape, ech, setEch, second, setSecond, coord, setCoord }),
+    [u, etroit, t.largeur, exp, surExp, etape, ech, second, coord],
   );
 
   // ← / → tournent les planches, sauf quand un contrôle a le focus.

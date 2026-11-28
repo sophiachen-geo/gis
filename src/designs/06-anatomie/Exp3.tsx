@@ -184,7 +184,7 @@ function suivre(actif: string | null, sonde: { E: number; N: number }, sel: Couc
     const stocke = `[${st.lon.toFixed(5)}, ${st.lat.toFixed(5)}]`;
     return {
       cle: actif!,
-      nom: <><b>{st.nom.replace(/\s*\(.*\)$/, "")}</b> · station</>,
+      nom: <><b>{st.nom.replace(/\s*\(.*\)$/, "").replace(/-/g, "\u2011")}</b><span>station · un point</span></>,
       p,
       etages: [
         { nom: "données", etat: "passe", lignes: [<b data-n="G">{stocke}</b>, "longitude, latitude (°)"], note: "← géométrie de l’entité : un point, un sommet", cle: actif!, nature: "G", vers: "gauche", dit: `Coordonnées stockées : ${stocke}.` },
@@ -199,7 +199,7 @@ function suivre(actif: string | null, sonde: { E: number; N: number }, sel: Couc
     const p = { E: l.x, N: l.y };
     return {
       cle: actif!,
-      nom: <><b>{l.nom}</b> · lieu habité</>,
+      nom: <><b>{l.nom.replace(/-/g, "\u2011")}</b><span>lieu habité · un point</span></>,
       p,
       etages: [
         { nom: "données", etat: "passe", lignes: [<b data-n="G">[{l.x}, {l.y}]</b>, "abscisse, ordonnée (m)"], note: "← géométrie de l’entité : un point, un sommet", cle: actif!, nature: "G", vers: "gauche", dit: `Coordonnées stockées : ${l.x}, ${l.y}.` },
@@ -217,7 +217,7 @@ function suivre(actif: string | null, sonde: { E: number; N: number }, sel: Couc
       const p = { E: anc.xy[0], N: anc.xy[1] };
       return {
         cle: actif!,
-        nom: <><b>{nom}</b> · {anc.type === "Polygon" ? "polygone" : "ligne"}</>,
+        nom: <><b>{nom.replace(/-/g, "\u2011")}</b><span>{anc.type === "Polygon" ? "un polygone" : "une ligne"}</span></>,
         p,
         etages: [
           { nom: "données", etat: "passe", lignes: [`${anc.type} · ${nb(anc.total)} sommets`, `sommet n° ${nb(anc.rang)} :`, <b data-n="G">[{fmt(p.E)}, {fmt(p.N)}]</b>], note: "← un sommet parmi ceux de l’entité", cle: actif!, nature: "G", vers: "gauche", dit: `${anc.type} de ${anc.total} sommets ; sommet numéro ${anc.rang} : ${fmt(p.E)}, ${fmt(p.N)}.` },
@@ -234,7 +234,7 @@ function suivre(actif: string | null, sonde: { E: number; N: number }, sel: Couc
   void sel;
   return {
     cle: "cellule",
-    nom: <><b>cellule ({c.i}, {c.j})</b> · relief</>,
+    nom: <><b>cellule ({c.i}, {c.j})</b><span>relief · une cellule</span></>,
     p,
     etages: [
       { nom: "données", etat: "passe", lignes: [<b data-n="G">colonne {c.i}, rangée {c.j}</b>, <>valeur <b data-n="D">{c.altitude}</b>{" "}m</>], note: "← une matrice : des indices, pas de sommets", cle: "cellule", nature: "D", vers: "gauche", dit: `Cellule colonne ${c.i}, rangée ${c.j}, valeur ${c.altitude} mètres.` },
@@ -264,10 +264,10 @@ export function Exp3() {
     curseur.poser(sonde);
   }, [sonde]);
 
-  // Radiographie : à l'échelle régionale, les sommets se touchent. On n'en marque qu'un tous les 9 px, et on le dit.
+  // Radiographie : à l'échelle régionale, les sommets se touchent. On n'en marque qu'un tous les 15 px, et on le dit.
   const rxEau = useMemo(() => (v && rx.eau ? sommets([...region.eau.flatMap((p) => p.anneaux), ...rivieres.flatMap((r) => r.lignes)], v) : null), [rx.eau, v]);
   const rxRoutes = useMemo(() => (v && rx.routes ? sommets(routesT.flatMap((r) => r.lignes), v) : null), [rx.routes, v]);
-  const unSur = (r: Sommets | null) => (r && r.vus < r.total ? ` · 1 sur ${Math.round(r.total / r.vus)} marqué à cette échelle` : "");
+  const unSur = (r: Sommets | null) => (r && r.vus < r.total ? ` · 1 sur ${Math.round(r.total / r.vus)} marqué` : "");
 
   const choisir = useCallback(
     (id: CoucheId, cle?: string) => {
@@ -301,7 +301,7 @@ export function Exp3() {
       </Enonce>
 
       <div className="an-cols an-cols--3">
-        <Partie i={0} titre="liste des couches" sous="la première est dessinée au-dessus">
+        <Partie i={0} titre="liste des couches" sous="le haut au-dessus">
           <ol className="an-couches" aria-label="Couches, de celle du dessus à celle du dessous">
             {pile.map((id, k) => {
               const co = COUCHE[id];
@@ -310,9 +310,12 @@ export function Exp3() {
                 <li key={id} className="an-couche" data-sel={sel === id ? "" : undefined} data-cachee={etat[id].visible ? undefined : ""} {...lierPrefixe(pref)}>
                   <div className="an-couche__l1">
                     <input type="checkbox" checked={etat[id].visible} onChange={() => basculer(id)} aria-label={`Afficher la couche ${co.nom}`} />
-                    <button className="an-couche__nom" aria-pressed={sel === id} onClick={() => choisir(id)} title="Ouvrir la table de cette couche">
-                      {co.nom}
+                    <button className="an-couche__nom" aria-pressed={sel === id} onClick={() => choisir(id)} title={`${co.nom} : ouvrir la table de cette couche`} aria-label={co.nom}>
+                      {COURT[id]}
                     </button>
+                    <span className="an-couche__scr" data-n="S" tabIndex={0} {...lier(`scr-${id}`, { nature: "S" })} aria-label={`SCR de la couche : EPSG ${SCR_COUCHE[id]}`}>
+                      EPSG:{SCR_COUCHE[id]}
+                    </span>
                     <span className="an-couche__ordre">
                       <button className="an-btn" disabled={k === 0} onClick={() => deplacer(id, 1)} aria-label={`Monter la couche ${co.nom} d’un cran`}>
                         ↑
@@ -323,12 +326,7 @@ export function Exp3() {
                     </span>
                   </div>
                   <div className="an-couche__l2">
-                    <span>
-                      {id === "relief" ? `${relief.nx} × ${relief.ny} cellules` : `${co.geometrie} · ${nb(co.nb)} entités`} ·{" "}
-                      <span className="an-couche__scr" data-n="S" {...lier(`scr-${id}`, { nature: "S" })}>
-                        EPSG:{SCR_COUCHE[id]}
-                      </span>
-                    </span>
+                    <span>{id === "relief" ? `${relief.nx} × ${relief.ny} cellules` : `${co.geometrie} · ${nb(co.nb)} entités`}</span>
                     <label>
                       radiographie <input type="checkbox" checked={rx[id]} onChange={() => setRx((r) => ({ ...r, [id]: !r[id] }))} aria-label={`Radiographie de la couche ${co.nom}`} />
                     </label>
@@ -337,9 +335,9 @@ export function Exp3() {
                     <div className="an-couche__l3">
                       ↳{" "}
                       {id === "relief"
-                        ? "agrégé ×16 pour rester lisible : cellules de 4,8 km"
+                        ? "agrégé ×16 : cellules de 4,8 km"
                         : id === "lieux" || id === "stations"
-                          ? `${nb(SOMMETS[id])} sommets : un par point`
+                          ? `${nb(SOMMETS[id])} sommets, un par point`
                           : `${nb(SOMMETS[id])} sommets${unSur(id === "eau" ? rxEau : rxRoutes)}`}
                     </div>
                   )}
@@ -349,12 +347,15 @@ export function Exp3() {
           </ol>
           <div className="an-notes">
             <p>{c.description}</p>
-            <p className="an-notes__suite">{c.modele === "matriciel" ? NOTIONS_COUCHES.matriciel : NOTIONS_COUCHES.superposition}</p>
           </div>
         </Partie>
 
         <Partie i={1} titre="table d’attributs" sous={sel === "relief" ? `${COURT[sel]} · pas de table : une matrice` : `${COURT[sel]} · ${nb(TABLES[sel].lignes.length)} entités · ${TABLES[sel].champs.length} champs`}>
           {sel === "relief" ? <Matrice sonde={sonde} surTouche={deplacerSonde} /> : <TableAttributs couche={sel} suivie={suivi.cle} />}
+          <div className="an-notes an-notes--pied">
+            <p className="an-notes__suite">{c.modele === "matriciel" ? NOTIONS_COUCHES.matriciel : NOTIONS_COUCHES.vectoriel}</p>
+            <p className="an-notes__suite">{NOTIONS_COUCHES.superposition}</p>
+          </div>
         </Partie>
 
         <Partie i={2} titre="canevas" sous="dessiné de bas en haut">
@@ -555,7 +556,7 @@ function Rendu3({ etat, ordre, rx, rxEau, rxRoutes, sel, sonde, setSonde, surTou
       {v && <Couches v={v} fs={fs} etat={etat} ordre={ordre} rx={rx} rxEau={rxEau} rxRoutes={rxRoutes} sel={sel} choisir={choisir} suivie={suivie} />}
       {v && (
         <svg className="an-carte__sonde" width={W} height={H} aria-hidden="true">
-          <path className="an-reticule" d={`M${sx} 0V${sy - 9}M${sx} ${sy + 9}V${H}M0 ${sy}H${sx - 9}M${sx + 9} ${sy}H${W}`} />
+          <path className="an-reticule" d={`M${sx} ${v.y(REGION.ymax)}V${sy - 9}M${sx} ${sy + 9}V${v.y(REGION.ymin)}M${v.x(REGION.xmin)} ${sy}H${sx - 9}M${sx + 9} ${sy}H${v.x(REGION.xmax)}`} />
           <rect className="an-reticule__cellule" x={sx - 6} y={sy - 6} width={12} height={12} {...(sel === "relief" ? lier("cellule", { ancre: "centre", nature: "D" }) : {})} />
         </svg>
       )}
@@ -569,7 +570,7 @@ interface Sommets {
   total: number;
 }
 /** Marques de sommets : un petit carré par sommet, à condition qu'il soit à au moins `ecart` px du précédent marqué. */
-function sommets(ts: Trace[], v: Vue, ecart = 9, c = 3.4): Sommets {
+function sommets(ts: Trace[], v: Vue, ecart = 15, c = 3): Sommets {
   let d = "", vus = 0, total = 0;
   const h = c / 2;
   for (const t of ts) {

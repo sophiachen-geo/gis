@@ -8,7 +8,7 @@ import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } 
 import { COUCHES, NOTIONS_COUCHES, distanceLisible, metres, nb, type CoucheId } from "../../core/content";
 import { REGION, altitude, cellule, chemin, cheminEau, grilleRelief, lieuProche, planEau, region, routeProche, stationProche, stationVQ, stations, vue } from "../../core/geo";
 import { pasClavier, useAnime, useCouches, useGlisser } from "../../core/hooks";
-import { Cartel } from "./commun";
+import { Cartel, Teintes } from "./commun";
 import { TEINTES_RELIEF, classeRelief, lerp, typo } from "./plan";
 
 // Géométrie de la pile (unités du viewBox).
@@ -179,6 +179,7 @@ export function Salle3() {
         <Cartel numero={`3.${rangFiche + 1}`} titre={fiche.nom} note={`Mode ${fiche.modele} · ${GEOMETRIE[fiche.geometrie]} · ${nb(fiche.nb)} ${fiche.unite}`}>
           {fiche.description}
         </Cartel>
+        <Teintes />
       </div>
 
       <div className="d-musee__mur">

@@ -4,8 +4,8 @@
  * la caméra recule jusqu’à la région et l’hydrographie s’imprime : c’est le voisinage.
  */
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { AMBIGUITE_GEO, ETAPES, MESURE, degres, distanceLisible, dms, nb } from "../../core/content";
-import { ATTRIBUTION, REGION, stationVQ, stations, type Emprise } from "../../core/geo";
+import { AMBIGUITE_GEO, ETAPES, MESURE, distanceLisible, dms, nb } from "../../core/content";
+import { REGION, stationVQ, stations, type Emprise } from "../../core/geo";
 import { SCR, depuisPlan } from "../../core/geodesy";
 import { Cadre, EchelleGraphique, Planche, typo, amorcesGeo, croiseMeridien, croiseParallele, echelleNominale, fenetre, useAtlas, useCadre, type Epingle, type Graduation } from "./commun";
 import { Hydro, PortDetail, largeurTerrain, rampe } from "./fond";
@@ -249,7 +249,7 @@ export function Exp1() {
         {a(5) && v ? (
           <>
             <EchelleGraphique v={v} nominal={echelleNominale(v.emprise)} />
-            <p className="at-note at-note--nue">{loin ? typo(ATTRIBUTION) : indefini ? "Graduations en degrés, minutes et secondes — système de référence non précisé." : `Graduations en degrés, minutes et secondes. ${SCR.GEO_NAD83.datumNom}.`}</p>
+            <p className="at-note at-note--nue">{loin ? "Hydrographie\u00a0: © les contributeurs d’OpenStreetMap (ODbL)." : indefini ? "Graduations en degrés, minutes et secondes — système de référence non précisé." : `Graduations en degrés, minutes et secondes. ${SCR.GEO_NAD83.datumNom}.`}</p>
           </>
         ) : (
           <p className="at-pied1__vierge">Feuille vierge : sans coordonnées, ni échelle ni orientation.</p>

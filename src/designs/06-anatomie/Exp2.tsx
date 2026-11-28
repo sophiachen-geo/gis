@@ -181,7 +181,7 @@ export function Exp2() {
       </Enonce>
 
       <div className="an-cols an-cols--2">
-        <Partie i={0} titre="liste des couches" sous="1 couche, et sa source">
+        <Partie i={0} titre="liste des couches" sous="une couche, et sa source">
           <ol className="an-couches" aria-label="Couches du projet">
             <li className="an-couche" data-sel="">
               <div className="an-couche__l1">
@@ -191,8 +191,7 @@ export function Exp2() {
                 </span>
               </div>
               <div className="an-couche__l2">
-                <span>points · 1 entité</span>
-                <span>source : des chiffres + systeme.prj</span>
+                <span>points · 1 entité · source : des chiffres + systeme.prj</span>
               </div>
             </li>
           </ol>
@@ -240,7 +239,7 @@ export function Exp2() {
           <div className="an-ops">
             <div className="an-ops__groupe" role="group" aria-label="Assigner un système de référence">
               <p>
-                <b>assigner un SCR</b> <span>agit sur l’étage 4.2 · chiffres inchangés</span>
+                <b>assigner un SCR</b> <span>agit sur 4.2 · chiffres inchangés</span>
               </p>
               <div>
                 {CIBLES.map((c) => (
@@ -329,7 +328,7 @@ export function Exp2() {
         </Partie>
       </div>
 
-      <Chaine entite={<><b>état n° {o.n}</b> · {o.type}</>} etages={etages} legende={avant ? "≠ changé par l’opération · = inchangé" : undefined} />
+      <Chaine entite={<><b>état n° {o.n}</b><span>{o.type}{avant ? " : ≠ changé, = inchangé" : ""}</span></>} etages={etages} />
 
       <BarreEtat v={v} repli={{ E: cur.x, N: cur.y }} niveau={zero ? "ok" : "alerte"}>
         <b>{verdict}</b>
@@ -430,7 +429,7 @@ function Rendu2({ calc, surVue }: { calc: OpCalc[]; surVue: (v: Vue | null) => v
           )}
 
           {!loin && dansEauPort(v.inv(W * 0.8, H * 0.2).E, v.inv(W * 0.8, H * 0.2).N) && (
-            <text className="an-txt an-txt--halo an-txt--gris an-txt--eau" x={W * 0.8} y={H * 0.2} textAnchor="middle">
+            <text className="an-txt an-txt--halo an-txt--gris an-txt--eau" x={W - 10} y={H * 0.2} textAnchor="end">
               fleuve Saint-Laurent
             </text>
           )}
@@ -462,7 +461,7 @@ function Rendu2({ calc, surVue }: { calc: OpCalc[]; surVue: (v: Vue | null) => v
             return (
               <g key={gr.map((g) => g.n).join("-")}>
                 {gr.map((g) => (
-                  <g key={g.n} {...lier(`op-${g.n}`, { ancre: "centre", nature: "G", xy: [x, y] })}>
+                  <g key={g.n} {...lier(`op-${g.n}`, { ancre: "centre", nature: "G", xy: [x, y], sortie: "droite" })}>
                     <Carre x={x} y={y} c={actif === `op-${g.n}` ? 15 : courant ? 11 : 9} className={"an-pt " + (courant ? "an-pt--g" : "an-pt--creux")} />
                   </g>
                 ))}

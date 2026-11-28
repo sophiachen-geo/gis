@@ -47,3 +47,15 @@ export function Verdict({ oui, children }: { oui: boolean; children: ReactNode }
     </li>
   );
 }
+
+/** Légende commune aux trois salles : les teintes des cartes marines, celles des murs et de toutes les cartes. */
+export function Teintes() {
+  return (
+    <p className="d-musee__teintes">
+      <span>Teintes des cartes marines</span>
+      <span className="d-musee__teinte d-musee__teinte--terre">terre</span>
+      <span className="d-musee__teinte d-musee__teinte--estran">estran</span>
+      <span className="d-musee__teinte d-musee__teinte--eau">eau</span>
+    </p>
+  );
+}

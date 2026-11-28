@@ -96,7 +96,7 @@ export function Exp2({ e }: { e: number }) {
     <>
       <header className="i-tete">
         <h1>{EXPERIENCES[2].titre}</h1>
-        <p className="i-tete__geste">Tirez un chariot ou l’aiguille ronde : la carrée lit les mêmes chiffres sur la jaune.</p>
+        <p className="i-tete__geste">Tirez un chariot ou l’aiguille ronde.</p>
       </header>
 
       <div className="i-zone">
@@ -168,7 +168,7 @@ export function Exp2({ e }: { e: number }) {
             {distanceLisible(J.ecart)}
           </Lecture>
           <Lecture ton="jaune" mono nom="L’aiguille ronde, lue sur la jaune" note="Reprojeter, c’est cela : lire l’autre graduation.">
-            E {nb(Math.round(R.E))} · N {nb(Math.round(R.N))}
+            E{"\u00a0"}{nb(Math.round(R.E))} · N{"\u00a0"}{nb(Math.round(R.N))}
           </Lecture>
         </dl>
         {/* 3. la notice */}

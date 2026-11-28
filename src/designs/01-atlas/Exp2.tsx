@@ -161,7 +161,7 @@ export function Exp2() {
             {largeur > 3000 && <path d={largeur < 30000 ? TRACES.ruisseaux + TRACES.rivieres : TRACES.rivieres} className="at-riviere" />}
             <path d={TRACES.eau} className="at-eau" fillRule="evenodd" />
             {pres < 1 && (
-              <g opacity={1 - pres}>
+              <g opacity={1 - pres} className="at-grise">
                 {largeur < 30000 && <path d={TRACES.secondaires} className="at-route at-route--secondaire" />}
                 <path d={TRACES.principales} className="at-route at-route--principale" />
                 <path d={TRACES.bretelles} className="at-route at-route--bretelle" />
@@ -293,7 +293,7 @@ export function Exp2() {
                 <text x={carton.C[0] + u * 0.55} y={carton.C[1] - u * 0.5} fontSize={u * 1.05} className="at-carton__nom at-carton__nom--magenta">C</text>
                 <text x={carton.x69 - u * 0.45} y={u * 1.45} textAnchor="end" fontSize={u} className="at-carton__lab">{"69°\u00a0O"}</text>
                 <text x={carton.x705 + u * 0.45} y={u * 1.45} fontSize={u} className="at-carton__lab at-carton__lab--magenta">{"70°\u00a030′\u00a0O"}</text>
-                <text x={u * 0.7} y={u * 1.45} fontSize={u} className="at-carton__titre">Carton : les deux méridiens centraux</text>
+                <text x={u * 0.7} y={u * 1.45} fontSize={u} className="at-carton__titre">Carton de situation</text>
                 <text x={carton.cw / 2} y={carton.ch - u * 0.75} textAnchor="middle" fontSize={u} className="at-carton__lab">
                   {nb(500000)} − {nb(500000 - coord.E)} = <tspan className="at-carton__lab--magenta">{nb(304800)} + {nb(coord.E - 304800)}</tspan> = {nb(coord.E)}
                 </text>
@@ -338,8 +338,8 @@ export function Exp2() {
       <p className="at-note">
         <span className="at-note__titre">{second === "B" ? "Note de conversion" : "Note de projection"}</span>
         {second === "B"
-          ? `Pour passer du NAD27 au NAD83 sur cette feuille\u00a0: ajouter ${nb(Math.round(L.B.dE))} m à l’abscisse et ${nb(Math.round(L.B.dN))} m à l’ordonnée.`
-          : `UTM 19 compte ses abscisses depuis le méridien 69° O (faux est 500 000 m) ; MTM 7, depuis 70° 30′ O (faux est 304 800 m).`}
+          ? `Pour passer du NAD27 au NAD83 sur cette feuille\u00a0: ajouter ${nb(Math.round(L.B.dE))}\u00a0m à l’abscisse et ${nb(Math.round(L.B.dN))}\u00a0m à l’ordonnée.`
+          : `UTM\u00a019 compte ses abscisses depuis le méridien 69°\u00a0O (faux est ${nb(500000)}\u00a0m)\u202f; MTM\u00a07, depuis 70°\u00a030′\u00a0O (faux est ${nb(304800)}\u00a0m).`}
       </p>
     </div>
   );
@@ -349,8 +349,8 @@ export function Exp2() {
       <section aria-label="Les coordonnées">
         <p className="at-rubrique">Une seule paire de coordonnées</p>
         <p className="at-coord" aria-live="polite">
-          <span>{nb(coord.E)}</span> m E<br />
-          <span>{nb(coord.N)}</span> m N
+          <span>{nb(coord.E)}</span>&nbsp;m&nbsp;E <i className="at-coord__saut" aria-hidden="true" />
+          <span className="at-coord__n">{nb(coord.N)}</span>&nbsp;m&nbsp;N
         </p>
         <p className="at-aide">
           {deplace ? (
@@ -387,7 +387,6 @@ export function Exp2() {
               </button>
             );
           })}
-          <p className="at-lec__titre">{typo(S.titre)}.</p>
           <span className="at-lec__ou">{ou(second)}</span>
         </div>
         <p className="at-ecart" aria-live="polite">
@@ -397,7 +396,7 @@ export function Exp2() {
       </section>
 
       <section aria-label="Explication">
-        <p className="at-rubrique">{ech === 2 ? "L’effet de l’échelle" : second === "B" ? "La cause : le référentiel" : "La cause : la projection"}</p>
+        <p className="at-rubrique">{ech === 2 ? "L’effet de l’échelle" : second === "B" ? "La cause\u00a0: le référentiel géodésique" : "La cause\u00a0: la projection"}</p>
         <p className="at-texte">{typo(ech === 2 ? NOTIONS_SCR.echelle : second === "B" ? NOTIONS_SCR.referentiel : NOTIONS_SCR.projection)}</p>
       </section>
     </>

@@ -113,7 +113,7 @@ export function Exp2() {
     { n: "2", c: "rouge", t: ou(L.B) },
   ];
   if (mtm) notes.push({ n: "3", c: "bleu", t: ou(L.C) });
-  if (converti) notes.push({ n: "1 bis", c: "graphite", t: `Calculé (grille NTv2) : même lieu que le n° 1, autres chiffres — ${nb(vrai.coord.E - coord.E)} m en E, ${nb(vrai.coord.N - coord.N)} m en N.` });
+  if (converti) notes.push({ n: "1 bis", c: "graphite", t: `Calculé (grille NTv2) : même lieu que le n° 1, autres chiffres — ${nb(vrai.coord.E - coord.E)} m en E, ${nb(vrai.coord.N - coord.N)} m en N.` });
 
   const gauche = (
     <div className="d-carnet__corps">

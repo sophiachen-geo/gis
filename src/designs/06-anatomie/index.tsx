@@ -28,8 +28,8 @@ import { Exp3 } from "./Exp3";
 /** Le contenu du projet : trois fichiers réels d'un SIG, et ce que chacun contient. */
 const FICHIERS: { n: NumExperience; rang: string; nom: string; role: string }[] = [
   { n: 1, rang: "I", nom: "mesure.geojson", role: "une entité" },
-  { n: 2, rang: "II", nom: "systeme.prj", role: "son système de référence" },
-  { n: 3, rang: "III", nom: "carte.qgz", role: "un projet de cinq couches" },
+  { n: 2, rang: "II", nom: "systeme.prj", role: "son système" },
+  { n: 3, rang: "III", nom: "carte.qgz", role: "cinq couches" },
 ];
 const NATURES: Nature[] = ["D", "T", "G", "S"];
 
@@ -43,7 +43,7 @@ export default function Anatomie({ exp, surExp }: DesignProps) {
           <p className="an-nom">SIG déconstruit</p>
           <nav className="an-projet-nav" aria-label="Contenu du projet : trois fichiers">
             <span className="an-projet-nav__etq" aria-hidden="true">
-              contenu du projet
+              projet
             </span>
             <ol>
               {FICHIERS.map((f) => (

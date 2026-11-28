@@ -258,7 +258,7 @@ export interface Net {
  * sommet marqué — ce qu’une couche vectorielle contient réellement.
  */
 export function net(traces: Trace[], v: Vue, o: { ox?: number; oy?: number; tol?: number; ferme?: boolean; marque?: number } = {}): Net {
-  const m = o.marque ?? 1.7;
+  const m = o.marque ?? 2;
   let d = "", sommets = "", n = 0;
   for (const t of traces) {
     const pts = versPage(t, v, o.ox ?? 0, o.oy ?? 0, o.tol ?? 1.2);

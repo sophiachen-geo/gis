@@ -63,8 +63,8 @@ export function etiquettesLieux(v: Vue, e: number, rangMax: number, eviter: Boit
     const grand = lieu.rang <= 2;
     const w = lieu.nom.length * fs * (grand ? 0.78 : 0.6) + 6 * e;
     const essais: { tx: number; ty: number; ancre: "start" | "end"; b: Boite }[] = [
-      { tx: x + 7 * e, ty: y + 4.5 * e, ancre: "start", b: { x0: x - 4 * e, y0: y - fs * 0.8, x1: x + 7 * e + w, y1: y + fs * 0.6 } },
-      { tx: x - 7 * e, ty: y + 4.5 * e, ancre: "end", b: { x0: x - 7 * e - w, y0: y - fs * 0.8, x1: x + 4 * e, y1: y + fs * 0.6 } },
+      { tx: x + 7 * e, ty: y + 4.5 * e, ancre: "start", b: { x0: x + 4 * e, y0: y - fs * 0.8, x1: x + 7 * e + w, y1: y + fs * 0.6 } },
+      { tx: x - 7 * e, ty: y + 4.5 * e, ancre: "end", b: { x0: x - 7 * e - w, y0: y - fs * 0.8, x1: x - 4 * e, y1: y + fs * 0.6 } },
       { tx: x + 5 * e, ty: y - 7 * e, ancre: "start", b: { x0: x - 4 * e, y0: y - 7 * e - fs, x1: x + 5 * e + w, y1: y + 4 * e } },
       { tx: x + 5 * e, ty: y + fs + 5 * e, ancre: "start", b: { x0: x - 4 * e, y0: y - 4 * e, x1: x + 5 * e + w, y1: y + fs + 9 * e } },
     ];
@@ -82,8 +82,8 @@ export function boitesStations(v: Vue, e: number, o: { valeur?: boolean; nom?: b
     const [x, y] = v.pt(s.x, s.y);
     const d = (o.ancres?.[s.id] ?? "debut") === "debut" ? 1 : -1;
     const w = Math.max(o.valeur ? 4 * 17 * e * 0.62 : 0, o.nom ? s.nom.length * 13 * e * 0.6 : 0) + 13 * e;
-    const xa = x - 8 * e * d, xb = x + d * w;
-    return { x0: Math.min(xa, xb), x1: Math.max(xa, xb), y0: y - (o.valeur ? 19 : 8) * e, y1: y + (o.nom ? 18 : 8) * e };
+    const xa = x - 6 * e * d, xb = x + d * w;
+    return { x0: Math.min(xa, xb), x1: Math.max(xa, xb), y0: y - (o.valeur ? 21 : 7) * e, y1: y + (o.nom ? 20 : 7) * e };
   });
 }
 
@@ -125,8 +125,8 @@ export function Station({ v, e, id, valeur = false, ancre = "debut", nom = true,
   return (
     <g className="i-station" fontSize={13 * e}>
       <path d={`M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`} />
-      {valeur && <text className="i-station__val" x={x + d * 11 * e} y={y - 3 * e} textAnchor={ancre === "debut" ? "start" : "end"} fontSize={17 * e}>{nb(s.niveau, 2)}</text>}
-      {nom && <text x={x + d * 11 * e} y={y + (valeur ? 13 : bas ? 19 : 4.5) * e} textAnchor={ancre === "debut" ? "start" : "end"}>{s.nom}</text>}
+      {valeur && <text className="i-station__val" x={x + d * 11 * e} y={y - 6 * e} textAnchor={ancre === "debut" ? "start" : "end"} fontSize={17 * e}>{nb(s.niveau, 2)}</text>}
+      {nom && <text x={x + d * 11 * e} y={y + (valeur ? 16 : bas ? 19 : 4.5) * e} textAnchor={ancre === "debut" ? "start" : "end"}>{s.nom}</text>}
     </g>
   );
 }

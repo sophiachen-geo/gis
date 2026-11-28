@@ -38,7 +38,7 @@ const FRAC_COMPACT = 0.42;
 const Z_HAUT = 120; // altitude du haut de la coupe (m)
 const COURSE = 700; // course du trait de part et d’autre de la station (m)
 
-const INSEC = " ";
+const INSEC = "\u00a0";
 const heureTexte = (h: number) => {
   const m = Math.round(h * 60);
   return `${Math.floor(m / 60)}${INSEC}h${INSEC}${String(m % 60).padStart(2, "0")}`;
@@ -91,18 +91,18 @@ export function Exp1({ t }: { t: Tailles }) {
       const y0 = plan.y + plan.h + hTitre + gap;
       return { H: Hd, det, s, xG: xSt - 0.22 * s, plan, k, xSt, prof: { y0, yZero: y0 + Z_HAUT * k * exag, y1: y0 + hProf, exag }, axo: { x: Wd * 0.62, y: 2, w: Wd * 0.38 - 2, h: hTop - 2 }, aligne: true };
     }
-    const s = Wd / 15.5;
+    const s = Math.min(Wd / 15.5, 27);
     const det = { x0: 0, x1: Wd, y0: 0, y1: (ZMAX - ZMIN) * s };
     let y = det.y1 + hTitre + 14;
     const k = wL / LARG_COMPACT, xSt = xL + FRAC_COMPACT * wL;
-    const plan = { x: xL, y: y + margeH, w: wL, h: wL * 0.46 };
+    const plan = { x: xL, y: y + margeH, w: wL, h: Math.min(wL * 0.46, 250) };
     const exag = [15, 12, 10, 8, 6, 5].find((e) => Z_HAUT * k * e <= 124) ?? 5;
     if (etape >= 4) y = plan.y + plan.h + hTitre + 14;
     const prof = { y0: y, yZero: y + Z_HAUT * k * exag, y1: y + Z_HAUT * k * exag + sous, exag };
     if (etape >= 4) y = prof.y1 + hTitre + 14;
-    const axo = { x: 1, y, w: Wd - 2, h: Wd * 0.74 };
+    const axo = { x: 1, y, w: Wd - 2, h: Math.min(Wd * 0.74, 430) };
     if (etape >= 7) y += axo.h + 6;
-    return { H: y, det, s, xG: Wd * 0.36, plan, k, xSt, prof, axo, aligne: false };
+    return { H: y, det, s, xG: Math.min(Wd * 0.36, 9.5 * s), plan, k, xSt, prof, axo, aligne: false };
   }, [t.compact, t.min, dim.hauteur, Wd, hTitre, margeG, margeH, sous, etape]);
 
   const { s, xG, det, k, xSt, prof } = L;
@@ -281,7 +281,7 @@ export function Exp1({ t }: { t: Tailles }) {
                 {etape >= 5 && (
                   <g>
                     <line x1={L.plan.x} y1={grad.yParallele} x2={xSt - 7} y2={pyS} stroke="#111110" strokeWidth={0.7 * t.ep} strokeDasharray="5 4" />
-                    <Txt x={L.plan.x + t.min * 5.4} y={grad.yParallele + (grad.yParallele < yC ? -7 : t.lab + 5)} taille={t.lab} gras={600} fond chiffres>
+                    <Txt x={L.plan.x + t.min * 5.4} y={grad.yParallele - 7} taille={t.lab} gras={600} fond chiffres>
                       {degres(stationVQ.lat, "lat")}
                     </Txt>
                     <Txt x={xSt + 9} y={L.plan.y + t.lab + 6} taille={t.lab} gras={600} fond="eau" chiffres>
@@ -345,7 +345,7 @@ export function Exp1({ t }: { t: Tailles }) {
               <TitreVue x={L.plan.x} y={L.plan.y + L.plan.h + t.cote + 12} titre="Plan" sous={t.compact ? "Québec – Lévis · courbes de 50 m" : "Québec – Lévis · courbes de niveau de 50 m · le trait A–A′ se déplace : glissez-le, ou ↑ ↓"} t={t} />
               <EchelleGraphique x={L.plan.x + L.plan.w} y={L.plan.y + L.plan.h + t.min + 16} pxParUnite={k * 1000} pas={1} n={2} unite="km" t={t} droite />
               {B && <Bulle x={L.plan.x + 4 * t.cote * 0.78 + t.min * 1.9} y={L.plan.y + L.plan.h + t.cote + 6} n={5} t={t} actif={etape === 4} />}
-              {B && etape >= 5 && <Bulle x={L.plan.x + t.min * 5.4 + t.lab * 7.9} y={grad.yParallele + (grad.yParallele < yC ? -7 : t.lab + 5) - t.lab * 0.36} n={6} t={t} actif={etape === 5} />}
+              {B && etape >= 5 && <Bulle x={L.plan.x + t.min * 5.4 + t.lab * 7.9} y={grad.yParallele - 7 - t.lab * 0.36} n={6} t={t} actif={etape === 5} />}
             </g>
           )}
 
@@ -572,16 +572,14 @@ export function Exp1({ t }: { t: Tailles }) {
             </div>
           </div>
         )}
-        {territoire && (
+        {territoire && !surStation && (
           <p className="geo-n-coupe">
-            <span>Trait de coupe A–A′</span>
+            <span>Trait A–A′ déplacé</span>
             <b>N{INSEC}{metres(nCoupe)}</b>
             <em>{positionCoupe}</em>
-            {!surStation && (
-              <button type="button" className="geo-lien" onClick={() => setCoupeN(stationVQ.y)}>
-                Replacer sur la station
-              </button>
-            )}
+            <button type="button" className="geo-lien" onClick={() => setCoupeN(stationVQ.y)}>
+              Replacer sur la station
+            </button>
           </p>
         )}
         <div className="geo-n-pousse">
