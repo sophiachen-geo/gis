@@ -337,7 +337,7 @@ export const REPRESENTATIONS_DONNEES: DonneesRepresentations = {
     entites: "Entités",
     longueur: "Longueur des lignes d’égouttement",
     aire: "Aire de canopée",
-    aireReference: "aire des couronnes modélisées",
+    aireReference: "Aire des couronnes modélisées",
     aireGrille: "Aire des cellules ≥ 2 m",
     ecart: "écart",
     cellules: "Cellules",
@@ -389,7 +389,7 @@ export const FORMATS: DonneesFormats = {
     { id: "geojson", onglet: "GeoJSON", nom: "GeoJSON", description: "Du texte JSON qui décrit des entités : une géométrie et des propriétés [ref:rfc-7946].", exemple: "geojson", lectureNote: "Longitude et latitude, arrondies à six décimales (environ 10 cm), reconverties en MTM 7." },
     { id: "gpkg", onglet: "GeoPackage", nom: "GeoPackage", description: "Une base de données SQLite : des tables d’entités, des grilles, et des tables qui déclarent le contenu et les SRC [ref:ogc-geopackage].", exemple: "gpkg", lectureNote: "Les deux nombres à virgule flottante de la géométrie, décodés octet par octet." },
     { id: "geotiff", onglet: "GeoTIFF", nom: "GeoTIFF", description: "Une image TIFF dont les pixels portent des valeurs, et des étiquettes qui la placent dans un SRC [ref:ogc-geotiff].", exemple: "geotiff", lectureNote: "Le centre de la cellule qui contient le tronc, calculé à partir du point d’ancrage et de la taille des pixels." },
-    { id: "las", onglet: "LAS/LAZ", nom: "LAS (LAZ compressé)", description: "Un fichier binaire de points lidar : un en-tête, des enregistrements de variable longueur (dont le SRC), puis les points [ref:asprs-las].", exemple: "las", lectureNote: "Un nuage ne contient pas d’entité « érable A » : on lit ici le retour de végétation le plus proche du tronc." },
+    { id: "las", onglet: "LAS/LAZ", nom: "LAS (LAZ compressé)", description: "Un fichier binaire de points lidar : un en-tête, des enregistrements de longueur variable (dont le SRC), puis les points [ref:asprs-las]. Un fichier LAZ contient exactement la même chose, compressé sans perte.", exemple: "las", lectureNote: "Un nuage ne contient pas d’entité « érable A » : on lit ici le retour de végétation le plus proche du tronc." },
     { id: "gpx", onglet: "GPX", nom: "GPX", description: "Du XML produit par les récepteurs GNSS : points de passage, routes et traces, en latitude et longitude [ref:gpx-11].", exemple: "gpx", lectureNote: "Latitude et longitude à six décimales, reconverties en MTM 7." },
   ],
   annotations: {
@@ -443,7 +443,7 @@ export const FORMATS: DonneesFormats = {
     "las-src": { composantes: ["reference"], titre: "SRC", texte: "Déclaré dans un enregistrement de longueur variable (VLR), en WKT : MTM 7 pour x et y, CGVD2013 pour les altitudes z." },
     "las-xyz": { composantes: ["geometrie"], titre: "X, Y, Z", texte: "Trois entiers. Multipliés par l’échelle et augmentés du décalage, ils donnent E, N et l’altitude." },
     "las-decode": { composantes: ["geometrie", "reference"], titre: "Décodé (calculé)", texte: "Ces colonnes ne sont pas dans le fichier : c’est le lecteur qui les calcule, E = X × 0,01 + décalage. En rouge, comme toute information produite." },
-    "las-intensite": { composantes: ["attributs"], titre: "Intensité", texte: "La force du signal renvoyé : plus forte sur un toit que sur un feuillage." },
+    "las-intensite": { composantes: ["attributs"], titre: "Intensité", texte: "La force du signal renvoyé : souvent plus forte sur un toit que sur un feuillage, qui disperse l’impulsion." },
     "las-retour": { composantes: ["attributs"], titre: "Retour", texte: "Rang du retour et nombre de retours de l’impulsion : une impulsion peut toucher le haut de la couronne, une branche, puis le sol." },
     "las-classe": { composantes: ["attributs"], titre: "Classe", texte: "Codes ASPRS : 2 sol, 5 végétation haute, 6 bâtiment. La classe est attribuée après le vol, par traitement." },
     "gpx-xml": { composantes: [], titre: "Déclaration XML", texte: "Le fichier est du XML encodé en UTF-8." },
@@ -527,7 +527,7 @@ export const chapitre: Chapitre = {
       type: "texte",
       texte: "Une [[donnee-reference-spatiale|donnée à référence spatiale]] n’est pas une phrase comme « l’érable A mesure 12 m et se trouve dans la cour ». Dans un SIG, l’érable A est une **entité** d’un **jeu de données** : une ligne dans une table, une géométrie dans un système de référence, et un ensemble d’informations qui décrivent le jeu entier. Ouvrons-la pour voir de quoi elle est faite.",
     },
-    { type: "note", texte: "Une **entité** est un objet du monde représenté dans un jeu de données : un arbre, un bâtiment, une allée. Un **jeu de données** est un ensemble d’entités produites ensemble, par la même méthode, et décrites par les mêmes métadonnées." },
+    { type: "note", texte: "Une [[entite-geographique|entité]] est un objet du monde représenté dans un jeu de données : un arbre, un bâtiment, une allée. Un [[jeu-de-donnees|jeu de données]] est un ensemble d’entités produites ensemble, par la même méthode, et décrites par les mêmes métadonnées." },
     { type: "intertitre", texte: "Six composantes" },
     {
       type: "texte",
@@ -575,7 +575,7 @@ export const chapitre: Chapitre = {
     { type: "intertitre", texte: "Qualité et adéquation à l’usage" },
     {
       type: "texte",
-      texte: "La [[qualite-donnees|qualité]] ne se résume pas à « bonne » ou « mauvaise ». Elle s’exprime par des éléments mesurables, chacun avec une valeur et une **portée** : ± 0,5 m sur les positions de tout le jeu, ± 1 m sur les hauteurs des arbres, un levé de 2024, trois arbres inventoriés sur trois. Ces valeurs ne disent pas si le jeu est bon ; elles disent **pour quoi** il est bon. C’est l’[[adequation-usage|adéquation à l’usage]]. Dans la figure 6.1, choisissez un usage : le même jeu suffit pour un inventaire ou pour le tri géométrique du chapitre 8, pas pour implanter une clôture au centimètre ni pour suivre la croissance d’une année à l’autre.",
+      texte: "La [[qualite-donnees|qualité]] ne se résume pas à « bonne » ou « mauvaise ». Elle s’exprime par des éléments mesurables, chacun avec une valeur et une **portée** : ± 0,5 m sur les positions de tout le jeu ([[exactitude-position|exactitude de position]]), ± 1 m sur les hauteurs des arbres, un levé de 2024, trois arbres inventoriés sur trois ([[completude|complétude]]). Ces valeurs ne disent pas si le jeu est bon ; elles disent **pour quoi** il est bon. C’est l’[[adequation-usage|adéquation à l’usage]]. Dans la figure 6.1, choisissez un usage : le même jeu suffit pour un inventaire ou pour le tri géométrique du chapitre 8, pas pour implanter une clôture au centimètre ni pour suivre la croissance d’une année à l’autre.",
     },
     { type: "note", texte: "Les valeurs de qualité de la figure sont **fictives**. Dans un jeu réel, elles proviennent d’une évaluation documentée : comparaison avec des points de contrôle plus exacts, vérification sur le terrain d’un échantillon d’entités." },
     {
@@ -599,7 +599,7 @@ export const chapitre: Chapitre = {
     { type: "intertitre", texte: "Une même réalité, plusieurs représentations" },
     {
       type: "texte",
-      texte: "Une géométrie n’est pas l’objet : c’est un **modèle** de l’objet, choisi pour un usage. L’érable A est un point dans l’inventaire ; sa couronne peut être un polygone ; la hauteur de la végétation, une grille de cellules ; sa structure, un nuage de points. Le choix dépend de l’échelle, de la résolution et de la question posée.",
+      texte: "Une géométrie n’est pas l’objet : c’est un **modèle** de l’objet, choisi pour un usage. L’érable A est un point dans l’inventaire ; sa couronne peut être un polygone ; la hauteur de la végétation, une grille de cellules ; sa structure, un nuage de points ou un [[maillage-3d|maillage 3D]]. Le choix dépend de l’échelle, de la résolution et de la question posée.",
     },
     {
       type: "definition",
@@ -622,7 +622,7 @@ export const chapitre: Chapitre = {
     },
     {
       type: "texte",
-      texte: "**Ce que la résolution fait perdre.** Avec des cellules de 0,5 m, la grille épouse les couronnes. Avec des cellules de 4 m, chaque cellule prend la hauteur maximale de la végétation qu’elle contient : la cime de 12 m est conservée, mais la couronne devient un escalier et son aire est surestimée. Comparez l’aire des cellules à celle des polygones dans les deux panneaux. Aucune résolution n’est « la bonne » : une carte de canopée d’arrondissement se contente de cellules de 1 m ou plus ; le suivi d’un arbre en demande de bien plus fines.",
+      texte: "**Ce que la résolution fait perdre.** La grille du laboratoire est un [[modele-hauteur-canopee|modèle de hauteur de la canopée]] ; sa [[resolution-spatiale|résolution]] est la taille de ses cellules. Avec des cellules de 0,5 m, la grille épouse les couronnes. Avec des cellules de 4 m, chaque cellule prend la hauteur maximale de la végétation qu’elle contient : la cime de 12 m est conservée, mais la couronne devient un escalier et son aire est surestimée. Comparez l’aire des cellules à celle des polygones dans les deux panneaux. Aucune résolution n’est « la bonne » : une carte de canopée d’arrondissement se contente de cellules de 1 m ou plus ; le suivi d’un arbre en demande de bien plus fines.",
     },
     tableauRepresentations,
     {
@@ -643,7 +643,7 @@ export const chapitre: Chapitre = {
     { type: "intertitre", texte: "Mode de référencement, modèle de représentation, format de stockage" },
     {
       type: "texte",
-      texte: "Devant un fichier, trois questions se posent, qu’on confond souvent. **Comment la donnée est-elle rattachée à l’espace ?** C’est le mode de référencement (chapitre 5) : [[referencement-direct|directement]] par des coordonnées, ou [[referencement-indirect|indirectement]] par un identifiant comme une adresse. **Comment l’espace est-il découpé et décrit ?** C’est le modèle de représentation : vectoriel, matriciel, nuage de points, surface triangulée. **Comment les octets sont-ils rangés ?** C’est le [[format]] : CSV, GeoJSON, GeoPackage, GeoTIFF, LAS, GPX.",
+      texte: "Devant un fichier, trois questions se posent, qu’on confond souvent. **Comment la donnée est-elle rattachée à l’espace ?** C’est le mode de référencement (chapitre 5) : [[referencement-direct|directement]] par des coordonnées, ou [[referencement-indirect|indirectement]] par un identifiant comme une adresse. **Comment l’espace est-il découpé et décrit ?** C’est le [[modele-representation|modèle de représentation]] : vectoriel, matriciel, nuage de points, surface triangulée. **Comment les octets sont-ils rangés ?** C’est le [[format]] : CSV, GeoJSON, GeoPackage, GeoTIFF, LAS, GPX.",
     },
     {
       type: "figure",
@@ -681,7 +681,7 @@ export const chapitre: Chapitre = {
       blocs: [
         {
           type: "texte",
-          texte: "La norme ISO 19115-1 [ref:iso-19115-1] organise les métadonnées d’une ressource géographique en grandes sections : identification (titre, résumé, responsables, mots-clés), étendue spatiale et temporelle, système de référence, généalogie (sources et traitements), qualité, distribution et contraintes d’utilisation, dont la licence. La fiche de la figure 6.1 n’en reprend que quelques éléments.",
+          texte: "La norme ISO 19115-1 [ref:iso-19115-1] organise les métadonnées d’une ressource géographique en grandes sections : identification (titre, résumé, responsables, mots-clés), étendue spatiale et temporelle, système de référence, [[genealogie]] (sources et traitements), qualité, distribution et contraintes d’utilisation, dont la licence. La fiche de la figure 6.1 n’en reprend que quelques éléments.",
         },
         {
           type: "texte",

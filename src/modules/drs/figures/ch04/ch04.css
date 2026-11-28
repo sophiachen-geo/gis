@@ -98,7 +98,6 @@
 .ch04-hypothese__texte { font-size: var(--fs-p); line-height: 1.45; border-left: 1.5px dashed var(--encre); padding-left: 0.8em; }
 
 /* chaîne verticale : présentation, et cadres étroits */
-.ch04-station__lien { display: none; }
 .ch04-chaine--verticale { grid-template-columns: minmax(0, 1fr); padding-top: 0.3em; }
 .ch04-chaine--verticale .ch04-station { grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 0.55em; padding: 0 0 0.9em; }
 .ch04-chaine--verticale .ch04-rail { grid-column: 1; grid-row: 1 / span 3; flex-direction: column; width: 22px; height: auto; margin: 0 0 -0.9em; padding-top: 0.32em; }

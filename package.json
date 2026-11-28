@@ -14,7 +14,8 @@
     "hors-ligne": "node scripts/hors-ligne.mjs",
     "geodata": "node scripts/build-geodata.mjs",
     "capture": "node scripts/capture.mjs",
-    "modeles": "node scripts/extraire-modeles.mjs && node scripts/catalogue-modeles.mjs"
+    "modeles": "node scripts/extraire-modeles.mjs && node scripts/catalogue-modeles.mjs",
+    "resume": "node scripts/resume-pdf.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
