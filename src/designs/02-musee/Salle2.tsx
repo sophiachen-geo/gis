@@ -196,7 +196,13 @@ export function Salle2() {
         <div className="d-musee__vitrine d-musee__vitrine--2">
           <Objet
             nom="Carte"
-            etat={revele ? "— A : le point reporté sur la carte. B : là où mène le récepteur." : "— A : la station, là où ses coordonnées ont été relevées."}
+            etat={
+              <>
+                {revele ? "— A : le point reporté sur la carte. B : là où mène le récepteur." : "— A : la station, là où ses coordonnées ont été relevées."}
+                {/* sur petit écran la note de marge devient illisible : on la répète dans l’étiquette */}
+                <span className="d-musee__etroit"> Note de marge : système géodésique NAD83 (SCRS), projection UTM, fuseau 19N.</span>
+              </>
+            }
           >
             <svg
               viewBox={`0 0 ${W} ${H}`}

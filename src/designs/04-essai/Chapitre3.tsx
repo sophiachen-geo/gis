@@ -14,7 +14,7 @@ import { REGION, region, stations, relief, grilleRelief, vue, altitude, planEau,
 import { SCR } from "../../core/geodesy";
 import { useCouches } from "../../core/hooks";
 import { TEINTES, melange, pl, traces, transfoMonde, echelleGraphique, presence, sommetsFleuve, type PropsChapitre } from "./outils";
-import { Bi, Echelle, Note, Recit, StationValeur, typo, type PasDef, type Pose } from "./pieces";
+import { Bi, Echelle, Note, Recit, StationValeur, placeValeur, typo, type PasDef, type Place, type Pose } from "./pieces";
 
 const COLONNE: Pose = { x: 0.07, y: 0.14, l: 0.25 };
 const sansSujet = (phrase: string, sujet: string) => phrase.replace(sujet, "").replace(/^\s+/, "").replace(/^./, (c) => c.toUpperCase());
@@ -60,8 +60,10 @@ function imageRelief(facteur: number): string {
   return c.toDataURL("image/png");
 }
 
-const NOMMES = new Set(["Québec", "Lévis", "Beauport", "Sainte-Foy", "Château-Richer", "Saint-Henri", "Beaumont", "Saint-Jean-Chrysostome", "Sainte-Anne-de-Beaupré", "Saint-Augustin-de-Desmaures", "Stoneham"]);
-const A_GAUCHE = new Set(["Sainte-Foy", "Québec", "Saint-Augustin-de-Desmaures", "Sainte-Anne-de-Beaupré"]);
+const NOMMES = new Set(["Québec", "Lévis", "Beauport", "Sainte-Foy", "Château-Richer", "Saint-Henri", "Beaumont", "Saint-Jean-Chrysostome", "Sainte-Anne-de-Beaupré", "Stoneham"]);
+const A_GAUCHE = new Set(["Sainte-Foy", "Québec", "Beauport", "Sainte-Anne-de-Beaupré"]);
+// À cette échelle, la station Vieux-Québec et le point « Québec » se touchent : la valeur passe sous le point, le nom au-dessus.
+const PLACE_VQ: Place = { pos: "bas", a: "end" };
 const LIEUX = region.lieux.filter((l) => l.rang <= 3);
 const ARTICLE: Record<CoucheId, string> = { relief: "le ", eau: "l’", routes: "le ", lieux: "les ", stations: "les " };
 const NOM: Record<CoucheId, string> = { relief: "relief", eau: "hydrographie", routes: "réseau routier", lieux: "lieux habités", stations: "stations de niveau d’eau" };
@@ -72,7 +74,7 @@ const CELLULE = (() => {
   const i = Math.floor((309000 - REGION.xmin) / G8.pas), j = Math.floor((REGION.ymax - 5199000) / G8.pas);
   return { x: REGION.xmin + i * G8.pas, y: REGION.ymax - j * G8.pas, cote: G8.pas, altitude: G8.v[j * G8.nx + i] };
 })();
-const SOMMETS = sommetsFleuve(301500, 307500, 5173000, 5178500);
+const SOMMETS = sommetsFleuve(300500, 309500, 5172500, 5179000);
 const SOMMET = SOMMETS.reduce((m, s) => (Math.hypot(s[0] - 304600, s[1] - 5176200) < Math.hypot(m[0] - 304600, m[1] - 5176200) ? s : m), SOMMETS[0] ?? [304600, 5176200]);
 const A40 = region.routes.find((r) => r.ref === "40");
 const SUR_A40 = (() => {
@@ -80,7 +82,7 @@ const SUR_A40 = (() => {
   for (const l of A40?.lignes ?? []) for (let i = 0; i < l.length; i += 2) { const e = Math.hypot(l[i] - 306500, l[i + 1] - 5181500); if (e < d) { d = e; m = [l[i], l[i + 1]]; } }
   return m;
 })();
-const LIEU_NOTE = LIEUX.find((l) => l.nom.startsWith("Saint-Augustin")) ?? LIEUX[0];
+const LIEU_NOTE = LIEUX.find((l) => l.nom === "Stoneham") ?? LIEUX[0];
 const STATION_NOTE = stations.find((s) => s.id === "neuville") ?? stations[0];
 
 type Cible = { genre: "lieu"; lieu: Lieu } | { genre: "station"; station: Station } | { genre: "point"; x: number; y: number } | null;
@@ -93,9 +95,9 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
   // ── la feuille : toute l’emprise de la région, posée à droite du texte (sous lui en portrait)
   const F = useMemo(() => {
     const ratio = (REGION.ymax - REGION.ymin) / (REGION.xmax - REGION.xmin);
-    const l = portrait ? 0.9 * W : Math.min(0.612 * W, (0.8 * H) / ratio);
+    const l = portrait ? 0.84 * W : Math.min(0.632 * W, (0.82 * H) / ratio);
     const h = l * ratio;
-    const x = portrait ? 0.05 * W : 0.965 * W - l;
+    const x = portrait ? 0.12 * W : 0.965 * W - l;
     const y = portrait ? 0.4 * H + Math.max(0, (0.52 * H - h) / 2) : Math.max(0.085 * H, (H - h) / 2 - 0.005 * H);
     return { x, y, l, h };
   }, [W, H, portrait]);
@@ -139,15 +141,23 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
         </g>
       ),
       eau: (
-        <g transform={monde}>
-          <path d={T.eau} className="d-essai__eau" fillRule="evenodd" />
-          <path d={T.rivieres} className="d-essai__riviere" />
-        </g>
+        <>
+          <g transform={monde}>
+            <path d={T.eau} className="d-essai__eau" fillRule="evenodd" />
+          </g>
+          <g mask="url(#essai-reserve-3)">
+            <g transform={monde}>
+              <path d={T.rivieres} className="d-essai__riviere" />
+            </g>
+          </g>
+        </>
       ),
       routes: (
-        <g transform={monde}>
-          <path d={T.principales} className="d-essai__route d-essai__route--2" />
-          <path d={T.autoroutes} className="d-essai__route d-essai__route--1" />
+        <g mask="url(#essai-reserve-3)">
+          <g transform={monde}>
+            <path d={T.principales} className="d-essai__route d-essai__route--2" />
+            <path d={T.autoroutes} className="d-essai__route d-essai__route--1" />
+          </g>
         </g>
       ),
       grille: (
@@ -208,6 +218,33 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
       ? { tabIndex: 0, role: "img" as const, "aria-label": nom, "data-entite": "", onFocus: () => setCible(c), onPointerEnter: () => setCible(c), className: "d-essai__entite" }
       : { "aria-hidden": true as const };
 
+  // ── réserves : les traits (routes, rivières) s’interrompent sous les écritures, comme sur une carte
+  //    imprimée. Elles suivent la présence des couches « lieux » et « stations ».
+  const reserves = useMemo(() => {
+    const lieux = LIEUX.filter((l) => NOMMES.has(l.nom) && !(portrait && l.rang > 1)).map((l) => {
+      const [x, y] = v.pt(l.x, l.y);
+      const corps = l.rang <= 2 ? fs * 1.25 : fs;
+      const larg = typo(l.nom).length * corps * (l.rang <= 2 ? 0.6 : 0.5) + 6;
+      const base = y + fs * (l.rang === 1 ? -0.55 : 0.33);
+      const x0 = A_GAUCHE.has(l.nom) ? x - rPoint * 2.4 - larg + 3 : x + rPoint * 2.4 - 3;
+      return { x: x0, y: base - corps * 0.82, l: larg, h: corps * 1.12 };
+    });
+    const valeurs = stations.map((s) => {
+      const [x, y] = v.pt(s.x, s.y);
+      const e = placeValeur(s.id, x, y, uR, s.niveau, fsVal, fs * 0.2, rPoint * 1.25, s.id === "vieux-quebec" ? PLACE_VQ : undefined);
+      const larg = fsVal * 3.45;
+      return { x: e.a === "end" ? e.x - larg : e.x - 3, y: e.y - fsVal * 0.82, l: larg + 3, h: fsVal * 1.08 };
+    });
+    return { lieux, valeurs };
+  }, [v, fs, fsVal, rPoint, uR, portrait]);
+  const masque = (
+    <mask id="essai-reserve-3" maskUnits="userSpaceOnUse" x={0} y={0} width={F.l} height={F.h}>
+      <rect x={0} y={0} width={F.l} height={F.h} fill="#fff" />
+      {oLieux > 0.01 && reserves.lieux.map((r, i) => <rect key={"l" + i} x={r.x} y={r.y} width={r.l} height={r.h} fill="#000" fillOpacity={oLieux} />)}
+      {oStations > 0.01 && reserves.valeurs.map((r, i) => <rect key={"s" + i} x={r.x} y={r.y} width={r.l} height={r.h} fill="#000" fillOpacity={oStations} />)}
+    </mask>
+  );
+
   const libre = actif ? " d-essai__calque--libre" : "";
   const P = !portrait;
   // positions, dans la scène, de ce que les notes désignent
@@ -235,6 +272,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
           </svg>
           {/* 3. routes : elles se tracent d’ouest en est */}
           <svg {...boite} className={"d-essai__svg d-essai__calque" + libre} style={calque(cRoutes > 0 ? oRoutes : 0, cRoutes < 1 ? { clipPath: `inset(0 ${((1 - cRoutes) * 100).toFixed(2)}% 0 0)` } : undefined)} aria-hidden="true">
+            <defs>{masque}</defs>
             {fonds.routes}
           </svg>
           {/* le quadrillage commun */}
@@ -250,7 +288,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
             </defs>
             {LIEUX.map((l) => {
               const [x, y] = v.pt(l.x, l.y);
-              const nomme = NOMMES.has(l.nom) && !(portrait && l.rang > 2);
+              const nomme = NOMMES.has(l.nom) && !(portrait && l.rang > 1);
               const g = A_GAUCHE.has(l.nom);
               return (
                 <g key={l.nom} {...prop({ genre: "lieu", lieu: l }, `${typo(l.nom)}, ${GENRE_LIEU[l.genre]}`, oLieux > 0.5)}>
@@ -258,7 +296,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
                   <circle cx={x} cy={y} r={l.rang <= 2 ? rPoint * 1.5 : rPoint} className={"d-essai__lieu" + (cible?.genre === "lieu" && cible.lieu === l ? " d-essai__lieu--vu" : "")} />
                   {nomme && (
                     <Bi clip="essai-eau-3">
-                      <text x={x + (g ? -1 : 1) * rPoint * 2.4} y={y + fs * 0.33} textAnchor={g ? "end" : "start"} fontSize={l.rang <= 2 ? fs * 1.25 : fs} className={"d-essai__etq" + (l.rang <= 2 ? " d-essai__etq--fort" : " d-essai__etq--it")}>
+                      <text x={x + (g ? -1 : 1) * rPoint * 2.4} y={y + fs * (l.rang === 1 ? -0.55 : 0.33)} textAnchor={g ? "end" : "start"} fontSize={l.rang <= 2 ? fs * 1.25 : fs} className={"d-essai__etq" + (l.rang <= 2 ? " d-essai__etq--fort" : " d-essai__etq--it")}>
                         {typo(l.nom)}
                       </text>
                     </Bi>
@@ -275,7 +313,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
                 <g key={s.id} {...prop({ genre: "station", station: s }, `Station ${typo(s.nom)}, ${nb(s.niveau, 2)} mètres`, oStations > 0.5)}>
                   <rect x={x - rPoint * 3.4} y={y - 6 * uR - 4} width={rPoint * 6.8} height={6 * uR + rPoint * 3} className="d-essai__zone" />
                   <Bi clip="essai-eau-3">
-                    <StationValeur id={s.id} niveau={s.niveau} x={x} y={y} uR={uR} r={rPoint * 1.25} taille={fsVal} tailleNom={fs} vu={cible?.genre === "station" && cible.station === s} />
+                    <StationValeur id={s.id} niveau={s.niveau} x={x} y={y} uR={uR} r={rPoint * 1.25} taille={fsVal} tailleNom={fs} vu={cible?.genre === "station" && cible.station === s} place={s.id === "vieux-quebec" ? PLACE_VQ : undefined} />
                   </Bi>
                 </g>
               );
@@ -287,7 +325,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
             {P && presence(tv, 2) > 0 && (
               <g opacity={presence(tv, 2) * pl(tv, 1.7, 1.95)}>
                 {SOMMETS.map(([x, y], i) => (
-                  <rect key={i} x={v.x(x) - 2} y={v.y(y) - 2} width={4} height={4} className="d-essai__sommet" />
+                  <rect key={i} x={v.x(x) - 2.5} y={v.y(y) - 2.5} width={5} height={5} className="d-essai__sommet" />
                 ))}
               </g>
             )}

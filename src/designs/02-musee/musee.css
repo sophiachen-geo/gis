@@ -54,6 +54,7 @@
 .d-musee :focus-visible { outline: calc(var(--u) * 0.32) solid var(--focus); outline-offset: calc(var(--u) * 0.26); }
 .d-musee__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .d-musee__nowrap { white-space: nowrap; }
+.d-musee__etroit { display: none; }
 
 /* ───────────── la caméra et le ruban des trois salles */
 .d-musee__camera { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
@@ -352,7 +353,7 @@
   .d-musee__verdicts { order: 6; }
   .d-musee__teintes { order: 7; margin-top: 0; }
   .d-musee__vitrine--2 { grid-template-columns: minmax(0, 1fr); }
-  .d-musee__vitrine--2 .d-musee__objet:last-child { width: min(100%, 300px); }
+  .d-musee__vitrine--2 .d-musee__objet:last-child { width: min(100%, 220px); }
   .d-musee__resultat { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 1.2); }
   .d-musee__poussoirs { flex-wrap: wrap; justify-content: flex-start; gap: calc(var(--u) * 1.4) calc(var(--u) * 0.6); }
   .d-musee__poussoir { flex: 0 0 calc(25% - var(--u) * 0.5); }
@@ -393,4 +394,5 @@
   /* une seule colonne : le texte gravé des objets reste lisible */
   .d-musee__vitrine--1 { grid-template-columns: minmax(0, 1fr); }
   .d-musee__meridien { display: none; }
+  .d-musee__etroit { display: inline; }
 }

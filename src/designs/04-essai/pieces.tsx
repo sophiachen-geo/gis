@@ -219,9 +219,10 @@ const PLACE: Record<string, { pos: "haut" | "bas" | "cote"; a: "start" | "end" }
   lauzon: { pos: "bas", a: "start" },
   "saint-francois": { pos: "bas", a: "end" },
 };
+export type Place = { pos: "haut" | "bas" | "cote"; a: "start" | "end" };
 /** Position de la ligne de base de la valeur d’une station, selon sa place. */
-export function placeValeur(id: string, x: number, y: number, uR: number, _niveau: number, taille: number, tailleNom: number, r: number) {
-  const p = PLACE[id] ?? { pos: "cote", a: "start" };
+export function placeValeur(id: string, x: number, y: number, uR: number, _niveau: number, taille: number, tailleNom: number, r: number, place?: Place) {
+  const p = place ?? PLACE[id] ?? { pos: "cote", a: "start" };
   const dx = (p.a === "end" ? 1 : -1) * r;
   // « cote » : à hauteur du point (et non de son niveau), pour rester sur la terre ferme au sud de l’estuaire de la Saint-Charles.
   if (p.pos === "cote") return { x: x + (p.a === "end" ? -1 : 1) * r * 4.8, y: y + 0.3 * taille, a: p.a };
@@ -242,8 +243,11 @@ export function StationValeur({
   tailleNom,
   vu = false,
   sansValeur = false,
+  place,
 }: {
   id: string;
+  /** Où écrire la valeur, si la place par défaut ne convient pas à l’échelle. */
+  place?: Place;
   nom?: string;
   niveau: number;
   x: number;
@@ -255,7 +259,7 @@ export function StationValeur({
   vu?: boolean;
   sansValeur?: boolean;
 }) {
-  const e = placeValeur(id, x, y, uR, niveau, taille, nom ? tailleNom : tailleNom * 0.2, r);
+  const e = placeValeur(id, x, y, uR, niveau, taille, nom ? tailleNom : tailleNom * 0.2, r, place);
   return (
     <>
       <line x1={x} y1={y} x2={x} y2={y - 6 * uR} className="d-essai__mire d-essai__bi" />
