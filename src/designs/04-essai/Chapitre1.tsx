@@ -437,7 +437,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
             <Note W={W} H={H} x={0.084 * W} y={0.5 * H} l={0.2 * W} vers={[k0.x + 0.012 * W, 0.5 * H + 0.09 * H]} terme={n(0).concept} op={1 - pl(t, 0.16, 0.4)}>
               {n(0).explication}
             </Note>
-            <Note W={W} H={H} x={L.xJ + 0.075 * W} y={L.yN(5.02)} l={0.2 * W} vers={[L.xJ + 0.008 * W + L.fs * 0.85, L.yN(5.02)]} terme={n(1).concept} op={presence(t, 1)} clair>
+            <Note W={W} H={H} x={L.xJ + 0.075 * W} y={L.yN(5.02)} l={0.2 * W} vers={[L.xJ + 0.008 * W + L.fs * 0.85, L.yN(5.02)]} terme={n(1).concept} op={presence(tBrut, 1)} clair>
               {n(1).explication}
             </Note>
             <Note W={W} H={H} x={0.084 * W} y={L.yN(VALEUR) - 0.045 * H} l={0.29 * W} vers={[0.096 * W, L.yN(VALEUR)]} terme={n(2).concept} op={pl(t, 1.72, 1.96) * (1 - pl(t, 2.08, 2.24))} pied>
@@ -446,19 +446,19 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
             <Note W={W} H={H} x={L.x0h - 0.014 * W} y={L.yN(VALEUR) + 0.055 * H} l={0.3 * W} vers={[L.x0h - 0.014 * W, L.yZero]} terme={n(3).concept} op={pl(t, 2.92, 3) * (1 - pl(t, 3.16, 3.28))} clair>
               {n(3).explication}
             </Note>
-            <Note W={W} H={H} x={0.66 * W} y={yLigneTexte(1) - L.fs * 0.32} l={0.25 * W} vers={[hx + L.fs * 10.8, yLigneTexte(1) - L.fs * 0.32]} terme={n(4).concept} op={presence(t, 4) * opPlan} clair>
+            <Note W={W} H={H} x={0.66 * W} y={yLigneTexte(1) - L.fs * 0.32} l={0.25 * W} vers={[hx + L.fs * 10.8, yLigneTexte(1) - L.fs * 0.32]} terme={n(4).concept} op={presence(tBrut, 4) * opPlan} clair>
               {n(4).explication}
             </Note>
-            <Note W={W} H={H} x={sx + 0.05 * W} y={sy - 0.05 * H} l={0.27 * W} vers={[sx + rPoint * 1.3, sy - rPoint * 1.1]} terme={n(5).concept} op={presence(t, 5)} clair pied>
+            <Note W={W} H={H} x={sx + 0.05 * W} y={sy - 0.05 * H} l={0.27 * W} vers={[sx + rPoint * 1.3, sy - rPoint * 1.1]} terme={n(5).concept} op={presence(tBrut, 5)} clair pied>
               {n(5).explication}
             </Note>
-            <Note W={W} H={H} x={bx + rPoint * 2.6} y={by - L.fs * 3.5} l={0.27 * W} vers={[bx + rPoint * 0.75, by - rPoint * 0.75]} sansCible terme={n(6).concept} op={presence(t, 6) * doute} clair pied>
+            <Note W={W} H={H} x={bx + rPoint * 2.6} y={by - L.fs * 3.5} l={0.27 * W} vers={[bx + rPoint * 0.75, by - rPoint * 0.75]} sansCible terme={n(6).concept} op={presence(tBrut, 6) * doute} clair pied>
               {n(6).explication}
             </Note>
-            <Note W={W} H={H} x={0.66 * W} y={yLigneTexte(3) - L.fs * 0.32} l={0.25 * W} vers={[hx + L.fs * 13.4, yLigneTexte(3) - L.fs * 0.32]} terme={MESURE.scr.datumNom} op={presence(t, 7)} clair>
+            <Note W={W} H={H} x={0.66 * W} y={yLigneTexte(3) - L.fs * 0.32} l={0.25 * W} vers={[hx + L.fs * 13.4, yLigneTexte(3) - L.fs * 0.32]} terme={MESURE.scr.datumNom} op={presence(tBrut, 7)} clair>
               {SCR.UTM19_NAD83.note}
             </Note>
-            <Note W={W} H={H} x={0.1 * W} y={0.5 * H} l={0.27 * W} vers={[sx - rPoint * 1.2, sy - rPoint * 1.2]} terme={n(7).concept} op={presence(t, 8) * opVoisines} pied>
+            <Note W={W} H={H} x={0.1 * W} y={0.5 * H} l={0.27 * W} vers={[sx - rPoint * 1.2, sy - rPoint * 1.2]} terme={n(7).concept} op={presence(tBrut, 8) * opVoisines} pied>
               {n(7).explication}
             </Note>
           </>

@@ -252,7 +252,11 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H, aller, reduit }: Pro
                     </text>
                   )}
                 </g>
-                <text x={xEtq(ax)} y={ay - sB * 0.78} fontSize={fs} className="d-essai__etq d-essai__chiffres-svg">
+                <text x={xEtq(ax)} y={ay - sB * 0.78} fontSize={fs} className="d-essai__etq d-essai__chiffres-svg" opacity={oSepare}>
+                  {paire(coord)}
+                </text>
+                {/* tant que les deux bouées se confondent : une seule étiquette, côté terre, à hauteur du point */}
+                <text x={ax - sB * 0.6} y={ay + fs * 0.1} textAnchor="end" fontSize={fs} className="d-essai__etq d-essai__chiffres-svg" opacity={(1 - oSepare) * (1 - oRegion)}>
                   {paire(coord)}
                 </text>
                 <g opacity={oSepare}>
@@ -294,8 +298,8 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H, aller, reduit }: Pro
             <Note W={W} H={H} x={0.6 * W} y={0.5 * H} l={0.31 * W} vers={[0.62 * W, (ay + cy) / 2 + (0.62 * W - (ax + cx) / 2) * ((cy - ay) / (cx - ax || 1))]} terme="Projection cartographique" op={presence(tv, 4) * oLoin} pied>
               {DEF_PROJECTION}
             </Note>
-            <Note W={W} H={H} x={0.62 * W} y={0.45 * H} l={0.31 * W} vers={tiersAB} terme="Dans un SIG" op={presence(tv, 5) * oSepare} clair clip={clipEau}>
-              {DEF_SIG}
+            <Note W={W} H={H} x={0.62 * W} y={0.45 * H} l={0.31 * W} vers={tiersAB} terme="Dans un SIG" op={presence(t, 5) * oSepare} clair clip={clipEau}>
+              {DEF_SIG.replace(/^./, (c) => c.toUpperCase())}
             </Note>
           </>
         )}
