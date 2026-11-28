@@ -83,12 +83,15 @@ function Dessin({ d, W, H, actif, pres }: { d: NotionsDonnees; W: number; H: num
       {children}
     </g>
   );
-  /** Renvoi numéroté : un chiffre et un trait de rappel vers l’objet désigné (en mètres). */
-  const renvoi = (i: number, de: Point, vers: Point) => {
-    const [x1, y1] = r.pt(de), [x2, y2] = r.pt(vers);
+  /**
+   * Renvoi numéroté : un chiffre et un trait de rappel vers l’objet désigné. La cible est en
+   * pixels ; le chiffre est placé à (dx, dy) corps de la cible, pour rester lisible à toute échelle.
+   */
+  const renvoi = (i: number, [x2, y2]: [number, number], dx: number, dy: number) => {
+    const x1 = x2 + dx * fs, y1 = y2 + dy * fs;
     const lg = Math.hypot(x2 - x1, y2 - y1) || 1;
     const ux = (x2 - x1) / lg, uy = (y2 - y1) / lg;
-    const depart = fs * 0.75, arret = fs * 0.35;
+    const depart = fs * 0.75, arret = fs * 0.3;
     return (
       <g className="ch03-renvoi">
         <path d={`M${x1 + ux * depart} ${y1 + uy * depart}L${x2 - ux * arret} ${y2 - uy * arret}`} className="ch03-renvoi__trait" />
@@ -180,12 +183,12 @@ function Dessin({ d, W, H, actif, pres }: { d: NotionsDonnees; W: number; H: num
 
       {/* renvois numérotés, dans l’ordre de la liste */}
       <g className="ch03-renvois">
-        {N("position", <>{renvoi(1, { x: P.x + 13, y: P.y - 6 }, P)}</>)}
-        {N("coordonnees", <>{renvoi(2, { x: P.x - 24, y: P.y + 10 }, { x: P.x - 9, y: P.y + 3.4 })}</>)}
-        {N("repere", <>{renvoi(3, { x: d.borne.position.x + 12, y: d.borne.position.y + 10 }, d.borne.position)}</>)}
-        {N("src", <>{renvoi(4, { x: 30, y: ve.ymax - 7 }, { x: 40, y: ve.ymax })}</>)}
-        {N("geometrie", <>{renvoi(5, { x: E.xmax + 12, y: E.ymin - 8 }, { x: E.xmax, y: E.ymin })}</>)}
-        {N("relation", <>{renvoi(6, { x: a1.position.x + 15, y: (a1.position.y + a2.position.y) / 2 + 5 }, { x: a1.position.x + 5, y: (a1.position.y + a2.position.y) / 2 + 1 })}</>)}
+        {N("position", <>{renvoi(1, [ax, ay], 2.4, 1.3)}</>)}
+        {N("coordonnees", <>{renvoi(2, [ax - fs * 5.9, ay - fs * 0.95], -1.9, -1.1)}</>)}
+        {N("repere", <>{renvoi(3, [ox, oy], 2.2, -2.2)}</>)}
+        {N("src", <>{renvoi(4, [r.x(40), yHaut], -1.6, 2.6)}</>)}
+        {N("geometrie", <>{renvoi(5, r.pt({ x: E.xmax, y: E.ymin }), 2.4, 1.6)}</>)}
+        {N("relation", <>{renvoi(6, [r.x(a2.position.x) + fs * 1.3, r.y(a2.position.y)], 2.2, -1.2)}</>)}
       </g>
     </svg>
   );
