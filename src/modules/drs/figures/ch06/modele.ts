@@ -254,48 +254,75 @@ export const compterClasses = (n: RetourLidar[]) => ({ 2: n.filter((p) => p.clas
 
 export type Triangle = [number, number, number];
 /**
- * Triangulation de Delaunay d’un semis de points distincts (Bowyer–Watson). Renvoie des
- * triangles orientés dans le sens antihoraire, indices dans `points`.
+ * Triangulation de Delaunay d’un semis de points distincts (Bowyer–Watson incrémental, avec un
+ * sommet « à l’infini » traité symboliquement : les faces infinies bordent l’enveloppe convexe,
+ * si bien qu’aucun triangle de l’enveloppe ne manque, même pour un semis très allongé).
+ * Renvoie des triangles orientés dans le sens antihoraire, indices dans `points`.
  */
 export function delaunay(points: Point[]): Triangle[] {
   const n = points.length;
   if (n < 3) return [];
+  const P = points;
+  const INF = n;
   let xmin = Infinity, ymin = Infinity, xmax = -Infinity, ymax = -Infinity;
-  for (const p of points) {
-    xmin = Math.min(xmin, p.x); xmax = Math.max(xmax, p.x);
-    ymin = Math.min(ymin, p.y); ymax = Math.max(ymax, p.y);
+  for (const q of P) {
+    xmin = Math.min(xmin, q.x); xmax = Math.max(xmax, q.x);
+    ymin = Math.min(ymin, q.y); ymax = Math.max(ymax, q.y);
   }
-  // super-triangle très grand : sinon des arêtes de l’enveloppe convexe manquent
-  const d = Math.max(xmax - xmin, ymax - ymin) * 2000 + 1, cx = (xmin + xmax) / 2, cy = (ymin + ymax) / 2;
-  const P: Point[] = [...points, pt(cx - 2 * d, cy - d), pt(cx + 2 * d, cy - d), pt(cx, cy + 2 * d)];
-  type T = { a: number; b: number; c: number; x: number; y: number; r2: number };
+  const tol = 1e-12 * Math.max(1, (xmax - xmin) * (ymax - ymin), (xmax - xmin) ** 2, (ymax - ymin) ** 2);
+  const orient = (a: number, b: number, c: number) => (P[b].x - P[a].x) * (P[c].y - P[a].y) - (P[b].y - P[a].y) * (P[c].x - P[a].x);
+  type T = { v: [number, number, number]; x: number; y: number; r2: number };
   const faire = (a: number, b: number, c: number): T => {
+    // le sommet infini, s’il y en a un, est mis en dernière position (rotation : l’orientation est conservée)
+    if (a === INF) [a, b, c] = [b, c, a];
+    else if (b === INF) [a, b, c] = [c, a, b];
+    if (c === INF) return { v: [a, b, c], x: 0, y: 0, r2: 0 };
     const A = P[a], B = P[b], C = P[c];
     const D = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
     const a2 = A.x * A.x + A.y * A.y, b2 = B.x * B.x + B.y * B.y, c2 = C.x * C.x + C.y * C.y;
     const x = (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / D;
     const y = (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / D;
-    return { a, b, c, x, y, r2: (A.x - x) ** 2 + (A.y - y) ** 2 };
+    return { v: [a, b, c], x, y, r2: (A.x - x) ** 2 + (A.y - y) ** 2 };
   };
-  let tris: T[] = [faire(n, n + 1, n + 2)];
-  for (let i = 0; i < n; i++) {
-    const p = P[i];
+  const conflit = (t: T, p: number) => {
+    const [a, b, c] = t.v;
+    if (c === INF) {
+      // face infinie (a, b, ∞) : p est au-delà de l’arête a→b de l’enveloppe, ou sur le segment ab
+      const o = orient(a, b, p);
+      if (o > tol) return true;
+      if (o < -tol) return false;
+      const d = (P[p].x - P[a].x) * (P[b].x - P[a].x) + (P[p].y - P[a].y) * (P[b].y - P[a].y);
+      return d > 0 && d < (P[b].x - P[a].x) ** 2 + (P[b].y - P[a].y) ** 2;
+    }
+    return (P[p].x - t.x) ** 2 + (P[p].y - t.y) ** 2 < t.r2 * (1 - 1e-12);
+  };
+  // trois premiers points non alignés
+  let i2 = -1;
+  for (let k = 2; k < n; k++)
+    if (Math.abs(orient(0, 1, k)) > tol) {
+      i2 = k;
+      break;
+    }
+  if (i2 < 0) return [];
+  let [i0, i1] = [0, 1];
+  if (orient(i0, i1, i2) < 0) [i0, i1] = [i1, i0];
+  let tris: T[] = [faire(i0, i1, i2), faire(i1, i0, INF), faire(i2, i1, INF), faire(i0, i2, INF)];
+  for (let p = 0; p < n; p++) {
+    if (p === 0 || p === 1 || p === i2) continue;
     const garder: T[] = [];
     const aretes = new Map<string, [number, number]>();
     for (const t of tris) {
-      if ((p.x - t.x) ** 2 + (p.y - t.y) ** 2 < t.r2 * (1 - 1e-12)) {
-        for (const [u, v] of [[t.a, t.b], [t.b, t.c], [t.c, t.a]] as [number, number][]) {
-          const k = u < v ? `${u},${v}` : `${v},${u}`;
-          if (aretes.has(k)) aretes.delete(k);
-          else aretes.set(k, [u, v]);
-        }
-      } else garder.push(t);
+      if (!conflit(t, p)) {
+        garder.push(t);
+        continue;
+      }
+      const [a, b, c] = t.v;
+      for (const [u, v] of [[a, b], [b, c], [c, a]] as [number, number][]) aretes.set(`${u},${v}`, [u, v]);
     }
-    for (const [u, v] of aretes.values()) garder.push(faire(u, v, i));
+    for (const [u, v] of aretes.values()) if (!aretes.has(`${v},${u}`)) garder.push(faire(u, v, p));
     tris = garder;
   }
-  const orient = (a: number, b: number, c: number) => (P[b].x - P[a].x) * (P[c].y - P[a].y) - (P[b].y - P[a].y) * (P[c].x - P[a].x);
-  return tris.filter((t) => t.a < n && t.b < n && t.c < n).map((t) => (orient(t.a, t.b, t.c) > 0 ? [t.a, t.b, t.c] : [t.a, t.c, t.b]) as Triangle);
+  return tris.filter((t) => t.v[2] !== INF).map((t) => t.v);
 }
 
 export interface Point3 {

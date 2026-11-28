@@ -17,6 +17,9 @@ import "./ch03.css";
 
 export type NotionId = "position" | "coordonnees" | "repere" | "src" | "geometrie" | "relation";
 
+/** Notions qui restent visibles avec une autre : des coordonnées se lisent sur les axes d’un repère ; une relation lie des positions. */
+const LIEES: Partial<Record<NotionId, NotionId[]>> = { coordonnees: ["repere"], relation: ["position"] };
+
 export interface NotionsDonnees {
   emprise: Rect;
   ecole: Rect;
@@ -79,7 +82,7 @@ function Dessin({ d, W, H, actif, pres }: { d: NotionsDonnees; W: number; H: num
 
   /** Un groupe lié à une notion : ressort quand elle est active, s’efface quand une autre l’est. */
   const N = (id: NotionId, children: ReactNode) => (
-    <g className="ch03-n" data-notion={id} data-eteint={(actif && actif !== id) || undefined} data-allume={actif === id || undefined}>
+    <g className="ch03-n" data-notion={id} data-eteint={(actif && actif !== id && !LIEES[actif]?.includes(id)) || undefined} data-allume={actif === id || undefined}>
       {children}
     </g>
   );
@@ -184,7 +187,7 @@ function Dessin({ d, W, H, actif, pres }: { d: NotionsDonnees; W: number; H: num
       {/* renvois numérotés, dans l’ordre de la liste */}
       <g className="ch03-renvois">
         {N("position", <>{renvoi(1, [ax, ay], 2.4, 1.3)}</>)}
-        {N("coordonnees", <>{renvoi(2, [ax - fs * 5.9, ay - fs * 0.95], -1.9, -1.1)}</>)}
+        {N("coordonnees", <>{renvoi(2, [ax - fs * 4.5, ay - fs * 1], -1.7, -1.3)}</>)}
         {N("repere", <>{renvoi(3, [ox, oy], 2.2, -2.2)}</>)}
         {N("src", <>{renvoi(4, [r.x(40), yHaut], -1.6, 2.6)}</>)}
         {N("geometrie", <>{renvoi(5, r.pt({ x: E.xmax, y: E.ymin }), 2.4, 1.6)}</>)}

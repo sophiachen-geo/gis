@@ -31,7 +31,8 @@
 .ch04-specimen__deux { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6em 1.1em; align-items: start; }
 @container ch04cas (max-width: 460px) { .ch04-specimen__deux { grid-template-columns: minmax(0, 1fr); } }
 .ch04-balises { display: grid; font-size: var(--fs-p); line-height: 1.3; margin: 0; }
-.ch04-balises div { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 0 0.9em; padding: 0.22em 0; border-top: 1px solid var(--pale); }
+.ch04-balises div { display: grid; grid-template-columns: fit-content(58%) minmax(0, 1fr); gap: 0 0.9em; padding: 0.22em 0; border-top: 1px solid var(--pale); }
+.ch04-specimen[data-type="raster"] .ch04-specimen__deux { grid-template-columns: minmax(0, 1fr); }
 .ch04-balises div:first-child { border-top-color: var(--encre); }
 .ch04-balises dt { font-weight: 640; font-stretch: 92%; overflow-wrap: anywhere; }
 .ch04-balises dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

@@ -62,6 +62,19 @@ test("Delaunay : cercles circonscrits vides, 2n − h − 2 triangles, aire de l
   }
 });
 
+test("Delaunay : semis très allongés et grille régulière (points alignés, cocycliques)", () => {
+  for (let graine = 1; graine <= 60; graine++) {
+    const r = M.aleatoire(graine);
+    const p = Array.from({ length: 20 + Math.floor(r() * 200) }, () => pt(r() * 100, r() * (graine % 3 ? 60 : 2)));
+    assert.equal(M.delaunay(p).length, 2 * p.length - enveloppe(p).length - 2, `graine ${graine}`);
+  }
+  const g = [];
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 4; j++) g.push(pt(i * 2, j * 3));
+  const t = M.delaunay(g);
+  proche(t.reduce((s, [a, b, c]) => s + airePolygone([g[a], g[b], g[c]]), 0), 22 * 9, 1e-9, "aire de la grille");
+  assert.ok(t.every(([a, b, c]) => airePolygone([g[a], g[b], g[c]]) > 1e-9), "aucun triangle plat");
+});
+
 test("TIN de la cour : le nombre de sommets demandé, une triangulation valide", () => {
   const { noeuds, triangles } = M.tinSurface(SCENE, 320);
   assert.equal(noeuds.length, 320);

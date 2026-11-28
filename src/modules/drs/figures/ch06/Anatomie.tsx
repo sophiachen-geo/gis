@@ -474,9 +474,9 @@ function Qualite({ donnees, entite, pres, usage, setUsage, actif, revele }: { do
               <th scope="col">Élément</th>
               <th scope="col">Portée</th>
               <th scope="col">Valeur</th>
-              <th scope="col">Signification</th>
               <th scope="col" className="pl-num">Exigence</th>
               <th scope="col">Verdict</th>
+              <th scope="col">Signification</th>
             </tr>
           </thead>
           <tbody>
@@ -498,12 +498,12 @@ function Qualite({ donnees, entite, pres, usage, setUsage, actif, revele }: { do
                       </small>
                     )}
                   </td>
-                  <td className="ch06-qualite__sens">
-                    <Txt texte={q.signification} />
-                  </td>
                   <td className="pl-num">{d.exigence == null ? "—" : (q.sens === "auPlus" ? "≤" : "≥") + INSEC + unite(d.exigence, q.unite)}</td>
                   <td className={d.ok == null ? "ch06-verdict" : "pl-derive-cellule ch06-verdict"} data-verdict={d.ok == null ? "sans" : d.ok ? "oui" : "non"}>
                     {d.ok == null ? t.sansExigence : d.ok ? `✓ ${t.suffit}` : `✗ ${t.insuffisant}`}
+                  </td>
+                  <td className="ch06-qualite__sens">
+                    <Txt texte={q.signification} />
                   </td>
                 </tr>
               );
@@ -568,7 +568,8 @@ function PlanSite({ donnees, entite, pres, actif, sommet, ancre, onChoisir }: { 
             <path d={`M${o[0]} ${o[1] - fs * 0.75}l${fs * 0.42} ${fs * 0.82}h${-fs * 0.84}z`} className="pl-creux" ref={ancre("plan-origine")} />
             {!pres && (
               <text x={o[0] + fs * 0.7} y={o[1] - fs * 0.55} fontSize={fs * 0.82} className={(actif === "reference" ? "pl-fort" : "pl-gris") + " pl-masque"}>
-                {t.origine} = E {nb(jeu.origine.E)} · N {nb(jeu.origine.N)}
+                {t.origine}
+                {largeur > 560 && ` = E ${nb(jeu.origine.E)} · N ${nb(jeu.origine.N)}`}
               </text>
             )}
           </g>
@@ -619,13 +620,13 @@ function PlanSite({ donnees, entite, pres, actif, sommet, ancre, onChoisir }: { 
                 </g>
               );
             }
-            const fin = pts[pts.length - 1];
+            const debut = pts[0];
             return (
               <g key={e.cle} {...commun}>
                 <path d={d} className="ch06-cible ch06-cible--ligne" />
                 <path d={d} className={choisie ? "ch06-allee ch06-allee--choisie" : "ch06-allee"} ref={choisie ? ancre("geom") : undefined} />
                 {!pres && (
-                  <text x={fin[0] - fs * 0.3} y={fin[1] - fs * 0.7} textAnchor="end" fontSize={fs * 0.9} className={(choisie ? "pl-fort " : "") + "pl-masque"}>
+                  <text x={debut[0] + fs * 0.5} y={debut[1] - fs * 0.6} fontSize={fs * 0.9} className={(choisie ? "pl-fort " : "") + "pl-masque"}>
                     {e.nom}
                   </text>
                 )}

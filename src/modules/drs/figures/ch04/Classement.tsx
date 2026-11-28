@@ -425,10 +425,13 @@ function PlanLieu({ lieu, derive, mode }: { lieu: Lieu; derive: boolean; mode: "
             <pattern id={`${id}-points-derive`} width="6" height="6" patternUnits="userSpaceOnUse">
               <circle cx="3" cy="3" r="1" className="pl-derive-plein" />
             </pattern>
+            <pattern id={`${id}-points-lache`} width="10" height="10" patternUnits="userSpaceOnUse">
+              <circle cx="5" cy="5" r="1" className="pl-derive-plein" />
+            </pattern>
           </defs>
           {lieu.forme === "territoire" ? (
             <g>
-              <rect x={1} y={1} width={l - 2} height={h - 2} fill={`url(#${id}-points-derive)`} className="ch04-territoire" />
+              <rect x={1} y={1} width={l - 2} height={h - 2} fill={`url(#${id}-points-lache)`} className="ch04-territoire" />
               <rect x={l / 2 - 5} y={h / 2 - 4} width={10} height={8} className="ch04-site-minuscule" />
             </g>
           ) : (

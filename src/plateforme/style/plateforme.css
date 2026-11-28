@@ -145,6 +145,8 @@ svg .pl-masque { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-li
 .pl-etapes__sens { width: 2.4em; min-height: 44px; border: var(--filet); background: #fff; font-size: 1.3em; font-weight: 300; line-height: 1; }
 .pl-etapes__sens:disabled { border-color: var(--pale); color: var(--pale); cursor: default; }
 .pl-etapes__sens:not(:disabled):hover { background: var(--encre); color: #fff; }
+/* sur écran étroit, seuls les numéros restent ; le libellé de l’étape courante est lu par aria */
+@media (max-width: 720px) { .pl-etapes li button span { display: none; } .pl-etapes li button { padding-right: 0; } }
 
 /* ── prédiction */
 .pl-prediction { display: grid; gap: 1em; }

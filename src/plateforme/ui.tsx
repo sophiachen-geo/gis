@@ -156,7 +156,7 @@ export function Etapes({ libelle, etapes, courant, onChange }: { libelle: string
  * répond de vive voix ; `revele` (piloté par l’enseignant) montre le résultat.
  * `enfants(choix)` reçoit la prédiction (null si aucune) une fois le résultat révélé.
  */
-export function Prediction({ question, options, revele, retroaction, enfants, avant }: {
+export function Prediction({ question, options, revele, retroaction, enfants, avant, surRevele }: {
   question: string;
   options: { id: string; texte: string }[];
   /** Fourni en présentation : la révélation est pilotée de l’extérieur. */
@@ -166,6 +166,8 @@ export function Prediction({ question, options, revele, retroaction, enfants, av
   enfants: (choix: string | null) => ReactNode;
   /** Ce qui reste visible avant la révélation (les données, par exemple). */
   avant?: ReactNode;
+  /** Exploration : appelé quand l’élève vérifie (choix) ou recommence (null). */
+  surRevele?: (choix: string | null, revele: boolean) => void;
 }) {
   const [choix, setChoix] = useState<string | null>(null);
   const [vu, setVu] = useState(false);
@@ -189,11 +191,11 @@ export function Prediction({ question, options, revele, retroaction, enfants, av
             <Choix legende="Votre prédiction" valeur={choix} onChange={(v) => setChoix(v)} options={options.map((o) => ({ valeur: o.id, libelle: o.texte, disabled: vu }))} />
             <div className="pl-prediction__actions">
               {!vu ? (
-                <Bouton onClick={() => setVu(true)} disabled={!choix}>
+                <Bouton onClick={() => { setVu(true); surRevele?.(choix, true); }} disabled={!choix}>
                   Vérifier
                 </Bouton>
               ) : (
-                <Bouton discret onClick={() => { setVu(false); setChoix(null); }}>
+                <Bouton discret onClick={() => { setVu(false); setChoix(null); surRevele?.(null, false); }}>
                   Recommencer
                 </Bouton>
               )}
