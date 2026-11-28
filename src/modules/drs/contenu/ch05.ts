@@ -1,4 +1,4 @@
-/** Chapitre 5 — Les modes de référencement spatial. */
+/** Chapitre 5 — Deux façons de situer : coordonnées ou identifiant. */
 import type { Chapitre, Terme } from "../../../plateforme/types";
 import type { Point } from "../../../geometrie/plan";
 import type { DonneesExplorateur, Mecanisme, QuartierFictif } from "../figures/ch05/types";
@@ -333,8 +333,8 @@ export const EXPLORATEUR: DonneesExplorateur = {
 export const chapitre: Chapitre = {
   numero: 5,
   id: "modes-referencement",
-  titre: "Les modes de référencement spatial",
-  titreCourt: "Modes de référencement",
+  titre: "Deux façons de situer : coordonnées ou identifiant",
+  titreCourt: "Coordonnées ou identifiant",
   question: "De combien de manières peut-on localiser un même arbre ?",
   objectifs: [2],
   blocs: [

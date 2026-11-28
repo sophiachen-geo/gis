@@ -1,4 +1,4 @@
-/** Chapitre 8 — Laboratoire SIG interactif. */
+/** Chapitre 8 — Laboratoire : analyser pour produire une information. */
 import type { Chapitre, Terme } from "../../../plateforme/types";
 import type { DonneesLabo } from "../figures/ch08/types";
 import type { ConfigRevelation } from "../figures/ch08/labo";
@@ -148,8 +148,8 @@ const pres = (presentation: ConfigRevelation[]): DonneesLabo => ({
 export const chapitre: Chapitre = {
   numero: 8,
   id: "laboratoire-sig",
-  titre: "Laboratoire SIG interactif",
-  titreCourt: "Laboratoire SIG",
+  titre: "Laboratoire : analyser pour produire une information",
+  titreCourt: "L’analyser",
   question: "Quels arbres pourraient géométriquement atteindre le bâtiment s’ils tombaient dans sa direction ?",
   objectifs: [3],
   blocs: [

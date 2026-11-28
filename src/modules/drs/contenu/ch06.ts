@@ -1,5 +1,5 @@
 /**
- * Chapitre 6 — Anatomie d’une donnée à référence spatiale.
+ * Chapitre 6 — Ce que contient une donnée à référence spatiale.
  *
  * Tout le texte pédagogique du chapitre et les scénarios de ses trois figures. Les valeurs du
  * site (positions, hauteur de l’érable A, SRC, origine MTM 7) viennent de site.ts ; les
@@ -519,8 +519,8 @@ const tableauRepresentations: Bloc = {
 export const chapitre: Chapitre = {
   numero: 6,
   id: "anatomie",
-  titre: "Anatomie d’une donnée à référence spatiale",
-  titreCourt: "Anatomie",
+  titre: "Ce que contient une donnée à référence spatiale",
+  titreCourt: "Ses composantes",
   question: "De quoi une donnée à référence spatiale est-elle faite ?",
   objectifs: [2],
   blocs: [

@@ -1,4 +1,4 @@
-/** Chapitre 10 — Retour aux objectifs. */
+/** Chapitre 10 — Bilan : de la donnée à l’information. */
 import type { Chapitre, Terme } from "../../../plateforme/types";
 import { ERABLE, ECOLE, BATIMENT_ECOLE, ORIGINE_MTM7, REPERE_LOCAL } from "./site";
 import { OBJECTIFS } from "./ch01";
@@ -119,8 +119,8 @@ const MAISONS = [
 export const chapitre: Chapitre = {
   numero: 10,
   id: "retour",
-  titre: "Retour aux objectifs",
-  titreCourt: "Retour",
+  titre: "Bilan : de la donnée à l’information",
+  titreCourt: "Le bilan",
   question: "Qu’avons-nous transformé, de la première donnée à l’information finale ?",
   objectifs: [1, 2, 3],
   blocs: [

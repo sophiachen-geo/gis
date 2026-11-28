@@ -1,4 +1,4 @@
-/** Chapitre 1 — Objectifs d’apprentissage. */
+/** Chapitre 1 — Le parcours : de la donnée à l’information. */
 import type { Chapitre, Terme } from "../../../plateforme/types";
 
 export const OBJECTIFS = [
@@ -11,8 +11,8 @@ export const INTRO_OBJECTIFS = "À la fin de cette leçon, vous serez en mesure 
 export const chapitre: Chapitre = {
   numero: 1,
   id: "objectifs",
-  titre: "Objectifs d’apprentissage",
-  titreCourt: "Objectifs",
+  titre: "Le parcours : de la donnée à l’information",
+  titreCourt: "Le parcours",
   question: "Ce que vous saurez faire à la fin de la leçon.",
   objectifs: [1, 2, 3],
   blocs: [

@@ -9,6 +9,7 @@ import { Accueil, PageChapitre, Glossaire, References, Resume, PageRessource } f
 import "@fontsource-variable/archivo/wdth.css";
 import "./style/plateforme.css";
 import "./style/vues.css";
+import "./style/echelle.css";
 import "./style/diaporama.css";
 
 export function AppModule({ module }: { module: ModuleDef }) {

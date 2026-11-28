@@ -1,4 +1,4 @@
-/** Chapitre 2 — Donnée ou information ? */
+/** Chapitre 2 — Une donnée seule n’est pas une information. */
 import type { Chapitre, Terme } from "../../../plateforme/types";
 import type { ValeurDonnees } from "../figures/ch02/Valeur";
 import { ARBRES, ECOLE, ERABLE, REPERE_LOCAL, TERRAIN } from "./site";
@@ -93,8 +93,8 @@ const FIGURE_VALEUR: ValeurDonnees = {
 export const chapitre: Chapitre = typoProfonde<Chapitre>({
   numero: 2,
   id: "donnee-information",
-  titre: "Donnée ou information ?",
-  titreCourt: "Donnée ou information",
+  titre: "Une donnée seule n’est pas une information",
+  titreCourt: "La donnée seule",
   question: "Que faut-il ajouter à un nombre pour qu’il devienne une donnée, puis pour qu’il produise une information ?",
   objectifs: [1],
   blocs: [

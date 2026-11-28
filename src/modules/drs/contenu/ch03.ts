@@ -1,4 +1,4 @@
-/** Chapitre 3 — Qu’est-ce qu’une référence spatiale ? */
+/** Chapitre 3 — Situer une donnée : la référence spatiale. */
 import type { Chapitre, Terme } from "../../../plateforme/types";
 import type { SequenceDonnees } from "../figures/ch03/Sequence";
 import type { NotionsDonnees } from "../figures/ch03/Notions";
@@ -151,8 +151,8 @@ const ARRONDI = (v: number) => Math.round(v);
 export const chapitre: Chapitre = typoProfonde<Chapitre>({
   numero: 3,
   id: "reference-spatiale",
-  titre: "Qu’est-ce qu’une référence spatiale ?",
-  titreCourt: "Référence spatiale",
+  titre: "Situer une donnée : la référence spatiale",
+  titreCourt: "La situer",
   question: "Pourquoi des coordonnées ne suffisent-elles pas, seules, à désigner une position ?",
   objectifs: [1, 2],
   blocs: [

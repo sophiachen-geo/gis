@@ -84,15 +84,15 @@ const LQ = "https://www.legisquebec.gouv.qc.ca/fr/document";
 const BRUT: Diapo[] = [
   {
     id: "titre",
-    titre: "Les données à référence spatiale",
+    titre: "Cours 1 : les données à référence spatiale",
     gabarit: "titre",
     theme: "sombre",
     revelations: 0,
     duree: 15,
     donnees: {
-      sur: "Technologie de la géomatique · Québec · 6 minutes",
+      sur: "Cours 1 · Technologie de la géomatique · Québec · 6 minutes",
       titre: "Les données à référence spatiale",
-      sousTitre: "et leur exploitation dans un SIG",
+      sousTitre: "dans un contexte de SIG",
       objectifsTitre: "Dans six minutes, vous saurez",
       objectifs: [
         "reconnaître une donnée à référence spatiale ;",

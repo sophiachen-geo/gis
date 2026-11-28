@@ -1,5 +1,5 @@
 /**
- * Chapitre 7 — Les données à référence spatiale dans un SIG.
+ * Chapitre 7 — Dans un SIG : superposer et relier les données.
  * Tous les résultats cités dans le texte (distances, sélections, jointures, relations) sont
  * calculés à partir des données fictives du site (figures/ch07/donnees.ts) par le module pur
  * figures/ch07/analyse.ts : rien n’est écrit en dur.
@@ -214,8 +214,8 @@ const RELATIONS: DonneesRelations = {
 export const chapitre: Chapitre = {
   numero: 7,
   id: "dans-un-sig",
-  titre: "Les données à référence spatiale dans un SIG",
-  titreCourt: "Dans un SIG",
+  titre: "Dans un SIG : superposer et relier les données",
+  titreCourt: "La superposer",
   question: "Comment l’espace permet-il de relier des données qui n’ont rien en commun ?",
   objectifs: [3],
   blocs: [

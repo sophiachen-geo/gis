@@ -8,17 +8,27 @@ import { duree } from "./format";
 import type { Route } from "./routeur";
 import type { Reference, ImageModule } from "./types";
 import { DefinitionOfficielleVue } from "./Officielle";
+import { Echelle } from "./Echelle";
 export { DefinitionOfficielleVue };
 
-/** En-tête commun : titre du module et axe de la leçon, de la donnée à l’information. */
+/** En-tête commun : titre du cours, ressources, et l’échelle du cours, de la donnée à l’information. */
 export function EnTete({ route }: { route: Route }) {
   const module = useModule();
   const courant = route.vue === "chapitre" ? route.n : 0;
+  // « Cours 1 : Les données… » → le numéro du cours reste visible même quand la place manque
+  const deux = module.titre.match(/^(.+?)\s*:\s*(.+)$/);
   return (
     <header className="pl-entete">
       <div className="pl-entete__haut">
-        <a className="pl-entete__module" href="#/">
-          {module.titre}
+        <a className="pl-entete__module" href="#/" title={module.titre}>
+          {deux ? (
+            <>
+              <b>{deux[1]}</b>
+              <span className="pl-entete__sujet">{deux[2]}</span>
+            </>
+          ) : (
+            module.titre
+          )}
         </a>
         <nav className="pl-entete__liens" aria-label="Ressources">
           <a href="#/glossaire" aria-current={route.vue === "glossaire" ? "page" : undefined}>Glossaire</a>
@@ -32,22 +42,7 @@ export function EnTete({ route }: { route: Route }) {
           <a href="#/presenter/1" className="pl-entete__presenter">Présenter</a>
         </nav>
       </div>
-      <nav className="pl-axe" aria-label="Chapitres">
-        <ol>
-          {module.chapitres.map((c) => (
-            <li key={c.numero}>
-              <a href={`#/chapitre/${c.numero}`} aria-current={c.numero === courant ? "page" : undefined} data-fait={(courant && c.numero < courant) || undefined} title={c.titre}>
-                <i>{c.numero}</i>
-                <span>{c.titreCourt}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        <p className="pl-axe__bornes" aria-hidden="true">
-          <span>Donnée</span>
-          <span>Information</span>
-        </p>
-      </nav>
+      <Echelle courant={courant} />
     </header>
   );
 }

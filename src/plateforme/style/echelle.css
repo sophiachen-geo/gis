@@ -1,0 +1,88 @@
+/* En-tête de l’exploration et échelle du cours.
+   La barre suit le code de couleur du cours : noir = DONNÉE · bleu = RÉFÉRENCE SPATIALE ·
+   violet = SIG · rouge = INFORMATION. Aucun filet : la barre elle-même structure l’en-tête. */
+
+/* ── en-tête collant, léger */
+.pl-entete { min-width: 0; position: sticky; top: 0; z-index: 10; background: #fff; padding-top: 0.35em; box-shadow: 0 14px 18px -20px rgba(0, 0, 0, 0.5); }
+.pl-entete__haut { display: flex; justify-content: space-between; align-items: center; gap: 0 clamp(16px, 2vw, 40px); min-height: 44px; }
+.pl-entete__module { display: flex; align-items: baseline; gap: 0.5em; min-width: 0; font-size: clamp(16px, 1.15vw, 22px); line-height: 1.2; text-decoration: none; }
+.pl-entete__module b { flex: none; font-weight: 800; font-stretch: 90%; letter-spacing: -0.005em; }
+.pl-entete__sujet { min-width: 0; font-weight: 300; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-entete__module:hover .pl-entete__sujet { text-decoration: underline; text-underline-offset: 0.2em; }
+.pl-entete__liens { flex: none; display: flex; align-items: center; gap: 0 clamp(14px, 1.5vw, 28px); font-size: var(--fs-p); }
+.pl-entete__liens a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; text-decoration: none; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; }
+.pl-entete__liens a[aria-current], .pl-entete__liens a:not(.pl-entete__presenter):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.pl-entete__presenter { padding: 0 1.15em; min-height: 40px !important; border-radius: 999px; background: var(--encre); color: #fff; }
+.pl-entete__presenter::before { content: ""; width: 0; height: 0; margin-right: 0.55em; border-left: 0.62em solid var(--info); border-block: 0.38em solid transparent; }
+.pl-entete__presenter:hover { background: #2b2b2b; }
+
+/* ── échelle */
+.pl-echelle { --rangee: 22px; --rail: 4px; --point: 12px; --point-courant: 20px; padding: 0.15em 0 0.5em; }
+.pl-echelle ol { list-style: none; margin: 0; padding: 0; }
+.pl-echelle__etapes { display: grid; column-gap: 0; }
+.pl-echelle__etape { min-width: 0; display: grid; grid-template-rows: auto auto; align-content: start; }
+.pl-echelle__nom { min-width: 0; font-size: max(12px, calc(var(--fs-p) * 0.86)); line-height: 1.2; padding-bottom: 0.25em; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 720; color: var(--ton); white-space: nowrap; }
+.pl-echelle__etape[data-position="fin"] .pl-echelle__nom { display: flex; justify-content: flex-end; } /* déborde vers la gauche, jamais hors de l’écran */
+.pl-echelle__etape[data-courante] .pl-echelle__nom { font-weight: 850; }
+.pl-echelle__chapitres { display: grid; min-width: 0; }
+
+.pl-echelle__chapitres a { position: relative; display: grid; grid-template-rows: var(--rangee) auto; align-content: start; min-height: 44px; padding-right: 0.7em; font-size: var(--fs-p); line-height: 1.15; text-decoration: none; color: var(--encre); }
+/* le rail : chaque chapitre porte sa tranche du dégradé global ; bout à bout, une barre continue */
+.pl-echelle__chapitres a::before {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(var(--rangee) / 2 - var(--rail) / 2); height: var(--rail);
+  background: var(--degrade); background-size: calc(var(--total) * 100%) 100%; background-position: calc(var(--i) / (var(--total) - 1) * 100%) 0;
+}
+.pl-echelle__etape[data-position="debut"] li:first-child > a::before { border-radius: 999px 0 0 999px; }
+/* la flèche : l’échelle aboutit à l’information */
+.pl-echelle__chapitres a[data-fin]::after { content: ""; position: absolute; right: 0; top: calc(var(--rangee) / 2 - 7px); border-left: 12px solid var(--info); border-block: 7px solid transparent; }
+.pl-echelle__chapitres a[data-fin]::before { right: 8px; }
+/* ce qui reste à parcourir est atténué ; le chapitre courant coupe la barre à son point */
+.pl-echelle__chapitres a[data-etat="suite"]::before { opacity: 0.25; }
+.pl-echelle__chapitres a[data-etat="suite"][data-fin]::after { opacity: 0.25; }
+.pl-echelle__chapitres a[data-etat="courant"]:not([data-fin])::after { content: ""; position: absolute; left: calc(var(--point-courant) / 2); right: 0; top: calc(var(--rangee) / 2 - var(--rail) / 2); height: var(--rail); background: rgba(255, 255, 255, 0.75); }
+
+.pl-echelle__point { position: relative; z-index: 1; align-self: center; width: var(--point); height: var(--point); border-radius: 50%; background: #fff; border: 2.5px solid var(--ton); transition: transform 0.15s; }
+.pl-echelle__chapitres a[data-etat="fait"] .pl-echelle__point, .pl-echelle__chapitres a[data-etat="tout"] .pl-echelle__point { background: var(--ton); }
+.pl-echelle__chapitres a[data-etat="suite"] .pl-echelle__point { border-color: color-mix(in srgb, var(--ton) 45%, #fff); }
+.pl-echelle__chapitres a[data-etat="courant"] .pl-echelle__point { width: var(--point-courant); height: var(--point-courant); background: var(--ton); border: 3px solid #fff; box-shadow: 0 0 0 2.5px var(--ton), 0 0 0 7px var(--ton-pale); }
+.pl-echelle__chapitres a:hover .pl-echelle__point { transform: scale(1.25); }
+
+.pl-echelle__libelle { display: block; padding-top: 0.3em; }
+.pl-echelle__libelle i { font-style: normal; font-weight: 760; margin-right: 0.1em; }
+.pl-echelle__chapitres a[data-etat="suite"] { color: var(--gris); }
+.pl-echelle__chapitres a[data-etat="suite"] .pl-echelle__libelle i { color: var(--encre); }
+.pl-echelle__chapitres a[aria-current] .pl-echelle__libelle { color: var(--ton); font-weight: 800; }
+.pl-echelle__chapitres a:hover .pl-echelle__titre { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+
+/* sous l’échelle, sur les écrans plus étroits : l’étape et le chapitre courants */
+.pl-echelle__courant { display: none; }
+
+/* ── tablette : les titres de l’échelle laissent place à la ligne « étape · chapitre » */
+@media (max-width: 1100px) {
+  .pl-echelle__titre { display: none; }
+  .pl-echelle__chapitres a { padding-right: 0; }
+  .pl-echelle__courant { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7em; padding-top: 0.1em; font-size: var(--fs-p); line-height: 1.25; }
+  .pl-echelle__courant b { color: var(--ton); text-transform: uppercase; letter-spacing: 0.11em; font-weight: 800; font-size: 0.92em; }
+  .pl-echelle__courant span { font-weight: 650; }
+}
+
+/* ── téléphone : un en-tête d’environ 120 px */
+@media (max-width: 640px) {
+  .pl-entete { padding-top: 0.15em; }
+  .pl-entete__haut { gap: 0 12px; }
+  .pl-entete__module { flex: none; font-size: 17px; }
+  .pl-entete__sujet { display: none; }
+  /* les ressources défilent à l’horizontale plutôt que de s’empiler */
+  .pl-entete__liens { flex: 1 1 auto; min-width: 0; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; gap: 0 16px; font-size: 13px; padding-right: 18px; mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
+  .pl-entete__liens::-webkit-scrollbar { display: none; }
+  .pl-entete__liens a { letter-spacing: 0.06em; }
+  .pl-entete__presenter { padding: 0 0.9em; min-height: 36px !important; }
+  .pl-echelle { --rangee: 18px; --point: 9px; --point-courant: 15px; padding-bottom: 0.35em; }
+  .pl-echelle__nom { font-size: 10.5px; letter-spacing: 0.05em; padding-bottom: 0.1em; }
+  .pl-echelle__chapitres a { min-height: 38px; font-size: 12px; }
+  .pl-echelle__libelle { padding-top: 0.15em; }
+  .pl-echelle__chapitres a[data-etat="courant"] .pl-echelle__point { border-width: 2px; box-shadow: 0 0 0 2px var(--ton), 0 0 0 4px var(--ton-pale); }
+  .pl-echelle__courant { font-size: 13.5px; padding-top: 0; }
+  .pl-echelle__courant b { display: none; }
+  .pl-echelle__courant span { color: var(--ton); font-weight: 760; }
+}

@@ -1,4 +1,4 @@
-/** Chapitre 9 — Du résultat au jugement critique. */
+/** Chapitre 9 — Juger l’information avant de s’y fier. */
 import type { Chapitre, Terme } from "../../../plateforme/types";
 import { ARBRES, ECOLE, BATIMENT_ECOLE } from "./site";
 import { exposition } from "../../../geometrie/exposition";
@@ -238,8 +238,8 @@ const DONNEES_QUALITE: DonneesQualite = {
 export const chapitre: Chapitre = {
   numero: 9,
   id: "jugement-critique",
-  titre: "Du résultat au jugement critique",
-  titreCourt: "Jugement critique",
+  titre: "Juger l’information avant de s’y fier",
+  titreCourt: "Juger",
   question: "Notre analyse spatiale suffit-elle à conclure que cet arbre présente un risque réel pour le bâtiment ?",
   objectifs: [3],
   blocs: [

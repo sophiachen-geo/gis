@@ -4,27 +4,7 @@
 .pl-doc { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; padding: 0 max(var(--gouttiere), env(safe-area-inset-right, 0px)) 0 max(var(--gouttiere), env(safe-area-inset-left, 0px)); }
 .pl-doc__corps { padding-block: clamp(24px, 4vw, 64px); }
 
-.pl-entete { position: sticky; top: 0; z-index: 10; background: #fff; padding-top: 0.7em; }
-.pl-entete__haut { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.3em 2em; }
-.pl-entete__module { font-weight: 300; font-size: clamp(17px, 1.3vw, 24px); letter-spacing: -0.005em; text-decoration: none; }
-.pl-entete__liens { display: flex; flex-wrap: wrap; gap: 0.2em 1.6em; font-size: var(--fs-p); }
-.pl-entete__liens a { text-decoration: none; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; padding-block: 0.6em; }
-.pl-entete__liens a[aria-current], .pl-entete__liens a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-.pl-entete__presenter { border-left: var(--filet); padding-left: 1.2em; }
-
-/* l’axe de la leçon : dix graduations, de la donnée à l’information */
-.pl-axe { margin-top: 0.4em; }
-.pl-axe ol { list-style: none; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); border-top: var(--filet); }
-.pl-axe a { position: relative; display: grid; gap: 0.05em; min-height: 44px; padding: 0.55em 0.5em 0.35em 0; font-size: var(--fs-p); line-height: 1.12; text-decoration: none; color: var(--gris); }
-.pl-axe a::before { content: ""; position: absolute; left: 0; top: -1.5px; width: 1.5px; height: 0.5em; background: var(--encre); }
-.pl-axe a i { font-style: normal; font-weight: 560; color: var(--encre); }
-.pl-axe a[data-fait] { color: var(--encre); }
-.pl-axe a[aria-current] { color: var(--encre); font-weight: 760; }
-.pl-axe a[aria-current]::before { width: 100%; height: 5px; top: -5px; }
-.pl-axe a:hover { color: var(--encre); }
-.pl-axe__bornes { display: flex; justify-content: space-between; font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.11em; font-weight: 560; color: var(--gris); padding-bottom: 0.4em; border-bottom: 1px solid var(--pale); }
-.pl-axe__bornes span:last-child { color: var(--info); }
-@media (max-width: 900px) { .pl-axe span { display: none; } .pl-axe a { padding-right: 0; text-align: left; } }
+/* en-tête collant et échelle du cours (donnée → référence spatiale → SIG → information) : echelle.css */
 
 .pl-pied { display: grid; gap: 0.3em; padding: 1.4em 0 2em; border-top: var(--filet); font-size: var(--fs-p); color: var(--gris); }
 

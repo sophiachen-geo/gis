@@ -73,18 +73,22 @@ l’avancement ; on peut y toucher une diapo pour y aller.
 
 ## Ce que contient le module
 
-| Chapitre | Notions | Figures interactives |
+L’échelle en tête de chaque page suit le code de couleur du cours et groupe les chapitres en
+quatre étapes : **Donnée** (1–2, noir) → **Référence spatiale** (3–6, bleu) → **SIG** (7–8, violet)
+→ **Information** (9–10, rouge). Les titres courts, lus à la suite, racontent le chemin.
+
+| Étape · chapitre | Notions | Figures interactives |
 | --- | --- | --- |
-| 1 · Objectifs | trois objectifs observables, le fil donnée → information | — |
-| 2 · Donnée ou information ? | donnée, information, contexte | la valeur 12 qui prend son sens en six états |
-| 3 · Référence spatiale | valeur, mesure, relation spatiale, référence ; position, coordonnées, repère, SRC, géométrie | la séquence 25 → 25 m au nord… ; les notions ; **laboratoire de coordonnées** (deux repères, prédiction, deux principes) ; référentiels réels (224 m, 36 m) en matière avancée |
-| 4 · Définition | définition, le format ne décide pas | **classement** de 12 cas, avec la chaîne de référence |
-| 5 · Modes de référencement | coordonnées, identifiants, mécanismes particuliers | **explorateur** des 12 mécanismes appliqués à l’érable A |
-| 6 · Anatomie | référence, géométrie, attributs, temps, métadonnées, qualité ; modèles ; formats | **inspecteur** ; laboratoire des **représentations** (7 modèles) ; explorateur de **formats** (6 formats) |
-| 7 · Dans un SIG | le SIG comme système, requêtes et jointures, couches et tables, 9 relations | composantes du SIG ; **jointure spatiale** ; couches et tables ; relations |
-| 8 · Laboratoire SIG | zone tampon, intersection, distance minimale | **mini-SIG** fonctionnel (couches, carte, table, inspecteur, mesure, déplacement, hauteurs, tampons, intersection, réinitialisation) |
-| 9 · Jugement critique | possibilité géométrique → risque réel ; qualité ; adéquation à l’usage | la chaîne des notions ; **défi de qualité des données** (6 problèmes combinables) |
-| 10 · Retour | retour explicite à donnée / information | la chaîne complète ; évaluation formative de transfert (bornes d’incendie, seuil fictif) |
+| Donnée · 1 · Le parcours | trois objectifs observables, le fil donnée → information | — |
+| Donnée · 2 · La donnée seule | donnée, information, contexte | la valeur 12 qui prend son sens en six états |
+| Référence spatiale · 3 · La situer | valeur, mesure, relation spatiale, référence ; position, coordonnées, repère, SRC, géométrie | la séquence 25 → 25 m au nord… ; les notions ; **laboratoire de coordonnées** (deux repères, prédiction, deux principes) ; référentiels réels (224 m, 36 m) en matière avancée |
+| Référence spatiale · 4 · La reconnaître | définition, le format ne décide pas | **classement** de 12 cas, avec la chaîne de référence |
+| Référence spatiale · 5 · Coordonnées ou identifiant | coordonnées, identifiants, mécanismes particuliers | **explorateur** des 12 mécanismes appliqués à l’érable A |
+| Référence spatiale · 6 · Ses composantes | référence, géométrie, attributs, temps, métadonnées, qualité ; modèles ; formats | **inspecteur** ; laboratoire des **représentations** (7 modèles) ; explorateur de **formats** (6 formats) |
+| SIG · 7 · La superposer | le SIG comme système, requêtes et jointures, couches et tables, 9 relations | composantes du SIG ; **jointure spatiale** ; couches et tables ; relations |
+| SIG · 8 · L’analyser | zone tampon, intersection, distance minimale | **mini-SIG** fonctionnel (couches, carte, table, inspecteur, mesure, déplacement, hauteurs, tampons, intersection, réinitialisation) |
+| Information · 9 · Juger | possibilité géométrique → risque réel ; qualité ; adéquation à l’usage | la chaîne des notions ; **défi de qualité des données** (6 problèmes combinables) |
+| Information · 10 · Le bilan | retour explicite à donnée / information | la chaîne complète ; évaluation formative de transfert (bornes d’incendie, seuil fictif) |
 
 Le mode exploration garde tout le détail : chaque chapitre a maintenant son image d’en-tête,
 et l’accueil mène soit à la présentation, soit au module complet.

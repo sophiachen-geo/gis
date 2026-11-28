@@ -1,4 +1,4 @@
-/** Chapitre 4 — Qu’est-ce qu’une donnée à référence spatiale ? */
+/** Chapitre 4 — Reconnaître une donnée à référence spatiale. */
 import type { Chapitre, Terme } from "../../../plateforme/types";
 import type { DonneesClassement, Cas } from "../figures/ch04/types";
 import { ERABLE, TERRAIN, ARBRES, ORIGINE_MTM7, IDENTIFIANTS, BATIMENT_ECOLE, enMTM7, enGeographique } from "./site";
@@ -440,8 +440,8 @@ const DEFINITION = "Une donnée à référence spatiale est une donnée associé
 export const chapitre: Chapitre = {
   numero: 4,
   id: "donnee-reference-spatiale",
-  titre: "Qu’est-ce qu’une donnée à référence spatiale ?",
-  titreCourt: "Définition",
+  titre: "Reconnaître une donnée à référence spatiale",
+  titreCourt: "La reconnaître",
   question: "Qu’est-ce qui distingue une donnée à référence spatiale des autres données ?",
   objectifs: [1],
   blocs: [
