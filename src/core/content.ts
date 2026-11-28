@@ -6,7 +6,7 @@
  * Les niveaux d’eau sont des VALEURS D’EXEMPLE (plausibles, non mesurées).
  * Tout ce qui est position, distance ou transformation est calculé.
  */
-import { SCR, type ScrId, type EN, type LonLat, lire, versPlan, distance, azimut, pointCardinal } from "./geodesy.ts";
+import { SCR, type ScrId, type EN, type LonLat, lire, versPlan, distance, azimut, pointCardinal, nad27VersNad83 } from "./geodesy.ts";
 import { region, relief, stations, stationVQ, dansEauPort, type Station } from "./geo.ts";
 
 // ───────────────────────────────────────────── formats (typographie française)
@@ -219,6 +219,29 @@ export function capacites(presentes: ReadonlySet<EtapeId>) {
     complete: a("unite") && a("grandeur") && a("temps") && a("coordonnees") && a("scr"),
   };
 }
+
+/**
+ * Expérience 1, étape « coordonnées » sans étape « système » : la MÊME latitude et la même
+ * longitude, lues en NAD83 ou en NAD27, désignent deux points distants de 36 m seulement.
+ * (Les 224 m de l’expérience 2 concernent des coordonnées PROJETÉES : l’ordonnée UTM est une
+ * longueur d’arc de méridien, et les deux ellipsoïdes n’ont pas la même taille.)
+ */
+export const AMBIGUITE_GEO = (() => {
+  const a = { lon: stationVQ.lon, lat: stationVQ.lat };
+  const b = nad27VersNad83(a);
+  const pa = versPlan(a), pb = versPlan(b);
+  const az = azimut(a, b);
+  return {
+    /** Lecture en NAD83 : la station. */
+    nad83: { ...a, x: pa.E, y: pa.N },
+    /** Lecture en NAD27, exprimée dans le repère commun. */
+    nad27: { ...b, x: pb.E, y: pb.N },
+    ecart: distance(a, b),
+    dE: pb.E - pa.E,
+    dN: pb.N - pa.N,
+    direction: pointCardinal(az),
+  };
+})();
 
 /** Courbe de marée D’EXEMPLE à Vieux-Québec (onde semi-diurne simplifiée), h en heures (HAE). Passe par 4,38 m à 7 h 30. */
 export function maree(h: number): number {

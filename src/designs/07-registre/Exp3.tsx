@@ -24,7 +24,7 @@ interface CoucheProps { v: Vue; petit: number; uid: string }
 
 // ───────────────────────────────────────────── relief : une matrice de nombres
 function facteurRelief(v: Vue, petit: number) { return relief.pas * 8 * v.k >= petit * 1.9 ? 8 : relief.pas * 16 * v.k >= petit * 1.9 ? 16 : 32; }
-const graisseAlt = (alt: number) => Math.round(100 + 800 * Math.pow(borne(alt / 640, 0, 1), 1.25));
+const graisseAlt = (alt: number) => Math.round(170 + 730 * Math.pow(borne(alt / 640, 0, 1), 1.25));
 
 const Relief = memo(function Relief({ v, petit }: CoucheProps) {
   const g = grilleRelief(facteurRelief(v, petit));
@@ -372,7 +372,7 @@ export function Exp3({ u }: PageProps) {
           ))}
         </ul>
         <p className="d-registre__position" id={uid + "note"} aria-live="polite">
-          <b>+</b> point de lecture : E {metres(Math.round(curseur.E))}, N {metres(Math.round(curseur.N))} — {degres(lu.geo.lat, "lat", 3)}, {degres(lu.geo.lon, "lon", 3)}
+          <b>+</b> point de lecture : E {metres(Math.round(curseur.E))}, N {metres(Math.round(curseur.N))} — {degres(lu.geo.lat, "lat", 3)}, {degres(lu.geo.lon, "lon", 3)}. Survolez la carte, ou déplacez le signe avec les flèches.
           <span className="d-registre__hors-ecran">
             . {COUCHES.filter((c) => etat[c.id].visible).map((c) => `${c.nom} : ${note[c.id].valeur}, ${note[c.id].detail}`).join(". ")}
           </span>

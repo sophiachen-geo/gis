@@ -49,10 +49,10 @@ export const N2 = PAS.length + 1; // + le pas final, « à vous »
 const DERNIER = PAS.length; // indice du pas final
 const MILIEU = { eau: "dans l’eau", terre: "sur la terre ferme" } as const;
 
-export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
+export const Chapitre2 = memo(function Chapitre2({ t, W, H, aller }: PropsChapitre) {
   const T = traces();
   const portrait = W / H < 0.95;
-  const fs = Math.max(13, Math.min(26, (portrait ? 0.036 : 0.0122) * W));
+  const fs = Math.max(13, Math.min(portrait ? 20 : 26, (portrait ? 0.036 : 0.0122) * W));
   const sB0 = Math.max(26, (portrait ? 0.09 : 0.034) * W); // taille des bouées
   const refSvg = useRef<SVGSVGElement | null>(null);
 
@@ -104,7 +104,7 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
   );
   const auClavier = (ev: KeyboardEvent) => {
     const d = pasClavier(ev, 5);
-    if (!d) return;
+    if (!d || !actif) return;
     ev.preventDefault();
     setCoord((c) => limiter({ E: c.E + d.dx, N: c.N - d.dy }));
   };
@@ -125,6 +125,48 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
 
   return (
     <section className="d-essai__section" style={{ ["--n" as string]: N2 }} aria-labelledby="essai-titre-2">
+      <ListePas
+        pas={PAS}
+        numero="II"
+        titre={EXPERIENCES[2].titre}
+        idTitre="essai-titre-2"
+        mode={() => "halo"}
+        surFocusFin={() => { if (!actif) aller(DERNIER, false); }}
+        fin={
+          <div className="d-essai__avous">
+            <p className="d-essai__dit">À vous. Déplacez la bouée verte.</p>
+            <p className="d-essai__expl">Au doigt, à la souris ou avec les flèches du clavier (Maj pour aller dix fois plus vite). La bouée rouge porte toujours les mêmes chiffres.</p>
+            <dl className="d-essai__releve" aria-live="polite">
+              <div>
+                <dt>Coordonnées</dt>
+                <dd className="d-essai__chiffres">{paire(coord)}</dd>
+              </div>
+              <div>
+                <dt>Lues en NAD83 (SCRS)</dt>
+                <dd>bouée verte, {L.A.milieu ? MILIEU[L.A.milieu] : "hors du port"}</dd>
+              </div>
+              <div>
+                <dt>Lues en NAD27</dt>
+                <dd>
+                  bouée rouge, {distanceLisible(L.B.ecart)} plus au {L.B.direction}, {L.B.milieu ? MILIEU[L.B.milieu] : "hors du port"}
+                </dd>
+              </div>
+              <div>
+                <dt>Lues en MTM fuseau 7</dt>
+                <dd>
+                  à {distanceLisible(L.C.ecart)} vers l’{L.C.direction}, hors de la carte
+                </dd>
+              </div>
+            </dl>
+            <p className="d-essai__expl d-essai__plus">Où que vous alliez, l’écart vous suit{" "}: c’est une erreur systématique, pas une imprécision.</p>
+            {coord !== COORD && (
+              <button type="button" className="d-essai__bouton" onClick={() => setCoord(COORD)}>
+                Revenir à la station
+              </button>
+            )}
+          </div>
+        }
+      />
       <div className="d-essai__scene">
         <svg ref={refSvg} className="d-essai__svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Carte : les coordonnées ${paire(coord)} lues dans deux systèmes de référence.`}>
           <g transform={transfoMonde(v)}>
@@ -158,7 +200,7 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
             </text>
           )}
           {horsCarte > 0.01 && (
-            <text x={v.x(368000) - fs * 0.5} y={v.y(5166000) - fs * 0.6} textAnchor="end" fontSize={fs * 0.9} className="d-essai__etq d-essai__etq--it" opacity={horsCarte}>
+            <text x={v.x(368000) - fs * 0.5} y={v.y(5166000) - fs * 0.6} textAnchor="end" fontSize={Math.max(13, fs * 0.9)} className="d-essai__etq d-essai__etq--it" opacity={horsCarte}>
               bord de la carte
             </text>
           )}
@@ -206,18 +248,15 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
           <Bouee x={bx} y={by} s={sB} genre="rouge" />
           <g
             className={"d-essai__prise" + (actif ? " d-essai__prise--active" : "") + (enMain ? " d-essai__prise--tenue" : "")}
-            {...(actif
-              ? {
-                  ...poignee,
-                  onKeyDown: auClavier,
-                  tabIndex: 0,
-                  role: "slider",
-                  "aria-roledescription": "bouée déplaçable",
-                  "aria-label": "Bouée verte : déplacer les coordonnées",
-                  "aria-valuenow": coord.E,
-                  "aria-valuetext": `${paire(coord)} ; lues en NAD83 : ${L.A.milieu ? MILIEU[L.A.milieu] : ""} ; lues en NAD27 : ${distanceLisible(L.B.ecart)} plus loin, ${L.B.milieu ? MILIEU[L.B.milieu] : ""}`,
-                }
-              : {})}
+            {...(actif ? poignee : {})}
+            onKeyDown={auClavier}
+            onFocus={() => { if (!actif) aller(DERNIER, false); }}
+            tabIndex={0}
+            role="slider"
+            aria-roledescription="bouée déplaçable"
+            aria-label="Bouée verte : déplacer les coordonnées (flèches du clavier)"
+            aria-valuenow={coord.E}
+            aria-valuetext={`${paire(coord)} ; lues en NAD83 : ${L.A.milieu ? MILIEU[L.A.milieu] : ""} ; lues en NAD27 : ${distanceLisible(L.B.ecart)} plus loin, ${L.B.milieu ? MILIEU[L.B.milieu] : ""}`}
           >
             <circle cx={ax} cy={ay - sB * 0.55} r={sB * 0.95} className="d-essai__prise-zone" />
             <Bouee x={ax} y={ay} s={sB} genre="verte" />
@@ -264,47 +303,6 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
         </svg>
       </div>
 
-      <ListePas
-        pas={PAS}
-        numero="II"
-        titre={EXPERIENCES[2].titre}
-        idTitre="essai-titre-2"
-        mode={() => "halo"}
-        fin={
-          <div className="d-essai__avous">
-            <p className="d-essai__dit">À vous. Déplacez la bouée verte.</p>
-            <p className="d-essai__expl">Au doigt, à la souris ou avec les flèches du clavier (Maj pour aller dix fois plus vite). La bouée rouge porte toujours les mêmes chiffres.</p>
-            <dl className="d-essai__releve" aria-live="polite">
-              <div>
-                <dt>Coordonnées</dt>
-                <dd className="d-essai__chiffres">{paire(coord)}</dd>
-              </div>
-              <div>
-                <dt>Lues en NAD83 (SCRS)</dt>
-                <dd>bouée verte, {L.A.milieu ? MILIEU[L.A.milieu] : "hors du port"}</dd>
-              </div>
-              <div>
-                <dt>Lues en NAD27</dt>
-                <dd>
-                  bouée rouge, {distanceLisible(L.B.ecart)} plus au {L.B.direction}, {L.B.milieu ? MILIEU[L.B.milieu] : "hors du port"}
-                </dd>
-              </div>
-              <div>
-                <dt>Lues en MTM fuseau 7</dt>
-                <dd>
-                  à {distanceLisible(L.C.ecart)} vers l’{L.C.direction}, hors de la carte
-                </dd>
-              </div>
-            </dl>
-            <p className="d-essai__expl d-essai__plus">Où que vous alliez, l’écart vous suit{" "}: c’est une erreur systématique, pas une imprécision.</p>
-            {coord !== COORD && (
-              <button type="button" className="d-essai__bouton" onClick={() => setCoord(COORD)}>
-                Revenir à la station
-              </button>
-            )}
-          </div>
-        }
-      />
     </section>
   );
 });

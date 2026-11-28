@@ -129,11 +129,13 @@ export default function Essai({ exp, surExp }: DesignProps) {
     allerA(el.offsetTop);
     window.setTimeout(() => { visee.current = null; }, 2600);
   };
-  const allerPas = useCallback(
-    (i: number) => {
-      const el = refChap.current[0], r = refRacine.current;
-      if (el && r) allerA(el.offsetTop + i * r.clientHeight);
-    },
+  // Aller au pas i d’un chapitre (fragments de la phrase finale, focus au clavier dans un « à vous »).
+  const allers = useMemo(
+    () =>
+      NUMS.map((n) => (i: number, doux = true) => {
+        const el = refChap.current[n - 1], r = refRacine.current;
+        if (el && r) allerA(el.offsetTop + i * r.clientHeight, doux);
+      }),
     [allerA, refRacine],
   );
 
@@ -185,7 +187,7 @@ export default function Essai({ exp, surExp }: DesignProps) {
               </p>
             </>
           )}
-          {W > 0 && H > 0 && (n === 1 ? <Chapitre1 t={etat.t[0]} W={W} H={H} allerPas={allerPas} /> : n === 2 ? <Chapitre2 t={etat.t[1]} W={W} H={H} /> : <Chapitre3 t={etat.t[2]} W={W} H={H} />)}
+          {W > 0 && H > 0 && (n === 1 ? <Chapitre1 t={etat.t[0]} W={W} H={H} aller={allers[0]} /> : n === 2 ? <Chapitre2 t={etat.t[1]} W={W} H={H} aller={allers[1]} /> : <Chapitre3 t={etat.t[2]} W={W} H={H} aller={allers[2]} />)}
         </article>
       ))}
 

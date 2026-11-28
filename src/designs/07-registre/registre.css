@@ -12,8 +12,10 @@
   --papier: #ffffff;
   --bleu: #0a66c8; /* 5,6:1 sur blanc */
   --rouge: #d6361f; /* 4,8:1 sur blanc */
-  --petit: max(13px, 0.92cqw);
-  --lecture: max(17px, 1.25cqw);
+  /* --u = 1 % de la largeur de la scène, en pixels (posé par index.tsx) : des corps qui ne
+     changent pas de sens à l’intérieur d’un conteneur imbriqué */
+  --petit: max(13px, calc(var(--u, 1cqw) * 0.92));
+  --lecture: max(17px, calc(var(--u, 1cqw) * 1.25));
   --marge: clamp(14px, 2.6cqw, 64px);
   --mouvement: cubic-bezier(0.65, 0, 0.2, 1);
   position: absolute;
@@ -53,11 +55,14 @@
 
 /* Le focus se dit dans la langue de la page : le mot passe hors registre. */
 .d-registre button:focus { outline: none; }
+/* deux soulignés, un par encre, qui ne tombent pas au même endroit */
 .d-registre button:focus-visible {
-  text-decoration: underline;
-  text-decoration-thickness: 0.11em;
-  text-underline-offset: 0.2em;
-  text-shadow: 0.09em -0.09em 0 var(--rouge);
+  background:
+    linear-gradient(var(--bleu) 0 0) no-repeat 0 100% / calc(100% - 0.6em) 0.14em,
+    linear-gradient(var(--rouge) 0 0) no-repeat 0.6em calc(100% - 0.1em) / calc(100% - 0.6em) 0.14em;
+  background-blend-mode: multiply;
+  padding-bottom: 0.3em;
+  margin-bottom: -0.3em;
 }
 .d-registre [data-clavier] { position: relative; outline: none; touch-action: none; }
 .d-registre [data-clavier]:focus-visible { outline: 2px solid var(--bleu); outline-offset: 4px; }
@@ -129,7 +134,7 @@
 .d-registre[data-reduit] .d-registre__t,
 .d-registre[data-reduit] .d-registre__geant span { transition: none; }
 
-.d-registre__ours { padding: calc(var(--marge) * 1.6); display: flex; flex-direction: column; justify-content: flex-end; gap: 1.2cqh; max-width: 100cqw; }
+.d-registre__ours { padding: calc(var(--marge) * 1.6); display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-end; text-align: right; gap: 1.2cqh; max-width: 100cqw; }
 .d-registre__ours :where(p) { max-width: 62ch; }
 .d-registre__ours-titre { font-size: 9cqw; line-height: 0.86; font-weight: 900; font-stretch: 62%; letter-spacing: -0.01em; max-width: none; }
 
@@ -142,7 +147,7 @@
   grid-template-columns: repeat(2, 2.5em);
   grid-auto-rows: 1.8em;
   padding: 0.25em;
-  font-size: max(16px, 1.3cqw);
+  font-size: max(17px, 1.45cqw);
   background:
     linear-gradient(var(--noir) 0 0) left top / var(--t) 1px no-repeat,
     linear-gradient(var(--noir) 0 0) left top / 1px var(--t) no-repeat,
@@ -168,7 +173,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 3cqw;
   align-items: end;
-  min-height: calc(max(16px, 1.3cqw) * 4.1 + var(--petit) * 1.7);
+  min-height: calc(max(17px, 1.45cqw) * 4.1 + var(--petit) * 1.7);
   padding-right: 15cqw;
 }
 .d-registre__titre { display: flex; align-items: baseline; gap: 1.3cqw; font-size: clamp(20px, 2.3cqw, 50px); font-weight: 300; line-height: 1; white-space: nowrap; }
@@ -214,10 +219,10 @@
 }
 .d-registre__question { font-size: clamp(22px, 2.55cqw, 56px); line-height: 1; font-weight: 850; font-stretch: 82%; min-height: 2em; letter-spacing: -0.005em; }
 .d-registre__concept { margin-top: 1.2cqh; font-size: var(--petit); font-weight: 750; font-stretch: 110%; letter-spacing: 0.13em; text-transform: uppercase; line-height: 1.3; min-height: 2.6em; }
-.d-registre__explication { margin-top: 0.6cqh; min-height: 6.6em; }
+.d-registre__explication { margin-top: 0.6cqh; }
 .d-registre__sommaire { margin-top: auto; font-variant-numeric: tabular-nums; }
 .d-registre__sommaire button { display: flex; gap: 0.9em; width: 100%; padding: 0.14em 0; line-height: 1.25; transition: font-weight 0.3s, font-stretch 0.3s; }
-.d-registre__sommaire button[data-etat="avenir"] { font-weight: 220; }
+.d-registre__sommaire button[data-etat="avenir"] { font-weight: 280; }
 .d-registre__sommaire button[data-etat="fait"] { font-weight: 480; }
 .d-registre__sommaire button[data-etat="ici"] { font-weight: 900; font-stretch: 118%; }
 .d-registre__sommaire button:hover { font-weight: 700; }
@@ -236,16 +241,20 @@
 }
 .d-registre__gauche { grid-area: gauche; display: flex; flex-direction: column; min-height: 0; }
 .d-registre__axe { font-size: var(--petit); font-weight: 650; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.2; }
-.d-registre__geant { position: relative; margin: 0.02em 0 0.1em; font-size: 8.5cqw; line-height: 0.86; font-weight: 900; font-stretch: 62%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Les deux nombres géants prennent la hauteur qui reste dans la colonne : leur corps se règle
+   sur leur propre bloc (conteneur « coord »), jamais sur un débordement. */
+.d-registre__coord { flex: 1 1 0; min-height: calc(var(--petit) * 3 + 100px); container-type: size; container-name: coord; }
+.d-registre__geant { position: relative; margin: 0.02em 0 0.1em; font-size: min(27.3cqw, calc((100cqh - var(--petit) * 3.1) / 2.06)); line-height: 0.86; font-weight: 900; font-stretch: 62%; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .d-registre__geant span { display: block; }
 .d-registre__geant span + span { position: absolute; left: 0; top: 0; transition: transform 0.35s var(--mouvement); }
 .d-registre__encres { margin-top: 1.2cqh; display: grid; gap: 0.9cqh; }
 .d-registre__encres dt { font-weight: 850; mix-blend-mode: normal; }
-.d-registre__actions { margin-top: auto; padding-top: 1.4cqh; display: flex; flex-wrap: wrap; gap: 0.2em 2em; font-size: var(--lecture); letter-spacing: 0.1em; text-transform: uppercase; }
+.d-registre__actions { padding-top: 1cqh; display: flex; flex-wrap: wrap; gap: 0.2em 2em; font-size: var(--lecture); letter-spacing: 0.1em; text-transform: uppercase; }
 .d-registre__actions button { padding: 0.35em 0; font-weight: 300; transition: font-weight 0.3s, font-stretch 0.3s; }
 .d-registre__actions button:hover { font-weight: 650; }
 .d-registre__actions button[aria-pressed="true"] { font-weight: 900; font-stretch: 122%; }
-.d-registre__releve { margin-top: 0.6cqh; min-height: 2.6em; }
+.d-registre__aide { margin-top: 0.3cqh; font-size: var(--petit); font-stretch: 85%; line-height: 1.3; }
+.d-registre__releve { margin-top: 0.5cqh; min-height: 2.6em; }
 .d-registre__plaque { cursor: grab; }
 .d-registre__plaque:active { cursor: grabbing; }
 
@@ -276,7 +285,7 @@
 .d-registre__position { margin-top: auto; padding-top: 1cqh; font-size: var(--petit); font-stretch: 85%; line-height: 1.3; font-variant-numeric: tabular-nums; }
 
 /* ─────────────────────────────────────────── écrans étroits : la page se lit en colonne et défile */
-@container scene (max-width: 760px) {
+@container scene (max-width: 820px) {
   .d-registre__page { overflow-y: auto; overflow-x: hidden; }
   .d-registre__page::before { display: none; }
   .d-registre__folio { display: none; }
@@ -293,6 +302,7 @@
   .d-registre__concept, .d-registre__explication { min-height: 0; }
   .d-registre__sommaire { margin-top: 14px; }
   .d-registre__sommaire button { padding: 0.32em 0; }
+  .d-registre__coord { flex: none; min-height: 0; container-type: normal; }
   .d-registre__geant { font-size: 21cqw; }
   .d-registre__p2 .d-registre__scene { height: 96cqw; flex: none; }
   .d-registre__actions { margin-top: 10px; }
@@ -302,8 +312,21 @@
   .d-registre__pied { grid-template-columns: 1fr; row-gap: 10px; }
   .d-registre__ours-titre { font-size: 15cqw; }
 }
-@container scene (min-width: 761px) and (max-width: 1100px) {
+@container scene (min-width: 821px) and (max-width: 1100px) {
   .d-registre__p1 { grid-template-columns: minmax(0, 1fr) 30cqw; }
   .d-registre__p3 { grid-template-columns: minmax(0, 1fr) 30cqw; }
   .d-registre__p2 { grid-template-columns: 34cqw minmax(0, 1fr); }
+  .d-registre__pied { font-size: 15px; }
+  .d-registre__chapo { font-size: 15px; }
+  .d-registre__tete { padding-right: 17cqw; }
+}
+/* écrans courts (projecteurs 720p, portables 768 px) : on resserre sans rien retirer */
+@container scene (min-width: 821px) and (max-height: 800px) {
+  .d-registre__question { min-height: 0; }
+  .d-registre__concept { min-height: 0; margin-top: 0.8cqh; }
+  .d-registre__sommaire button { padding: 0; line-height: 1.22; }
+  .d-registre__pas { margin-top: 0.6cqh; }
+  .d-registre__encres { margin-top: 0.6cqh; gap: 0.5cqh; }
+  .d-registre__lecture { min-height: 0; }
+  .d-registre__couches { gap: 0.4cqh; }
 }

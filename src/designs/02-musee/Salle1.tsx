@@ -4,7 +4,7 @@
  * trois voyants disent ce qu’on peut déjà faire de la valeur.
  */
 import { useMemo, useState, type ReactNode } from "react";
-import { ETAPES, MESURE, capacites, degres, lectures, nb, type EtapeId } from "../../core/content";
+import { AMBIGUITE_GEO, ETAPES, MESURE, capacites, degres, distanceLisible, nb, type EtapeId } from "../../core/content";
 import { REGION, cadre, chemin, cheminEau, port, region, stations, vue } from "../../core/geo";
 import { Cartel, Voyant } from "./commun";
 
@@ -48,11 +48,18 @@ const DECALAGE: Record<string, [number, number, "start" | "end"]> = {
 
 /** La petite carte murale : rien, un nom, deux endroits possibles, un point, puis cinq. */
 function CarteMurale({ mode }: { mode: ModeCarte }) {
-  const L = useMemo(() => lectures(), []);
+  // Latitude et longitude sans système : NAD83 ou NAD27 ? Les deux lectures sont à 36 m l’une de l’autre
+  // (les 224 m de la salle 2 concernent des coordonnées projetées).
+  const A = AMBIGUITE_GEO.nad83, B = AMBIGUITE_GEO.nad27;
   const quai = useMemo(() => {
-    const v = vue(cadre({ x: (L.A.x + L.B.x) / 2, y: (L.A.y + L.B.y) / 2 }, 1050, CW / CH), CW, CH);
+    const v = vue(cadre({ x: A.x + 110, y: A.y + 60 }, 1050, CW / CH), CW, CH);
     return { v, eau: port.eau.map((p) => chemin(p, v, true)).join(""), bati: chemin(port.batiments, v, true) };
-  }, [L]);
+  }, [A]);
+  // Vue rapprochée pour le doute : à l’échelle du quai entier, 36 m ne se verraient pas.
+  const loupe = useMemo(() => {
+    const v = vue(cadre({ x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 }, 210, CW / CH), CW, CH);
+    return { v, eau: port.eau.map((p) => chemin(p, v, true)).join(""), bati: chemin(port.batiments, v, true) };
+  }, [A, B]);
   const pays = useMemo(() => {
     const v = vue(REGION, CW, CH, "cover");
     // À cette échelle, seul le fleuve : les petits plans d’eau brouilleraient le pictogramme.
@@ -98,19 +105,23 @@ function CarteMurale({ mode }: { mode: ModeCarte }) {
       </div>
     );
 
-  const [ax, ay] = quai.v.pt(L.A.x, L.A.y);
-  const [bx, by] = quai.v.pt(L.B.x, L.B.y);
+  const fond = mode === "ambigue" ? loupe : quai;
+  const [ax, ay] = fond.v.pt(A.x, A.y);
+  const [bx, by] = fond.v.pt(B.x, B.y);
   return (
     <div className="d-musee__plaque">
       <svg
         viewBox={`0 0 ${CW} ${CH}`}
         role="img"
-        aria-label={mode === "ambigue" ? "Plan du port : deux endroits possibles pour les mêmes coordonnées, selon le système de référence." : "Plan du port : la mesure est placée sur le quai, sans ambiguïté."}
+        aria-label={mode === "ambigue" ? `Vue rapprochée du quai : deux endroits possibles pour la même latitude et la même longitude, à ${distanceLisible(AMBIGUITE_GEO.ecart)} l’un de l’autre selon le système de référence.` : "Plan du port : la mesure est placée sur le quai, sans ambiguïté."}
       >
-        <path d={quai.bati} className="d-musee__bati" />
-        <path d={quai.eau} className="d-musee__eau" fillRule="evenodd" />
+        <path d={fond.bati} className="d-musee__bati" />
+        <path d={fond.eau} className="d-musee__eau" fillRule="evenodd" />
         {mode === "ambigue" ? (
           <>
+            <text x={(ax + bx) / 2} y={Math.min(ay, by) - 46} textAnchor="middle" className="d-musee__cote">
+              {distanceLisible(AMBIGUITE_GEO.ecart)}
+            </text>
             {[
               [ax, ay],
               [bx, by],
@@ -272,7 +283,7 @@ export function Salle1() {
             (cap.complete
               ? "Décrite, datée, localisée, rattachée à un système : une donnée à référence spatiale."
               : cap.ambigue
-                ? "Des coordonnées sans système de référence : deux endroits possibles."
+                ? `Des coordonnées sans système de référence : deux endroits possibles, à ${distanceLisible(AMBIGUITE_GEO.ecart)} l’un de l’autre.`
                 : "Appuyez dans l’ordre que vous voulez. Chaque bouton ajoute ou retire une composante.")}
         </p>
       </div>

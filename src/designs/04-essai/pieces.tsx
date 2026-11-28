@@ -37,6 +37,7 @@ export function ListePas({
   mode,
   ligne,
   fin,
+  surFocusFin,
 }: {
   pas: PasDef[];
   numero: string;
@@ -46,6 +47,8 @@ export function ListePas({
   ligne?: (i: number) => number;
   /** Dernier pas, « à vous » : il reste en place (collant) pendant que le lecteur manipule la scène. */
   fin?: ReactNode;
+  /** Un contrôle du dernier pas reçoit le focus (au clavier, il peut être hors de l’écran). */
+  surFocusFin?: () => void;
 }) {
   return (
     <ol className="d-essai__pas">
@@ -66,7 +69,7 @@ export function ListePas({
         );
       })}
       {fin && (
-        <li className="d-essai__pas-fin d-essai__pas-i--halo" style={{ "--i": pas.length } as CSSProperties}>
+        <li className="d-essai__pas-fin d-essai__pas-i--halo" style={{ "--i": pas.length } as CSSProperties} onFocus={surFocusFin}>
           {fin}
         </li>
       )}

@@ -101,6 +101,7 @@
 .d-musee__halo { fill: #fff; stroke: #111; stroke-width: 4px; }
 .d-musee__cote { font-size: 27px; font-weight: 800; font-stretch: 80%; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; }
 .d-musee__cote--ici { font-size: 36px; }
+.d-musee__cote-trait { stroke: #111; stroke-width: 5px; }
 .d-musee__fantome { fill: #fff; fill-opacity: 0.88; stroke: #111; stroke-width: 5px; stroke-dasharray: 9 8; }
 .d-musee__doute { font-size: 40px; font-weight: 800; fill: #111; }
 

@@ -5,7 +5,7 @@
  * Un dernier pas (t = 8) reprend la donnée en une phrase, dont chaque fragment ramène à son étape.
  */
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ETAPES, EXPERIENCES, MESURE, VALEUR, MAREE, maree, nb, lectures, distanceLisible, degres } from "../../core/content";
+import { ETAPES, EXPERIENCES, MESURE, VALEUR, MAREE, maree, nb, distanceLisible, degres, AMBIGUITE_GEO } from "../../core/content";
 import { stations, stationVQ, vue, interpolerEmprise } from "../../core/geo";
 import { versPlan } from "../../core/geodesy";
 import { TEINTES, pl, lerp, lerpGeo, melange, traces, transfoMonde, empriseAncree, empriseRegion, largeurVue, detailPort, coupeX, coupeY, heure, type PropsChapitre } from "./outils";
@@ -46,16 +46,18 @@ function disposition(W: number, H: number) {
     sw,
     yPas: (portrait ? 0.07 : 0.13) * H,
     yN: (m: number) => yZero - m * u,
-    fs: Math.max(13, Math.min(27, (portrait ? 0.037 : 0.0125) * W)),
+    fs: Math.max(13, Math.min(portrait ? 20 : 27, (portrait ? 0.037 : 0.0125) * W)),
     x0h: (portrait ? 0.12 : 0.105) * W,
   };
 }
 
-export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, allerPas }: PropsChapitre & { allerPas: (i: number) => void }) {
+export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller }: PropsChapitre) {
   const t = Math.min(tBrut, DERNIER_VISUEL);
   const L = useMemo(() => disposition(W, H), [W, H]);
   const T = traces();
-  const LB = useMemo(() => lectures().B, []);
+  // Même latitude, même longitude, lues en NAD27 : 36 m plus à l’est (et non les 224 m de l’expérience 2,
+  // qui concernent des coordonnées projetées).
+  const LB = AMBIGUITE_GEO.nad27;
 
   // Largeurs réelles de « 4,38 » et de « m » (corps 100 px), mesurées une fois la police chargée.
   const refN = useRef<SVGTextElement | null>(null);
@@ -107,7 +109,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, allerPas }: P
   const S0 = (L.portrait ? 0.3 : 0.28) * W, S1 = (L.portrait ? 0.115 : 0.07) * W, S2 = (L.portrait ? 0.085 : 0.042) * W, S3 = (L.portrait ? 0.05 : 0.021) * W;
   const uR = (L.portrait ? 0.006 : 0.0085) * H; // petites échelles des stations : pixels par mètre
   const rPoint = Math.max(5, 0.0048 * W);
-  const fsNom = Math.max(13, Math.min(22, (L.portrait ? 0.034 : 0.0108) * W));
+  const fsNom = Math.max(13, Math.min(L.portrait ? 18 : 22, (L.portrait ? 0.034 : 0.0108) * W));
   const k0 = { x: (L.portrait ? 0.5 : 0.6) * W - (mes.n * S0) / 200, y: (L.portrait ? 0.56 : 0.6) * H + 0.34 * S0 };
   const k1 = { x: L.xJ - L.sw - 0.03 * W - (wT * S1) / 100, y: L.yN(VALEUR) - 0.006 * H };
   const k2 = { x: sx + (L.portrait ? 0.07 : 0.05) * W, y: sy - 0.03 * H };
@@ -141,7 +143,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, allerPas }: P
   const par0 = coupeX([sx, sy], grat.par, 0), par1 = coupeX([sx, sy], grat.par, W);
   const mer0 = coupeY([sx, sy], grat.mer, 0), mer1 = coupeY([sx, sy], grat.mer, H);
 
-  // ── l’hésitation : sans système, la lecture B (224 m plus loin) est tout aussi plausible
+  // ── l’hésitation : sans système, la lecture en NAD27 (36 m plus loin) est tout aussi plausible
   const doute = pl(t, 5.22, 5.42) * (1 - pl(t, 5.72, 5.94));
   const [bx, by] = v.pt(LB.x, LB.y);
 
@@ -152,6 +154,47 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, allerPas }: P
 
   return (
     <section className="d-essai__section" style={{ ["--n" as string]: N1 }} aria-labelledby="essai-titre-1">
+      <ListePas
+        pas={PAS}
+        numero="I"
+        titre={EXPERIENCES[1].titre}
+        idTitre="essai-titre-1"
+        mode={(i) => (i <= 3 ? "immerge" : "halo")}
+        ligne={(i) => (opCoupe > 0.5 ? yEau : 4 * H) - (L.yPas + (i - tBrut) * H)}
+        surFocusFin={() => { if (tBrut < PAS.length - 0.3) aller(PAS.length, false); }}
+        fin={
+          <div className="d-essai__avous">
+            <p className="d-essai__dit">En une phrase.</p>
+            <p className="d-essai__phrase d-essai__phrase--donnee">
+              <Fragment i={2} aller={aller}>Niveau d’eau</Fragment> de{" "}
+              <span className="d-essai__lie">
+                <Fragment i={0} aller={aller}>{MESURE.valeurTexte}</Fragment>
+                {" "}
+                <Fragment i={1} aller={aller}>{MESURE.unite}</Fragment>,
+              </span>{" "}
+              le{" "}
+              <Fragment i={3} aller={aller}>
+                {MESURE.date} à {MESURE.heure}
+              </Fragment>
+              , à la{" "}
+              <span className="d-essai__lie">
+                <Fragment i={4} aller={aller}>{ETAPES[4].fragment}</Fragment>
+              </span>{" "}
+              <span className="d-essai__lie">
+                (<Fragment i={5} aller={aller}>{ETAPES[5].fragment}</Fragment>
+                {" "};
+              </span>{" "}
+              <span className="d-essai__lie">
+                <Fragment i={6} aller={aller}>{MESURE.scr.datumNom.replace(/[()]/g, "")}</Fragment>).
+              </span>
+            </p>
+            <p className="d-essai__expl">
+              Trois soulignés pour les trois composantes d’une donnée à référence spatiale{" "}: <span className="d-essai__cle d-essai__cle--descriptive">descriptive</span>,{" "}
+              <span className="d-essai__cle d-essai__cle--temporelle">temporelle</span>, <span className="d-essai__cle d-essai__cle--spatiale">spatiale</span>. Activez un fragment pour revenir à l’étape qui l’a apporté.
+            </p>
+          </div>
+        }
+      />
       <div className="d-essai__scene">
         <svg className="d-essai__svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={etape.lecture}>
           {/* ───────── le plan */}
@@ -200,13 +243,12 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, allerPas }: P
                 <g opacity={doute}>
                   <line x1={sx} y1={sy} x2={bx} y2={by} className="d-essai__lien" />
                   <circle cx={bx} cy={by} r={rPoint * 1.25} className="d-essai__point d-essai__point--creux" />
-                  <text x={bx - rPoint * 2.6} y={by + L.fs * 0.33} textAnchor="end" fontSize={L.fs * 1.25} className="d-essai__etq d-essai__etq--it">
-                    … ou ici ?
+                  {/* l’annotation descend sous l’étiquette de la mesure, dans l’eau libre */}
+                  <line x1={bx} y1={by + rPoint * 1.25} x2={bx} y2={by + L.fs * 6.1} className="d-essai__lien" />
+                  <text x={bx + rPoint * 1.2} y={by + L.fs * 6.6} fontSize={L.fs * 1.25} className="d-essai__etq--eau d-essai__etq--it">
+                    … ou ici, {distanceLisible(AMBIGUITE_GEO.ecart)} plus à l’est ?
                   </text>
-                  <text x={(sx + bx) / 2 - rPoint * 2.4} y={(sy + by) / 2 + L.fs * 0.33} textAnchor="end" fontSize={L.fs * 1.1} className="d-essai__etq d-essai__etq--fort">
-                    {distanceLisible(LB.ecart)}
-                  </text>
-                  <text x={sx - rPoint * 2.6} y={sy + L.fs * 1.55} textAnchor="end" fontSize={L.fs * 1.25} className="d-essai__etq d-essai__etq--it">
+                  <text x={sx - rPoint * 2.6} y={sy + L.fs * 0.4} textAnchor="end" fontSize={L.fs * 1.25} className="d-essai__etq d-essai__etq--it">
                     ici ?
                   </text>
                 </g>
@@ -341,46 +383,6 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, allerPas }: P
         </svg>
       </div>
 
-      <ListePas
-        pas={PAS}
-        numero="I"
-        titre={EXPERIENCES[1].titre}
-        idTitre="essai-titre-1"
-        mode={(i) => (i <= 3 ? "immerge" : "halo")}
-        ligne={(i) => (opCoupe > 0.5 ? yEau : 4 * H) - (L.yPas + (i - tBrut) * H)}
-        fin={
-          <div className="d-essai__avous">
-            <p className="d-essai__dit">En une phrase.</p>
-            <p className="d-essai__phrase d-essai__phrase--donnee">
-              <Fragment i={2} aller={allerPas}>Niveau d’eau</Fragment> de{" "}
-              <span className="d-essai__lie">
-                <Fragment i={0} aller={allerPas}>{MESURE.valeurTexte}</Fragment>
-                {" "}
-                <Fragment i={1} aller={allerPas}>{MESURE.unite}</Fragment>,
-              </span>{" "}
-              le{" "}
-              <Fragment i={3} aller={allerPas}>
-                {MESURE.date} à {MESURE.heure}
-              </Fragment>
-              , à la{" "}
-              <span className="d-essai__lie">
-                <Fragment i={4} aller={allerPas}>{ETAPES[4].fragment}</Fragment>
-              </span>{" "}
-              <span className="d-essai__lie">
-                (<Fragment i={5} aller={allerPas}>{ETAPES[5].fragment}</Fragment>
-                {" "};
-              </span>{" "}
-              <span className="d-essai__lie">
-                <Fragment i={6} aller={allerPas}>{MESURE.scr.datumNom.replace(/[()]/g, "")}</Fragment>).
-              </span>
-            </p>
-            <p className="d-essai__expl">
-              Trois soulignés pour les trois composantes d’une donnée à référence spatiale{" "}: <span className="d-essai__cle d-essai__cle--descriptive">descriptive</span>,{" "}
-              <span className="d-essai__cle d-essai__cle--temporelle">temporelle</span>, <span className="d-essai__cle d-essai__cle--spatiale">spatiale</span>. Activez un fragment pour revenir à l’étape qui l’a apporté.
-            </p>
-          </div>
-        }
-      />
     </section>
   );
 });

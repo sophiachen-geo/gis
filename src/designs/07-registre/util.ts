@@ -1,6 +1,6 @@
 /** Outils propres à « Hors registre » : tracés adoucis pour le texte curviligne, mesures, animation 2D. */
 import { useEffect, useRef, useState } from "react";
-import { REGION, region, type Trace, type Vue } from "../../core/geo";
+import type { Trace, Vue } from "../../core/geo";
 
 /** Chasses mesurées (en em) de la police Archivo Variable — voir la note en tête de Exp1.tsx. */
 export const CHASSE = {
@@ -10,11 +10,6 @@ export const CHASSE = {
   m: 0.858,
   /** « NIVEAU D’EAU » en 700 / 125 %, sans interlettrage. */
   tete: 9.192,
-  /** Un chiffre tabulaire, selon graisse et chasse. */
-  chiffre: (graisse: number, largeur: number) => {
-    const a = largeur <= 62 ? [0.395, 0.407, 0.44] : largeur <= 100 ? [0.556, 0.568, 0.667] : [0.669, 0.708, 0.815];
-    return graisse <= 400 ? a[0] + ((a[1] - a[0]) * (graisse - 100)) / 300 : a[1] + ((a[2] - a[1]) * (graisse - 400)) / 500;
-  },
 };
 
 export const longueur = (t: Trace): number => {
@@ -76,33 +71,6 @@ export function cheminDoux(t: Trace, v: Vue, dx = 0, dy = 0): string {
     d += `Q${X(i)} ${Y(i)} ${Math.round(mx * 10) / 10} ${Math.round(my * 10) / 10}`;
   }
   return d + `L${X(t.length - 2)} ${Y(t.length - 2)}`;
-}
-
-/**
- * Les rives du fleuve : l’anneau extérieur du polygone, privé des tronçons qui
- * longent le bord de l’emprise. Renvoie les deux plus longs tronçons, rive nord d’abord.
- */
-export function rives(): { nord: Trace; sud: Trace } {
-  const r = region.eau[0].anneaux[0];
-  const bord = (x: number, y: number) => x <= REGION.xmin + 12 || x >= REGION.xmax - 12 || y <= REGION.ymin + 12 || y >= REGION.ymax - 12;
-  const n = r.length / 2;
-  let depart = 0;
-  for (let i = 0; i < n; i++) if (bord(r[2 * i], r[2 * i + 1])) { depart = i; break; }
-  const troncons: Trace[] = [];
-  let courant: number[] = [];
-  for (let k = 0; k <= n; k++) {
-    const i = (depart + k) % n;
-    const x = r[2 * i], y = r[2 * i + 1];
-    if (bord(x, y)) { if (courant.length > 4) troncons.push(courant); courant = []; }
-    else courant.push(x, y);
-  }
-  if (courant.length > 4) troncons.push(courant);
-  troncons.sort((a, b) => longueur(b) - longueur(a));
-  const deux = troncons.slice(0, 2);
-  // La rive nord est celle dont le milieu est le plus au nord-ouest de l’axe du fleuve.
-  const cote = (t: Trace) => { const m = Math.floor(t.length / 4) * 2; return t[m + 1] * 0.88 - t[m] * 0.47; };
-  deux.sort((a, b) => cote(b) - cote(a));
-  return { nord: deux[0], sud: deux[1] ?? deux[0] };
 }
 
 /** Distance d’un point à une ligne (m). */

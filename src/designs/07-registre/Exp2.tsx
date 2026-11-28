@@ -84,13 +84,15 @@ function graduer(r: Repere, v: Vue, dep: Pt, W: number, H: number, petit: number
  * trames (eau, bâti), puis l’encre, en surimpression — c’est elle qui fonce quand les deux
  * plaques tombent en registre. Les étiquettes de règle, toujours seules, ne se multiplient pas.
  */
-function Plaque({ signes, rot, cote, petit, encre, passe }: { signes: Signe[]; rot: number; cote: "debut" | "fin"; petit: number; encre: "bleu" | "rouge"; passe: "reserve" | "encre" | "etiquettes" }) {
+function Plaque({ signes, rot, cote, petit, encre, passe, masque }: { signes: Signe[]; rot: number; cote: "debut" | "fin"; petit: number; encre: "bleu" | "rouge"; passe: "reserve" | "encre" | "etiquettes"; masque?: { x0: number; x1: number; y0: number; y1: number } | null }) {
   const classe = passe === "reserve" ? "d-registre__reserve" : passe === "encre" ? `d-registre__${encre}` : `d-registre__${encre}-net d-registre__halo`;
   return (
     <g className={classe} style={{ fontVariantNumeric: "tabular-nums" }}>
       {signes.map((s) => {
         const etiquette = s.genre === "ligne" || s.genre === "colonne";
         if (etiquette !== (passe === "etiquettes")) return null;
+        // on dégage la place de l’annonce « hors champ »
+        if (masque && s.y > masque.y0 && s.y < masque.y1 && (etiquette || (s.x > masque.x0 && s.x < masque.x1))) return null;
         const tr = `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${(s.genre === "numV" ? rot - 90 : rot).toFixed(3)})`;
         if (s.genre === "croix") return <text key={s.cle} transform={tr} textAnchor="middle" y={petit * 0.72} fontSize={petit * 2.2} style={{ fontWeight: 400 }}>+</text>;
         if (s.genre === "ligne") return <text key={s.cle} transform={tr} y={-petit * 0.95} textAnchor={cote === "debut" ? "start" : "end"} fontSize={petit * 1.15} style={{ fontWeight: 900, letterSpacing: "0.04em" }}>{s.txt}</text>;
@@ -212,6 +214,7 @@ export function Exp2({ u, reduit }: PageProps) {
     const tt = Math.max(0, Math.min(...ts, 1));
     return { x: pA.x + dx * tt, y: pA.y + dy * tt };
   })();
+  const masque = bDedans ? null : { x0: bord.x - petit * 17, x1: bord.x + petit * 3, y0: bord.y - petit * 4.6, y1: bord.y + petit * 3.4 };
   const cCote = petit * 1.9;
   const nPoints = Math.max(0, Math.floor((dPx - cCote * 5.2) / 2 / (cCote * 0.62)));
 
@@ -248,11 +251,11 @@ export function Exp2({ u, reduit }: PageProps) {
 
         <dl className="d-registre__encres">
           <div>
-            <dt className="d-registre__bleu">× encre bleue — {SCR.UTM19_NAD83.nom}</dt>
+            <dt className="d-registre__bleu">× bleu — {SCR.UTM19_NAD83.nom}</dt>
             <dd>{A.ou}</dd>
           </div>
           <div>
-            <dt className="d-registre__rouge">× encre rouge — {SCR[sys].nom}</dt>
+            <dt className="d-registre__rouge">× rouge — {SCR[sys].nom}</dt>
             <dd>
               {B.ou} <b>{distanceLisible(B.ecart)}</b> plus {B.direction === "est" ? "à l’est" : "au " + B.direction}.
             </dd>
@@ -265,6 +268,7 @@ export function Exp2({ u, reduit }: PageProps) {
           <button type="button" aria-pressed={sys === "MTM7_NAD83"} onClick={() => action({ x: 0, y: 0 }, sys === "MTM7_NAD83" ? "UTM19_NAD27" : "MTM7_NAD83")}>MTM 7</button>
         </div>
 
+        <p className="d-registre__aide">Glissez la plaque rouge, ou flèches du clavier (2 m ; Maj : 20 m).</p>
         <p className="d-registre__releve" aria-live="polite" id={uid + "releve"}>
           {cale ? (
             <>
@@ -304,14 +308,14 @@ export function Exp2({ u, reduit }: PageProps) {
               <text x={v.x(L.B.x) - petit * 2.2} y={v.y(L.B.y) + petit * 0.4} textAnchor="end" style={{ fontWeight: 800 }}>PLACE DE PARIS</text>
             </g>
             <Plaque {...bleue} petit={petit} encre="bleu" passe="reserve" />
-            <Plaque {...rouge} petit={petit} encre="rouge" passe="reserve" />
+            <Plaque {...rouge} petit={petit} encre="rouge" passe="reserve" masque={masque} />
             <Plaque {...bleue} petit={petit} encre="bleu" passe="encre" />
-            <Plaque {...rouge} petit={petit} encre="rouge" passe="encre" />
+            <Plaque {...rouge} petit={petit} encre="rouge" passe="encre" masque={masque} />
             <Plaque {...bleue} petit={petit} encre="bleu" passe="etiquettes" />
-            <Plaque {...rouge} petit={petit} encre="rouge" passe="etiquettes" />
+            <Plaque {...rouge} petit={petit} encre="rouge" passe="etiquettes" masque={masque} />
 
             {/* la cote : des points de conduite et un nombre, le long de l’écart */}
-            {bDedans && dPx > cCote * 6 && (
+            {bDedans && dPx > cCote * 3.4 && (
               <text className="d-registre__halo" transform={`translate(${(pA.x + pB.x) / 2} ${(pA.y + pB.y) / 2}) rotate(${ang})`} textAnchor="middle" y={cCote * 1.5} fontSize={cCote} style={{ fontWeight: 900 }}>
                 {"· ".repeat(nPoints)} {distanceLisible(dReste)} {" ·".repeat(nPoints)}
               </text>
@@ -322,8 +326,8 @@ export function Exp2({ u, reduit }: PageProps) {
               <text className="d-registre__bleu" x={pA.x} y={pA.y + petit * 1.2}>×</text>
               {bDedans && <text className="d-registre__rouge" x={pB.x} y={pB.y + petit * 1.2}>×</text>}
             </g>
-            <text className="d-registre__bleu-net d-registre__halo" x={pA.x + petit * 1.5} y={pA.y + petit * 2.1} fontSize={petit * 1.3} style={{ fontWeight: 900, letterSpacing: "0.06em" }}>NAD83</text>
-            {bDedans && !cale && (
+            <text className="d-registre__bleu-net d-registre__halo" x={pA.x - petit * 2.1} y={pA.y - petit * 0.5} textAnchor="end" fontSize={petit * 1.3} style={{ fontWeight: 900, letterSpacing: "0.06em" }}>NAD83</text>
+            {bDedans && (
               <text className="d-registre__rouge-net d-registre__halo" x={pB.x + petit * 1.5} y={pB.y - petit * 0.9} fontSize={petit * 1.3} style={{ fontWeight: 900, letterSpacing: "0.06em" }}>
                 {sys === "UTM19_NAD27" ? "NAD27" : "MTM 7"}
               </text>

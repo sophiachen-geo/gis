@@ -42,14 +42,11 @@ function construire() {
   return {
     eau: cheminEau(MONDE),
     rivieres: chemin(region.rivieres.filter((r) => r.nom).flatMap((r) => r.lignes), MONDE),
-    ruisseaux: chemin(region.rivieres.filter((r) => !r.nom).flatMap((r) => r.lignes), MONDE),
     autoroutes: chemin(region.routes.filter((r) => r.classe === "autoroute").flatMap((r) => r.lignes), MONDE),
     principales: chemin(region.routes.filter((r) => r.classe === "principale").flatMap((r) => r.lignes), MONDE),
-    traverse: chemin(region.traverse.flatMap((t) => t.lignes), MONDE),
     portEau: cheminPolygones(port.eau, MONDE),
     portBati: chemin(port.batiments, MONDE, true),
     portRues: chemin([...port.rues.principale, ...port.rues.collectrice], MONDE),
-    portRuelles: chemin(port.rues.locale, MONDE),
     portCadre: { x: MONDE.x(PORT.xmin), y: MONDE.y(PORT.ymax), l: PORT.xmax - PORT.xmin, h: PORT.ymax - PORT.ymin },
     regionCadre: { x: 0, y: 0, l: REGION.xmax - REGION.xmin, h: REGION.ymax - REGION.ymin },
   };
@@ -104,4 +101,6 @@ export interface PropsChapitre {
   /** Taille de la scène en pixels CSS. */
   W: number;
   H: number;
+  /** Fait défiler jusqu’au pas i du chapitre (en douceur, sauf demande contraire). */
+  aller: (i: number, doux?: boolean) => void;
 }

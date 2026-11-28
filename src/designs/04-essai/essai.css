@@ -229,12 +229,21 @@
 .d-essai .d-essai__echelle .d-essai__cerne { fill: none; stroke: var(--brume); stroke-width: 5.5px; }
 .d-essai .d-essai__sonde :is(circle, path) { fill: none; stroke: var(--encre); stroke-width: 1.5px; pointer-events: none; }
 
+/* Chapitre III : un calque SVG par couche ; seule l’opacité change (aucun retraçage au défilement). */
+.d-essai .d-essai__calque { pointer-events: none; will-change: opacity; }
+.d-essai .d-essai__calque .d-essai__entite { pointer-events: all; }
+.d-essai .d-essai__calque--libre { transition: opacity 0.18s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .d-essai .d-essai__calque--libre { transition: none; }
+}
+
 /* éléments manipulables de la scène */
 .d-essai .d-essai__zone, .d-essai .d-essai__prise-zone { fill: transparent; stroke: transparent; stroke-width: 2px; }
-.d-essai .d-essai__prise--active { cursor: grab; touch-action: none; outline: none; }
+.d-essai .d-essai__prise { outline: none; }
+.d-essai .d-essai__prise--active { cursor: grab; touch-action: none; }
 .d-essai .d-essai__prise--tenue { cursor: grabbing; }
 .d-essai .d-essai__prise--active:hover .d-essai__prise-zone { stroke: var(--encre); stroke-dasharray: 2 5; }
-.d-essai .d-essai__prise--active:focus-visible .d-essai__prise-zone { stroke: var(--encre); stroke-width: 2.5px; }
+.d-essai .d-essai__prise:focus-visible .d-essai__prise-zone { stroke: var(--encre); stroke-width: 2.5px; }
 .d-essai .d-essai__entite { outline: none; cursor: default; }
 .d-essai .d-essai__entite:focus-visible .d-essai__zone { stroke: var(--encre); stroke-width: 2.5px; }
 

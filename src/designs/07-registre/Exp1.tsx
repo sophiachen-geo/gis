@@ -90,7 +90,7 @@ export function Exp1({ u }: PageProps) {
   }
   const fantome = i === 5 ? { x: 0.19 * 0.14 * f5, y: -0.98 * 0.14 * f5 } : { x: 0, y: 0 };
   const vis = (cond: boolean): CSSProperties => ({ opacity: cond ? 1 : 0 });
-  const niv = (n: number) => 100 + 800 * borne((n - MAREE.basseMer) / (MAREE.pleineMer - MAREE.basseMer), 0, 1);
+  const niv = (n: number) => 170 + 730 * borne((n - MAREE.basseMer) / (MAREE.pleineMer - MAREE.basseMer), 0, 1);
 
   const autres = stations.filter((s) => s.id !== stationVQ.id);
   const fragment = (() => {
@@ -120,14 +120,16 @@ export function Exp1({ u }: PageProps) {
 
             {/* le système de référence : la ligne qui nomme les deux axes */}
             <g className="d-registre__t" style={vis(i >= 5)} fontSize={petit}>
-              <text x={g.mL} y={petit * 1.15} className="d-registre__t" style={{ ...vis(i === 5), letterSpacing: "0.14em", fontWeight: 400 }}>
-                SYSTÈME DE RÉFÉRENCE : NON PRÉCISÉ — LE NOMBRE EST HORS REGISTRE
+              <text x={g.mL} y={petit * 1.15} className="d-registre__t" style={{ ...vis(i === 5), letterSpacing: W > petit * 58 ? "0.14em" : "0.04em", fontWeight: 400 }}>
+                {W > petit * 40 ? "SYSTÈME DE RÉFÉRENCE : NON PRÉCISÉ — LE NOMBRE EST HORS REGISTRE" : "SYSTÈME NON PRÉCISÉ — HORS REGISTRE"}
               </text>
               <text x={g.mL} y={petit * 1.15} className="d-registre__t" style={vis(i >= 6)}>
                 <tspan style={{ fontWeight: 900, fontStretch: "125%", letterSpacing: "0.1em" }}>NAD83 (SCRS) · EPSG:4617</tspan>
-                <tspan dx={petit * 0.9} style={{ fontWeight: 300 }}>
-                  latitude et longitude sur l’ellipsoïde {MESURE.scr.ellipsoide.nom}
-                </tspan>
+                {W > petit * 58 && (
+                  <tspan dx={petit * 0.9} style={{ fontWeight: 300 }}>
+                    latitude et longitude sur l’ellipsoïde {MESURE.scr.ellipsoide.nom}
+                  </tspan>
+                )}
               </text>
             </g>
 
@@ -209,7 +211,7 @@ export function Exp1({ u }: PageProps) {
 
             {/* le lieu : un toponyme en capitales espacées */}
             <text className={"d-registre__t" + (grand ? "" : " d-registre__halo")} fontSize={cTopo} style={{ ...t(Math.max(0, xN), yTopo), ...vis(i >= 4), letterSpacing: grand ? cTopo * 0.16 : cTopo * 0.08, fontWeight: 800, fontStretch: "125%" }}>
-              {e.id === "valeur" ? "" : ETAPES[4].fragment.toLocaleUpperCase("fr")}
+              {ETAPES[4].fragment.toLocaleUpperCase("fr")}
             </text>
             <text className="d-registre__t" fontSize={grand ? 0.085 * fG : petit} style={{ ...t(Math.max(0, xN), yTopo + (grand ? 0.115 * fG : petit * 1.3)), ...vis(i === 4), fontStyle: "italic", fontWeight: 300 }}>
               {MESURE.cours}

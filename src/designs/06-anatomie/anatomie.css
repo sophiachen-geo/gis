@@ -28,9 +28,10 @@
   font-feature-settings: "zero" 0;
   -webkit-font-smoothing: antialiased;
 }
-.d-anatomie[data-exp="1"] { --an-c1: 31.5%; --an-c2: 42.5%; }
-.d-anatomie[data-exp="2"] { --an-c1: 34%; --an-c2: 34%; }
-.d-anatomie[data-exp="3"] { --an-c1: 26%; --an-c2: 31%; }
+/* Les expériences I et II portent peu de texte : le corps grandit pour occuper la page et tenir en projection. */
+.d-anatomie[data-exp="1"] { --an-c1: 31.5%; --an-c2: 42.5%; --an-fs-p: clamp(13px, 1.1cqw, 21px); --an-fs-l: clamp(17px, 1.55cqw, 30px); }
+.d-anatomie[data-exp="2"] { --an-c1: 34%; --an-c2: 34%; --an-fs-p: clamp(13px, 0.95cqw, 18px); --an-fs-l: clamp(17px, 1.42cqw, 27px); }
+.d-anatomie[data-exp="3"] { --an-c1: 25%; --an-c2: 34%; }
 
 .d-anatomie *, .d-anatomie *::before, .d-anatomie *::after { box-sizing: border-box; }
 .d-anatomie h1, .d-anatomie h2, .d-anatomie h3, .d-anatomie p, .d-anatomie ol, .d-anatomie ul, .d-anatomie dl, .d-anatomie dd { margin: 0; padding: 0; }
