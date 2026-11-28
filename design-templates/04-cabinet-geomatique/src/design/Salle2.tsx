@@ -9,6 +9,7 @@
  */
 import { useId, useMemo, useRef, useState } from "react";
 import { COORD, LECTURES, NOTIONS_SCR, distanceLisible, lectures, metres, nb, type LectureId } from "../contenu/content";
+import { SALLE2 } from "../contenu/textes";
 import { SCR } from "../moteur/geodesy";
 import { PORT, REGION, cadre, interpolerEmprise, port, region } from "../moteur/geo";
 import { Cartel, Objet, Teintes } from "./commun";
@@ -16,11 +17,8 @@ import { cheminLocal, mesureDuCorps, typo } from "./plan";
 
 // La feuille : un cadre de carte et, dessous, sa marge (échelle graphique, note de système).
 const W = 880, H = 438, MX = 14, MY = 14, MW = 852, MH = 356;
-const CHOIX: { id: LectureId; l1: string; l2: string }[] = [
-  { id: "A", l1: "NAD83", l2: "UTM 19N" },
-  { id: "B", l1: "NAD27", l2: "UTM 19N" },
-  { id: "C", l1: "NAD83", l2: "MTM 7" },
-];
+const T = SALLE2;
+const CHOIX: { id: LectureId; l1: string; l2: string }[] = T.reglages;
 const BARRES = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 const formatDe = (id: LectureId) => {
   const s = SCR[LECTURES.find((l) => l.id === id)!.scr];
@@ -46,12 +44,12 @@ function Epingle({ x, y, lettre, cote, pleine }: { x: number; y: number; lettre:
 function Recepteur({ choix }: { choix: LectureId }) {
   const { systeme, format } = formatDe(choix);
   return (
-    <svg viewBox="0 0 220 370" role="img" aria-label={`Récepteur GNSS. Aller au point : abscisse ${metres(COORD.E)}, ordonnée ${metres(COORD.N)}. Réglage : système ${systeme}, format ${format}.`}>
+    <svg viewBox="0 0 220 370" role="img" aria-label={T.recepteur.aria(metres(COORD.E), metres(COORD.N), systeme, format)}>
       <rect x="32" y="6" width="34" height="52" rx="8" className="d-musee__boitier" />
       <rect x="12" y="44" width="196" height="318" rx="20" className="d-musee__boitier" />
       <rect x="28" y="62" width="164" height="236" className="d-musee__ecran" />
       <text x="38" y="90" className="d-musee__affichage d-musee__affichage--titre">
-        ALLER AU POINT
+        {T.recepteur.allerAuPoint}
       </text>
       <text x="38" y="126" className="d-musee__affichage">
         E
@@ -67,7 +65,7 @@ function Recepteur({ choix }: { choix: LectureId }) {
       </text>
       <line x1="28" x2="192" y1="174" y2="174" className="d-musee__trait d-musee__trait--fort" />
       <text x="38" y="199" className="d-musee__affichage">
-        Système
+        {T.recepteur.systeme}
       </text>
       {/* le réglage : c’est lui que le pupitre commande */}
       <rect x="28" y="208" width="164" height="36" className="d-musee__reglage" />
@@ -78,7 +76,7 @@ function Recepteur({ choix }: { choix: LectureId }) {
         {format}
       </text>
       <text x="110" y="337" textAnchor="middle" className="d-musee__affichage d-musee__affichage--titre d-musee__affichage--inverse">
-        RÉCEPTEUR GNSS
+        {T.recepteur.marque}
       </text>
     </svg>
   );
@@ -111,7 +109,7 @@ export function Salle2() {
   );
   const bornes = useMemo(
     () => ({
-      quai: cadre({ x: (L.A.x + L.B.x) / 2, y: (L.A.y + L.B.y) / 2 + 40 }, 980, MW / MH),
+      quai: cadre({ x: (L.A.x + L.B.x) / 2, y: (L.A.y + L.B.y) / 2 + T.carte.cadrageQuai.dy }, T.carte.cadrageQuai.largeur, MW / MH),
       // Toute la largeur de la région (le fond de carte s’arrête là).
       large: cadre({ x: (REGION.xmin + REGION.xmax) / 2, y: (REGION.ymin + REGION.ymax) / 2 }, REGION.xmax - REGION.xmin, MW / MH),
     }),
@@ -141,20 +139,20 @@ export function Salle2() {
       ? { titre: def.titre, txt: NOTIONS_SCR.referentiel }
       : choix === "C"
         ? { titre: def.titre, txt: NOTIONS_SCR.projection }
-        : { titre: "Le même système des deux côtés", txt: NOTIONS_SCR.sig };
+        : { titre: T.cartelMemeSysteme, txt: NOTIONS_SCR.sig };
 
   const ecartTxt = distanceLisible(B.ecart);
   const verdict =
     choix === "A"
-      ? "Récepteur réglé comme la carte : il mène à la station. C’est le seul cas où la réponse est OUI."
+      ? T.verdicts.memeSysteme
       : prediction === "oui"
-        ? `Vous aviez répondu OUI. Eh non : les mêmes chiffres mènent à ${ecartTxt} de la station.`
-        : `Vous aviez répondu NON. Bien vu : les mêmes chiffres mènent à ${ecartTxt} de la station.`;
+        ? T.verdicts.oui(ecartTxt)
+        : T.verdicts.non(ecartTxt);
   const annonce = !revele
-    ? "Le récepteur mène-t-il à la station ? Répondez d’abord, à main levée."
+    ? T.annonce.avantVote
     : recul > 55 && choix !== "A"
       ? choix === "C"
-        ? `Même en reculant jusqu’à la région, B reste hors de la carte : il est à ${ecartTxt} de A, et la carte ne couvre que ${largeurTxt}.`
+        ? T.annonce.horsCarte(ecartTxt, largeurTxt)
         : NOTIONS_SCR.echelle
       : verdict;
 
@@ -168,9 +166,9 @@ export function Salle2() {
   return (
     <>
       <div className="d-musee__gauche">
-        <h2 className="d-musee__question">Mêmes coordonnées. Même endroit&nbsp;?</h2>
-        <p className="d-musee__releve" aria-label={`Coordonnées relevées sur la carte : abscisse ${metres(COORD.E)}, ordonnée ${metres(COORD.N)}`}>
-          <small>Relevé sur la carte</small>
+        <h2 className="d-musee__question">{T.question}</h2>
+        <p className="d-musee__releve" aria-label={T.releve.aria(metres(COORD.E), metres(COORD.N))}>
+          <small>{T.releve.titre}</small>
           <span>
             <i>E</i>
             {nb(COORD.E)} m
@@ -185,8 +183,8 @@ export function Salle2() {
             {cartel.txt}
           </Cartel>
         ) : (
-          <Cartel numero="2.0" titre="Une carte, un récepteur, les mêmes chiffres">
-            On relève sur la carte les coordonnées de la station. On les saisit dans un récepteur réglé sur un autre système géodésique, le NAD27, puis on le suit. Arrive-t-on à la station ?
+          <Cartel numero="2.0" titre={T.cartelDepart.titre}>
+            {T.cartelDepart.texte}
           </Cartel>
         )}
         <Teintes />
@@ -195,12 +193,12 @@ export function Salle2() {
       <div className="d-musee__mur">
         <div className="d-musee__vitrine d-musee__vitrine--2">
           <Objet
-            nom="Carte"
+            nom={T.objets.carte}
             etat={
               <>
-                {revele ? "— A : le point reporté sur la carte. B : là où mène le récepteur." : "— A : la station, là où ses coordonnées ont été relevées."}
+                {revele ? T.carte.etatApres : T.carte.etatAvant}
                 {/* sur petit écran la note de marge devient illisible : on la répète dans l’étiquette */}
-                <span className="d-musee__etroit"> Note de marge : système géodésique NAD83 (SCRS), projection UTM, fuseau 19N.</span>
+                <span className="d-musee__etroit">{T.carte.noteEtroite}</span>
               </>
             }
           >
@@ -208,8 +206,8 @@ export function Salle2() {
               viewBox={`0 0 ${W} ${H}`}
               role="img"
               aria-label={
-                `Carte du port, large de ${largeurTxt}, établie en NAD83 (SCRS), projection UTM fuseau 19N. Point A : les coordonnées reportées sur la carte, à la station.` +
-                (revele ? ` Point B : là où mène le récepteur réglé sur ${reglage.systeme}, ${reglage.format}, à ${ecartTxt} de A${bDehors ? ", hors de la carte" : ""}.` : "")
+                T.carte.aria(largeurTxt) +
+                (revele ? T.carte.ariaB(reglage.systeme, reglage.format, ecartTxt, bDehors) : "")
               }
             >
               <rect width={W} height={H} className="d-musee__feuille-vierge" />
@@ -250,7 +248,7 @@ export function Salle2() {
                           <g transform={`translate(${px - 350} ${py - 92})`}>
                             <rect width="310" height="50" fill="#111" />
                             <text x="155" y="35" textAnchor="middle" className="d-musee__hors">
-                              B est hors de la carte
+                              {T.carte.horsCarte}
                             </text>
                           </g>
                         </g>
@@ -269,21 +267,21 @@ export function Salle2() {
                 {barre < 1000 ? `${barre} m` : `${barre / 1000} km`}
               </text>
               <text x={MX + MW} y="398" textAnchor="end" className="d-musee__marge d-musee__marge--forte">
-                Système géodésique : NAD83 (SCRS)
+                {T.carte.margeSysteme}
               </text>
               <text x={MX + MW} y="424" textAnchor="end" className="d-musee__marge">
-                Projection UTM, fuseau 19N
+                {T.carte.margeProjection}
               </text>
             </svg>
           </Objet>
-          <Objet nom="Récepteur GNSS" etat={`— réglé sur ${reglage.systeme}, ${reglage.format}.`}>
+          <Objet nom={T.objets.recepteur} etat={T.recepteur.etat(reglage.systeme, reglage.format)}>
             <Recepteur choix={choix} />
           </Objet>
         </div>
 
         <div className="d-musee__resultat" aria-live="polite">
           <p className="d-musee__ecart">
-            <span>Entre A et B</span>
+            <span>{T.ecart}</span>
             <b>{revele ? ecartTxt : "?"}</b>
           </p>
           {revele ? (
@@ -295,7 +293,7 @@ export function Salle2() {
               <p className="d-musee__ou">{typo(def.ou)}</p>
             </>
           ) : (
-            <p className="d-musee__ou d-musee__ou--large">La carte est établie en NAD83. Le récepteur est réglé sur NAD27. Les chiffres, eux, sont les mêmes.</p>
+            <p className="d-musee__ou d-musee__ou--large">{T.avantVote}</p>
           )}
         </div>
         <p className="d-musee__annonce" role="status">
@@ -306,16 +304,16 @@ export function Salle2() {
       {!revele ? (
         <div className="d-musee__pupitre">
           <p className="d-musee__pupitre-titre d-musee__vote-titre" id={`${uid}-vote`}>
-            Votre réponse <span>— les mêmes chiffres, le même endroit ?</span>
+            Votre réponse <span>{T.vote.question}</span>
           </p>
           <div className="d-musee__vote" role="group" aria-labelledby={`${uid}-vote`}>
             <button className="d-musee__vote-btn" onClick={() => setPrediction("oui")}>
               OUI
-              <small>même endroit</small>
+              <small>{T.vote.oui}</small>
             </button>
             <button className="d-musee__vote-btn" onClick={() => setPrediction("non")}>
               NON
-              <small>deux endroits</small>
+              <small>{T.vote.non}</small>
             </button>
           </div>
         </div>
@@ -323,7 +321,7 @@ export function Salle2() {
         <div className="d-musee__pupitre">
           <div className="d-musee__selecteur-bloc">
             <p id={`${uid}-sel`} className="d-musee__pupitre-titre">
-              Réglage du récepteur <span>— système et format</span>
+              {T.reglage.titre + " "}<span>{T.reglage.sousTitre}</span>
             </p>
             <div
               className="d-musee__selecteur"
@@ -338,7 +336,7 @@ export function Salle2() {
                 <button key={c.id} role="radio" aria-checked={choix === c.id} tabIndex={choix === c.id ? 0 : -1} onClick={() => setChoix(c.id)} ref={(el) => { radios.current[c.id] = el; }}>
                   <b>{c.l1}</b>
                   <span>{c.l2}</span>
-                  <span>{c.id === "A" ? "comme la carte" : "\u00a0"}</span>
+                  <span>{c.id === "A" ? T.commeLaCarte : "\u00a0"}</span>
                 </button>
               ))}
             </div>
@@ -348,9 +346,9 @@ export function Salle2() {
               Reculer <span>— carte de {largeurTxt}</span>
             </label>
             <div className="d-musee__levier">
-              <span aria-hidden="true">le quai</span>
+              <span aria-hidden="true">{T.levier.proche}</span>
               <input id={`${uid}-recul`} type="range" min={0} max={100} step={1} value={recul} onChange={(ev) => setRecul(Number(ev.target.value))} aria-valuetext={`carte large de ${largeurTxt}`} />
-              <span aria-hidden="true">la région</span>
+              <span aria-hidden="true">{T.levier.loin}</span>
             </div>
           </div>
           <div className="d-musee__touches">

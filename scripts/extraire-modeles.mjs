@@ -111,18 +111,20 @@ function design(m, dest) {
   const src = path.join(RACINE, "src/designs", m.source);
   const contrat = {};
   for (const f of fs.readdirSync(src)) {
+    const cible = path.join(dest, "src/design", f);
     let s = fs.readFileSync(path.join(src, f), "utf8");
     for (const [de, vers] of IMPORTS) s = s.split(de).join(vers);
     if (/\.\.\/\.\.\//.test(s)) throw new Error(`${m.source}/${f} : import non réécrit`);
+    // ne pas écraser un design déjà modifié dans le modèle (extraction des textes)
+    if (!fs.existsSync(cible)) ecrire(cible, s);
+    // le contrat se lit dans le fichier du modèle, tel qu'il est
+    s = fs.readFileSync(cible, "utf8");
     // contrat de contenu : ce que le design lit dans contenu/ et moteur/
-    for (const im of s.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"\.\.\/(contenu|moteur)\/([a-z]+)"/g)) {
+    for (const im of s.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"\.\.\/(contenu|moteur)\/([a-z]+)(?:\.ts)?"/g)) {
       const cle = `${im[2]}/${im[3]}`;
       contrat[cle] ??= new Set();
       for (const nom of im[1].split(",").map((x) => x.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0]).filter(Boolean)) contrat[cle].add(nom);
     }
-    const cible = path.join(dest, "src/design", f);
-    // ne pas écraser un design déjà modifié dans le modèle (extraction des textes)
-    if (!fs.existsSync(cible)) ecrire(cible, s);
   }
   return Object.fromEntries(Object.entries(contrat).sort().map(([k, v]) => [k, [...v].sort()]));
 }
@@ -310,6 +312,11 @@ for (const m of MODELES) {
     apercus: { planche: "apercu/apercu.jpg", ecrans: [1, 2, 3].flatMap((e) => [`apercu/${e}-bureau.jpg`, `apercu/${e}-classe.jpg`]) },
     origine: { depot: "src/designs/" + m.source, galerie: `#/d/${m.galerie}/1`, commit: COMMIT },
   };
-  ecrire(path.join(dest, "template.json"), JSON.stringify(manifeste, null, 2) + "\n");
+  // les clés ajoutées à la main (description, textes…) sont conservées d'une extraction à l'autre
+  const fManifeste = path.join(dest, "template.json");
+  const existant = fs.existsSync(fManifeste) ? JSON.parse(fs.readFileSync(fManifeste, "utf8")) : {};
+  const auto = new Set(Object.keys(manifeste));
+  for (const [k, v] of Object.entries(existant)) if (!auto.has(k)) manifeste[k] = v;
+  ecrire(fManifeste, JSON.stringify(manifeste, null, 2) + "\n");
   console.log(`${m.dossier.padEnd(26)} ${Object.values(contrat).flat().length} éléments de contrat · ${j.proprietesPersonnalisees.length} propriétés · ${j.couleurs.length} couleurs`);
 }

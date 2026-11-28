@@ -7,6 +7,7 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { COUCHES, NOTIONS_COUCHES, distanceLisible, metres, nb, type CoucheId } from "../contenu/content";
 import { REGION, altitude, cellule, chemin, cheminEau, grilleRelief, lieuProche, planEau, region, routeProche, stationProche, stationVQ, stations, vue } from "../moteur/geo";
+import { SALLE3 } from "../contenu/textes";
 import { pasClavier, useAnime, useCouches, useGlisser } from "../moteur/hooks";
 import { Cartel, Teintes } from "./commun";
 import { TEINTES_RELIEF, classeRelief, lerp, typo } from "./plan";
@@ -32,7 +33,8 @@ const inverse = (m: Mat, X: number, Y: number): [number, number] => {
 };
 const svgMat = (m: Mat) => `matrix(${m.a} 0 ${m.c} ${m.d} ${m.e} ${m.f})`;
 
-const GEOMETRIE: Record<string, string> = { cellules: "cellules", polygones: "polygones et lignes", lignes: "lignes", points: "points" };
+const T = SALLE3;
+const GEOMETRIE: Record<string, string> = T.geometries;
 
 /** Une plaque : glisse hors de la pile quand elle est retirée. */
 function Plaque({ rang, t, visible, children, fond }: { rang: number; t: number; visible: boolean; fond: boolean; children: ReactNode }) {
@@ -143,7 +145,7 @@ export function Salle3() {
   }
   const glisser = useGlisser(({ x, y }) => placer(x, y, [rangHaut]));
   function clavierSonde(e: KeyboardEvent) {
-    const d = pasClavier(e, 600);
+    const d = pasClavier(e, T.pasSonde);
     if (!d) return;
     e.preventDefault();
     setSonde((s) => ({
@@ -160,12 +162,13 @@ export function Salle3() {
     const route = routeProche(E, N);
     const lieu = lieuProche(E, N, 3);
     const st = stationProche(E, N);
+    const L = T.lecture;
     return {
-      relief: alt == null ? "hors de la grille" : `altitude de ${nb(Math.round(alt))} m`,
-      eau: eau ? `dans l’eau — ${eau.nom ?? "plan d’eau"}` : "sur la terre ferme",
-      routes: route ? `${route.route.classe === "autoroute" ? route.route.nom : "une route principale"}, à ${distanceLisible(route.distance)}` : "aucune route",
-      lieux: `${lieu.lieu.nom}, à ${distanceLisible(lieu.distance)}`,
-      stations: `${st.station.nom} : ${nb(st.station.niveau, 2)} m, à ${distanceLisible(st.distance)}`,
+      relief: alt == null ? L.horsGrille : L.altitude(nb(Math.round(alt))),
+      eau: eau ? L.eau(eau.nom ?? L.planEau) : L.terre,
+      routes: route ? L.aDistance(route.route.classe === "autoroute" ? route.route.nom : L.routePrincipale, distanceLisible(route.distance)) : L.aucuneRoute,
+      lieux: L.aDistance(lieu.lieu.nom, distanceLisible(lieu.distance)),
+      stations: L.station(st.station.nom, nb(st.station.niveau, 2), distanceLisible(st.distance)),
     } as Record<CoucheId, string>;
   }, [sonde]);
 
@@ -175,7 +178,7 @@ export function Salle3() {
   return (
     <>
       <div className="d-musee__gauche">
-        <h2 className="d-musee__question">De quoi est faite une carte&nbsp;?</h2>
+        <h2 className="d-musee__question">{T.question}</h2>
         <Cartel numero={`3.${rangFiche + 1}`} titre={fiche.nom} note={`Mode ${fiche.modele} · ${GEOMETRIE[fiche.geometrie]} · ${nb(fiche.nb)} ${fiche.unite}`}>
           {fiche.description}
         </Cartel>
@@ -189,7 +192,7 @@ export function Salle3() {
               ref={svg}
               viewBox={`${-M} ${-M} ${W + 2 * M} ${H + 2 * M}`}
               role="img"
-              aria-label={`${dessus ? "Carte vue de dessus" : "Pile éclatée de cinq plaques"}. Plaques posées : ${visibles.map(({ c }) => c.nom).join(", ") || "aucune"}.`}
+              aria-label={`${dessus ? "Carte vue de dessus" : T.pileEclatee}. Plaques posées : ${visibles.map(({ c }) => c.nom).join(", ") || "aucune"}.`}
               onPointerDown={(e) => placer(e.clientX, e.clientY, visibles.map(({ i }) => i).reverse())}
             >
               {/* le socle : toujours là */}
@@ -226,7 +229,7 @@ export function Salle3() {
             </button>
           </div>
 
-          <ol className="d-musee__poignees" aria-label="Les cinq plaques, de haut en bas">
+          <ol className="d-musee__poignees" aria-label={T.poignees}>
             {COUCHES.map((c, i) => ({ c, i }))
               .reverse()
               .map(({ c, i }) => {

@@ -2,6 +2,7 @@
   "id": "tpl-cabinet-geomatique",
   "nom": "Cabinet de géomatique",
   "sousTitre": "exposition en trois salles",
+  "description": "Une exposition scientifique en trois salles — mesures, documents, représentations — où l’on manipule depuis un pupitre les objets de la géomatique (échelle limnimétrique, carte et récepteur GNSS, pile de couches) pour prédire, puis vérifier, ce qui fait d’une valeur une donnée à référence spatiale.",
   "version": "1.0.0",
   "direction": 4,
   "classeRacine": ".d-musee",
@@ -31,11 +32,17 @@
       "capacites",
       "degres",
       "distanceLisible",
-      "dms",
       "lectures",
       "maree",
       "metres",
       "nb"
+    ],
+    "contenu/textes": [
+      "SALLE1",
+      "SALLE2",
+      "SALLE3",
+      "SOL",
+      "VITRINES"
     ],
     "moteur/design": [
       "DesignProps"
@@ -71,6 +78,7 @@
       "useGlisser"
     ]
   },
+  "textes": "src/contenu/textes.ts",
   "apercus": {
     "planche": "apercu/apercu.jpg",
     "ecrans": [

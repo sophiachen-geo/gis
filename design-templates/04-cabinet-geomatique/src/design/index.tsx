@@ -11,14 +11,14 @@ import "@fontsource-variable/bricolage-grotesque/standard.css";
 import "./musee.css";
 import { useEffect, useRef, useState } from "react";
 import type { DesignProps } from "../moteur/design";
-import { EXPERIENCES, dms, type NumExperience } from "../contenu/content";
-import { stationVQ } from "../moteur/geo";
+import { EXPERIENCES, type NumExperience } from "../contenu/content";
+import { SOL, VITRINES } from "../contenu/textes";
 import { Salle1 } from "./Salle1";
 import { Salle2 } from "./Salle2";
 import { Salle3 } from "./Salle3";
 
 const SALLES: NumExperience[] = [1, 2, 3];
-const VITRINE: Record<NumExperience, string> = { 1: "Mesures", 2: "Documents", 3: "Représentations" };
+const VITRINE = VITRINES;
 
 export default function Musee({ exp, surExp }: DesignProps) {
   const racine = useRef<HTMLDivElement>(null);
@@ -48,7 +48,7 @@ export default function Musee({ exp, surExp }: DesignProps) {
   }, [exp, surExp]);
 
   const suivante = (exp === 3 ? 1 : exp + 1) as NumExperience;
-  const meridien = dms(stationVQ.lon, "lon");
+  const meridien = SOL.meridien;
 
   return (
     <div ref={racine} className={"d-musee" + (pret ? " d-musee--pret" : "")} data-salle={exp} tabIndex={-1}>
@@ -63,9 +63,9 @@ export default function Musee({ exp, surExp }: DesignProps) {
       </div>
 
       {/* Le méridien de la station, incrusté dans le sol : c’est la navigation. */}
-      <nav className="d-musee__sol" aria-label={`Parcours de l’exposition, le long du méridien de la station (${meridien})`}>
+      <nav className="d-musee__sol" aria-label={SOL.navigation(meridien)}>
         <p className="d-musee__meridien">
-          <span>Méridien de la station</span>
+          <span>{SOL.libelle}</span>
           <b>{meridien}</b>
         </p>
         <ol className="d-musee__parcours">
