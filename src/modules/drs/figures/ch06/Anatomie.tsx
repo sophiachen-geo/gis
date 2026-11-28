@@ -318,7 +318,7 @@ function SectionGeometrie({ donnees, entite, pres, attenue, ancre, survoler, som
       {!pres && <p className="ch06-section__def">{donnees.composantes.geometrie}</p>}
       <p className="ch06-section__texte">
         <b>{NOM_TYPE[g.type]}</b> ({g.type}) · dimension {dimension(g)} · {g.sommets.length} {g.sommets.length > 1 ? "sommets" : "sommet"}
-        {g.type === "Polygon" && " (le premier ferme le contour)"}
+        {g.type === "Polygon" && ", contour fermé"}
         {me.aire != null && (
           <>
             {" "}
