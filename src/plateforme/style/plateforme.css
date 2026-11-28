@@ -42,7 +42,7 @@ em { font-style: italic; }
 dfn { font-style: normal; font-weight: 760; }
 .pl-terme { text-decoration: underline dotted 1.5px; text-underline-offset: 0.2em; }
 .pl-terme:hover { text-decoration-style: solid; }
-.pl-ref { font-size: 0.72em; vertical-align: 0.42em; margin-left: 0.12em; text-decoration: none; font-weight: 560; }
+.pl-ref { font-size: max(13.5px, 0.72em); vertical-align: 0.42em; margin-left: 0.12em; text-decoration: none; font-weight: 560; }
 
 /* ── primitives SVG (partagées par toutes les figures) */
 svg text { fill: var(--encre); font-family: var(--police); font-stretch: 88%; font-weight: 430; }
