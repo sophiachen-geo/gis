@@ -1,5 +1,5 @@
 /**
- * Direction 4 — « La marée monte » : essai visuel défilant.
+ * Direction « Essai visuel » : un récit que l’on fait défiler.
  *
  * La racine est le conteneur de défilement. Chaque chapitre est une section haute dont la scène
  * reste collée à l’écran ; sa progression t (en « pas ») est tirée de scrollTop à chaque image.
@@ -28,6 +28,8 @@ export default function Essai({ exp, surExp }: DesignProps) {
   const refChap = useRef<(HTMLElement | null)[]>([null, null, null]);
   const [etat, setEtat] = useState({ t: [0, 0, 0], f: 0, marques: [0, 0.37, 0.69], chapitre: exp });
   const reduit = useMouvementReduit();
+  const reduitRef = useRef(reduit);
+  reduitRef.current = reduit;
   const courant = useRef<NumExperience>(exp); // chapitre à l’écran
   const visee = useRef<NumExperience | null>(null); // défilement programmé en cours
   const pret = useRef(false);
@@ -70,16 +72,36 @@ export default function Essai({ exp, surExp }: DesignProps) {
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; lire(); });
     };
     const liberer = () => { visee.current = null; };
+    // Au clavier (ou à la télécommande de présentation), on avance d’un pas exactement :
+    // Espace, Page suivante, → ; retour : Maj+Espace, Page précédente, ←. Les flèches ↑ ↓ défilent finement.
+    const surTouche = (ev: KeyboardEvent) => {
+      visee.current = null;
+      if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      const cible = ev.target as HTMLElement | null;
+      if (cible && cible !== r && cible.closest("button, a, input, select, textarea, [role='slider']") && ev.key !== "PageDown" && ev.key !== "PageUp") return;
+      const sens = ev.key === "PageDown" || ev.key === "ArrowRight" || (ev.key === " " && !ev.shiftKey) ? 1 : ev.key === "PageUp" || ev.key === "ArrowLeft" || (ev.key === " " && ev.shiftKey) ? -1 : 0;
+      if (!sens) return;
+      const h = r.clientHeight;
+      const arrets = refChap.current.flatMap((el, c) => (el ? Array.from({ length: NB[c] }, (_, i) => el.offsetTop + i * h) : []));
+      const y = r.scrollTop;
+      const but = sens > 0 ? arrets.find((a) => a > y + 4) : [...arrets].reverse().find((a) => a < y - 4);
+      ev.preventDefault();
+      if (but == null) {
+        if (sens > 0) r.scrollTo({ top: r.scrollHeight, behavior: reduitRef.current ? "auto" : "smooth" });
+        return;
+      }
+      r.scrollTo({ top: but, behavior: reduitRef.current ? "auto" : "smooth" });
+    };
     r.addEventListener("scroll", surDefilement, { passive: true });
     r.addEventListener("wheel", liberer, { passive: true });
     r.addEventListener("touchstart", liberer, { passive: true });
-    r.addEventListener("keydown", liberer);
+    r.addEventListener("keydown", surTouche);
     return () => {
       cancelAnimationFrame(raf);
       r.removeEventListener("scroll", surDefilement);
       r.removeEventListener("wheel", liberer);
       r.removeEventListener("touchstart", liberer);
-      r.removeEventListener("keydown", liberer);
+      r.removeEventListener("keydown", surTouche);
     };
   }, [lire, refRacine]);
 
@@ -183,11 +205,11 @@ export default function Essai({ exp, surExp }: DesignProps) {
                 <b>{MODULE.titre}</b> <span>{MODULE.sousTitre}</span>
               </h1>
               <p className="d-essai__defiler" aria-hidden="true">
-                Faites défiler <span>↓</span>
+                Faites défiler, ou avancez pas à pas avec la barre d’espace <span>↓</span>
               </p>
             </>
           )}
-          {W > 0 && H > 0 && (n === 1 ? <Chapitre1 t={etat.t[0]} W={W} H={H} aller={allers[0]} /> : n === 2 ? <Chapitre2 t={etat.t[1]} W={W} H={H} aller={allers[1]} /> : <Chapitre3 t={etat.t[2]} W={W} H={H} aller={allers[2]} />)}
+          {W > 0 && H > 0 && (n === 1 ? <Chapitre1 t={etat.t[0]} W={W} H={H} aller={allers[0]} reduit={reduit} /> : n === 2 ? <Chapitre2 t={etat.t[1]} W={W} H={H} aller={allers[1]} reduit={reduit} /> : <Chapitre3 t={etat.t[2]} W={W} H={H} aller={allers[2]} reduit={reduit} />)}
         </article>
       ))}
 

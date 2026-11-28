@@ -106,6 +106,8 @@ export interface PropsChapitre {
   H: number;
   /** Fait défiler jusqu’au pas i du chapitre (en douceur, sauf demande contraire). */
   aller: (i: number, doux?: boolean) => void;
+  /** L’utilisateur demande moins de mouvement. */
+  reduit: boolean;
 }
 
 /** Présence d’un texte du récit selon la position t : il se pose autour de t = i, puis s’efface. */

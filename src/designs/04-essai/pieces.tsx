@@ -76,28 +76,23 @@ export function Recit({
   /** Un contrôle du dernier pas reçoit le focus (au clavier, il peut ne pas être encore à l’écran). */
   surFocusFin?: () => void;
 }) {
-  const style = (i: number, o: number, ou: Pose | undefined, l0: number): CSSProperties => {
+  // Présence et place d’une phrase. L’opacité seule : le texte reste lisible par les lecteurs d’écran.
+  const style = (i: number, o: number, ou: Pose | undefined, l0: number, fixe = false): CSSProperties => {
     const p = portrait ? { x: 0.12, y: 0.055, l: 0.8 } : (ou ?? POSE_DEFAUT);
     // Un léger déplacement lié au défilement garde la phrase solidaire du geste.
-    const derive = reduit ? 0 : borne(i - t, -1, 1) * 0.035 * H;
-    return {
-      left: p.x * W,
-      top: p.y * H,
-      width: (p.l ?? l0) * W,
-      opacity: o,
-      transform: `translate3d(0, ${derive.toFixed(1)}px, 0)`,
-      visibility: o < 0.004 ? "hidden" : "visible",
-    };
+    const derive = reduit || fixe ? 0 : borne(i - t, -1, 1) * 0.035 * H;
+    return { left: p.x * W, top: p.y * H, width: (p.l ?? l0) * W, opacity: o, transform: derive ? `translate3d(0, ${derive.toFixed(1)}px, 0)` : undefined };
   };
   const oFin = pl(t, pas.length - 0.46, pas.length - 0.2);
   return (
+    <>
+    {portrait && <div className="d-essai__bande" aria-hidden="true" />}
     <ol className="d-essai__recit">
       {pas.map((p, i) => {
         const o = presence(t, i, { premier: i === 0, dernier: !fin && i === pas.length - 1 });
         const clair = !portrait && p.ou?.clair;
         return (
-          // visibility: hidden retirerait le texte aux lecteurs d’écran : on ne s’en sert que pour l’affichage.
-          <li key={i} className={"d-essai__pas-i" + (clair ? " d-essai__pas-i--clair" : "")} style={{ ...style(i, o, p.ou, 0.32), visibility: undefined }} aria-hidden={undefined}>
+          <li key={i} className={"d-essai__pas-i" + (clair ? " d-essai__pas-i--clair" : "")} style={style(i, o, p.ou, 0.32)}>
             {i === 0 && (
               <h2 className="d-essai__chapitre" id={idTitre}>
                 <span>{numero}</span> {titre}
@@ -112,13 +107,14 @@ export function Recit({
       {fin && (
         <li
           className={"d-essai__pas-i d-essai__pas-fin" + (!portrait && finOu?.clair ? " d-essai__pas-i--clair" : "") + (oFin > 0.5 ? " d-essai__pas-fin--actif" : "")}
-          style={{ ...style(pas.length, oFin, finOu, 0.34), visibility: undefined, transform: undefined }}
+          style={style(pas.length, oFin, finOu, 0.34, true)}
           onFocus={surFocusFin}
         >
           {fin}
         </li>
       )}
     </ol>
+    </>
   );
 }
 
