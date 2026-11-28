@@ -235,8 +235,8 @@ export function Fiche({
         coin="bg"
         sur={
           <g {...montre(r, 1, "zoom")}>
-            <circle className="dpm-halo" cx={808} cy={975} r={70} />
-            <EpingleCarte x={808} y={975} taille={110} />
+            <circle className="dpm-halo" cx={900} cy={985} r={70} />
+            <EpingleCarte x={900} y={985} taille={110} />
           </g>
         }
       />

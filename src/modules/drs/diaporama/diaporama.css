@@ -186,7 +186,7 @@
 .dpm-fiche__photo { height: 100%; }
 .dpm-fiche__carte { display: grid; align-content: center; gap: calc(1.8 * var(--u)); padding: calc(var(--dp-haut) + 1 * var(--u)) calc(4 * var(--u)) var(--dp-bas) calc(3.4 * var(--u)); }
 .dpm-fiche dl { display: grid; gap: 0; border-top: 2px solid var(--encre); }
-.dpm-fiche dl > div { display: grid; grid-template-columns: 6.2em 1fr; gap: 1em; align-items: baseline; padding: calc(.85 * var(--u)) 0; border-bottom: 1px solid var(--dp-filet); }
+.dpm-fiche dl > div { display: grid; grid-template-columns: max(108px, 11.5 * var(--u)) 1fr; gap: 1em; align-items: baseline; padding: calc(.85 * var(--u)) 0; border-bottom: 1px solid var(--dp-filet); }
 .dpm-fiche dt { display: flex; align-items: center; gap: .35em; font-size: max(13px, 1.1 * var(--u)); text-transform: uppercase; letter-spacing: .12em; font-weight: 720; }
 .dpm-fiche dd { margin: 0; font-size: max(17px, 1.7 * var(--u)); line-height: 1.25; font-weight: 520; }
 .dpm-fiche [data-genre="ou"] dt, .dpm-fiche [data-genre="ou"] dd { color: var(--ou); }
