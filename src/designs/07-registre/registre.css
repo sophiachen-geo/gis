@@ -252,11 +252,11 @@
 /* ─────────────────────────────────────────── page III */
 .d-registre__p3 {
   grid-template-columns: minmax(0, 1fr) clamp(240px, 26cqw, 540px);
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas: "titre titre" "scene colophon";
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "titre titre" "scene colophon" "legende colophon";
 }
-.d-registre__carte { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
-.d-registre__legende { margin-top: calc(var(--petit) * 0.5); font-size: var(--petit); font-stretch: 85%; line-height: 1.3; }
+.d-registre__carte { display: flex; align-items: flex-start; justify-content: flex-start; }
+.d-registre__legende { grid-area: legende; margin-top: -0.6cqh; font-size: var(--petit); font-stretch: 85%; line-height: 1.3; max-width: 96ch; }
 .d-registre__carte-cadre { flex: none; cursor: crosshair; }
 .d-registre__couches { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 1cqh; max-height: 78cqh; }
 .d-registre__couches button { display: block; width: 100%; }
@@ -278,6 +278,8 @@
 /* ─────────────────────────────────────────── écrans étroits : la page se lit en colonne et défile */
 @container scene (max-width: 760px) {
   .d-registre__page { overflow-y: auto; overflow-x: hidden; }
+  .d-registre__page::before { display: none; }
+  .d-registre__folio { display: none; }
   .d-registre__p { position: relative; inset: auto; display: flex; flex-direction: column; row-gap: 14px; min-height: 100%; }
   .d-registre__tete { display: block; padding-right: 0; min-height: 0; }
   .d-registre__titre { padding-right: 112px; min-height: 96px; align-items: flex-start; flex-direction: column; gap: 6px; white-space: normal; }
@@ -294,7 +296,9 @@
   .d-registre__geant { font-size: 21cqw; }
   .d-registre__p2 .d-registre__scene { height: 96cqw; flex: none; }
   .d-registre__actions { margin-top: 10px; }
-  .d-registre__p3 .d-registre__scene { height: 62cqw; flex: none; }
+  .d-registre__p3 .d-registre__scene { height: calc((100cqw - 2 * var(--marge)) * 0.667); flex: none; }
+  .d-registre__legende { margin-top: 0; }
+  .d-registre__couches { max-height: none; gap: 14px; }
   .d-registre__pied { grid-template-columns: 1fr; row-gap: 10px; }
   .d-registre__ours-titre { font-size: 15cqw; }
 }

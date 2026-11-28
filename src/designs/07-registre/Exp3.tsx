@@ -171,36 +171,45 @@ function composer(v: Vue, petit: number) {
     const x0 = ancre === "start" ? x : ancre === "end" ? x - w : x - w / 2;
     return { x0: x0 - 3, x1: x0 + w + 3, y0: y - h - 1, y1: y + h * 0.2 + 1 };
   };
-  const cStation = petit * 1.75;
-  const vals = stations.map((s) => {
-    const x = v.x(s.x), y = v.y(s.y), w = cStation * 2.45;
-    const ancre: Etiquette["ancre"] = x + w > v.largeur - 4 ? "end" : "start";
-    prises.push(boite(x, y, w, cStation * 0.74, ancre));
-    return { s, x, y, ancre };
+  // sur une petite carte, les corps se resserrent (sans passer sous le corps minimal)
+  const ech = borne(v.largeur / 880, 0.68, 1);
+  const essaisDe = (h: number, premier: Etiquette["ancre"]): { a: Etiquette["ancre"]; dy: number }[] => {
+    const second: Etiquette["ancre"] = premier === "start" ? "end" : "start";
+    return [{ a: premier, dy: 0 }, { a: second, dy: 0 }, { a: premier, dy: h + 3 }, { a: second, dy: h + 3 }, { a: "middle", dy: h + 3 }, { a: "middle", dy: -3 }];
+  };
+  const placer = (x: number, y: number, w: number, h: number, essais: { a: Etiquette["ancre"]; dy: number }[], force: boolean) => {
+    for (const e of essais) {
+      const b = boite(x, y + e.dy, w, h, e.a);
+      if (b.x0 < 1 || b.x1 > v.largeur - 1 || b.y0 < 1 || b.y1 > v.hauteur - 1) continue;
+      if (prises.some((p) => croise(p, b))) continue;
+      prises.push(b);
+      return e;
+    }
+    if (!force) return null;
+    const dedans = essais.find((e) => { const b = boite(x, y + e.dy, w, h, e.a); return b.x0 >= 1 && b.x1 <= v.largeur - 1; }) ?? essais[0];
+    prises.push(boite(x, y + dedans.dy, w, h, dedans.a));
+    return dedans;
+  };
+  const cStation = Math.max(petit * 1.3, petit * 1.75 * ech);
+  // la station de la démonstration d’abord : c’est elle qui a priorité sur sa place
+  const ordre = stations.slice().sort((a, b) => (a.id === stationVQ.id ? -1 : b.id === stationVQ.id ? 1 : 0));
+  const vals = ordre.map((s) => {
+    const x = v.x(s.x), y = v.y(s.y), h = cStation * 0.74;
+    const e = placer(x, y, cStation * 2.4, h, essaisDe(h, "start"), true)!;
+    return { s, x, y: y + e.dy, ancre: e.a };
   });
   const noms: Etiquette[] = [];
   for (const l of region.lieux) {
     if (l.rang > 3) continue;
     const cap = l.rang <= 2;
-    const cps = l.rang === 1 ? petit * 2.5 : l.rang === 2 ? petit * 1.9 : petit * (1 + 0.42 * Math.sqrt((l.population ?? 0) / 80000));
+    const cps = l.rang === 1 ? Math.max(petit * 1.5, petit * 2.5 * ech) : l.rang === 2 ? Math.max(petit * 1.25, petit * 1.9 * ech) : petit * (1 + 0.42 * ech * Math.sqrt((l.population ?? 0) / 80000));
     const graisse = l.rang === 1 ? 900 : l.rang === 2 ? 800 : 640, chasse = l.rang === 1 ? 112 : l.rang === 2 ? 100 : 82;
     const w = l.nom.length * cps * (cap ? 0.7 : 0.53) * (chasse / 100) * (cap ? 1.06 : 1);
     const h = cps * 0.76;
     const x = v.x(l.x), y = v.y(l.y);
-    const essais: { a: Etiquette["ancre"]; dy: number }[] = l.rang === 1
-      ? [{ a: "end", dy: 0 }, { a: "start", dy: 0 }]
-      : [{ a: "start", dy: 0 }, { a: "end", dy: 0 }, { a: "start", dy: h + 3 }, { a: "end", dy: h + 3 }, { a: "middle", dy: h + 3 }, { a: "middle", dy: -3 }];
-    let choisi: { a: Etiquette["ancre"]; dy: number } | null = null;
-    for (const e of essais) {
-      const b = boite(x, y + e.dy, w, h, e.a);
-      if (b.x0 < 2 || b.x1 > v.largeur - 2 || b.y0 < 2 || b.y1 > v.hauteur - 2) continue;
-      if (prises.some((p) => croise(p, b))) continue;
-      choisi = e;
-      prises.push(b);
-      break;
-    }
-    if (!choisi) { if (l.rang > 2) continue; choisi = essais[0]; prises.push(boite(x, y, w, h, choisi.a)); }
-    noms.push({ cle: l.nom, txt: cap ? l.nom.toLocaleUpperCase("fr") : l.nom, x, y: y + choisi.dy, ancre: choisi.a, corps: cps, graisse, chasse, capitales: cap, lieu: l });
+    const e = placer(x, y, w, h, essaisDe(h, l.rang === 1 ? "end" : "start"), l.rang <= 2);
+    if (!e) continue;
+    noms.push({ cle: l.nom, txt: cap ? l.nom.toLocaleUpperCase("fr") : l.nom, x, y: y + e.dy, ancre: e.a, corps: cps, graisse, chasse, capitales: cap, lieu: l });
   }
   return { vals, noms, cStation };
 }
@@ -245,9 +254,8 @@ export function Exp3({ u }: PageProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [curseur, setCurseur] = useState({ E: stationVQ.x, N: stationVQ.y });
 
-  // la carte occupe le plus grand rectangle 3:2 de la scène, moins deux lignes de légende
-  const reserve = petit * 3.1;
-  const k = Wb > 0 ? Math.max(0, Math.min(Wb / (REGION.xmax - REGION.xmin), (Hb - reserve) / (REGION.ymax - REGION.ymin))) : 0;
+  // la carte occupe le plus grand rectangle 3:2 de la scène
+  const k = Wb > 0 ? Math.max(0, Math.min(Wb / (REGION.xmax - REGION.xmin), Hb / (REGION.ymax - REGION.ymin))) : 0;
   const W = (REGION.xmax - REGION.xmin) * k, H = (REGION.ymax - REGION.ymin) * k;
   const v = useMemo(() => (W > 10 ? vue(REGION, W, H, "contain") : null), [W, H]);
   const compo = useMemo(() => (v ? composer(v, petit) : null), [v, petit]);
@@ -336,10 +344,10 @@ export function Exp3({ u }: PageProps) {
             </svg>
           </div>
         )}
-        <p className="d-registre__legende" style={{ maxWidth: W || undefined }}>
-          {NOTIONS_COUCHES.vectoriel} {ATTRIBUTION}
-        </p>
       </div>
+      <p className="d-registre__legende">
+        {NOTIONS_COUCHES.vectoriel} {ATTRIBUTION}
+      </p>
 
       <div className="d-registre__colophon d-registre__colophon3">
         <ul className="d-registre__couches" aria-label="Couches">

@@ -36,7 +36,7 @@ const coordDe = (r: Repere, p: Pt): EN => {
 };
 
 interface Signe { cle: string; x: number; y: number; txt: string; genre: "num" | "numV" | "croix" | "ligne" | "colonne" }
-const MAJEUR = 500, MINEUR = 100;
+const MAJEUR = 500;
 
 /**
  * Les chiffres d’une plaque : des règles horizontales graduées en abscisses, des règles
@@ -49,6 +49,8 @@ function graduer(r: Repere, v: Vue, dep: Pt, W: number, H: number, petit: number
   const Emin = Math.min(...cs.map((c) => c.E)), Emax = Math.max(...cs.map((c) => c.E)), Nmin = Math.min(...cs.map((c) => c.N)), Nmax = Math.max(...cs.map((c) => c.N));
   const ecran = (q: EN): Pt => { const p = planDe(r, q); return { x: v.x(p.x + dep.x), y: v.y(p.y + dep.y) }; };
   const signes: Signe[] = [];
+  // le pas des chiffres s’adapte à l’échelle : jamais deux nombres qui se touchent
+  const MINEUR = [100, 250].find((m) => m * v.k >= petit * 3.5) ?? 500;
   const haut = petit * 2.6, bas = H - petit * 2.6, gauche = petit * 1.4, droite = W - petit * 1.4;
   for (let N = Math.ceil(Nmin / MAJEUR) * MAJEUR; N <= Nmax; N += MAJEUR) {
     for (let E = Math.ceil(Emin / MINEUR) * MINEUR; E <= Emax; E += MINEUR) {
@@ -169,7 +171,7 @@ export function Exp2({ u, reduit }: PageProps) {
 
   const v = useMemo(() => {
     if (W < 10 || H < 10) return null;
-    const larg = Math.max(1180, (760 * W) / H);
+    const larg = Math.max(W < 520 ? 880 : 1180, (760 * W) / H);
     return vue(cadre({ x: L.A.x + 110, y: L.A.y + 105 }, larg, W / H), W, H);
   }, [W, H, L]);
 
