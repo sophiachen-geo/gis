@@ -1,0 +1,6 @@
+node_modules
+dist
+scripts/.cache
+scripts/tmp
+*.log
+.DS_Store
