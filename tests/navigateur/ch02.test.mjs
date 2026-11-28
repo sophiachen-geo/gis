@@ -89,39 +89,3 @@ test("exploration : tablette et téléphone, sans débordement", async () => {
   }
 });
 
-test("présentation : six révélations pilotées par l’enseignant, puis la distinction", async () => {
-  const { page, erreurs, fermer } = await ouvrir("presenter/1", { largeur: 1920, hauteur: 1080 });
-  const k = await indiceEtape(page, "Une valeur prend son sens");
-  for (let r = 0; r <= 6; r++) {
-    await page.evaluate(([k, r]) => (location.hash = `#/presenter/${k}/${r}`), [k, r]);
-    await page.waitForTimeout(250);
-    assert.equal(await page.locator(".ch02-valeur").getAttribute("data-etat"), String(r));
-    assert.ok((await plusPetitTexte(page, ".pl-pres")) >= 16, `révélation ${r} : texte de moins de 16 px`);
-  }
-  assert.equal(await page.locator(".ch02-valeur__information[data-visible]").count(), 1);
-  // la télécommande avance d’une révélation à la fois, puis passe à l’étape suivante
-  await page.evaluate((k) => (location.hash = `#/presenter/${k}`), k);
-  await page.waitForTimeout(200);
-  await page.keyboard.press("PageDown");
-  await page.waitForTimeout(200);
-  assert.equal(await page.evaluate(() => location.hash), `#/presenter/${k}/1`);
-  assert.equal(await page.locator(".ch02-valeur").getAttribute("data-etat"), "1");
-  await page.evaluate((k) => (location.hash = `#/presenter/${k}/6`), k);
-  await page.waitForTimeout(200);
-  await page.keyboard.press("PageDown");
-  await page.waitForTimeout(200);
-  assert.equal(await page.evaluate(() => location.hash), `#/presenter/${k + 1}`);
-  assert.match(norm(await page.textContent(".pl-pres__marge h1")), /Donnée ou information/);
-  assert.equal(await page.locator(".pl-pres__elements li").count(), 4);
-  assert.equal(await page.locator(".pl-pres__elements li[data-visible]").count(), 0);
-  for (let r = 1; r <= 4; r++) await page.keyboard.press("PageDown");
-  await page.waitForTimeout(200);
-  assert.equal(await page.locator(".pl-pres__elements li[data-visible]").count(), 4);
-  await verifierPropre(page, erreurs);
-  await fermer();
-
-  const petit = await ouvrir(`presenter/${k}/6`, { largeur: 1280, hauteur: 720 });
-  await petit.page.waitForTimeout(200);
-  await verifierPropre(petit.page, petit.erreurs);
-  await petit.fermer();
-});

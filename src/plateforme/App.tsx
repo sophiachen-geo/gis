@@ -4,10 +4,12 @@ import type { ModuleDef } from "./types";
 import { ContexteModule, ContexteMode } from "./contexte";
 import { useRoute } from "./routeur";
 import { Presentation, VueNotes } from "./Presentation";
+import { Diaporama } from "./Diaporama";
 import { Accueil, PageChapitre, Glossaire, References, Resume } from "./Exploration";
 import "@fontsource-variable/archivo/wdth.css";
 import "./style/plateforme.css";
 import "./style/vues.css";
+import "./style/diaporama.css";
 
 export function AppModule({ module }: { module: ModuleDef }) {
   const route = useRoute();
@@ -17,7 +19,7 @@ export function AppModule({ module }: { module: ModuleDef }) {
   }, [route.vue]);
   let vue;
   switch (route.vue) {
-    case "presenter": vue = <Presentation etape={route.etape} rev={route.rev} />; break;
+    case "presenter": vue = module.diaporama ? <Diaporama etape={route.etape} rev={route.rev} /> : <Presentation etape={route.etape} rev={route.rev} />; break;
     case "notes": vue = <VueNotes />; break;
     case "chapitre": vue = <PageChapitre n={route.n} />; break;
     case "glossaire": vue = <Glossaire terme={route.terme} />; break;

@@ -85,6 +85,19 @@ export interface Chapitre {
   resume: string[];
   /** Étapes du parcours de présentation issues de ce chapitre. */
   presentation?: EtapePresentation[];
+  /** Image d’en-tête (bandeau du chapitre, vignette de l’accueil). */
+  image?: ImageModule;
+}
+
+/** Une image embarquée avec son crédit court (affiché sur l’image). */
+export interface ImageModule {
+  src: string;
+  alt: string;
+  credit: string;
+  /** Lien vers la source (page de la licence ou du fichier). */
+  source?: string;
+  /** object-position du cadrage. */
+  position?: string;
 }
 
 export interface Terme {
@@ -110,6 +123,43 @@ export interface Reference {
   usage?: string;
 }
 
+/** Propriétés reçues par une diapositive du diaporama. */
+export interface DiapoProps<D = any> {
+  /** Textes et paramètres de la diapo, fournis par le contenu. */
+  donnees: D;
+  /** Nombre de révélations déclenchées (0 = état initial). */
+  revelation: number;
+}
+export type GabaritDiapo<D = any> = ComponentType<DiapoProps<D>>;
+
+/** Une diapositive du parcours de présentation (diaporama imagé et adaptatif). */
+export interface Diapo {
+  id: string;
+  /** Titre court : barre de progression, vue des notes. */
+  titre: string;
+  /** Identifiant du gabarit (composant) qui dessine la diapo. */
+  gabarit: string;
+  donnees?: unknown;
+  /** Nombre de révélations successives. */
+  revelations: number;
+  /** Ce que dit l’enseignant. */
+  notes: string;
+  /** Durée prévue (secondes). */
+  duree: number;
+  /** Fond de la diapo : blanc, papier chaud ou sombre (photo plein cadre). */
+  theme?: "clair" | "papier" | "sombre";
+}
+
+/** Crédit d’une image embarquée (photo, imagerie). */
+export interface CreditImage {
+  id: string;
+  titre: string;
+  auteur: string;
+  licence: string;
+  licenceUrl?: string | null;
+  source: string;
+}
+
 export interface ModuleDef {
   id: string;
   titre: string;
@@ -127,4 +177,11 @@ export interface ModuleDef {
   avertissement: string;
   /** Idée finale du module. */
   conclusion: string;
+  /** Parcours de présentation imagé ; s’il est fourni, il remplace les étapes des chapitres. */
+  diaporama?: Diapo[];
+  gabarits?: Record<string, GabaritDiapo>;
+  /** Images embarquées et leurs licences (affichées dans les références). */
+  credits?: CreditImage[];
+  /** Image d’accueil. */
+  imageAccueil?: ImageModule;
 }

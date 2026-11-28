@@ -3,10 +3,10 @@ import { useEffect, type ReactNode } from "react";
 import { useModule } from "./contexte";
 import { Blocs } from "./Blocs";
 import { Txt, sansBalises } from "./texte";
-import { useEtapes } from "./Presentation";
+import { useParcours } from "./Presentation";
 import { duree } from "./format";
 import type { Route } from "./routeur";
-import type { Reference } from "./types";
+import type { Reference, ImageModule } from "./types";
 
 /** En-tête commun : titre du module et axe de la leçon, de la donnée à l’information. */
 export function EnTete({ route }: { route: Route }) {
@@ -76,16 +76,45 @@ function Document({ route, children, titre }: { route: Route; children: ReactNod
 
 // ───────────────────────────────────────────── accueil
 
+/** Image avec son crédit (lien vers la source). */
+export function ImageCreditee({ image, className = "", children }: { image: ImageModule; className?: string; children?: ReactNode }) {
+  return (
+    <figure className={`pl-image ${className}`}>
+      <img src={image.src} alt={image.alt} style={image.position ? { objectPosition: image.position } : undefined} />
+      {children}
+      <figcaption className="pl-image__credit">{image.source ? <a href={image.source} target="_blank" rel="noreferrer">{image.credit}</a> : image.credit}</figcaption>
+    </figure>
+  );
+}
+
 export function Accueil() {
   const module = useModule();
-  const etapes = useEtapes();
-  const total = etapes.reduce((s, e) => s + e.duree, 0);
+  const parcours = useParcours();
+  const total = parcours.reduce((s, e) => s + e.duree, 0);
+  const minutes = Math.round(total / 60);
   return (
     <Document route={{ vue: "accueil" }} titre={module.titre}>
       <section className="pl-accueil">
-        <p className="pl-capitales">{module.public}</p>
-        <h1>{module.titre}</h1>
-        {module.sousTitre && <p className="pl-accueil__sous">{module.sousTitre}</p>}
+        <div className="pl-accueil__heros">
+          {module.imageAccueil && <ImageCreditee image={module.imageAccueil} className="pl-accueil__image" />}
+          <div className="pl-accueil__voile" aria-hidden="true" />
+          <div className="pl-accueil__titre">
+            <p className="pl-capitales">{module.public}</p>
+            <h1>{module.titre}</h1>
+            {module.sousTitre && <p className="pl-accueil__sous">{module.sousTitre}</p>}
+            <p className="pl-accueil__actions">
+              <a className="pl-accueil__go" href="#/presenter/1">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" /></svg>
+                Commencer la présentation
+                <small>{minutes} min · {parcours.length} diapositives</small>
+              </a>
+              <a className="pl-accueil__autre" href="#/chapitre/1">
+                Explorer le module en détail →
+              </a>
+            </p>
+          </div>
+        </div>
+
         <div className="pl-accueil__objectifs">
           <p className="pl-accueil__intro">{module.introObjectifs}</p>
           <ol>
@@ -99,31 +128,24 @@ export function Accueil() {
             ))}
           </ol>
         </div>
-        <div className="pl-accueil__modes">
-          <a className="pl-accueil__mode" href="#/presenter/1">
-            <span className="pl-capitales">Présenter en classe</span>
-            <b>Parcours guidé</b>
-            <span>
-              {etapes.length} étapes · environ {duree(total)} · l’enseignant contrôle chaque révélation
-            </span>
-          </a>
-          <a className="pl-accueil__mode" href="#/chapitre/1">
-            <span className="pl-capitales">Explorer seul</span>
-            <b>Le module complet</b>
-            <span>{module.chapitres.length} chapitres · simulations, exercices, glossaire, références</span>
-          </a>
+
+        <div className="pl-accueil__explorer">
+          <h2 className="pl-capitales">Le module en détail · {module.chapitres.length} chapitres, simulations, exercices</h2>
+          <ol className="pl-accueil__chapitres">
+            {module.chapitres.map((c) => (
+              <li key={c.numero}>
+                <a href={`#/chapitre/${c.numero}`}>
+                  {c.image && <img src={c.image.src} alt="" loading="lazy" style={c.image.position ? { objectPosition: c.image.position } : undefined} />}
+                  <span className="pl-accueil__chap-texte">
+                    <i>{c.numero}</i>
+                    <b>{c.titre}</b>
+                    {c.question && <span>{sansBalises(c.question)}</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="pl-accueil__chapitres">
-          {module.chapitres.map((c) => (
-            <li key={c.numero}>
-              <a href={`#/chapitre/${c.numero}`}>
-                <i>{c.numero}</i>
-                <b>{c.titre}</b>
-                {c.question && <span>{sansBalises(c.question)}</span>}
-              </a>
-            </li>
-          ))}
-        </ol>
       </section>
     </Document>
   );
@@ -142,6 +164,7 @@ export function PageChapitre({ n }: { n: number }) {
   return (
     <Document route={{ vue: "chapitre", n: c.numero }} titre={`${c.numero}. ${c.titre} — ${module.titre}`}>
       <article className="pl-chapitre">
+        {c.image && <ImageCreditee image={c.image} className="pl-chapitre__bandeau" />}
         <header className="pl-chapitre__tete">
           <p className="pl-capitales">Chapitre {c.numero}</p>
           <h1>{c.titre}</h1>
@@ -284,6 +307,31 @@ export function References({ refId }: { refId?: string }) {
             </section>
           );
         })}
+        {module.credits && module.credits.length > 0 && (
+          <section className="pl-references" id="images">
+            <h2 className="pl-intertitre">Images, imagerie et données cartographiques</h2>
+            <ul className="pl-references__images">
+              {module.credits.map((c) => (
+                <li key={c.id}>
+                  <p>
+                    <b>{c.titre}</b> — {c.auteur}.{" "}
+                    {c.licenceUrl ? (
+                      <a href={c.licenceUrl} target="_blank" rel="noreferrer">
+                        {c.licence}
+                      </a>
+                    ) : (
+                      c.licence
+                    )}
+                    .{" "}
+                    <a href={c.source} target="_blank" rel="noreferrer">
+                      Source
+                    </a>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </article>
     </Document>
   );

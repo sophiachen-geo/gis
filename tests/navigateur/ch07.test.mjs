@@ -322,39 +322,3 @@ test("exercices : rétroaction de la prédiction de jointure et de la classifica
   await fermer();
 });
 
-test("présentation : deux jeux sans attribut commun, puis la jointure spatiale (révélations pilotées)", async () => {
-  const { page, erreurs, fermer } = await ouvrir("presenter/1", { largeur: 1920, hauteur: 1080 });
-  const libelles = await page.locator(".pl-pres__axe button").evaluateAll((l) => l.map((x) => x.getAttribute("aria-label")));
-  const k = libelles.findIndex((l) => /aucun attribut commun/.test(l)) + 1;
-  assert.ok(k > 0, "étape du chapitre 7 présente");
-  const aller = async (rev) => { await page.evaluate(([e, r]) => (location.hash = `#/presenter/${e}${r ? "/" + r : ""}`), [k, rev]); await attendre(page, 350); };
-  const fig = page.locator(".ch07-jointure");
-  await aller(0);
-  assert.equal(await fig.getAttribute("data-mode"), "presentation");
-  assert.equal(await fig.locator(".ch07-communes[data-visible]").count(), 0);
-  assert.ok((await fig.locator("td[data-cache]").count()) > 0, "colonnes de jointure réservées mais cachées");
-  assert.equal(await fig.locator(".ch07-matrice").count(), 0, "aucune commande en présentation");
-  await aller(1);
-  assert.equal(await texte(fig.locator('[data-role="communes-ab"]')), "aucune");
-  assert.equal(await fig.locator(".ch07-communes[data-visible]").count(), 1);
-  // la révélation suit Page↓ : l’enseignant fait apparaître la jointure
-  await page.keyboard.press("PageDown");
-  await attendre(page, 350);
-  assert.equal(await fig.getAttribute("data-operation"), "jointure-spatiale");
-  assert.equal(await fig.locator("td[data-cache]").count(), 0);
-  assert.equal(await cellule(fig, "arbres", "C", "id_bat"), "B-4");
-  assert.equal(await cellule(fig, "arbres", "C", "distance"), "7,2");
-  assert.equal(await page.locator(".pl-pres__elements li[data-visible]").count(), 2);
-  assert.ok((await plusPetitTexte(page, ".pl-pres")) >= 16, "texte de moins de 16 px en projection");
-  await verifierPropre(page, erreurs);
-  await fermer();
-  // 1280 × 720 : tout tient, sans débordement
-  const p2 = await ouvrir(`presenter/${k}/2`, { largeur: 1280, hauteur: 720 });
-  const boite = await p2.page.locator(".ch07-jointure").boundingBox();
-  const scene = await p2.page.locator(".pl-pres__figure").boundingBox();
-  assert.ok(boite.y + boite.height <= scene.y + scene.height + 1, "la figure tient dans la scène");
-  const bas = await p2.page.locator(".ch07-jointure").evaluate((el) => Math.max(...[...el.querySelectorAll("table, svg.ch07-plan")].map((n) => n.getBoundingClientRect().bottom)));
-  assert.ok(bas <= scene.y + scene.height + 1, `contenu coupé : ${bas} > ${scene.y + scene.height}`);
-  await verifierPropre(p2.page, p2.erreurs);
-  await p2.fermer();
-});

@@ -239,39 +239,3 @@ test("chapitre 6 : sans erreur ni débordement ; texte des figures ≥ 13,5 px (
   }
 });
 
-test("présentation, chapitre 6 : l’érable A, puis l’enveloppe du jeu révélée ; texte ≥ 16 px", async () => {
-  for (const [largeur, hauteur] of [[1920, 1080], [1280, 720]]) {
-    const { page, erreurs, fermer } = await ouvrir("presenter/1", { largeur, hauteur });
-    const k = await page.evaluate(() => [...document.querySelectorAll(".pl-pres__axe button")].findIndex((b) => /Anatomie de l’érable A/.test(b.getAttribute("aria-label"))) + 1);
-    assert.ok(k > 0, "étape du chapitre 6 dans le parcours");
-    await page.evaluate((k) => (location.hash = `#/presenter/${k}`), k);
-    await page.waitForTimeout(400);
-    assert.equal(await page.locator(".ch06-anat--pres .ch06-fiche__nom").textContent(), "Érable A");
-    assert.equal(await page.locator(".ch06-anat--pres .ch06-fiche-pres > div").count(), 4, "quatre composantes de l’entité");
-    assert.equal(await page.locator(".ch06-anat--pres .ch06-jeu__tete").getAttribute("aria-hidden"), "true", "l’enveloppe du jeu attend la révélation");
-    await page.keyboard.press("PageDown");
-    await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(() => location.hash), `#/presenter/${k}/1`);
-    assert.equal(await page.locator(".ch06-anat--pres .ch06-jeu__tete").getAttribute("aria-hidden"), null);
-    assert.match(await page.locator(".ch06-anat--pres .ch06-jeu__tete").textContent(), /cour_ecole\.gpkg/);
-    assert.match(await page.locator(".ch06-anat--pres .ch06-jeu__pied").textContent(), /Qualité/);
-    const min = await page.evaluate(() => {
-      let m = Infinity;
-      const w = document.createTreeWalker(document.querySelector(".pl-pres"), NodeFilter.SHOW_TEXT);
-      for (let n = w.nextNode(); n; n = w.nextNode()) {
-        if (n.textContent.trim().length < 2) continue;
-        const el = n.parentElement, cs = getComputedStyle(el);
-        if (cs.visibility === "hidden" || cs.display === "none" || el.closest("[aria-hidden='true']")) continue;
-        let px = parseFloat(cs.fontSize);
-        if (el instanceof SVGElement && el.getScreenCTM) { const mm = el.getScreenCTM(); if (mm) px *= Math.hypot(mm.a, mm.b); }
-        m = Math.min(m, px);
-      }
-      return m;
-    });
-    assert.ok(min >= 16 - 0.01, `${largeur} px : texte de ${min} px en projection`);
-    const deborde = await page.evaluate(() => [...document.querySelectorAll(".ch06-anat--pres .ch06-fiche")].some((e) => e.scrollHeight > e.clientHeight + 2));
-    assert.equal(deborde, false, "la fiche tient dans l’écran");
-    await verifierPropre(page, erreurs);
-    await fermer();
-  }
-});

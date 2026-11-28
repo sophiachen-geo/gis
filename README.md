@@ -20,35 +20,52 @@ npm install
 npm run dev
 ```
 
-Ouvrir <http://localhost:5173/>. Aucun service externe n’est appelé : polices, données et figures
-sont dans le dépôt.
+Ouvrir <http://localhost:5173/>. Aucun service externe n’est appelé : polices, données, photos,
+imagerie et figures sont dans le dépôt.
 
 | Adresse | Contenu |
 | --- | --- |
 | `#/` | Accueil : objectifs, choix du mode |
-| `#/presenter/1` | Mode présentation (parcours guidé, projeté) |
+| `#/presenter/1` | La présentation : 12 diapositives imagées, environ 6 minutes |
 | `#/notes` | Vue des notes de l’enseignant (dans une autre fenêtre, synchronisée) |
 | `#/chapitre/1` … `#/chapitre/10` | Mode exploration |
 | `#/glossaire`, `#/references`, `#/resume` | Ressources ; `#/resume` est le résumé imprimable |
 | `galerie.html` | La galerie des huit directions de design (exploration préalable) |
 
-### Mode présentation (6 à 7 minutes)
+### La présentation (6 minutes, 12 diapositives)
 
-Le parcours commence par les objectifs et n’avance jamais seul. L’enseignant contrôle chaque
-révélation.
+Une présentation simple et imagée, qui s’adapte au projecteur, à l’ordinateur, à la tablette et
+au téléphone. Elle ne défile jamais seule : chaque clic révèle l’étape suivante.
 
-| Touche | Effet |
+| Diapo | Idée | Visuel |
+| --- | --- | --- |
+| 1 | Titre et trois objectifs | photo aérienne de Québec |
+| 2 | **Le schéma à retenir** : les *données* (grand ensemble) contiennent les *données à référence spatiale* ; la *référence spatiale* (coordonnées ou identifiant) les rattache à un lieu ; un *SIG* en tire de l’*information*, qui redevient une donnée | diagramme des ensembles, construit en 5 clics |
+| 3 | « 12 » → 12 m → quoi, quand, **où** | photo d’un érable à sucre, image satellite |
+| 4 | Dire « où » : coordonnées ou identifiant | récepteur GNSS, plaque de rue de Québec |
+| 5 | Mêmes chiffres, autre lieu : NAD83 / NAD27, 224 m (calcul réel, grille NTv2) | plan du Vieux-Port (OpenStreetMap) |
+| 6 | Où, quoi, quand + métadonnées | l’érable et sa fiche |
+| 7 | Représenter : point, ligne, polygone, raster, nuage de points | cinq photos et leurs symboles |
+| 8 | Un SIG superpose des couches ; au même lieu, chaque couche répond | pile de 5 couches réelles de la région de Québec |
+| 9 | Londres, 1854 : la carte de John Snow | carte originale |
+| 10 | À vous : quels arbres peuvent atteindre l’école ? | plan de la cour, zones tampons |
+| 11 | Garder l’esprit critique : précision, date, système | photo « Your GPS is wrong » |
+| 12 | Retour au schéma, liens vers le module détaillé | diagramme complet |
+
+Code des couleurs, partout : **noir = données**, **bleu = référence spatiale (« où »)**,
+**rouge = information produite** par l’analyse ou l’interprétation.
+
+| Commande | Effet |
 | --- | --- |
-| `→`, `Espace`, `Page↓` | étape ou révélation suivante |
-| `←`, `Page↑` | précédente |
-| `Début`, `Fin` | première, dernière étape |
+| `→`, `Espace`, `Page↓`, toucher la droite de l’écran, balayer vers la gauche | révélation ou diapo suivante |
+| `←`, `Page↑`, toucher le tiers gauche, balayer vers la droite | précédente |
+| `Début`, `Fin` | première, dernière diapo |
 | `F` | plein écran |
 | `N` | notes de l’enseignant (panneau) ; le bouton « Fenêtre des notes » ouvre la vue des notes |
 | `T` | chronomètre (temps écoulé, temps prévu) ; `R` le remet à zéro |
-| `Échap` | rend la main au diaporama quand une figure a le focus |
 
-Les télécommandes de présentation (Page↑ / Page↓) fonctionnent même pendant qu’on manipule une
-figure.
+Les télécommandes de présentation (Page↑ / Page↓) fonctionnent toujours. La barre du haut montre
+l’avancement ; on peut y toucher une diapo pour y aller.
 
 ## Ce que contient le module
 
@@ -65,7 +82,8 @@ figure.
 | 9 · Jugement critique | possibilité géométrique → risque réel ; qualité ; adéquation à l’usage | la chaîne des notions ; **défi de qualité des données** (6 problèmes combinables) |
 | 10 · Retour | retour explicite à donnée / information | la chaîne complète ; évaluation formative de transfert (bornes d’incendie, seuil fictif) |
 
-Le parcours de présentation compte 15 étapes, 6 min 45 s au total.
+Le mode exploration garde tout le détail : chaque chapitre a maintenant son image d’en-tête,
+et l’accueil mène soit à la présentation, soit au module complet.
 
 ## Livrables
 
@@ -73,11 +91,12 @@ Le parcours de présentation compte 15 étapes, 6 min 45 s au total.
 | --- | --- |
 | `npm run dev` | version de développement |
 | `npm run build` | version de production dans `dist/` (module et galerie) ; `npm run preview` la sert |
-| `npm run hors-ligne` | `dist-hors-ligne/module-hors-ligne.html` : **un seul fichier** (≈ 1,2 Mo), qui s’ouvre par double-clic, sans serveur ni réseau |
+| `npm run hors-ligne` | `dist-hors-ligne/module-hors-ligne.html` : **un seul fichier** (≈ 7 Mo, photos et imagerie comprises), qui s’ouvre par double-clic, sans serveur ni réseau |
 | `npm run resume` | `dist/resume-apprentissage.pdf` : le résumé imprimable en PDF (serveur lancé) |
 | `#/resume` | résumé d’apprentissage imprimable (bouton « Imprimer ou enregistrer en PDF ») |
 | `npm test` | 82 tests des calculs (géométrie, analyses des chapitres ; `node --test`, sans dépendance) |
-| `npm run test:navigateur` | 71 tests des composants interactifs dans Chromium (serveur de développement lancé ; `BASE=…` pour une autre adresse) |
+| `npm run test:navigateur` | 66 tests des composants interactifs et du diaporama dans Chromium (serveur de développement lancé ; `BASE=…` pour une autre adresse) |
+| `node scripts/diaporama-captures.mjs <dossier>` | captures de toutes les diapos (projecteur, ordinateur, iPad, iPad portrait, téléphone) |
 
 ## Modifier le contenu pédagogique
 
@@ -86,7 +105,8 @@ toucher au code des figures.
 
 ```
 src/modules/drs/contenu/
-  ch01.ts … ch10.ts   un fichier par chapitre : textes, exercices, résumé, étapes de présentation
+  diaporama.ts        la présentation : les 12 diapos, leurs textes et les notes de l’enseignant
+  ch01.ts … ch10.ts   un fichier par chapitre : textes, exercices, résumé
   glossaire.ts        les définitions (une entrée par notion)
   references.ts       les références bibliographiques (vérifiées)
   site.ts             le site fictif commun : école, arbres, identifiants, repère local
@@ -114,9 +134,12 @@ par option), `tableau`.
 (lien vers le glossaire, avec la définition en infobulle), `[ref:id]` (renvoi numéroté à une
 référence).
 
-**Étape de présentation** : `titre`, `texte` (une ligne au plus) ou `elements` (lignes révélées
-une à une), `figure` (identifiant et données), `revelations`, `notes` (ce que dit l’enseignant),
-`duree` (secondes). La somme des durées s’affiche dans la vue des notes.
+**Diapositive** (`contenu/diaporama.ts`) : `titre`, `gabarit` (le dessin : `titre`, `ensembles`,
+`douze`, `deux-facons`, `systeme`, `fiche`, `representations`, `couches`, `snow`, `analyse`,
+`critique`), `donnees` (les textes affichés), `revelations`, `notes` (ce que dit l’enseignant),
+`duree` (secondes), `theme` (`clair`, `papier`, `sombre`). Les espaces insécables de la
+typographie française sont ajoutées automatiquement. La somme des durées s’affiche dans la vue
+des notes. Un module sans diaporama retombe sur les étapes `presentation` de ses chapitres.
 
 **Figures** : un bloc `figure` désigne une figure par son identifiant (`ch08-labo`…) et lui
 passe ses `donnees` (scénario, textes, consignes). Les textes des figures se modifient donc
@@ -134,7 +157,8 @@ src/plateforme/      le moteur des modules : types, présentation, exploration, 
 src/geometrie/       calculs purs et testés : distances, zones tampons, intersections,
                      relations spatiales, changement de repère, réseau, distribution
 src/core/geodesy.ts  géodésie réelle (Mercator transverse, NAD27 ↔ NAD83 par la grille NTv2)
-src/modules/drs/     ce module : contenu/ (textes et données), figures/ (composants), module.ts
+src/modules/drs/     ce module : contenu/ (textes et données), figures/ (composants des chapitres),
+                     diaporama/ (gabarits des diapos), images/ (photos, imagerie, crédits), module.ts
 tests/               tests des calculs ; tests/navigateur/ : tests des interactions
 docs/                brief du module, guide de rédaction, contrat des prototypes, revue
 ```
@@ -158,14 +182,21 @@ rédaction et de dessin sont dans `docs/guide-module.md`.
 - Références : voir `#/references` (vérifiées : Penn State, GIS&T Body of Knowledge,
   Goodchild 1992, ISO 19111, 19112, 19148, 19115-1, 19157-1, spécifications de formats,
   terminologie OQLF et TERMIUM Plus).
-- Police Archivo : SIL Open Font License (via Fontsource). Fond de carte de la galerie :
-  © les contributeurs d’OpenStreetMap (ODbL) ; relief : tuiles Terrarium (RNCan, SRTM).
+- **Photos** : Wikimedia Commons, sous licence libre (domaine public, CC0, CC BY, CC BY-SA). Chaque
+  photo porte son crédit (auteur, licence, lien) ; la liste complète est dans `#/references`
+  (section « Images ») et `src/modules/drs/images/credits.json`. `node scripts/build-photos.mjs`
+  les télécharge à nouveau.
+- **Imagerie satellite** : Sentinel-2 cloudless 2016, EOX IT Services GmbH (contient des données
+  Copernicus Sentinel 2016 modifiées), CC BY 4.0, reprojetée en UTM fuseau 19N pour se superposer
+  aux données OpenStreetMap (`python3 scripts/build-imagerie.py`).
+- Police Archivo : SIL Open Font License (via Fontsource). Fonds de carte : © les contributeurs
+  d’OpenStreetMap (ODbL) ; relief : tuiles Terrarium (RNCan, SRTM).
 
 ## Limites connues
 
-- Conçu pour la projection en 16:9 (1920 × 1080, 1280 × 720) et l’écran d’ordinateur. Sur
-  tablette, tout fonctionne ; sur téléphone, les figures les plus denses (chapitres 6, 7, 8) sont
-  utilisables mais à l’étroit.
+- La présentation s’adapte à tous les écrans (projecteur, ordinateur, tablette, téléphone, en
+  paysage comme en portrait). En exploration, sur téléphone, les figures les plus denses
+  (chapitres 6, 7, 8) restent utilisables mais à l’étroit.
 - Dans le laboratoire SIG, quand on rapproche des arbres, leurs étiquettes peuvent se chevaucher.
 - La fenêtre des notes se synchronise par le navigateur (BroadcastChannel) ; avec la version
   hors ligne ouverte depuis le disque, utilisez plutôt le panneau des notes (touche `N`).

@@ -282,59 +282,6 @@ async function etapesCh08(page) {
   return i + 1;
 }
 
-test("présentation : l’enseignant pilote la séquence ; 8 / 25 / 10 ; B rapproché → 11 m", async () => {
-  for (const [largeur, hauteur] of [[1920, 1080], [1280, 720]]) {
-    const { page, erreurs, fermer } = await ouvrir("presenter/1", { largeur, hauteur });
-    const k = await etapesCh08(page);
-    await page.evaluate((k) => (location.hash = `#/presenter/${k}`), k);
-    await page.waitForSelector(FIG);
-    const attendu = ["1", "2", "3", "3", "3", "4", "5", "5", "6"];
-    for (let i = 0; i < attendu.length; i++) {
-      assert.equal(await etapeCourante(page), attendu[i], `révélation ${i} à ${largeur} px`);
-      const d = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      assert.ok(d <= 1, `débordement horizontal à ${largeur} px`);
-      assert.ok((await plusPetitTexte(page, ".pl-pres")) >= 16, `texte de moins de 16 px (révélation ${i}, ${largeur} px)`);
-      if (i === 6) assert.equal(await page.locator(`${FIG} .ch08-tampon`).count(), 3);
-      if (i === 7) {
-        assert.deepEqual(await ligne(page, "A"), ["8", "+4", "oui"]);
-        assert.deepEqual(await ligne(page, "B"), ["25", "−13", "non"]);
-        assert.deepEqual(await ligne(page, "C"), ["10", "−4", "non"]);
-      }
-      if (i === 8) assert.deepEqual(await ligne(page, "B"), ["11", "+1", "oui"]);
-      if (i < attendu.length - 1) {
-        await page.keyboard.press("PageDown");
-        await page.waitForTimeout(120);
-      }
-    }
-    // retour en arrière : la modification est annulée
-    await page.keyboard.press("PageUp");
-    await page.waitForTimeout(120);
-    assert.deepEqual(await ligne(page, "B"), ["25", "−13", "non"]);
-    // l’enseignant glisse B en direct
-    const kk = await echelle(page);
-    const b = await centre(page, "B");
-    await page.mouse.move(b.x, b.y);
-    await page.mouse.down();
-    for (let i = 1; i <= 5; i++) await page.mouse.move(b.x, b.y + (14 * kk * i) / 5);
-    await page.mouse.up();
-    assert.deepEqual(await ligne(page, "B"), ["11", "+1", "oui"]);
-    // et change la hauteur de C (boutons − et +)
-    await page.click(`${FIG} .ch08-tableau tr[data-arbre="C"] .ch08-id`);
-    for (let i = 0; i < 4; i++) await page.click(`${FIG} .ch08-commandes__hauteur button[aria-label$="plus 1 m"]`);
-    assert.deepEqual(await ligne(page, "C"), ["10", "0", "oui · contact"]);
-    await page.click(`${FIG} .ch08-commandes .pl-bouton--discret`);
-    assert.deepEqual(await ligne(page, "C"), ["10", "−4", "non"]);
-    // les flèches sur un arbre déplacent l’arbre, pas la présentation
-    const avant = await page.evaluate(() => location.hash);
-    await page.focus(`${FIG} .ch08-arbre[data-arbre="C"]`);
-    await page.keyboard.press("ArrowRight");
-    assert.equal(await page.evaluate(() => location.hash), avant);
-    assert.equal(await cellule(page, "C", "distance"), "11");
-    assert.deepEqual(erreurs, []);
-    await fermer();
-  }
-});
-
 test("exploration : pas de débordement à 1280, 1024 et 390 px ; analyse possible sur téléphone", async () => {
   for (const [largeur, hauteur] of [[1280, 720], [1024, 768], [390, 844]]) {
     const { page, erreurs, fermer } = await ouvrir("chapitre/8", { largeur, hauteur });

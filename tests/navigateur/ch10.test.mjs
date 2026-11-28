@@ -128,26 +128,3 @@ const aller = async (page, n, r) => {
   await page.waitForTimeout(300);
 };
 
-test("présentation du chapitre 10 : une révélation par étape, puis la phrase de conclusion", async () => {
-  const { page, erreurs, fermer } = await ouvrir("presenter/1", { largeur: 1920, hauteur: 1080 });
-  const n1 = await etape(page, "De la donnée à l’information");
-  for (let r = 0; r <= 5; r++) {
-    await aller(page, n1, r);
-    assert.equal(await page.locator(".ch10-c--pres .ch10-c__axe [aria-current=step] i").textContent(), String(r + 1));
-    assert.ok((await plusPetitTexte(page, ".pl-pres")) >= 16, `étape ${r + 1} : texte de moins de 16 px`);
-  }
-  assert.equal(await page.locator(".ch10-c--pres .ch10-c__axe button").count(), 0, "aucune commande en présentation");
-  const n2 = n1 + 1;
-  await aller(page, n2, 0);
-  const phrase = norm(await page.textContent(".pl-pres__marge h1")) + " " + norm(await page.textContent(".pl-pres__texte"));
-  assert.equal(phrase, CONCLUSION);
-  await verifierPropre(page, erreurs);
-  await fermer();
-
-  const petit = await ouvrir("presenter/1", { largeur: 1280, hauteur: 720 });
-  for (let r = 0; r <= 5; r++) {
-    await aller(petit.page, n1, r);
-    await verifierPropre(petit.page, petit.erreurs);
-  }
-  await petit.fermer();
-});

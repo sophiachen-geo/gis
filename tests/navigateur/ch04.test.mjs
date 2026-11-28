@@ -164,34 +164,3 @@ test("exercices du chapitre : rétroaction expliquée", async () => {
   await fermer();
 });
 
-test("présentation : la définition, trois données, puis leurs chaînes révélées par l’enseignant", async () => {
-  for (const [largeur, hauteur] of [[1920, 1080], [1280, 720]]) {
-    const { page, erreurs, fermer } = await ouvrir("presenter/1", { largeur, hauteur });
-    const n = await page.locator(".pl-pres__axe li").count();
-    let k = 0;
-    for (let i = 1; i <= n && !k; i++) {
-      await page.evaluate((x) => (location.hash = `#/presenter/${x}`), i);
-      await page.waitForTimeout(120);
-      if ((await page.locator(".ch04--projete").count()) > 0) k = i;
-    }
-    assert.ok(k > 0, "étape du chapitre 4 introuvable");
-    assert.match(await page.textContent(".pl-pres__texte"), /^Une donnée à référence spatiale est une donnée associée à une localisation dans un espace défini/);
-    assert.equal(await page.locator(".ch04-projete__cas > li").count(), 3);
-    assert.equal(await page.locator(".ch04--projete .ch04-chaine").count(), 0, "rien n’est révélé d’emblée");
-    await page.locator(".pl-pres").focus();
-    await page.keyboard.press("ArrowRight");
-    await page.waitForTimeout(250);
-    assert.match(await page.evaluate(() => location.hash), new RegExp(`#/presenter/${k}/1$`));
-    assert.equal(await page.locator(".ch04--projete .ch04-chaine").count(), 3);
-    for (const t of ["rompue", "directe", "indirecte"]) assert.equal(await page.locator(`.ch04--projete .ch04-chaine[data-type="${t}"]`).count(), 1, t);
-    // la figure tient dans sa zone, sans texte de moins de 16 px
-    const deborde = await page.evaluate(() => {
-      const z = document.querySelector(".pl-pres__figure").getBoundingClientRect();
-      return [...document.querySelectorAll(".ch04--projete *")].some((e) => { const b = e.getBoundingClientRect(); return b.height > 0 && b.bottom > z.bottom + 2; });
-    });
-    assert.ok(!deborde, `la figure déborde à ${largeur} × ${hauteur}`);
-    assert.ok((await plusPetit(page, ".pl-pres")) >= 16, "texte de moins de 16 px en projection");
-    await verifierPropre(page, erreurs);
-    await fermer();
-  }
-});

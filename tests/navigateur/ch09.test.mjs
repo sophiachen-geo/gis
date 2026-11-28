@@ -201,37 +201,3 @@ const aller = async (page, n, r) => {
   await page.waitForTimeout(300);
 };
 
-test("présentation du chapitre 9 : révélations pilotées, projection lisible", async () => {
-  const { page, erreurs, fermer } = await ouvrir("presenter/1", { largeur: 1920, hauteur: 1080 });
-  const n1 = await etape(page, "suffit-elle à conclure");
-  await aller(page, n1, 0);
-  assert.equal(await page.locator(".ch09-c--pres .ch09-c__notion:not([data-masquee])").count(), 1);
-  assert.equal(await page.locator(".ch09-c__limite[data-masquee]").count(), 1);
-  await aller(page, n1, 1);
-  assert.equal(await page.locator(".ch09-c--pres .ch09-c__notion:not([data-masquee])").count(), 2);
-  assert.match(norm(await page.locator(".ch09-c__plan svg").textContent()), /96°/);
-  await aller(page, n1, 2);
-  assert.equal(await page.locator(".ch09-c--pres .ch09-c__notion:not([data-masquee])").count(), 6);
-  assert.equal(await page.locator(".ch09-c__limite[data-masquee]").count(), 0);
-  assert.ok((await plusPetitTexte(page, ".pl-pres")) >= 16, "texte de moins de 16 px en projection");
-
-  const n2 = await etape(page, "Un calcul exact");
-  await aller(page, n2, 0);
-  const lire = () => page.$$eval(".ch09-q--pres tbody tr", (l) => l.map((x) => x.querySelectorAll("td")[1].firstChild.textContent.replace(/[  ]/g, " ").trim()));
-  assert.deepEqual(await lire(), ["atteinte possible", "atteinte exclue", "atteinte exclue"]);
-  await aller(page, n2, 1);
-  assert.deepEqual(await lire(), ["atteinte possible", "atteinte exclue", "atteinte possible"]);
-  assert.equal(await page.locator(".pl-pres__elements li[data-visible]").count(), 1);
-  await aller(page, n2, 2);
-  assert.deepEqual(await lire(), ["incertaine", "atteinte exclue", "incertaine"]);
-  assert.ok((await plusPetitTexte(page, ".pl-pres")) >= 16, "texte de moins de 16 px en projection");
-  await verifierPropre(page, erreurs);
-  await fermer();
-
-  const petit = await ouvrir("presenter/1", { largeur: 1280, hauteur: 720 });
-  for (const n of [n1, n2]) for (const r of [0, 1, 2]) {
-    await aller(petit.page, n, r);
-    await verifierPropre(petit.page, petit.erreurs);
-  }
-  await petit.fermer();
-});

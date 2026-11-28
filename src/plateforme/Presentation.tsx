@@ -21,9 +21,32 @@ export function useEtapes(): EtapePresentation[] {
 /** Nombre de révélations d’une étape ; `revelations: 0` avec des éléments = tous visibles d’emblée. */
 export const nbRevelations = (e: EtapePresentation) => e.revelations ?? e.elements?.length ?? 0;
 
-type Message = { type: "etat"; etape: number; rev: number; debut: number | null } | { type: "cmd"; cmd: "suivant" | "precedent" | "aller"; etape?: number } | { type: "demande" };
+/** Le parcours présenté, sous une forme commune : diaporama du module ou, à défaut, étapes des chapitres. */
+export interface PasParcours {
+  id: string;
+  titre: string;
+  notes: string;
+  duree: number;
+  /** Nombre de révélations. */
+  n: number;
+  /** Étiquette de regroupement (chapitre), facultative. */
+  groupe?: string;
+}
+export function useParcours(): PasParcours[] {
+  const module = useModule();
+  const etapes = useEtapes();
+  return useMemo(
+    () =>
+      module.diaporama
+        ? module.diaporama.map((d) => ({ id: d.id, titre: d.titre, notes: d.notes, duree: d.duree, n: d.revelations }))
+        : etapes.map((e) => ({ id: e.id, titre: e.titre, notes: e.notes, duree: e.duree, n: nbRevelations(e), groupe: `chapitre ${e.chapitre}` })),
+    [module, etapes],
+  );
+}
 
-function useCanal(id: string, surMessage: (m: Message) => void) {
+export type Message = { type: "etat"; etape: number; rev: number; debut: number | null } | { type: "cmd"; cmd: "suivant" | "precedent" | "aller"; etape?: number } | { type: "demande" };
+
+export function useCanal(id: string, surMessage: (m: Message) => void) {
   const ref = useRef<BroadcastChannel | null>(null);
   const cb = useRef(surMessage);
   cb.current = surMessage;
@@ -38,7 +61,7 @@ function useCanal(id: string, surMessage: (m: Message) => void) {
 }
 
 const CLE_CHRONO = "plateforme-chrono-debut";
-const lireDebut = (): number | null => {
+export const lireDebut = (): number | null => {
   try {
     const v = sessionStorage.getItem(CLE_CHRONO);
     return v ? Number(v) : null;
@@ -46,7 +69,7 @@ const lireDebut = (): number | null => {
     return null;
   }
 };
-const ecrireDebut = (v: number | null) => {
+export const ecrireDebut = (v: number | null) => {
   try {
     if (v == null) sessionStorage.removeItem(CLE_CHRONO);
     else sessionStorage.setItem(CLE_CHRONO, String(v));
@@ -54,7 +77,7 @@ const ecrireDebut = (v: number | null) => {
     /* stockage indisponible */
   }
 };
-function useMaintenant(actif: boolean) {
+export function useMaintenant(actif: boolean) {
   const [t, setT] = useState(() => Date.now());
   useEffect(() => {
     if (!actif) return;
@@ -223,7 +246,7 @@ export function Presentation({ etape, rev }: { etape: number; rev: number }) {
   );
 }
 
-function pleinEcran() {
+export function pleinEcran() {
   if (document.fullscreenElement) document.exitFullscreen?.();
   else document.documentElement.requestFullscreen?.().catch(() => undefined);
 }
@@ -231,7 +254,7 @@ function pleinEcran() {
 /** Vue des notes : à ouvrir sur l’écran de l’enseignant pendant que la présentation est projetée. */
 export function VueNotes() {
   const module = useModule();
-  const etapes = useEtapes();
+  const etapes = useParcours();
   const [etat, setEtat] = useState<{ etape: number; rev: number; debut: number | null }>({ etape: 0, rev: 0, debut: null });
   const maintenant = useMaintenant(true);
   const envoyer = useCanal(module.id, (m) => {
@@ -260,8 +283,9 @@ export function VueNotes() {
       </header>
       <section>
         <p className="pl-capitales">
-          Étape {etat.etape + 1} / {etapes.length} · chapitre {e.chapitre} · {duree(e.duree)}
-          {nbRevelations(e) > 0 && ` · révélation ${etat.rev}/${nbRevelations(e)}`}
+          Étape {etat.etape + 1} / {etapes.length}
+          {e.groupe ? ` · ${e.groupe}` : ""} · {duree(e.duree)}
+          {e.n > 0 && ` · révélation ${etat.rev}/${e.n}`}
         </p>
         <h1>
           <Txt texte={e.titre} />

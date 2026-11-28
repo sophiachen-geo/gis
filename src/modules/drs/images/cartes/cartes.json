@@ -1,0 +1,50 @@
+{
+  "region-s2": {
+    "emprise": {
+      "xmin": 296000,
+      "ymin": 5166000,
+      "xmax": 368000,
+      "ymax": 5214000
+    },
+    "largeur": 2400,
+    "hauteur": 1600,
+    "resolution": 30.0,
+    "source": "sentinel2-eox-2016"
+  },
+  "ville-s2": {
+    "emprise": {
+      "xmin": 323000,
+      "ymin": 5180500,
+      "xmax": 335000,
+      "ymax": 5188500
+    },
+    "largeur": 1800,
+    "hauteur": 1200,
+    "resolution": 6.666666666666667,
+    "source": "sentinel2-eox-2016"
+  },
+  "region-relief": {
+    "emprise": {
+      "xmin": 296000,
+      "ymin": 5166000,
+      "xmax": 368000,
+      "ymax": 5214000
+    },
+    "largeur": 1440,
+    "hauteur": 960,
+    "resolution": 50.0,
+    "source": "relief-terrarium"
+  },
+  "vieux-quebec-pixels": {
+    "emprise": {
+      "xmin": 330940,
+      "ymin": 5186340,
+      "xmax": 331660,
+      "ymax": 5187060
+    },
+    "largeur": 36,
+    "hauteur": 36,
+    "resolution": 20.0,
+    "source": "sentinel2-eox-2016"
+  }
+}

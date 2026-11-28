@@ -1,0 +1,132 @@
+{
+  "quebec-aerien": {
+    "fichier": "Quebec_City_in_September_2026.jpg",
+    "titre": "Québec vue du ciel, septembre",
+    "auteur": "Hayden Soloviev",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Quebec_City_in_September_2026.jpg",
+    "largeur": 1920,
+    "hauteur": 1306
+  },
+  "erable": {
+    "fichier": "Acer_saccharum_UL_01.jpg",
+    "titre": "Érable à sucre, campus de l’Université Laval, Québec",
+    "auteur": "Cephas",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Acer_saccharum_UL_01.jpg",
+    "largeur": 1600,
+    "hauteur": 1200
+  },
+  "feuilles": {
+    "fichier": "Acer_saccharum_-_panoramio.jpg",
+    "titre": "Feuilles d’érable à sucre à l’automne",
+    "auteur": "Mario Hains",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Acer_saccharum_-_panoramio.jpg",
+    "largeur": 1280,
+    "hauteur": 960
+  },
+  "gnss": {
+    "fichier": "Surveyor_Using_GNSS_Receiver_with_RTK_Solution.jpg",
+    "titre": "Arpenteur et récepteur GNSS (positionnement RTK)",
+    "auteur": "SweetCanadianMullet",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Surveyor_Using_GNSS_Receiver_with_RTK_Solution.jpg",
+    "largeur": 853,
+    "hauteur": 1280
+  },
+  "gps-main": {
+    "fichier": "Garmin_eTrex10.jpg",
+    "titre": "Récepteur GPS de poche",
+    "auteur": "Kskhh",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Garmin_eTrex10.jpg",
+    "largeur": 563,
+    "hauteur": 1000
+  },
+  "plaque": {
+    "fichier": "Coin_St-Joseph_et_de_la_Couronne.jpg",
+    "titre": "Coin des rues Saint-Joseph Est et de la Couronne, Québec",
+    "auteur": "Aquastephie",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Coin_St-Joseph_et_de_la_Couronne.jpg",
+    "largeur": 1280,
+    "hauteur": 885
+  },
+  "plaque-champlain": {
+    "fichier": "Québec_-_Rue_du_Petit-Champlain_20241030-01.jpg",
+    "titre": "Plaque de la rue du Petit-Champlain, Québec",
+    "auteur": "Pymouss",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Qu%C3%A9bec_-_Rue_du_Petit-Champlain_20241030-01.jpg",
+    "largeur": 1280,
+    "hauteur": 853
+  },
+  "borne": {
+    "fichier": "Fire_hydrant_and_truck_Ottawa.JPG",
+    "titre": "Borne d’incendie, Ottawa",
+    "auteur": "RealGrouchy",
+    "licence": "Public domain",
+    "licenceUrl": null,
+    "source": "https://commons.wikimedia.org/wiki/File:Fire_hydrant_and_truck_Ottawa.JPG",
+    "largeur": 1280,
+    "hauteur": 960
+  },
+  "route": {
+    "fichier": "Le_pont_de_Québec_et_le_pont_Pierre-Laporte_vus_du_boulevard_Champlain.jpg",
+    "titre": "Boulevard Champlain, pont de Québec et pont Pierre-Laporte",
+    "auteur": "Musidoz",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Le_pont_de_Qu%C3%A9bec_et_le_pont_Pierre-Laporte_vus_du_boulevard_Champlain.jpg",
+    "largeur": 1280,
+    "hauteur": 960
+  },
+  "frontenac": {
+    "fichier": "Chateau_Frontenac_in_Quebec_City_(3875826553).jpg",
+    "titre": "Le Château Frontenac, Québec",
+    "auteur": "Allen McGregor from Brampton, Canada",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chateau_Frontenac_in_Quebec_City_(3875826553).jpg",
+    "largeur": 1280,
+    "hauteur": 960
+  },
+  "lidar": {
+    "fichier": "Ouster_OS1-64_lidar_point_cloud_of_intersection_of_Folsom_and_Dore_St,_San_Francisco.png",
+    "titre": "Nuage de points lidar d’une intersection",
+    "auteur": "Daniel L. Lu",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ouster_OS1-64_lidar_point_cloud_of_intersection_of_Folsom_and_Dore_St%2C_San_Francisco.png",
+    "largeur": 1280,
+    "hauteur": 720
+  },
+  "snow": {
+    "fichier": "Snow-cholera-map.jpg",
+    "titre": "Carte du choléra de John Snow, Londres, 1854",
+    "auteur": "after John Snow",
+    "licence": "Public domain",
+    "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Snow-cholera-map.jpg",
+    "largeur": 1920,
+    "hauteur": 1877
+  },
+  "gps-faux": {
+    "fichier": "Your_GPS_Is_Wrong.jpg",
+    "titre": "Panneau « Your GPS is wrong »",
+    "auteur": "BBQboffin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Your_GPS_Is_Wrong.jpg",
+    "largeur": 750,
+    "hauteur": 1000
+  }
+}
