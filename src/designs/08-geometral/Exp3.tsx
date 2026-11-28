@@ -179,12 +179,12 @@ export function Exp3({ t }: { t: Tailles }) {
     let h0 = (zoneW - 4) / (1.5 * CO + SI);
     let Hd = dim.hauteur || 700;
     const hPlan = (hh: number) => Q * (1.5 * hh * SI + hh * CO);
-    if (t.compact) Hd = hPlan(h0) + 4 * (h0 * 0.42) + haut + hTitre + 10;
+    if (t.compact) { h0 = Math.min(h0, 270); Hd = hPlan(h0) + 4 * (h0 * 0.42) + haut + hTitre + 10; }
     else h0 = Math.min(h0, (Hd - haut - hTitre - 4 * 62) / (Q * (1.5 * SI + CO)));
     h0 = Math.max(70, h0);
     const w0 = h0 * 1.5;
     const dzMax = Math.max(20, (Hd - haut - hTitre - hPlan(h0) - 6) / 4);
-    const cx = (t.compact ? 3 : 2) + (1.5 * h0 * CO + h0 * SI) / 2;
+    const cx = t.compact ? Wd / 2 : 2 + (1.5 * h0 * CO + h0 * SI) / 2;
     const cyBase = Hd - hTitre - 4 - hPlan(h0) / 2;
     return { Hd, h0, w0, dzMax, cx, cyBase, hp: hPlan(h0), zoneW };
   }, [t.compact, Wd, dim.hauteur, haut, hTitre]);
@@ -289,6 +289,7 @@ export function Exp3({ t }: { t: Tailles }) {
   const hRelief = (Z_COUPE * EXAG * wB) / LARGEUR; // hauteurs × EXAG par rapport aux longueurs
   const hBande = t.min * 1.5;
   const hT = t.min * 1.8; // ligne du titre (le bouton)
+  const etroite = wB < 390; // peu de largeur : libellés courts
   const hauteurBande = (id: CoucheId) => (id === "relief" ? hRelief : hBande);
   // chaque bloc : le nom (bouton), la bande, la lecture ; les blocs ne se chevauchent jamais
   const yEtiq: number[] = [];
@@ -399,7 +400,7 @@ export function Exp3({ t }: { t: Tailles }) {
                   ) : (
                     <line x1={xB} y1={yEtiq[i] + (p.id === "relief" ? hRelief / 2 : 0)} x2={xB + wB} y2={yEtiq[i] + (p.id === "relief" ? hRelief / 2 : 0)} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="5 5" />
                   )}
-                  <text x={xB} y={yEtiq[i] + hauteurBande(p.id) / 2 + t.cote * 1.12} fontSize={t.cote} fontWeight={p.visible ? 500 : 300} className="geo-chiffres geo-halo">
+                  <text x={xB} y={yEtiq[i] + hauteurBande(p.id) / 2 + t.cote * 1.12} fontSize={etroite ? t.min : t.cote} fontWeight={p.visible ? 500 : 300} className="geo-chiffres geo-halo">
                     {p.visible ? lecture[p.id] : "plan retiré de la pile"}
                   </text>
                 </g>
@@ -407,7 +408,7 @@ export function Exp3({ t }: { t: Tailles }) {
               {/* le fil à plomb, vu dans la coupe : une verticale, la même abscisse dans toutes les couches */}
               <line x1={xFil} y1={yFilHaut} x2={xFil} y2={yFilBas} stroke="#111110" strokeWidth={1.5 * t.ep} />
               <path d={`M${xFil} ${yFilBas} l${-4.5 * t.ep} ${-11 * t.ep} a${4.5 * t.ep} ${4 * t.ep} 0 0 1 ${9 * t.ep} 0 z`} fill="#b3261a" stroke="#111110" strokeWidth={1} />
-              <TitreVue x={xB} y={G.Hd - hTitre + t.cote + 12} titre="Coupe B–B′" sous={`72 km d’ouest en est · relief : hauteurs × ${EXAG} · points à moins de ${nb(COULOIR / 1000)} km`} t={t} />
+              <TitreVue x={xB} y={G.Hd - hTitre + t.cote + 12} titre="Coupe B–B′" sous={etroite ? `72 km d’ouest en est · relief × ${EXAG}` : `72 km d’ouest en est · relief : hauteurs × ${EXAG} · points à moins de ${nb(COULOIR / 1000)} km`} t={t} />
             </g>
           )}
 
@@ -427,7 +428,7 @@ export function Exp3({ t }: { t: Tailles }) {
           </g>
           <Cap x={xp + 11} y={ySommet + t.min * 0.36} taille={t.min} gras={600} fond>Fil à plomb</Cap>
 
-          <TitreVue x={0} y={G.Hd - hTitre + t.cote + 12} titre="Axonométrie éclatée" sous={t.compact ? "région de Québec · plan tourné de 30°" : "plan tourné de 30°, hauteurs réduites · un même carroyage pour les cinq couches"} t={t} />
+          <TitreVue x={0} y={G.Hd - hTitre + t.cote + 12} titre="Axonométrie éclatée" sous={t.compact || etroite ? "région de Québec · plan tourné de 30°" : "plan tourné de 30°, hauteurs réduites · un même carroyage pour les cinq couches"} t={t} />
         </svg>
 
         {/* le nom de chaque plan est sa commande : on le retire de la pile, on l’y remet */}
@@ -437,7 +438,7 @@ export function Exp3({ t }: { t: Tailles }) {
             <button key={p.id} type="button" className="geo-plan-bouton" aria-pressed={p.visible} onClick={() => couches.basculer(p.id)} style={{ left: xB, top: yEtiq[i] - hauteurBande(p.id) / 2 - hT - 2, height: hT, maxWidth: wB }}>
               <span className="geo-case-x" aria-hidden="true" />
               <b>{c.nom}</b>
-              <small>{MODELE[p.id]}</small>
+              {!etroite && <small>{MODELE[p.id]}</small>}
             </button>
           );
         })}

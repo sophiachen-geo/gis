@@ -40,7 +40,7 @@ const NOM_COURT: Record<string, string> = { "saint-francois": "Saint-François" 
 
 /** À l’échelle du port, on ne garde que le fleuve (la plus grande surface) : les bassins brouilleraient la figure. */
 const aire = (r: number[]) => { let a = 0; for (let i = 0; i < r.length - 2; i += 2) a += r[i] * r[i + 3] - r[i + 2] * r[i + 1]; return Math.abs(a / 2); };
-const FLEUVE_PORT = port.eau.reduce((m, p) => (aire(p[0]) > aire(m[0]) ? p : m), port.eau[0]);
+const FLEUVE_PORT = [port.eau.reduce((m, p) => (aire(p[0]) > aire(m[0]) ? p : m), port.eau[0])[0]]; // contour extérieur seul : ni quais ni bassins
 
 interface Fond {
   v: Vue;
@@ -71,7 +71,7 @@ export function Exp1({ fs }: { fs: number }) {
   const fonds = useMemo(() => {
     if (!pret) return null;
     const ratio = w / h;
-    const v4 = vue(cadre({ x: 332000, y: 5186650 }, Math.min(1800, 1640 * ratio), ratio), w, h);
+    const v4 = vue(cadre({ x: 332000, y: 5186520 }, Math.min(1800, 1400 * ratio), ratio), w, h);
     const A = AMBIGUITE_GEO.nad83, B = AMBIGUITE_GEO.nad27;
     const v5 = vue(cadre({ x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 + 18 }, Math.min(430, 1000 * ratio), ratio), w, h);
     const v7 = vue(REGION, w, h, ratio > 1.2 && ratio < 1.95 ? "cover" : "contain");

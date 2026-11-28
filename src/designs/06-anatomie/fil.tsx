@@ -74,11 +74,15 @@ interface Boite {
   point: [number, number] | null;
   /** Bord bas du canevas qui contient le point (pour contourner les étiquettes). */
   bas: number | null;
+  /** Bord droit du canevas qui contient le point. */
+  droite: number | null;
   /** Par où le fil quitte le symbole pour rejoindre la chaîne : par le bas (défaut) ou par la droite. */
   sortie: string | null;
 }
 interface Trace {
   d: string;
+  /** Tronçons tracés en pointillé fin, sans réserve blanche : dans le canevas, le fil ne doit rien effacer. */
+  rappel: string;
   bouts: [number, number][];
   nature: string | null;
 }
@@ -92,7 +96,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
   const calculer = useCallback(() => {
     const el = racine.current;
     const poser = (t: Trace | null) => {
-      const sig = t ? t.d + t.nature : "";
+      const sig = t ? t.d + t.rappel + t.nature : "";
       if (sig !== dernier.current) {
         dernier.current = sig;
         setTrace(t);
@@ -125,6 +129,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
       }
       let point: [number, number] | null = null;
       let bas: number | null = null;
+      let droite: number | null = null;
       const xy = e.getAttribute("data-fil-xy");
       const svg = (e as SVGElement).ownerSVGElement;
       if (xy && svg) {
@@ -132,6 +137,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
         const [px, py] = xy.split(",").map(Number);
         point = [rs.left + px - r0.left, rs.top + py - r0.top];
         bas = rs.bottom - r0.top;
+        droite = rs.right - r0.left;
       }
       const b: Boite = {
         col,
@@ -143,6 +149,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
         nature: e.getAttribute("data-fil-nature"),
         point,
         bas,
+        droite,
         sortie: e.getAttribute("data-fil-sortie"),
       };
       const g = groupes.get(col);
@@ -154,6 +161,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
         g.y1 = Math.max(g.y1, b.y1);
         g.point = g.point ?? b.point;
         g.bas = g.bas ?? b.bas;
+        g.droite = g.droite ?? b.droite;
         g.sortie = g.sortie ?? b.sortie;
         g.nature = g.nature ?? b.nature;
       }
@@ -163,7 +171,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
     const f = (n: number) => n.toFixed(1);
     const cx = (b: Boite) => (b.point ? b.point[0] : (b.x0 + b.x1) / 2);
     const cy = (b: Boite) => (b.point ? b.point[1] : (b.y0 + b.y1) / 2);
-    let d = "";
+    let d = "", rappel = "";
     const bouts: [number, number][] = [];
     for (let i = 0; i < arrets.length - 1; i++) {
       const a = arrets[i], b = arrets[i + 1];
@@ -217,15 +225,23 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
           const colEl = el.querySelector('[data-col="2"]')!.getBoundingClientRect();
           const xd = colEl.right - r0.left - 5;
           const sx = cx(a), sy = cy(a);
-          const bas = a.bas != null && a.sortie !== "droite" ? Math.min(a.bas, yHaut) : sy;
-          d += `M${f(sx)} ${f(sy)}V${f(bas)}H${f(xd)}V${f(yHaut)}H${f(tx)}`;
+          // Dans le canevas : une ligne de rappel fine (vers le bas, ou vers la droite si le bas est occupé).
+          if (a.sortie === "droite" && a.droite != null) {
+            const bord = Math.min(a.droite, xd);
+            rappel += `M${f(sx)} ${f(sy)}H${f(bord)}`;
+            d += `M${f(bord)} ${f(sy)}H${f(xd)}V${f(yHaut)}H${f(tx)}`;
+          } else {
+            const bas = a.bas != null ? Math.min(a.bas, yHaut) : sy;
+            if (bas > sy) rappel += `M${f(sx)} ${f(sy)}V${f(bas)}`;
+            d += `M${f(sx)} ${f(bas)}H${f(xd)}V${f(yHaut)}H${f(tx)}`;
+          }
           if (arrets.length < 2) bouts.push([sx, sy]);
           bouts.push([tx, yHaut]);
         }
       }
     }
     if (!d) return poser(null);
-    poser({ d, bouts, nature: arrets.find((a) => a.nature)?.nature ?? candidats.map((c) => c.getAttribute("data-fil-nature")).find(Boolean) ?? null });
+    poser({ d, rappel, bouts, nature: arrets.find((a) => a.nature)?.nature ?? candidats.map((c) => c.getAttribute("data-fil-nature")).find(Boolean) ?? null });
   }, [actif, survol, survoler, racine]);
 
   useLayoutEffect(() => {
@@ -264,6 +280,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
         <>
           <path className="an-fil__halo" d={trace.d} />
           <path className="an-fil__trait" d={trace.d} />
+          {trace.rappel && <path className="an-fil__rappel" d={trace.rappel} />}
           {trace.bouts.map(([x, y], i) => (
             <rect key={i} className="an-fil__bout" x={x - 3} y={y - 3} width={6} height={6} />
           ))}

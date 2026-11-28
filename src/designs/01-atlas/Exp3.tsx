@@ -86,7 +86,7 @@ function placer<T extends { x: number; y: number; texte: string; corps: number; 
 const POSE_STATION: Record<string, { dx: number; dy: number; ancre: "start" | "end" }> = {
   neuville: { dx: 0.9, dy: -0.7, ancre: "start" },
   "saint-nicolas": { dx: 0.9, dy: 1.75, ancre: "start" },
-  "vieux-quebec": { dx: 0.95, dy: 1.7, ancre: "start" },
+  "vieux-quebec": { dx: -0.75, dy: 1.95, ancre: "end" },
   lauzon: { dx: 0.9, dy: -0.75, ancre: "start" },
   "saint-francois": { dx: -0.9, dy: 1.7, ancre: "end" },
 };
@@ -170,7 +170,7 @@ export function Exp3() {
       .filter((x) => ["Rivière Chaudière", "Rivière Etchemin", "Rivière Montmorency", "Rivière Boyer"].includes(x.nom))
       .map((x) => {
         const l = x.lignes.slice().sort((a, b) => b.length - a.length)[0];
-        return { nom: x.nom.replace("Rivière ", "R. "), ...surTrace(l, 0.5, v) };
+        return { nom: x.nom.replace("Rivière ", "R. "), ...surTrace(l, x.nom.includes("Montmorency") ? 0.36 : 0.5, v) };
       });
     return {
       axes: [{ id: "at-axe3-amont", pts: AXE_AMONT() }, { id: "at-axe3-aval", pts: AXE_AVAL() }].filter((a) => tient(a.pts, v, 20, u * 1.5, 0.26)).map((a) => ({ id: a.id, d: courbe(a.pts, v) })),

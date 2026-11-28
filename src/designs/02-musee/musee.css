@@ -384,11 +384,13 @@
   .d-musee__fleche { height: calc(var(--u) * 4.6); font-size: max(13px, calc(var(--u) * 1.3)); padding-left: calc(var(--u) * 1.2); padding-right: calc(var(--u) * 2.8); }
   .d-musee__fleche--retour { padding-left: calc(var(--u) * 2.8); padding-right: calc(var(--u) * 1.2); }
 }
-@container scene (max-width: 560px) {
-  /* une seule colonne : le texte gravé des objets reste lisible */
-  .d-musee__vitrine--1 { grid-template-columns: minmax(0, 1fr); }
+@container scene (max-width: 1180px) {
   .d-musee__fleche-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .d-musee__fleche-court { display: inline; }
   .d-musee__parcours { gap: calc(var(--u) * 0.8); }
+}
+@container scene (max-width: 560px) {
+  /* une seule colonne : le texte gravé des objets reste lisible */
+  .d-musee__vitrine--1 { grid-template-columns: minmax(0, 1fr); }
   .d-musee__meridien { display: none; }
 }

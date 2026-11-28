@@ -692,8 +692,24 @@ export function Cartons({ niveaux, largeurs, actif, surChoix, point, mode, etiqu
  * Une vraie carte-index : la feuille de la région (planche III) porte l’emprise de la feuille du
  * port (planche II), agrandie à côté ; celle-ci porte le point de la station (planche I).
  */
+/** Vrai quand la planche vient d’être changée au clavier depuis le tableau d’assemblage : le focus doit y revenir. */
+let focusARendre = false;
+/** À appeler juste avant de tourner la planche depuis le tableau d’assemblage (flèches du clavier). */
+export const rendreFocusAuTableau = () => { focusARendre = true; };
+
 export function Assemblage() {
-  const { exp, surExp, largeur } = useAtlas();
+  const { exp, surExp: tourner, largeur } = useAtlas();
+  const nav = useRef<HTMLElement | null>(null);
+  // La feuille est recomposée à chaque planche : on rend le focus à l’emprise de la planche courante.
+  useEffect(() => {
+    if (!focusARendre) return;
+    focusARendre = false;
+    nav.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
+  }, []);
+  const surExp = (n: NumExperience) => {
+    focusARendre = !!nav.current?.contains(document.activeElement);
+    tourner(n);
+  };
   // sur écran très étroit, les cartons se resserrent pour que la légende de la planche I reste lisible
   const serre = largeur < 520;
   const niveaux = useMemo<NiveauCarton[]>(
@@ -704,7 +720,7 @@ export function Assemblage() {
     [],
   );
   return (
-    <nav className="at-assemblage" aria-label="Tableau d’assemblage des planches">
+    <nav ref={nav} className="at-assemblage" aria-label="Tableau d’assemblage des planches">
       <p className="at-rubrique">Tableau d’assemblage</p>
       <Cartons
         mode="page"

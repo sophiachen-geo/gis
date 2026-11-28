@@ -14,7 +14,7 @@ import { COORD, type NumExperience } from "../../core/content";
 import type { Emprise } from "../../core/geo";
 import type { EN } from "../../core/geodesy";
 import { useTaille } from "../../core/hooks";
-import { AtlasCtx, type Ctx } from "./commun";
+import { AtlasCtx, rendreFocusAuTableau, type Ctx } from "./commun";
 import { Exp1 } from "./Exp1";
 import { Exp2 } from "./Exp2";
 import { Exp3 } from "./Exp3";
@@ -46,6 +46,7 @@ export default function Atlas({ exp, surExp }: DesignProps) {
       const n = exp + (e.key === "ArrowRight" ? 1 : -1);
       if (n < 1 || n > 3) return;
       e.preventDefault();
+      if (c?.closest(".at-assemblage")) rendreFocusAuTableau();
       surExp(n as NumExperience);
     };
     window.addEventListener("keydown", f);

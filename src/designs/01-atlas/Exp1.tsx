@@ -281,13 +281,13 @@ export function Exp1() {
           ))}
         </ol>
         <p className="at-tirage">
-          <button type="button" className="at-tirage__lien" onClick={() => setEtape((n) => Math.max(0, n - 1))} disabled={etape === 0} aria-label="Passe précédente">
+          <button type="button" className="at-tirage__lien" onClick={() => setEtape((n) => Math.max(0, n - 1))} aria-disabled={etape === 0} aria-label="Passe précédente">
             <span aria-hidden="true">‹</span> précédente
           </button>
           <span className="at-tirage__etat" aria-live="polite">
             passe {etape + 1} sur {ETAPES.length}
           </span>
-          <button type="button" className="at-tirage__lien at-tirage__lien--suiv" onClick={() => setEtape((n) => Math.min(DERNIERE, n + 1))} disabled={etape === DERNIERE}>
+          <button type="button" className="at-tirage__lien at-tirage__lien--suiv" onClick={() => setEtape((n) => Math.min(DERNIERE, n + 1))} aria-disabled={etape === DERNIERE}>
             Passe suivante <span aria-hidden="true">›</span>
           </button>
         </p>

@@ -34,8 +34,7 @@ export function tailles(W: number, H: number): Tailles {
   return {
     W,
     H,
-    // Sous 1100 px de large (tablette, vue en duo), trois vues liées ne tiennent plus côte à côte : elles s’empilent.
-    compact: W < 1100,
+    compact: W < 860,
     min: borne(13, W * 0.0086, 17.5),
     lab: borne(13, W * 0.0092, 18.5),
     cote: borne(15, W * 0.0115, 23),

@@ -54,7 +54,7 @@ export function Exp1({ t }: { t: Tailles }) {
   const [ref, dim] = useTaille<HTMLDivElement>();
   const uid = useId().replace(/:/g, "");
   const E = ETAPES[etape];
-  const B = !t.compact; // repères numérotés : seulement quand il y a la place
+
 
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
@@ -70,6 +70,8 @@ export function Exp1({ t }: { t: Tailles }) {
   }, []);
 
   const Wd = Math.max(280, dim.largeur || 900);
+  const serre = t.compact || Wd < 820; // peu de place : libellés courts
+  const B = !serre; // repères numérotés : seulement quand il y a la place
   const hTitre = t.cote + t.min * 1.3 + 22;
   const margeG = t.min * 4.4, margeH = t.min * 1.7;
   const sous = 22 * t.ep; // sous le zéro : la place du fond du fleuve
@@ -112,7 +114,7 @@ export function Exp1({ t }: { t: Tailles }) {
   const niveau = etape >= 3 ? maree(heure) : VALEUR;
   const mDroite = (det.x1 - xG) / s;
   const xCote = sx(t.compact ? 3.4 : 1.5);
-  const hero = t.compact ? t.hero : t.hero * 0.86; // la cote du détail
+  const hero = t.compact ? t.hero : t.hero * (serre ? 0.74 : 0.86); // la cote du détail
   const surEau = etape >= 2;
 
   // ── le détail
@@ -120,7 +122,7 @@ export function Exp1({ t }: { t: Tailles }) {
   const fondD = fondPts.map(([m, z], i) => `${i ? "L" : "M"}${sx(m).toFixed(1)} ${zy(z).toFixed(1)}`).join("");
   const terrainD = `M${det.x0} ${zy(QUAI)}L${sx(-MUR)} ${zy(QUAI)}L${sx(-MUR)} ${zy(BASE)}L${sx(0)} ${zy(BASE)}${fondD.replace("M", "L")}L${det.x1} ${det.y1}L${det.x0} ${det.y1}Z`;
   const eauD = `M${sx(0)} ${zy(niveau)}L${det.x1} ${zy(niveau)}${[...fondPts].reverse().map(([m, z]) => `L${sx(m).toFixed(1)} ${zy(z).toFixed(1)}`).join("")}Z`;
-  const xSymbole = sx(mDroite * (t.compact ? 0.62 : 0.74));
+  const xSymbole = sx(mDroite * (serre ? 0.6 : 0.74));
 
   // ── le plan : une bande nord en haut, à l’échelle des longueurs de la coupe
   const pyS = L.plan.y + L.plan.h / 2;
@@ -281,7 +283,7 @@ export function Exp1({ t }: { t: Tailles }) {
                 {etape >= 5 && (
                   <g>
                     <line x1={L.plan.x} y1={grad.yParallele} x2={xSt - 7} y2={pyS} stroke="#111110" strokeWidth={0.7 * t.ep} strokeDasharray="5 4" />
-                    <Txt x={L.plan.x + t.min * 5.4} y={grad.yParallele - 7} taille={t.lab} gras={600} fond chiffres>
+                    <Txt x={xSt - 12} y={pyS - 8} taille={t.lab} gras={600} ancre="end" fond chiffres>
                       {degres(stationVQ.lat, "lat")}
                     </Txt>
                     <Txt x={xSt + 9} y={L.plan.y + t.lab + 6} taille={t.lab} gras={600} fond="eau" chiffres>
@@ -293,7 +295,7 @@ export function Exp1({ t }: { t: Tailles }) {
                 <circle cx={xSt} cy={pyS} r={4.8 * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={1.8 * t.ep} />
                 <path d={`M${xSt - 5} ${pyS + 4}L${xSt - 22} ${pyS + 22 + t.min * 0.2}H${xSt - 30}`} fill="none" stroke="#111110" strokeWidth={0.8 * t.ep} />
                 <Cap x={xSt - 34} y={pyS + 22 + t.min * 0.55} taille={t.min} gras={600} ancre="end" fond>
-                  {t.compact ? "Station" : "Station Vieux-Québec"}
+                  {serre ? "Station" : "Station Vieux-Québec"}
                 </Cap>
               </g>
               <rect x={L.plan.x} y={L.plan.y} width={L.plan.w} height={L.plan.h} fill="none" stroke="#111110" strokeWidth={1.3 * t.ep} />
@@ -342,10 +344,10 @@ export function Exp1({ t }: { t: Tailles }) {
               </g>
               {!surStation && <line x1={xSt} y1={pyS} x2={xSt} y2={yC} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="6 4" />}
 
-              <TitreVue x={L.plan.x} y={L.plan.y + L.plan.h + t.cote + 12} titre="Plan" sous={t.compact ? "Québec – Lévis · courbes de 50 m" : "Québec – Lévis · courbes de niveau de 50 m · le trait A–A′ se déplace : glissez-le, ou ↑ ↓"} t={t} />
+              <TitreVue x={L.plan.x} y={L.plan.y + L.plan.h + t.cote + 12} titre="Plan" sous={serre ? "Québec – Lévis · courbes de 50 m · trait A–A′ mobile" : "Québec – Lévis · courbes de niveau de 50 m · le trait A–A′ se déplace : glissez-le, ou ↑ ↓"} t={t} />
               <EchelleGraphique x={L.plan.x + L.plan.w} y={L.plan.y + L.plan.h + t.min + 16} pxParUnite={k * 1000} pas={1} n={2} unite="km" t={t} droite />
               {B && <Bulle x={L.plan.x + 4 * t.cote * 0.78 + t.min * 1.9} y={L.plan.y + L.plan.h + t.cote + 6} n={5} t={t} actif={etape === 4} />}
-              {B && etape >= 5 && <Bulle x={L.plan.x + t.min * 5.4 + t.lab * 7.9} y={grad.yParallele - 7 - t.lab * 0.36} n={6} t={t} actif={etape === 5} />}
+              {B && etape >= 5 && <Bulle x={xSt - 12 - t.lab * 7.3 - t.min * 1.1} y={pyS - 8 - t.lab * 0.36} n={6} t={t} actif={etape === 5} />}
             </g>
           )}
 
@@ -402,14 +404,14 @@ export function Exp1({ t }: { t: Tailles }) {
               {surStation && <circle cx={xSt} cy={zp(niveau)} r={t.min * 1.05} fill="none" stroke="#111110" strokeWidth={0.9 * t.ep} strokeDasharray="3 3" />}
               {etape >= 5 && (
                 <Txt x={xSt + 9} y={prof.y0 + t.min * 1.05} taille={t.min} fond>
-                  {surStation ? (L.aligne ? "ligne de rappel : le détail, le plan, la coupe" : "ligne de rappel") : `station projetée : le trait passe ${distanceLisible(Math.abs(dN))} plus au ${dN > 0 ? "nord" : "sud"}`}
+                  {surStation ? (L.aligne && !serre ? "ligne de rappel : le détail, le plan, la coupe" : "ligne de rappel") : `station projetée : le trait passe ${distanceLisible(Math.abs(dN))} plus au ${dN > 0 ? "nord" : "sud"}`}
                 </Txt>
               )}
               <TitreVue
                 x={L.plan.x}
                 y={prof.y1 + t.cote + 12}
                 titre="Coupe A–A′"
-                sous={t.compact ? `sol : modèle de terrain · ${hauteurs}` : `sol : modèle numérique de terrain, mailles de 300 m, altitudes depuis le niveau moyen des mers · ${hauteurs}`}
+                sous={serre ? `sol : modèle de terrain · ${hauteurs}` : `sol : modèle numérique de terrain, mailles de 300 m, altitudes depuis le niveau moyen des mers · ${hauteurs}`}
                 t={t}
               />
               {!t.compact && <EchelleGraphique x={L.plan.x + L.plan.w} y={prof.y1 + t.min + 16} pxParUnite={k * 1000} pas={1} n={2} unite="km" t={t} droite />}
@@ -458,10 +460,10 @@ export function Exp1({ t }: { t: Tailles }) {
                 <line x1={sx(0.6)} y1={zy(MAREE.pleineMer)} x2={det.x1} y2={zy(MAREE.pleineMer)} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="7 4" />
                 <line x1={sx(0.6)} y1={zy(MAREE.basseMer)} x2={det.x1} y2={zy(MAREE.basseMer)} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="7 4" />
                 <Txt x={det.x1 - 8} y={zy(MAREE.pleineMer) - 8} taille={t.min} ancre="end" fond chiffres>
-                  {t.compact ? "PM" : "pleine mer"} {nb(MAREE.pleineMer, 2)}{INSEC}m
+                  {serre ? "PM" : "pleine mer"} {nb(MAREE.pleineMer, 2)}{INSEC}m
                 </Txt>
                 <Txt x={det.x1 - 8} y={zy(MAREE.basseMer) - 8} taille={t.min} ancre="end" fond="eau" chiffres>
-                  {t.compact ? "BM" : "basse mer"} {nb(MAREE.basseMer, 2)}{INSEC}m
+                  {serre ? "BM" : "basse mer"} {nb(MAREE.basseMer, 2)}{INSEC}m
                 </Txt>
                 <Txt x={xSymbole + 13} y={zy(niveau) + t.lab * 1.25} taille={t.lab} gras={600} fond="eau" chiffres>
                   {heureTexte(heure)}
@@ -500,7 +502,7 @@ export function Exp1({ t }: { t: Tailles }) {
           {/* titre du détail, échelle */}
           {etape >= 2 && (
             <>
-              <TitreVue x={det.x0} y={det.y1 + t.cote + 12} titre="Détail : le quai" sous={t.compact ? "schématique · niveaux d’eau à l’échelle" : "coupe de principe au droit de la station · quai et fond non relevés · niveaux d’eau à l’échelle"} t={t} />
+              <TitreVue x={det.x0} y={det.y1 + t.cote + 12} titre="Détail : le quai" sous={serre ? "schématique · niveaux d’eau à l’échelle" : "coupe de principe au droit de la station · quai et fond non relevés · niveaux d’eau à l’échelle"} t={t} />
               <EchelleGraphique x={det.x1 - 2} y={det.y1 + t.min + 16} pxParUnite={s} pas={1} n={5} unite="m" t={t} droite />
             </>
           )}
@@ -538,7 +540,7 @@ export function Exp1({ t }: { t: Tailles }) {
                 <path d={`M${w0 - h0 * 0.1} ${h0 * 0.95} V${h0 * 0.68} l${-h0 * 0.04} ${h0 * 0.09} M${w0 - h0 * 0.1} ${h0 * 0.68} l${h0 * 0.04} ${h0 * 0.09}`} fill="none" stroke="#111110" strokeWidth={1.3 * t.ep} vectorEffect="non-scaling-stroke" />
               </g>
               <Txt x={M.pt(w0 - h0 * 0.1, h0 * 0.68)[0] + 7} y={M.pt(w0 - h0 * 0.1, h0 * 0.68)[1] + 2} taille={t.min} gras={600}>N</Txt>
-              <TitreVue x={L.axo.x} y={(t.compact ? L.axo.y + L.axo.h - hTitre : det.y1) + t.cote + 12} titre="Axonométrie" sous={`cinq stations, ${heureTexte(7.5)} · hauteurs d’eau exagérées`} t={t} />
+              <TitreVue x={L.axo.x} y={(t.compact ? L.axo.y + L.axo.h - hTitre : det.y1) + t.cote + 12} titre="Axonométrie" sous={serre && !t.compact ? "hauteurs d’eau exagérées" : `cinq stations, ${heureTexte(7.5)} · hauteurs d’eau exagérées`} t={t} />
               {B && <Bulle x={L.axo.x + t.cote * 9.6} y={det.y1 + t.cote + 6} n={8} t={t} actif={etape === 7} />}
             </g>
           )}

@@ -20,7 +20,7 @@ const Z0 = zoomDe(760);
 const CENTRE = { x: COORD.E + 20, y: COORD.N + 110 };
 
 const aire = (r: number[]) => { let a = 0; for (let i = 0; i < r.length - 2; i += 2) a += r[i] * r[i + 3] - r[i + 2] * r[i + 1]; return Math.abs(a / 2); };
-const FLEUVE_PORT = port.eau.reduce((m, p) => (aire(p[0]) > aire(m[0]) ? p : m), port.eau[0]);
+const FLEUVE_PORT = [port.eau.reduce((m, p) => (aire(p[0]) > aire(m[0]) ? p : m), port.eau[0])[0]]; // contour extérieur seul : ni quais ni bassins
 
 interface Ligne {
   seg: [number, number, number, number];

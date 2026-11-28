@@ -170,6 +170,8 @@
 .d-anatomie .an-ligne--voisine { font-size: var(--an-fs-c); color: var(--an-encre); grid-template-columns: 1.75em minmax(0, 1fr); line-height: 1.42; }
 .d-anatomie .an-ligne--voisine code { overflow: hidden; text-overflow: ellipsis; }
 .d-anatomie .an-ligne--titre { margin-bottom: 0.1em; }
+.d-anatomie .an-ligne--nue { line-height: 1.15; }
+.d-anatomie[data-exp="1"] .an-col__corps { gap: calc(var(--an-pad) * 0.55); }
 .d-anatomie .an-code--wkt { --nat: var(--an-s); }
 .d-anatomie .an-code--wkt { line-height: 1.36; padding: 0 0.45em; margin: 0 -0.45em; }
 .d-anatomie .an-code--wkt .an-ligne { padding: 0; margin: 0; }
@@ -214,10 +216,6 @@
 .d-anatomie .an-actions { display: flex; flex-wrap: wrap; gap: 0.6em; }
 
 /* ───────────── tables */
-.d-anatomie .an-meta { font-size: var(--an-fs-p); display: grid; gap: 0.1em; }
-.d-anatomie .an-meta div { display: grid; grid-template-columns: 13.5em minmax(0, 1fr); padding: 0.08em 0.45em; margin: 0 -0.45em; }
-.d-anatomie .an-meta dd { font-weight: 500; }
-.d-anatomie .an-meta dd[data-vide] { color: var(--an-gris); font-weight: 400; font-style: italic; }
 .d-anatomie .an-defile { overflow: auto; scrollbar-width: thin; flex: 0 1 auto; min-height: 0; max-width: 100%; }
 .d-anatomie .an-defile[data-plein] { flex: 0 1 auto; }
 .d-anatomie .an-table { border-collapse: collapse; font-size: var(--an-fs-p); line-height: 1.42; font-variant-numeric: tabular-nums; }
@@ -294,8 +292,6 @@
 .d-anatomie .an-pt--creux { fill: #fff; stroke: var(--an-encre); stroke-width: 1.6; }
 .d-anatomie .an-pt--g { fill: var(--an-g); }
 .d-anatomie [data-n="G"] > .an-pt--creux { stroke: var(--an-g); stroke-dasharray: 3 2; }
-.d-anatomie .an-plaque { fill: #fff; stroke: var(--an-s); stroke-width: 1; }
-.d-anatomie .an-carte__scr[data-fil-on] .an-plaque { fill: color-mix(in srgb, var(--an-s) 13%, #fff); }
 .d-anatomie .an-cote { fill: none; stroke: var(--an-encre); stroke-width: 1; stroke-dasharray: 5 3; }
 .d-anatomie .an-fleche { fill: none; stroke: var(--an-encre); stroke-width: 1.2; }
 .d-anatomie .an-piste { fill: none; stroke: var(--an-gris); stroke-width: 0.9; stroke-dasharray: 1.5 3; }
@@ -381,6 +377,7 @@
 .d-anatomie .an-fil__halo { fill: none; stroke: #fff; stroke-width: 5.5; stroke-linejoin: miter; }
 .d-anatomie .an-fil__trait { fill: none; stroke: var(--nat); stroke-width: 1.7; stroke-linejoin: miter; }
 .d-anatomie .an-fil__bout { fill: var(--nat); stroke: #fff; stroke-width: 1.5; }
+.d-anatomie .an-fil__rappel { fill: none; stroke: var(--nat); stroke-width: 1.1; stroke-dasharray: 1.5 3.5; }
 
 /* ───────────── conteneurs moyens : source et table à gauche, rendu à droite ; la racine défile */
 @container scene (max-width: 1180px) {
@@ -398,7 +395,7 @@
   .d-anatomie .an-barre dl { flex-wrap: wrap; flex: 1 1 auto; }
   .d-anatomie .an-barre__coord { min-width: 0; }
   .d-anatomie .an-barre__msg { flex: 1 1 100%; text-align: left; border-top: 1px solid var(--an-pale); padding-left: var(--an-pad); }
-  .d-anatomie .an-carte--region { flex: none; height: min(62cqh, 66cqw); }
+  .d-anatomie .an-carte--region { flex: none; height: auto; aspect-ratio: 3 / 2; min-height: 0; }
   .d-anatomie .an-enonce p { min-height: 0; }
   .d-anatomie .an-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: auto; }
   .d-anatomie .an-col { border-bottom: 1px solid var(--an-encre); }
@@ -426,5 +423,5 @@
   .d-anatomie .an-enonce p { display: block; }
   .d-anatomie .an-cols { display: block; }
   .d-anatomie .an-col { border-right: 0; }
-  .d-anatomie .an-carte--region { height: 66cqw; }
+  .d-anatomie .an-barre h2 { border-right: 0; }
 }
