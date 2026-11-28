@@ -291,9 +291,9 @@ export function Exp1({ t }: { t: Tailles }) {
                 )}
                 {/* la station */}
                 <circle cx={xSt} cy={pyS} r={4.8 * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={1.8 * t.ep} />
-                <path d={`M${xSt + 5} ${pyS + 4}L${xSt + 26} ${pyS + 24 + t.min * 0.2}H${xSt + 36}`} fill="none" stroke="#111110" strokeWidth={0.8 * t.ep} />
-                <Cap x={xSt + 41} y={pyS + 24 + t.min * 0.55} taille={t.min} gras={600} fond="eau">
-                  Station Vieux-Québec
+                <path d={`M${xSt - 5} ${pyS + 4}L${xSt - 22} ${pyS + 22 + t.min * 0.2}H${xSt - 30}`} fill="none" stroke="#111110" strokeWidth={0.8 * t.ep} />
+                <Cap x={xSt - 34} y={pyS + 22 + t.min * 0.55} taille={t.min} gras={600} ancre="end" fond>
+                  {t.compact ? "Station" : "Station Vieux-Québec"}
                 </Cap>
               </g>
               <rect x={L.plan.x} y={L.plan.y} width={L.plan.w} height={L.plan.h} fill="none" stroke="#111110" strokeWidth={1.3 * t.ep} />
@@ -376,12 +376,12 @@ export function Exp1({ t }: { t: Tailles }) {
               <Cap x={L.plan.x + L.plan.w - 5} y={prof.y0 + t.cote * 0.9} taille={t.cote} gras={600} ancre="end" fond>A′</Cap>
               {/* ce que la coupe rencontre : valeurs lues sur le modèle */}
               {P.hautOuest && P.hautOuest.z > niveau + 8 && (
-                <Txt x={borne(L.plan.x + t.min * 8, vP.x(P.hautOuest.E), xSt - t.min * 5)} y={zp(P.hautOuest.z) - 8 - t.min > prof.y0 ? zp(P.hautOuest.z) - 8 : zp(P.hautOuest.z) + t.min * 1.7} taille={t.min} ancre="middle" gras={500} fond chiffres>
+                <Txt x={borne(L.plan.x + t.min * 8, vP.x(P.hautOuest.E), xSt - t.min * 5)} y={zp(P.hautOuest.z) - 8 - t.min > prof.y0 ? zp(P.hautOuest.z) - 8 : zp(P.hautOuest.z) + t.min * 2.4} taille={t.min} ancre="middle" gras={500} fond chiffres>
                   Québec · point haut {nb(P.hautOuest.z)}{INSEC}m
                 </Txt>
               )}
               {P.hautEst && P.hautEst.z > niveau + 8 && (
-                <Txt x={borne(xSt + t.min * 14, vP.x(P.hautEst.E), L.plan.x + L.plan.w - t.min * 8)} y={zp(P.hautEst.z) - 8 - t.min > prof.y0 ? zp(P.hautEst.z) - 8 : zp(P.hautEst.z) + t.min * 1.7} taille={t.min} ancre="middle" gras={500} fond chiffres>
+                <Txt x={borne(xSt + t.min * 14, vP.x(P.hautEst.E), L.plan.x + L.plan.w - t.min * 8)} y={zp(P.hautEst.z) - 8 - t.min > prof.y0 ? zp(P.hautEst.z) - 8 : zp(P.hautEst.z) + t.min * 2.4} taille={t.min} ancre="middle" gras={500} fond chiffres>
                   Lévis · point haut {nb(P.hautEst.z)}{INSEC}m
                 </Txt>
               )}
@@ -399,18 +399,10 @@ export function Exp1({ t }: { t: Tailles }) {
               )}
               {/* la station sur la coupe, et le renvoi au détail */}
               {etape >= 5 && <circle cx={xSt} cy={zp(solStation)} r={4.2 * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={1.6 * t.ep} />}
-              {surStation ? (
-                <circle cx={xSt} cy={zp(niveau)} r={t.min * 1.05} fill="none" stroke="#111110" strokeWidth={0.9 * t.ep} strokeDasharray="3 3" />
-              ) : (
-                etape >= 5 && (
-                  <Txt x={xSt + 9} y={prof.y0 - 5} taille={t.min} fond>
-                    station projetée : le trait passe {distanceLisible(Math.abs(dN))} au {dN > 0 ? "nord" : "sud"}
-                  </Txt>
-                )
-              )}
-              {surStation && L.aligne && (
-                <Txt x={xSt - t.min * 1.5} y={zp(niveau) + t.min * 0.34} taille={t.min} ancre="end" fond>
-                  voir le détail
+              {surStation && <circle cx={xSt} cy={zp(niveau)} r={t.min * 1.05} fill="none" stroke="#111110" strokeWidth={0.9 * t.ep} strokeDasharray="3 3" />}
+              {etape >= 5 && (
+                <Txt x={xSt + 9} y={prof.y0 + t.min * 1.05} taille={t.min} fond>
+                  {surStation ? (L.aligne ? "ligne de rappel : le détail, le plan, la coupe" : "ligne de rappel") : `station projetée : le trait passe ${distanceLisible(Math.abs(dN))} plus au ${dN > 0 ? "nord" : "sud"}`}
                 </Txt>
               )}
               <TitreVue

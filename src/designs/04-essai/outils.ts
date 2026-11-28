@@ -41,6 +41,9 @@ let memo: ReturnType<typeof construire> | null = null;
 function construire() {
   return {
     eau: cheminEau(MONDE),
+    // Le fleuve seul : aux chapitres I et II, la carte ne garde que lui (lacs et affluents n’arrivent
+    // qu’avec la couche « hydrographie » du chapitre III). Le texte repose ainsi sur une terre calme.
+    fleuve: cheminEau(MONDE, region.eau.slice(0, 1)),
     rivieres: chemin(region.rivieres.filter((r) => r.nom).flatMap((r) => r.lignes), MONDE),
     autoroutes: chemin(region.routes.filter((r) => r.classe === "autoroute").flatMap((r) => r.lignes), MONDE),
     principales: chemin(region.routes.filter((r) => r.classe === "principale").flatMap((r) => r.lignes), MONDE),
@@ -103,4 +106,39 @@ export interface PropsChapitre {
   H: number;
   /** Fait défiler jusqu’au pas i du chapitre (en douceur, sauf demande contraire). */
   aller: (i: number, doux?: boolean) => void;
+}
+
+/** Présence d’un texte du récit selon la position t : il se pose autour de t = i, puis s’efface. */
+export function presence(t: number, i: number, opts: { premier?: boolean; dernier?: boolean } = {}): number {
+  const entree = opts.premier ? 1 : pl(t, i - 0.46, i - 0.2);
+  const sortie = opts.dernier ? 1 : 1 - pl(t, i + 0.2, i + 0.46);
+  return entree * sortie;
+}
+
+/** Distance (m) d’un point du plan au trait de rive du port (contour du polygone d’eau détaillé). */
+export function distanceRive(E: number, N: number): number {
+  let d = Infinity;
+  for (const poly of port.eau)
+    for (const a of poly)
+      for (let i = 0; i < a.length - 2; i += 2) {
+        const ax = a[i], ay = a[i + 1], dx = a[i + 2] - ax, dy = a[i + 3] - ay;
+        const u = Math.max(0, Math.min(1, ((E - ax) * dx + (N - ay) * dy) / (dx * dx + dy * dy || 1)));
+        const e = Math.hypot(E - ax - u * dx, N - ay - u * dy);
+        if (e < d) d = e;
+      }
+  return d;
+}
+
+/** « dans l’eau », « sur le quai » (à moins de 12 m de la rive, côté terre) ou « sur la terre ferme ». */
+export function milieuLisible(milieu: "eau" | "terre" | null, E: number, N: number): string {
+  if (milieu == null) return "hors du port";
+  if (milieu === "eau") return "dans l’eau";
+  return distanceRive(E, N) <= 12 ? "sur le quai" : "sur la terre ferme";
+}
+
+/** Sommets du contour du fleuve (plan) compris dans une fenêtre : pour montrer ce qu’est un polygone. */
+export function sommetsFleuve(xmin: number, xmax: number, ymin: number, ymax: number): [number, number][] {
+  const out: [number, number][] = [];
+  for (const a of region.eau[0].anneaux) for (let i = 0; i < a.length; i += 2) if (a[i] >= xmin && a[i] <= xmax && a[i + 1] >= ymin && a[i + 1] <= ymax) out.push([a[i], a[i + 1]]);
+  return out;
 }

@@ -179,7 +179,7 @@ export function TitreVue({ x, y, titre, sous, t, largeur }: { x: number; y: numb
       </text>
       <line x1={x} y1={y + 6} x2={x + l} y2={y + 6} stroke="#111110" strokeWidth={2.2 * t.ep} />
       {sous && (
-        <text x={x} y={y + 8 + t.min * 1.25} fontSize={t.min} fontWeight={400}>
+        <text x={x} y={y + 8 + t.min * 1.25} fontSize={t.min} fontWeight={400} className="geo-halo">
           {sous}
         </text>
       )}
