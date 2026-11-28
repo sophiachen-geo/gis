@@ -49,11 +49,13 @@
 .ch02-valeur[data-mode="presentation"] { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 10.5em; grid-template-rows: minmax(0, 1fr) auto auto; gap: 0.35em 1.4em; }
 .ch02-valeur[data-mode="presentation"] .ch02-valeur__plan { grid-column: 1; grid-row: 1; height: auto; min-height: 0; }
 .ch02-valeur[data-mode="presentation"] .ch02-valeur__fiche { display: contents; }
-.ch02-valeur[data-mode="presentation"] .ch02-valeur__enregistrement { grid-column: 2; grid-row: 1; align-self: start; padding-top: 0.4em; }
-.ch02-valeur[data-mode="presentation"] .ch02-valeur__phrase { grid-column: 1 / -1; grid-row: 2; font-size: calc(var(--fs) * 1.45); min-height: 2.3em; }
-.ch02-valeur[data-mode="presentation"] .ch02-valeur__information { grid-column: 1 / -1; grid-row: 3; min-height: 1.4em; font-size: var(--fs); }
+.ch02-valeur[data-mode="presentation"] .ch02-valeur__enregistrement { grid-column: 2; grid-row: 1 / -1; align-self: start; padding-top: 0.4em; min-height: 0; overflow: hidden; }
+.ch02-valeur[data-mode="presentation"] .ch02-valeur__phrase { grid-column: 1; grid-row: 2; font-size: calc(var(--fs) * 1.45); min-height: 2.3em; }
+.ch02-valeur[data-mode="presentation"] .ch02-valeur__information { grid-column: 1; grid-row: 3; min-height: 1.4em; font-size: var(--fs); }
 .ch02-valeur[data-mode="presentation"] .ch02-champs { flex-direction: column; flex-wrap: nowrap; }
 .ch02-valeur[data-mode="presentation"] .ch02-champs > div { padding: 0.3em 0 0.25em; border-left: 0; border-top: 1px solid var(--pale); }
 .ch02-valeur[data-mode="presentation"] .ch02-champs > div:first-child { border-top: 0; }
 .ch02-valeur[data-mode="presentation"] .ch02-champs > div[data-nouveau]::before { left: -0.7em; right: auto; top: 0.3em; bottom: 0.25em; width: 5px; height: auto; }
 .ch02-valeur[data-mode="presentation"] .ch02-champs dd { font-size: 1em; white-space: normal; }
+/* scène étroite : le titre en capitales espacées ne doit pas être coupé par la colonne */
+.ch02-valeur[data-mode="presentation"] .ch02-valeur__enregistrement > .pl-capitales { letter-spacing: 0.06em; overflow-wrap: anywhere; }

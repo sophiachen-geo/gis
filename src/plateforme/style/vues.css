@@ -166,6 +166,14 @@
 .pl-pres__commandes button:disabled { opacity: 0.4; cursor: default; }
 .pl-pres__commandes button[aria-pressed="true"] { border-color: var(--encre); color: var(--encre); }
 .pl-pres__notes { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(var(--fs-p) * 3); max-height: 34cqh; overflow: auto; background: #fff; border: var(--filet); padding: 0.8em 1em; font-size: var(--fs-p); line-height: 1.45; display: grid; gap: 0.4em; box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.0); }
+.pl-pres__figure { overflow: hidden; }
+/* tablette et petits projecteurs : la marge se resserre, la figure garde la place */
+@container scene (max-width: 1180px) {
+  .pl-pres__planche { grid-template-columns: minmax(0, 1fr) clamp(200px, 22cqw, 280px); gap: clamp(12px, 1.8cqw, 24px); }
+  .pl-pres__marge h1 { font-size: clamp(24px, 2.6cqw, 34px); }
+  .pl-pres__texte { font-size: clamp(16px, 1.6cqw, 20px); }
+  .pl-pres__aide { display: none; }
+}
 @container scene (max-width: 900px) {
   .pl-pres__planche { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .pl-pres__marge { border-left: 0; border-top: var(--filet); padding: 0.6em 0 0; max-height: 40cqh; }

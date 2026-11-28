@@ -139,7 +139,7 @@ const CAS: Cas[] = [
       type: "texte",
       fichier: "population_2021.csv",
       lignes: ["code_geo,municipalite,population", `${IDENTIFIANTS.codeMunicipalite},Québec,549459`],
-      metadonnees: [["code_geo", "code géographique officiel de la municipalité"]],
+      metadonnees: [["code_geo", "code géographique officiel de la municipalité"], ["population", "Recensement de 2021, Statistique Canada"]],
     },
     reponse: "indirecte",
     nuances: ["depend"],

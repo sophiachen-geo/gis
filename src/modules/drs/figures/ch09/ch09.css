@@ -105,3 +105,9 @@ svg tspan.pl-derive-texte, svg text .pl-derive-texte { fill: var(--info); }
 .ch09-grain-info--leger { opacity: 0.5; stroke-width: 0.9px; }
 .ch09-q__change--pres { display: block; font-size: var(--fs-p); color: var(--encre); }
 .ch09-q--pres .pl-tableau td { white-space: nowrap; }
+/* scène étroite (tablette) : la table des conclusions passe à la ligne au lieu de déborder */
+@container scene (max-width: 1180px) {
+  .ch09-q--pres { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); }
+  .ch09-q--pres .pl-tableau, .ch09-q--pres .ch09-q__bilan { font-size: var(--fs-p); }
+  .ch09-q--pres .pl-tableau td, .ch09-q--pres .pl-tableau th { white-space: normal; padding-right: 0.5em; }
+}

@@ -50,16 +50,34 @@ révélation.
 Les télécommandes de présentation (Page↑ / Page↓) fonctionnent même pendant qu’on manipule une
 figure.
 
+## Ce que contient le module
+
+| Chapitre | Notions | Figures interactives |
+| --- | --- | --- |
+| 1 · Objectifs | trois objectifs observables, le fil donnée → information | — |
+| 2 · Donnée ou information ? | donnée, information, contexte | la valeur 12 qui prend son sens en six états |
+| 3 · Référence spatiale | valeur, mesure, relation spatiale, référence ; position, coordonnées, repère, SRC, géométrie | la séquence 25 → 25 m au nord… ; les notions ; **laboratoire de coordonnées** (deux repères, prédiction, deux principes) ; référentiels réels (224 m, 36 m) en matière avancée |
+| 4 · Définition | définition, le format ne décide pas | **classement** de 12 cas, avec la chaîne de référence |
+| 5 · Modes de référencement | coordonnées, identifiants, mécanismes particuliers | **explorateur** des 12 mécanismes appliqués à l’érable A |
+| 6 · Anatomie | référence, géométrie, attributs, temps, métadonnées, qualité ; modèles ; formats | **inspecteur** ; laboratoire des **représentations** (7 modèles) ; explorateur de **formats** (6 formats) |
+| 7 · Dans un SIG | le SIG comme système, requêtes et jointures, couches et tables, 9 relations | composantes du SIG ; **jointure spatiale** ; couches et tables ; relations |
+| 8 · Laboratoire SIG | zone tampon, intersection, distance minimale | **mini-SIG** fonctionnel (couches, carte, table, inspecteur, mesure, déplacement, hauteurs, tampons, intersection, réinitialisation) |
+| 9 · Jugement critique | possibilité géométrique → risque réel ; qualité ; adéquation à l’usage | la chaîne des notions ; **défi de qualité des données** (6 problèmes combinables) |
+| 10 · Retour | retour explicite à donnée / information | la chaîne complète ; évaluation formative de transfert (bornes d’incendie, seuil fictif) |
+
+Le parcours de présentation compte 15 étapes, 6 min 45 s au total.
+
 ## Livrables
 
 | Commande | Résultat |
 | --- | --- |
 | `npm run dev` | version de développement |
 | `npm run build` | version de production dans `dist/` (module et galerie) ; `npm run preview` la sert |
-| `npm run hors-ligne` | `dist-hors-ligne/module-hors-ligne.html` : **un seul fichier**, qui s’ouvre par double-clic, sans serveur ni réseau |
+| `npm run hors-ligne` | `dist-hors-ligne/module-hors-ligne.html` : **un seul fichier** (≈ 1,2 Mo), qui s’ouvre par double-clic, sans serveur ni réseau |
+| `npm run resume` | `dist/resume-apprentissage.pdf` : le résumé imprimable en PDF (serveur lancé) |
 | `#/resume` | résumé d’apprentissage imprimable (bouton « Imprimer ou enregistrer en PDF ») |
-| `npm test` | tests des calculs géométriques (`node --test`, sans dépendance) |
-| `npm run test:navigateur` | tests des composants interactifs dans Chromium (serveur de développement lancé ; `BASE=…` pour une autre adresse) |
+| `npm test` | 82 tests des calculs (géométrie, analyses des chapitres ; `node --test`, sans dépendance) |
+| `npm run test:navigateur` | 71 tests des composants interactifs dans Chromium (serveur de développement lancé ; `BASE=…` pour une autre adresse) |
 
 ## Modifier le contenu pédagogique
 
@@ -142,3 +160,17 @@ rédaction et de dessin sont dans `docs/guide-module.md`.
   terminologie OQLF et TERMIUM Plus).
 - Police Archivo : SIL Open Font License (via Fontsource). Fond de carte de la galerie :
   © les contributeurs d’OpenStreetMap (ODbL) ; relief : tuiles Terrarium (RNCan, SRTM).
+
+## Limites connues
+
+- Conçu pour la projection en 16:9 (1920 × 1080, 1280 × 720) et l’écran d’ordinateur. Sur
+  tablette, tout fonctionne ; sur téléphone, les figures les plus denses (chapitres 6, 7, 8) sont
+  utilisables mais à l’étroit.
+- Dans le laboratoire SIG, quand on rapproche des arbres, leurs étiquettes peuvent se chevaucher.
+- La fenêtre des notes se synchronise par le navigateur (BroadcastChannel) ; avec la version
+  hors ligne ouverte depuis le disque, utilisez plutôt le panneau des notes (touche `N`).
+- Le GeoJSON d’exemple utilise des coordonnées NAD83 (SCRS) comme approximation de WGS 84
+  (écart de l’ordre du mètre, signalé dans le module).
+- Les données du site sont fictives ; seuls la municipalité, son code géographique et sa
+  population au recensement de 2021 sont réels.
+

@@ -1,7 +1,7 @@
 /** Rendu des blocs de contenu d’un chapitre (mode exploration). */
 import { createElement, type ReactNode } from "react";
 import type { Bloc } from "./types";
-import { Txt } from "./texte";
+import { Txt, sansBalises } from "./texte";
 import { Figure, ExerciceChoix } from "./ui";
 import { useModule } from "./contexte";
 
@@ -36,12 +36,21 @@ function UnBloc({ bloc }: { bloc: Bloc }): ReactNode {
         </L>
       );
     }
-    case "definition":
+    case "definition": {
+      // si la phrase nomme déjà le terme (définition citée telle quelle), on ne le répète pas
+      const nomme = sansBalises(bloc.texte).toLowerCase().includes(bloc.terme.toLowerCase());
       return (
         <div className="pl-definition">
-          <p className="pl-capitales">Définition</p>
+          <p className="pl-capitales">
+            Définition{nomme ? <> · <dfn>{bloc.terme}</dfn></> : null}
+          </p>
           <p>
-            <dfn>{bloc.terme}</dfn> — <Txt texte={bloc.texte} />
+            {!nomme && (
+              <>
+                <dfn>{bloc.terme}</dfn> —{" "}
+              </>
+            )}
+            <Txt texte={bloc.texte} />
           </p>
           {bloc.source && (
             <p className="pl-definition__source">
@@ -50,6 +59,7 @@ function UnBloc({ bloc }: { bloc: Bloc }): ReactNode {
           )}
         </div>
       );
+    }
     case "retenir":
       return (
         <div className="pl-retenir">

@@ -144,6 +144,13 @@ export const REFERENCES: Reference[] = [
     usage: "Systèmes de coordonnées en usage au Québec (NAD83 (SCRS), projections MTM et Lambert conique conforme du Québec) et leurs codes EPSG.",
   },
   {
+    id: "statcan-recensement-2021",
+    categorie: "donnees",
+    notice: "Statistique Canada. *Profil du recensement, Recensement de la population de 2021*. Produit nᵒ 98-316-X2021001 au catalogue, diffusé le 30 novembre 2022.",
+    url: "https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/index.cfm?Lang=F",
+    usage: "Population de la Ville de Québec en 2021 (549 459 habitants), donnée tabulaire indexée par un code géographique.",
+  },
+  {
     id: "oqlf-gdt",
     categorie: "terminologie",
     notice: "Office québécois de la langue française. *Grand dictionnaire terminologique* (vitrine linguistique), domaine de la géomatique.",
