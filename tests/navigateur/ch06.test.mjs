@@ -149,7 +149,7 @@ test("6.2 : changer de représentation, de résolution, comparer côte à côte"
   await choisir(p1, "Ligne");
   assert.match(await mesure(p1, "Longueur"), /m$/);
   await choisir(p1, "Nuage de points");
-  assert.ok((await p1.locator("path.ch06-retour--veg").getAttribute("d")).length > 100);
+  assert.ok((await p1.locator(".ch06-dessin path.ch06-retour--veg").getAttribute("d")).length > 100);
   const retours = lireNombre(await mesure(p1, "Retours"));
   await p1.locator('input[type="range"]').focus();
   await page.keyboard.press("End");
