@@ -14,7 +14,8 @@
  *     devant « : ? ! ; » est voulue : les phrases du récit et des notes passent par typo()
  *     (src/design/pieces.tsx), qui pose les insécables à l’affichage ; les étiquettes de la scène,
  *     non.
- *   – Phrases en morceaux : quand une phrase encadre une valeur calculée par le design, elle est
+ *   – Phrases en morceaux : quand une phrase encadre une valeur calculée par le design (ou que le
+ *     modèle d’origine la rend en plusieurs nœuds de texte, autour d’une espace insécable), elle est
  *     donnée en morceaux (le texte entre les valeurs, dans l’ordre) et le commentaire montre la
  *     phrase entière, les valeurs entre accolades. Chaque morceau est rendu comme un nœud de texte
  *     distinct : ne pas les fusionner, le rendu en dépend au pixel près (crénage, positions).
