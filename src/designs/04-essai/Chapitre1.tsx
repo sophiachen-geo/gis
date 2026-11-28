@@ -145,7 +145,6 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
   // Tant que la coupe existe, l’encre du nombre change à la ligne d’eau ; en plan il repose sur le fleuve ;
   // à l’échelle de la région il rejoint la terre ferme.
   const enCoupe = t < 3.95;
-  const teintePlan = melange(TEINTES.ecume, TEINTES.encre, debutRecul);
 
   // Lignes qui s’ajoutent sous le nombre : la « lecture » de la valeur à chaque étape.
   const lignes = [
@@ -380,9 +379,11 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
                     className="d-essai__fleche"
                     markerEnd="url(#essai-pointe)"
                   />
-                  <text transform={`translate(${v.pt(349300, 5191050).join(" ")}) rotate(-27)`} fontSize={fsNom} textAnchor="middle" className="d-essai__etq--eau">
-                    la marée remonte le fleuve
-                  </text>
+                  {P && (
+                    <text transform={`translate(${v.pt(349300, 5191050).join(" ")}) rotate(-27)`} fontSize={fsNom} textAnchor="middle" className="d-essai__etq--eau">
+                      la marée remonte le fleuve
+                    </text>
+                  )}
                   {P && (
                     <text transform={`translate(${v.pt(349000, 5197800).join(" ")}) rotate(-33)`} fontSize={fsNom} textAnchor="middle" className="d-essai__etq d-essai__etq--lieu">
                       île d’Orléans
@@ -391,7 +392,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
                   <Bi clip="essai-eau-1r">
                     {stations.map((s) => {
                       const [x, y] = v.pt(s.x, s.y);
-                      return <StationValeur key={s.id} id={s.id} nom={L.portrait ? s.nom.replace(/ \(.*\)/, "") : s.nom} niveau={s.niveau} x={x} y={y} uR={uR} r={rPoint * 0.62} taille={S3} tailleNom={fsNom} sansValeur={s.id === stationVQ.id} />;
+                      return <StationValeur key={s.id} id={s.id} nom={L.portrait ? undefined : s.nom} niveau={s.niveau} x={x} y={y} uR={uR} r={rPoint * 0.62} taille={S3} tailleNom={fsNom} sansValeur={s.id === stationVQ.id} />;
                     })}
                   </Bi>
                 </g>
@@ -424,10 +425,11 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
                 </g>
               )}
             </>
-          ) : recul > 0.5 ? (
-            <Bi clip="essai-eau-1r">{heros}</Bi>
+          ) : recul > 0 ? (
+            // pendant le recul, l’étiquette quitte le fleuve pour la terre : son encre change à la rive
+            <Bi clip={clipEau}>{heros}</Bi>
           ) : (
-            <g fill={teintePlan}>{heros}</g>
+            <g fill={TEINTES.ecume}>{heros}</g>
           )}
         </svg>
 

@@ -237,12 +237,17 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
     });
     return { lieux, valeurs };
   }, [v, fs, fsVal, rPoint, uR, portrait]);
-  const masque = (
-    <mask id="essai-reserve-3" maskUnits="userSpaceOnUse" x={0} y={0} width={F.l} height={F.h}>
-      <rect x={0} y={0} width={F.l} height={F.h} fill="#fff" />
-      {oLieux > 0.01 && reserves.lieux.map((r, i) => <rect key={"l" + i} x={r.x} y={r.y} width={r.l} height={r.h} fill="#000" fillOpacity={oLieux} />)}
-      {oStations > 0.01 && reserves.valeurs.map((r, i) => <rect key={"s" + i} x={r.x} y={r.y} width={r.l} height={r.h} fill="#000" fillOpacity={oStations} />)}
-    </mask>
+  // Tout ou rien (au milieu de l’apparition des écritures) : le calque des routes n’est retracé qu’une fois.
+  const resLieux = oLieux > 0.5, resStations = oStations > 0.5;
+  const masque = useMemo(
+    () => (
+      <mask id="essai-reserve-3" maskUnits="userSpaceOnUse" x={0} y={0} width={F.l} height={F.h}>
+        <rect x={0} y={0} width={F.l} height={F.h} fill="#fff" />
+        {resLieux && reserves.lieux.map((r, i) => <rect key={"l" + i} x={r.x} y={r.y} width={r.l} height={r.h} fill="#000" />)}
+        {resStations && reserves.valeurs.map((r, i) => <rect key={"s" + i} x={r.x} y={r.y} width={r.l} height={r.h} fill="#000" />)}
+      </mask>
+    ),
+    [F, reserves, resLieux, resStations],
   );
 
   const libre = actif ? " d-essai__calque--libre" : "";

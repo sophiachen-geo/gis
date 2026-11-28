@@ -78,7 +78,9 @@ export function Recit({
 }) {
   // Présence et place d’une phrase. L’opacité seule : le texte reste lisible par les lecteurs d’écran.
   const style = (i: number, o: number, ou: Pose | undefined, l0: number, fixe = false): CSSProperties => {
-    const p = portrait ? { x: 0.12, y: 0.055, l: 0.8 } : (ou ?? POSE_DEFAUT);
+    // En portrait, la phrase occupe une bande de brume en tête de scène (voir .d-essai__pas-i--bande).
+    if (portrait) return { left: 0, top: 0, width: W, opacity: o };
+    const p = ou ?? POSE_DEFAUT;
     // Un léger déplacement lié au défilement garde la phrase solidaire du geste.
     const derive = reduit || fixe ? 0 : borne(i - t, -1, 1) * 0.035 * H;
     return { left: p.x * W, top: p.y * H, width: (p.l ?? l0) * W, opacity: o, transform: derive ? `translate3d(0, ${derive.toFixed(1)}px, 0)` : undefined };
@@ -92,7 +94,7 @@ export function Recit({
         const o = presence(t, i, { premier: i === 0, dernier: !fin && i === pas.length - 1 });
         const clair = !portrait && p.ou?.clair;
         return (
-          <li key={i} className={"d-essai__pas-i" + (clair ? " d-essai__pas-i--clair" : "")} style={style(i, o, p.ou, 0.32)}>
+          <li key={i} className={"d-essai__pas-i" + (clair ? " d-essai__pas-i--clair" : "") + (portrait ? " d-essai__pas-i--bande" : "")} style={style(i, o, p.ou, 0.32)}>
             {i === 0 && (
               <h2 className="d-essai__chapitre" id={idTitre}>
                 <span>{numero}</span> {titre}
@@ -106,7 +108,7 @@ export function Recit({
       })}
       {fin && (
         <li
-          className={"d-essai__pas-i d-essai__pas-fin" + (!portrait && finOu?.clair ? " d-essai__pas-i--clair" : "") + (oFin > 0.5 ? " d-essai__pas-fin--actif" : "")}
+          className={"d-essai__pas-i d-essai__pas-fin" + (!portrait && finOu?.clair ? " d-essai__pas-i--clair" : "") + (portrait ? " d-essai__pas-i--bande" : "") + (oFin > 0.5 ? " d-essai__pas-fin--actif" : "")}
           style={style(pas.length, oFin, finOu, 0.34, true)}
           onFocus={surFocusFin}
         >
