@@ -400,14 +400,17 @@ export function Exp3({ t }: { t: Tailles }) {
                   ) : (
                     <line x1={xB} y1={yEtiq[i] + (p.id === "relief" ? hRelief / 2 : 0)} x2={xB + wB} y2={yEtiq[i] + (p.id === "relief" ? hRelief / 2 : 0)} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="5 5" />
                   )}
-                  <text x={xB} y={yEtiq[i] + hauteurBande(p.id) / 2 + t.cote * 1.12} fontSize={etroite ? t.min : t.cote} fontWeight={p.visible ? 500 : 300} className="geo-chiffres geo-halo">
-                    {p.visible ? lecture[p.id] : "plan retiré de la pile"}
-                  </text>
                 </g>
               ))}
               {/* le fil à plomb, vu dans la coupe : une verticale, la même abscisse dans toutes les couches */}
               <line x1={xFil} y1={yFilHaut} x2={xFil} y2={yFilBas} stroke="#111110" strokeWidth={1.5 * t.ep} />
               <path d={`M${xFil} ${yFilBas} l${-4.5 * t.ep} ${-11 * t.ep} a${4.5 * t.ep} ${4 * t.ep} 0 0 1 ${9 * t.ep} 0 z`} fill="#b3261a" stroke="#111110" strokeWidth={1} />
+              {/* les lectures, écrites par-dessus le fil */}
+              {plans.map((p, i) => (
+                <text key={p.id} x={xB} y={yEtiq[i] + hauteurBande(p.id) / 2 + t.cote * 1.12} fontSize={etroite ? t.min : t.cote} fontWeight={p.visible ? 500 : 300} className="geo-chiffres geo-halo">
+                  {p.visible ? lecture[p.id] : "plan retiré de la pile"}
+                </text>
+              ))}
               <TitreVue x={xB} y={G.Hd - hTitre + t.cote + 12} titre="Coupe B–B′" sous={etroite ? `72 km d’ouest en est · relief × ${EXAG}` : `72 km d’ouest en est · relief : hauteurs × ${EXAG} · points à moins de ${nb(COULOIR / 1000)} km`} t={t} />
             </g>
           )}
