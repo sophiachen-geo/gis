@@ -17,7 +17,7 @@ function Vignette({ f, exp, format }: { f: Fiche; exp: NumExperience; format: "b
   const [ok, setOk] = useState(true);
   return (
     <a className="gal-vignette" href={`#/d/${f.id}/${exp}`} aria-label={`${f.nom} — ${EXPERIENCES[exp].titre}`}>
-      {ok ? <img src={`captures/${f.id}-${exp}-${format}.png`} alt="" loading="lazy" onError={() => setOk(false)} /> : <span className="gal-vignette__vide">Ouvrir</span>}
+      {ok ? <img src={`captures/${f.id}-${exp}-${format}.jpg`} alt="" loading="lazy" onError={() => setOk(false)} /> : <span className="gal-vignette__vide">Ouvrir</span>}
       <span className="gal-vignette__leg">
         {["I", "II", "III"][exp - 1]} · {EXPERIENCES[exp].titre}
       </span>
