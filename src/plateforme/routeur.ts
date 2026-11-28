@@ -7,7 +7,8 @@ export type Route =
   | { vue: "notes" }
   | { vue: "glossaire"; terme?: string }
   | { vue: "references"; ref?: string }
-  | { vue: "resume" };
+  | { vue: "resume" }
+  | { vue: "page"; id: string };
 
 export function lireRoute(hash: string): Route {
   const p = hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
@@ -18,6 +19,7 @@ export function lireRoute(hash: string): Route {
     case "glossaire": return { vue: "glossaire", terme: p[1] };
     case "references": return { vue: "references", ref: p[1] };
     case "resume": return { vue: "resume" };
+    case "page": return p[1] ? { vue: "page", id: p[1] } : { vue: "accueil" };
     default: return { vue: "accueil" };
   }
 }
@@ -29,6 +31,7 @@ export function ecrireRoute(r: Route): string {
     case "glossaire": return r.terme ? `#/glossaire/${r.terme}` : "#/glossaire";
     case "references": return r.ref ? `#/references/${r.ref}` : "#/references";
     case "resume": return "#/resume";
+    case "page": return `#/page/${r.id}`;
     default: return "#/";
   }
 }

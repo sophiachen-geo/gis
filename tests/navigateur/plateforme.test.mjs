@@ -18,9 +18,9 @@ test("accueil, chapitres, glossaire, références, résumé : sans erreur ni dé
 const hash = (page) => page.evaluate(() => location.hash);
 const attendre = (page, ms = 200) => page.waitForTimeout(ms);
 
-test("diaporama : 12 diapositives ; le schéma se construit révélation par révélation (Page↓ / Page↑)", async () => {
+test("diaporama : 13 diapositives ; le schéma se construit révélation par révélation (Page↓ / Page↑)", async () => {
   const { page, erreurs, fermer } = await ouvrir("presenter/2", { largeur: 1920, hauteur: 1080 });
-  assert.equal(await page.locator(".dp__progres li").count(), 12);
+  assert.equal(await page.locator(".dp__progres li").count(), 13);
   assert.equal(await page.getAttribute(".dp__diapo", "data-gabarit"), "ensembles");
   // révélation 0 : les données mêlées, rien n’est trié
   assert.equal(await page.locator(".dpm-pastille[data-triee]").count(), 0);
@@ -116,6 +116,40 @@ test("diaporama : chaque photo est créditée (auteur et licence)", async () => 
   }
   assert.deepEqual(erreurs, []);
   await fermer();
+});
+
+test("définitions officielles : citées avec leur source dans le schéma, le glossaire et la diapo finale", async () => {
+  const { page, erreurs, fermer } = await ouvrir("presenter/2", { largeur: 1920, hauteur: 1080 });
+  // une définition officielle par révélation du schéma, avec un lien vers sa source
+  const vues = [];
+  for (let k = 0; k <= 4; k++) {
+    await page.evaluate((k) => (location.hash = `#/presenter/2/${k}`), k);
+    await attendre(page, 250);
+    vues.push(await page.textContent(".dpm-ens__def figcaption b"));
+    assert.match(await page.getAttribute(".dpm-ens__def .dpm-def__source a", "href"), /^https:\/\//);
+  }
+  assert.deepEqual(vues, ["donnée", "donnée géographique", "référence spatiale", "système d'information géographique", "information"]);
+  assert.match(await page.textContent(".dpm-ens__def .dpm-def__source"), /ISO\/IEC 2382-1:1993/);
+  // diapo finale : au moins douze définitions, chacune avec sa source
+  await page.evaluate(() => (location.hash = "#/presenter/13"));
+  await attendre(page, 300);
+  const n = await page.locator(".dpm-defs__liste > div").count();
+  assert.ok(n >= 12, `${n} définitions`);
+  assert.equal(await page.locator(".dpm-defs__liste > div a[href^='https://']").count(), n);
+  await verifierPropre(page, erreurs);
+  await fermer();
+  // glossaire : la rive, citée depuis le règlement, avec l'article
+  const g = await ouvrir("glossaire/rive");
+  assert.match(await g.page.textContent("#terme-rive .pl-officielle__source"), /RLRQ, c\. Q-2, r\. 0\.1, art\. 4/);
+  assert.match(await g.page.textContent("#terme-donnee-reference-spatiale .pl-officielle"), /ISO 19109:2015, art\. 4\.13/);
+  await verifierPropre(g.page, g.erreurs);
+  await g.fermer();
+  // cadre québécois : les extraits de loi, avec leur source
+  const q = await ouvrir("page/quebec", { largeur: 390, hauteur: 844 });
+  assert.ok((await q.page.locator(".pl-citation").count()) >= 10);
+  assert.match(await q.page.textContent("main"), /Loi sur les arpenteurs-géomètres, RLRQ, c\. A-23, art\. 34/);
+  await verifierPropre(q.page, q.erreurs);
+  await q.fermer();
 });
 
 test("vue des notes : se charge", async () => {

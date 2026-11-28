@@ -3,6 +3,7 @@ import { createElement, type ReactNode } from "react";
 import type { Bloc } from "./types";
 import { Txt, sansBalises } from "./texte";
 import { Figure, ExerciceChoix } from "./ui";
+import { DefinitionOfficielleVue } from "./Officielle";
 import { useModule } from "./contexte";
 
 export function Blocs({ blocs }: { blocs: Bloc[] }) {
@@ -96,6 +97,30 @@ function UnBloc({ bloc }: { bloc: Bloc }): ReactNode {
       );
     case "exercice":
       return <ExerciceChoix exercice={bloc.exercice} />;
+    case "officielle":
+      return <DefinitionOfficielleVue def={bloc.definition} />;
+    case "citation":
+      return (
+        <figure className="pl-citation">
+          {bloc.titre && (
+            <figcaption className="pl-capitales">
+              <Txt texte={bloc.titre} />
+            </figcaption>
+          )}
+          <blockquote>
+            <Txt texte={bloc.texte} />
+          </blockquote>
+          <p className="pl-citation__source">
+            {bloc.url ? (
+              <a href={bloc.url} target="_blank" rel="noreferrer">
+                {bloc.source}
+              </a>
+            ) : (
+              bloc.source
+            )}
+          </p>
+        </figure>
+      );
     case "tableau":
       return (
         <div className="pl-tableau-cadre">

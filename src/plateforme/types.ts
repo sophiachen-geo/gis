@@ -49,7 +49,11 @@ export type Bloc =
   | { type: "figure"; figure: string; numero: string; titre: string; legende?: string; donnees?: unknown; nature?: "simulation" | "illustration" | "donnees-fictives" }
   | { type: "plusLoin"; titre: string; blocs: Bloc[] }
   | { type: "exercice"; exercice: Exercice }
-  | { type: "tableau"; entetes: string[]; lignes: string[][]; legende?: string };
+  | { type: "tableau"; entetes: string[]; lignes: string[][]; legende?: string }
+  /** Extrait officiel (loi, règlement, norme), cité mot pour mot. */
+  | { type: "citation"; texte: string; source: string; url?: string; titre?: string }
+  /** Définition officielle citée (norme, loi), avec sa source. */
+  | { type: "officielle"; definition: DefinitionOfficielle };
 
 /** Une étape du parcours de présentation guidée. */
 export interface EtapePresentation {
@@ -89,6 +93,17 @@ export interface Chapitre {
   image?: ImageModule;
 }
 
+/** Une page de ressource (cadre réglementaire, guide…). */
+export interface PageModule {
+  id: string;
+  titre: string;
+  /** Libellé court de l’en-tête. */
+  titreCourt: string;
+  intro?: string;
+  image?: ImageModule;
+  blocs: Bloc[];
+}
+
 /** Une image embarquée avec son crédit court (affiché sur l’image). */
 export interface ImageModule {
   src: string;
@@ -100,10 +115,33 @@ export interface ImageModule {
   position?: string;
 }
 
+/** Une définition officielle (norme, loi, règlement), citée mot pour mot, avec sa source exacte. */
+export interface DefinitionOfficielle {
+  /** Désignation officielle (peut différer du terme employé dans le module). */
+  terme: string;
+  /** La citation, exacte. */
+  texte: string;
+  langue: "fr" | "en";
+  /** Source primaire et article : « ISO 19109:2015, art. 4.13 », « RLRQ, c. A-23, art. 34 ». */
+  source: string;
+  /** Lien vers la fiche ou le texte consulté. */
+  url: string;
+  /** Référence (liste des références) par laquelle la définition a été consultée. */
+  ref?: string;
+  /** Page de la norme chez l’éditeur. */
+  norme?: string;
+  /** Pour une définition seulement publiée en anglais : traduction libre, signalée comme telle. */
+  traduction?: string;
+  note?: string;
+}
+
 export interface Terme {
   id: string;
   terme: string;
+  /** Définition pédagogique, en langage simple. */
   definition: string;
+  /** Définitions officielles qui encadrent la notion. */
+  officielles?: DefinitionOfficielle[];
   anglais?: string;
   voir?: string[];
   /** Chapitre où la notion est introduite. */
@@ -115,7 +153,7 @@ export interface Terme {
 export interface Reference {
   id: string;
   /** Catégorie d’affichage. */
-  categorie: "ouvrage" | "norme" | "documentation" | "terminologie" | "article" | "donnees";
+  categorie: "ouvrage" | "norme" | "loi" | "documentation" | "terminologie" | "article" | "donnees";
   /** Notice bibliographique complète, déjà mise en forme. */
   notice: string;
   url?: string;
@@ -184,4 +222,6 @@ export interface ModuleDef {
   credits?: CreditImage[];
   /** Image d’accueil. */
   imageAccueil?: ImageModule;
+  /** Pages de ressources supplémentaires (#/page/<id>), affichées dans l’en-tête. */
+  pages?: PageModule[];
 }

@@ -5,7 +5,7 @@ import { ContexteModule, ContexteMode } from "./contexte";
 import { useRoute } from "./routeur";
 import { Presentation, VueNotes } from "./Presentation";
 import { Diaporama } from "./Diaporama";
-import { Accueil, PageChapitre, Glossaire, References, Resume } from "./Exploration";
+import { Accueil, PageChapitre, Glossaire, References, Resume, PageRessource } from "./Exploration";
 import "@fontsource-variable/archivo/wdth.css";
 import "./style/plateforme.css";
 import "./style/vues.css";
@@ -25,6 +25,7 @@ export function AppModule({ module }: { module: ModuleDef }) {
     case "glossaire": vue = <Glossaire terme={route.terme} />; break;
     case "references": vue = <References refId={route.ref} />; break;
     case "resume": vue = <Resume />; break;
+    case "page": vue = <PageRessource id={route.id} />; break;
     default: vue = <Accueil />;
   }
   return (

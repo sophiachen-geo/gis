@@ -131,7 +131,7 @@
 .pl-references__usage { font-size: var(--fs-p); color: var(--gris); }
 
 /* ── résumé imprimable */
-.pl-resume { display: grid; gap: 1.2em; max-width: 60em; }
+.pl-resume { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2em; max-width: 60em; }
 .pl-resume__chapitre { break-inside: avoid; }
 .pl-resume__conclusion p { font-weight: 700; font-size: 1.1em; border-left: 5px solid var(--encre); padding-left: 1em; }
 .pl-liste--refs { font-size: var(--fs-p); }
@@ -217,3 +217,23 @@
 .pl-notes__plan button { width: 100%; text-align: left; border: 0; border-top: 1px solid var(--pale); background: none; padding: 0.4em 0; min-height: 36px; }
 .pl-notes__plan li[aria-current] button { font-weight: 760; border-top: var(--filet); }
 .pl-notes__plan small { color: var(--gris); }
+
+/* définition officielle : citation exacte + source */
+.pl-officielle { margin: .7em 0 .2em; padding: .55em .9em .6em; border-left: 4px solid var(--encre); background: #f6f4ef; display: grid; gap: .25em; }
+.pl-officielle figcaption { font-size: var(--fs-p); color: var(--gris); }
+.pl-officielle__terme { text-transform: none; letter-spacing: 0; font-weight: 700; color: var(--encre); }
+.pl-officielle blockquote { margin: 0; font-style: italic; line-height: 1.4; }
+.pl-officielle__traduction { font-size: var(--fs-p); color: var(--gris); }
+.pl-officielle__source { font-size: var(--fs-p); }
+.pl-officielle__source a { font-weight: 600; }
+
+/* extrait officiel (loi, règlement) */
+.pl-citation { margin: 1em 0; padding: .7em 1em .75em; border-left: 4px solid var(--ou, #2251c9); background: #f3f6fd; display: grid; gap: .35em; max-width: 46em; }
+.pl-citation figcaption { font-size: var(--fs-p); color: var(--gris); }
+.pl-citation blockquote { margin: 0; line-height: 1.45; }
+.pl-citation__source { font-size: var(--fs-p); font-weight: 600; }
+.pl-page__corps { max-width: 46em; display: grid; gap: .9em; }
+
+/* longues adresses web : coupables n’importe où plutôt que de déborder sur téléphone */
+.pl-doc a[href^="http"] { overflow-wrap: anywhere; }
+.pl-liste--refs { overflow-wrap: anywhere; }

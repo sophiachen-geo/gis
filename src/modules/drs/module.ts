@@ -8,6 +8,7 @@ import { REFERENCES } from "./contenu/references";
 import { FIGURES } from "./figures";
 import { GABARITS, CREDITS_IMAGES, imageModule, IMAGE_VILLE } from "./diaporama";
 import { DIAPORAMA } from "./contenu/diaporama";
+import { PAGE_QUEBEC } from "./contenu/quebec";
 import * as c01 from "./contenu/ch01";
 import * as c02 from "./contenu/ch02";
 import * as c03 from "./contenu/ch03";
@@ -62,6 +63,7 @@ export const MODULE_DRS: ModuleDef = {
   gabarits: GABARITS,
   credits: CREDITS_IMAGES,
   imageAccueil: imageModule("quebec-aerien", "50% 62%"),
+  pages: [{ ...PAGE_QUEBEC, image: imageModule("gnss", "50% 30%") }],
   conclusion:
     "La référence spatiale permet de rattacher les données à l’espace. Le SIG permet notamment d’exploiter cette dimension pour établir des relations, effectuer des analyses et produire de l’information géographique.",
 };

@@ -7,9 +7,9 @@
  * identifiants · 3 SIG → information · 4 la boucle. Deux mises en page : paysage, portrait.
  * Encre noire = données ; bleu = référence spatiale (« où ») ; rouge = information produite.
  */
-import type { DiapoProps } from "../../../plateforme/types";
+import type { DiapoProps, DefinitionOfficielle } from "../../../plateforme/types";
 import { useTaille } from "../../../plateforme/interactions";
-import { T, Epingle, Etiquette, Couches, montre } from "./commun";
+import { T, Epingle, Etiquette, Couches, DefCarte, montre } from "./commun";
 
 export interface DonneesEnsembles {
   sur: string;
@@ -29,6 +29,8 @@ export interface DonneesEnsembles {
     exemple: string;
     boucle: string;
   };
+  /** La définition officielle de la notion introduite à chaque révélation. */
+  definitions?: DefinitionOfficielle[];
   /** Liens de sortie (diapo de retour). */
   liens?: { texte: string; href: string }[];
   /** Les six exemples : trois données sans lieu, trois références spatiales. */
@@ -111,10 +113,12 @@ export function Ensembles({ donnees: d, revelation }: DiapoProps<DonneesEnsemble
   const pc = (p: P) => ({ left: `${(p[0] / m.w) * 100}%`, top: `${(p[1] / m.h) * 100}%` });
   const e = d.etiquettes;
   const chapeau = d.chapeaux[Math.min(r, d.chapeaux.length - 1)];
+  const def = d.definitions?.[Math.min(r, d.definitions.length - 1)];
 
   return (
-    <div className="dpm-ens" data-portrait={portrait || undefined}>
+    <div className="dpm-ens" data-portrait={portrait || undefined} data-def={def ? "oui" : undefined}>
       <header className="dpm-ens__tete">
+        <div className="dpm-ens__titres">
         <p className="dp-sur dp-doux">{d.sur}</p>
         <h1 className="dp-titre">
           <T t={d.titre} />
@@ -131,6 +135,8 @@ export function Ensembles({ donnees: d, revelation }: DiapoProps<DonneesEnsemble
             ))}
           </p>
         )}
+        </div>
+        {def && <DefCarte key={def.terme} def={def} className="dpm-ens__def" />}
       </header>
       <div className="dpm-ens__zone" ref={ref}>
         {k > 0 && (

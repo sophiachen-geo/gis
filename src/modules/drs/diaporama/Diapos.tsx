@@ -1,10 +1,10 @@
 /** Les diapositives simples du diaporama (une par gabarit). Les textes viennent de contenu/diaporama.ts. */
-import type { DiapoProps } from "../../../plateforme/types";
+import type { DiapoProps, DefinitionOfficielle } from "../../../plateforme/types";
 import { port } from "../../../core/geo";
 import { chemin, type Emprise } from "../../../core/geo";
 import { lire, versPlan, depuisPlan, distance } from "../../../core/geodesy";
 import { nb } from "../../../plateforme/format";
-import { Photo, T, Epingle, Etiquette, montre } from "./commun";
+import { Photo, T, Epingle, Etiquette, DefCarte, montre } from "./commun";
 import { CarteSvg, ImageGeo, EpingleCarte } from "./cartes";
 import { CARTES, CREDIT_SENTINEL, CREDIT_OSM, type IdPhoto } from "./images";
 
@@ -111,7 +111,7 @@ export function Douze({
 export function DeuxFacons({
   donnees: d,
   revelation: r,
-}: DiapoProps<{ sur: string; titre: string; cartes: { photo: IdPhoto; nom: string; texte: string; exemples: string[]; icone: "epingle" | "etiquette" }[]; conclusion: string }>) {
+}: DiapoProps<{ sur: string; titre: string; cartes: { photo: IdPhoto; nom: string; texte: string; exemples: string[]; icone: "epingle" | "etiquette"; definition?: DefinitionOfficielle }[]; conclusion: string }>) {
   return (
     <div className="dpm-deux dpm-cadre">
       <ENTETE sur={d.sur} titre={d.titre} />
@@ -130,6 +130,7 @@ export function DeuxFacons({
                   <li key={e}>{e}</li>
                 ))}
               </ul>
+              {c.definition && <DefCarte def={c.definition} className="dpm-def--compacte" />}
             </div>
           </article>
         ))}
@@ -151,7 +152,7 @@ const FOCUS = { E: (P_SYS.E + Q_SYS.E) / 2, N: (P_SYS.N + Q_SYS.N) / 2 };
 export function Systeme({
   donnees: d,
   revelation: r,
-}: DiapoProps<{ sur: string; titre: string; coordonnees: string; lectures: { nom: string; texte: string }[]; morale: string }>) {
+}: DiapoProps<{ sur: string; titre: string; coordonnees: string; lectures: { nom: string; texte: string }[]; morale: string; definition?: DefinitionOfficielle }>) {
   return (
     <div className="dpm-sys">
       <CarteSvg
@@ -218,6 +219,7 @@ export function Systeme({
           <T t={d.morale} />
         </p>
       </div>
+      {d.definition && <DefCarte def={d.definition} className="dpm-sys__def" attrs={montre(r, 2)} />}
     </div>
   );
 }
@@ -226,7 +228,7 @@ export function Systeme({
 export function Fiche({
   donnees: d,
   revelation: r,
-}: DiapoProps<{ sur: string; titre: string; photo: IdPhoto; lignes: { cle: string; valeur: string; genre: "ou" | "quoi" | "quand" | "meta" }[] }>) {
+}: DiapoProps<{ sur: string; titre: string; photo: IdPhoto; repere: { x: number; y: number }; lignes: { cle: string; valeur: string; genre: "ou" | "quoi" | "quand" | "meta" }[]; definition?: DefinitionOfficielle }>) {
   return (
     <div className="dpm-fiche">
       <Photo
@@ -235,8 +237,8 @@ export function Fiche({
         coin="bg"
         sur={
           <g {...montre(r, 1, "zoom")}>
-            <circle className="dpm-halo" cx={900} cy={985} r={70} />
-            <EpingleCarte x={900} y={985} taille={110} />
+            <circle className="dpm-halo" cx={d.repere.x} cy={d.repere.y} r={70} />
+            <EpingleCarte x={d.repere.x} y={d.repere.y} taille={110} />
           </g>
         }
       />
@@ -253,6 +255,7 @@ export function Fiche({
             </div>
           ))}
         </dl>
+        {d.definition && <DefCarte def={d.definition} className="dpm-def--compacte" attrs={montre(r, d.lignes.length)} />}
       </div>
     </div>
   );
@@ -340,43 +343,8 @@ export function Representations({
   );
 }
 
-// ───────────────────────────────────────── 9. John Snow
-export function Snow({ donnees: d, revelation: r }: DiapoProps<{ sur: string; titre: string; etapes: string[] }>) {
-  return (
-    <div className="dpm-snow">
-      <Photo
-        id="snow"
-        className="dpm-snow__carte"
-        coin="bd"
-        sur={
-          <>
-            <g {...montre(r, 1, "fondu")}>
-              <circle className="dpm-snow__zone" cx={1035} cy={905} r={300} />
-            </g>
-            <g {...montre(r, 2, "zoom")}>
-              <circle className="dpm-snow__pompe" cx={1060} cy={836} r={38} />
-            </g>
-          </>
-        }
-      />
-      <div className="dpm-snow__texte">
-        <ENTETE sur={d.sur} titre={d.titre} />
-        <ol>
-          {d.etapes.map((e, i) => (
-            <li key={i} data-info={i === 2 || undefined} {...montre(r, i, "gauche")}>
-              <span>
-                <T t={e} />
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  );
-}
-
 // ───────────────────────────────────────── 11. esprit critique
-export function Critique({ donnees: d, revelation: r }: DiapoProps<{ sur: string; titre: string; photo: IdPhoto; questions: { q: string; r: string }[]; morale: string }>) {
+export function Critique({ donnees: d, revelation: r }: DiapoProps<{ sur: string; titre: string; photo: IdPhoto; questions: { q: string; r: string }[]; morale: string; definition?: DefinitionOfficielle }>) {
   return (
     <div className="dpm-crit">
       <Photo id={d.photo} className="dpm-crit__photo" position="50% 45%" coin="bg" />
@@ -386,14 +354,81 @@ export function Critique({ donnees: d, revelation: r }: DiapoProps<{ sur: string
           {d.questions.map((q, i) => (
             <li key={q.q} {...montre(r, i + 1, "gauche")}>
               <b>{q.q}</b>
-              <span>{q.r}</span>
+              <span>
+                <T t={q.r} />
+              </span>
             </li>
           ))}
         </ol>
-        <p className="dp-texte dpm-crit__morale" {...montre(r, 3)}>
+        <p className="dp-texte dpm-crit__morale" {...montre(r, d.questions.length)}>
           {d.morale}
         </p>
+        {d.definition && <DefCarte def={d.definition} className="dpm-def--compacte dpm-def--sombre" attrs={montre(r, d.questions.length)} />}
       </div>
+    </div>
+  );
+}
+
+// ───────────────────────────────────────── 9. ce que la loi encadre
+export function Loi({
+  donnees: d,
+}: DiapoProps<{ sur: string; titre: string; chapeau: string; regles: { titre: string; regle: string; source: string; url: string }[]; lien: { texte: string; href: string } }>) {
+  return (
+    <div className="dpm-loi dpm-cadre">
+      <header className="dpm-entete">
+        <p className="dp-sur dp-doux">{d.sur}</p>
+        <h1 className="dp-titre">{d.titre}</h1>
+        <p className="dp-texte dpm-loi__chapeau">
+          <T t={d.chapeau} />
+        </p>
+      </header>
+      <ul className="dpm-loi__grille" data-interactif>
+        {d.regles.map((g) => (
+          <li key={g.titre}>
+            <b>{g.titre}</b>
+            <span className="dpm-loi__regle">
+              <T t={g.regle} />
+            </span>
+            <a className="dpm-loi__source" href={g.url} target="_blank" rel="noreferrer">
+              {g.source}
+            </a>
+          </li>
+        ))}
+        <li className="dpm-loi__lien">
+          <a href={d.lien.href}>
+            {d.lien.texte} <span aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+// ───────────────────────────────────────── 13. les définitions officielles
+export function Definitions({ donnees: d }: DiapoProps<{ sur: string; titre: string; chapeau: string; definitions: DefinitionOfficielle[] }>) {
+  return (
+    <div className="dpm-defs dpm-cadre">
+      <header className="dpm-entete">
+        <p className="dp-sur dp-doux">{d.sur}</p>
+        <h1 className="dp-titre">{d.titre}</h1>
+        <p className="dp-petit dp-doux">
+          <T t={d.chapeau} />
+        </p>
+      </header>
+      <dl className="dpm-defs__liste" data-interactif>
+        {d.definitions.map((x) => (
+          <div key={x.terme}>
+            <dt>{x.terme}</dt>
+            <dd>
+              <span lang={x.langue === "en" ? "en" : "fr"}>« {x.texte} »</span>
+              {x.traduction && <span className="dpm-defs__trad"> Traduction libre : « {x.traduction} »</span>}
+              <a href={x.url} target="_blank" rel="noreferrer">
+                {x.source}
+              </a>
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

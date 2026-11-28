@@ -26,31 +26,35 @@ imagerie et figures sont dans le dépôt.
 | Adresse | Contenu |
 | --- | --- |
 | `#/` | Accueil : objectifs, choix du mode |
-| `#/presenter/1` | La présentation : 12 diapositives imagées, environ 6 minutes |
+| `#/presenter/1` | La présentation : 13 diapositives imagées, environ 6 min 40 s |
+| `#/page/quebec` | Le cadre québécois : lois et règlements à connaître, extraits exacts |
 | `#/notes` | Vue des notes de l’enseignant (dans une autre fenêtre, synchronisée) |
 | `#/chapitre/1` … `#/chapitre/10` | Mode exploration |
 | `#/glossaire`, `#/references`, `#/resume` | Ressources ; `#/resume` est le résumé imprimable |
 | `galerie.html` | La galerie des huit directions de design (exploration préalable) |
 
-### La présentation (6 minutes, 12 diapositives)
+### La présentation (6 min 40 s, 13 diapositives)
 
-Une présentation simple et imagée, qui s’adapte au projecteur, à l’ordinateur, à la tablette et
-au téléphone. Elle ne défile jamais seule : chaque clic révèle l’étape suivante.
+Une présentation simple et imagée, ancrée dans le travail d’un technologue en géomatique au
+Québec. Elle s’adapte au projecteur, à l’ordinateur, à la tablette et au téléphone. Elle ne
+défile jamais seule : chaque clic révèle l’étape suivante. Les notions clés portent leur
+**définition officielle**, citée mot pour mot avec sa source (norme ISO et article, ou loi).
 
-| Diapo | Idée | Visuel |
+| Diapo | Idée | Visuel · définition officielle |
 | --- | --- | --- |
 | 1 | Titre et trois objectifs | photo aérienne de Québec |
-| 2 | **Le schéma à retenir** : les *données* (grand ensemble) contiennent les *données à référence spatiale* ; la *référence spatiale* (coordonnées ou identifiant) les rattache à un lieu ; un *SIG* en tire de l’*information*, qui redevient une donnée | diagramme des ensembles, construit en 5 clics |
-| 3 | « 12 » → 12 m → quoi, quand, **où** | photo d’un érable à sucre, image satellite |
-| 4 | Dire « où » : coordonnées ou identifiant | récepteur GNSS, plaque de rue de Québec |
-| 5 | Mêmes chiffres, autre lieu : NAD83 / NAD27, 224 m (calcul réel, grille NTv2) | plan du Vieux-Port (OpenStreetMap) |
-| 6 | Où, quoi, quand + métadonnées | l’érable et sa fiche |
+| 2 | **Le schéma à retenir** : les *données* contiennent les *données à référence spatiale* ; la *référence spatiale* (coordonnées ou identifiant) les rattache à un lieu ; un *SIG* en tire de l’*information*, qui redevient une donnée | diagramme des ensembles, 5 clics · donnée (ISO/IEC 2382-1), donnée géographique (ISO 19109), référence spatiale (ISO 19111), SIG (ISO 19101-1), information |
+| 3 | « 3 800 » → L/min → débit d’une borne d’incendie → date → position MTM 7 | photo d’une borne, image satellite |
+| 4 | Dire « où » : coordonnées (NAD83 (SCRS), MTM) ou identifiant (adresse, numéro de lot) | récepteur GNSS, plaque de rue de Québec · coordonnée (ISO 19111), identifiant géographique (ISO 19112) |
+| 5 | Mêmes chiffres, autre lieu : NAD83 / NAD27, 224 m (calcul réel, grille NTv2) | plan du Vieux-Port (OpenStreetMap) · référentiel géodésique (ISO 19111) |
+| 6 | Où, quoi, quand + métadonnées d’un relevé GNSS | la borne et sa fiche · métadonnées (ISO 19115) |
 | 7 | Représenter : point, ligne, polygone, raster, nuage de points | cinq photos et leurs symboles |
-| 8 | Un SIG superpose des couches ; au même lieu, chaque couche répond | pile de 5 couches réelles de la région de Québec |
-| 9 | Londres, 1854 : la carte de John Snow | carte originale |
-| 10 | À vous : quels arbres peuvent atteindre l’école ? | plan de la cour, zones tampons |
-| 11 | Garder l’esprit critique : précision, date, système | photo « Your GPS is wrong » |
-| 12 | Retour au schéma, liens vers le module détaillé | diagramme complet |
+| 8 | Un SIG superpose des couches ; au même lieu, chaque couche répond | pile de 5 couches réelles de la région de Québec · couche (ISO 19128) |
+| 9 | **Ce que la loi encadre** : arpenteur-géomètre, numéro de lot, rive, toponymie, renseignements personnels, drones, licences | 7 règles, chacune avec sa loi et son article |
+| 10 | À vous : le garage empiète-t-il sur la rive de 10 m ? | plan d’un terrain riverain fictif, zone tampon · rive (RLRQ, c. Q-2, r. 0.1, art. 4) |
+| 11 | Garder l’esprit critique : exactitude (chiffres du MRNF), date, système, compétence légale | photo « Your GPS is wrong » · précision de position (ISO 19116) |
+| 12 | Retour au schéma ; liens vers le module détaillé, le cadre québécois, le glossaire | diagramme complet |
+| 13 | **Les définitions officielles** : 14 notions, citées avec leur source | liste de référence |
 
 Code des couleurs, partout : **noir = données**, **bleu = référence spatiale (« où »)**,
 **rouge = information produite** par l’analyse ou l’interprétation.
@@ -95,7 +99,7 @@ et l’accueil mène soit à la présentation, soit au module complet.
 | `npm run resume` | `dist/resume-apprentissage.pdf` : le résumé imprimable en PDF (serveur lancé) |
 | `#/resume` | résumé d’apprentissage imprimable (bouton « Imprimer ou enregistrer en PDF ») |
 | `npm test` | 82 tests des calculs (géométrie, analyses des chapitres ; `node --test`, sans dépendance) |
-| `npm run test:navigateur` | 66 tests des composants interactifs et du diaporama dans Chromium (serveur de développement lancé ; `BASE=…` pour une autre adresse) |
+| `npm run test:navigateur` | 67 tests des composants interactifs, du diaporama et des définitions officielles dans Chromium (serveur de développement lancé ; `BASE=…` pour une autre adresse) |
 | `node scripts/diaporama-captures.mjs <dossier>` | captures de toutes les diapos (projecteur, ordinateur, iPad, iPad portrait, téléphone) |
 
 ## Modifier le contenu pédagogique
@@ -105,7 +109,10 @@ toucher au code des figures.
 
 ```
 src/modules/drs/contenu/
-  diaporama.ts        la présentation : les 12 diapos, leurs textes et les notes de l’enseignant
+  diaporama.ts        la présentation : les 13 diapos, leurs textes et les notes de l’enseignant
+  definitions-officielles.ts  les définitions officielles, citées mot pour mot (normes ISO, lois)
+  quebec.ts           la page « Cadre québécois » : extraits exacts des lois et règlements
+  riverain.ts         le terrain riverain fictif de la diapo « rive »
   ch01.ts … ch10.ts   un fichier par chapitre : textes, exercices, résumé
   glossaire.ts        les définitions (une entrée par notion)
   references.ts       les références bibliographiques (vérifiées)
@@ -135,8 +142,8 @@ par option), `tableau`.
 référence).
 
 **Diapositive** (`contenu/diaporama.ts`) : `titre`, `gabarit` (le dessin : `titre`, `ensembles`,
-`douze`, `deux-facons`, `systeme`, `fiche`, `representations`, `couches`, `snow`, `analyse`,
-`critique`), `donnees` (les textes affichés), `revelations`, `notes` (ce que dit l’enseignant),
+`douze`, `deux-facons`, `systeme`, `fiche`, `representations`, `couches`, `loi`, `rive`,
+`critique`, `definitions`), `donnees` (les textes affichés), `revelations`, `notes` (ce que dit l’enseignant),
 `duree` (secondes), `theme` (`clair`, `papier`, `sombre`). Les espaces insécables de la
 typographie française sont ajoutées automatiquement. La somme des durées s’affiche dans la vue
 des notes. Un module sans diaporama retombe sur les étapes `presentation` de ses chapitres.
@@ -189,6 +196,17 @@ rédaction et de dessin sont dans `docs/guide-module.md`.
 - **Imagerie satellite** : Sentinel-2 cloudless 2016, EOX IT Services GmbH (contient des données
   Copernicus Sentinel 2016 modifiées), CC BY 4.0, reprojetée en UTM fuseau 19N pour se superposer
   aux données OpenStreetMap (`python3 scripts/build-imagerie.py`).
+- **Définitions officielles** : glossaire multilingue du comité ISO/TC 211 (*Multi-Lingual
+  Glossary of Terms*, consulté par Geolexica), qui donne pour chaque définition la norme et
+  l’article (ex. ISO 19109:2015, art. 4.13) ; ISO/IEC 2382-1 pour « donnée » et « information ».
+  Quand seule la version anglaise existe, elle est citée telle quelle avec une traduction libre
+  signalée comme telle. `python3 scripts/build-definitions.py` relit les fiches.
+- **Lois et règlements** : textes consolidés de LégisQuébec (Loi sur les arpenteurs-géomètres,
+  Code civil du Québec, Règlement sur les activités dans des milieux humides, hydriques et
+  sensibles, Charte de la langue française, Loi sur la protection des renseignements personnels
+  dans le secteur privé) et de Lois et règlements du Canada (Règlement de l’aviation canadien) ;
+  fiches du MRNF sur Données Québec (réseau géodésique, données GNSS, Référentiel québécois des
+  adresses). Consultés le 28 novembre 2026 ; seule la version en vigueur fait foi.
 - Police Archivo : SIL Open Font License (via Fontsource). Fonds de carte : © les contributeurs
   d’OpenStreetMap (ODbL) ; relief : tuiles Terrarium (RNCan, SRTM).
 
@@ -202,6 +220,10 @@ rédaction et de dessin sont dans `docs/guide-module.md`.
   hors ligne ouverte depuis le disque, utilisez plutôt le panneau des notes (touche `N`).
 - Le GeoJSON d’exemple utilise des coordonnées NAD83 (SCRS) comme approximation de WGS 84
   (écart de l’ordre du mètre, signalé dans le module).
-- Les données du site sont fictives ; seuls la municipalité, son code géographique et sa
-  population au recensement de 2021 sont réels.
+- Les données du site sont fictives (borne B-0412, adresse, lot, terrain riverain) ; seuls la
+  municipalité, son code géographique et sa population au recensement de 2021 sont réels. Les
+  règles citées, elles, sont réelles.
+- Les chapitres du mode exploration gardent leur scénario d’origine (la cour d’école et ses
+  arbres) ; la présentation et la page « Cadre québécois » portent les exemples de pratique
+  québécoise.
 

@@ -7,6 +7,8 @@ import { useParcours } from "./Presentation";
 import { duree } from "./format";
 import type { Route } from "./routeur";
 import type { Reference, ImageModule } from "./types";
+import { DefinitionOfficielleVue } from "./Officielle";
+export { DefinitionOfficielleVue };
 
 /** En-tête commun : titre du module et axe de la leçon, de la donnée à l’information. */
 export function EnTete({ route }: { route: Route }) {
@@ -21,7 +23,12 @@ export function EnTete({ route }: { route: Route }) {
         <nav className="pl-entete__liens" aria-label="Ressources">
           <a href="#/glossaire" aria-current={route.vue === "glossaire" ? "page" : undefined}>Glossaire</a>
           <a href="#/references" aria-current={route.vue === "references" ? "page" : undefined}>Références</a>
-          <a href="#/resume" aria-current={route.vue === "resume" ? "page" : undefined}>Résumé imprimable</a>
+          {module.pages?.map((pg) => (
+            <a key={pg.id} href={`#/page/${pg.id}`} aria-current={route.vue === "page" && route.id === pg.id ? "page" : undefined}>
+              {pg.titreCourt}
+            </a>
+          ))}
+          <a href="#/resume" aria-current={route.vue === "resume" ? "page" : undefined} title="Résumé imprimable">Résumé</a>
           <a href="#/presenter/1" className="pl-entete__presenter">Présenter</a>
         </nav>
       </div>
@@ -223,7 +230,9 @@ export function Glossaire({ terme }: { terme?: string }) {
         <header className="pl-chapitre__tete">
           <p className="pl-capitales">Ressource</p>
           <h1>Glossaire</h1>
-          <p className="pl-chapitre__question">{tries.length} notions, avec leur équivalent anglais et le chapitre où elles sont introduites.</p>
+          <p className="pl-chapitre__question">
+            {tries.length} notions. Pour chacune : une explication simple, puis la ou les définitions officielles (normes ISO, lois et règlements), citées mot pour mot avec leur source.
+          </p>
         </header>
         <dl className="pl-glossaire">
           {tries.map((t) => (
@@ -234,6 +243,9 @@ export function Glossaire({ terme }: { terme?: string }) {
               </dt>
               <dd>
                 <Txt texte={t.definition} />
+                {t.officielles?.map((o, i) => (
+                  <DefinitionOfficielleVue key={i} def={o} />
+                ))}
                 <span className="pl-glossaire__liens">
                   {t.chapitre && <a href={`#/chapitre/${t.chapitre}`}>Chapitre {t.chapitre}</a>}
                   {t.voir?.map((v) => {
@@ -255,12 +267,43 @@ export function Glossaire({ terme }: { terme?: string }) {
   );
 }
 
+// ───────────────────────────────────────────── pages de ressources
+
+export function PageRessource({ id }: { id: string }) {
+  const module = useModule();
+  const pg = module.pages?.find((x) => x.id === id);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
+  if (!pg) return <Accueil />;
+  return (
+    <Document route={{ vue: "page", id }} titre={`${pg.titre} — ${module.titre}`}>
+      <article className="pl-chapitre pl-page">
+        {pg.image && <ImageCreditee image={pg.image} className="pl-chapitre__bandeau" />}
+        <header className="pl-chapitre__tete">
+          <p className="pl-capitales">Ressource</p>
+          <h1>{pg.titre}</h1>
+          {pg.intro && (
+            <p className="pl-chapitre__question">
+              <Txt texte={pg.intro} />
+            </p>
+          )}
+        </header>
+        <div className="pl-page__corps">
+          <Blocs blocs={pg.blocs} />
+        </div>
+      </article>
+    </Document>
+  );
+}
+
 // ───────────────────────────────────────────── références
 
 const CATEGORIES: Record<Reference["categorie"], string> = {
   ouvrage: "Ouvrages et ressources pédagogiques",
   article: "Articles",
   norme: "Normes",
+  loi: "Lois et règlements",
   documentation: "Documentation officielle et spécifications",
   terminologie: "Terminologie",
   donnees: "Données et outils utilisés",

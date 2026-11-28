@@ -1,0 +1,100 @@
+/**
+ * Définitions officielles, citées mot pour mot, avec leur source exacte.
+ *
+ * — Normes ISO : glossaire multilingue du comité technique ISO/TC 211 (Multi-Lingual Glossary
+ *   of Terms, version 1.0), qui reprend les définitions des normes avec leur article. Les
+ *   définitions françaises sont celles du glossaire ; quand seule la version anglaise existe,
+ *   elle est donnée telle quelle, suivie d’une traduction libre signalée comme telle.
+ * — Lois et règlements : texte consolidé de LégisQuébec et du site Lois et règlements du Canada.
+ *
+ * Les textes ISO viennent des fiches https://isotc211.geolexica.org/data/isotc211/concepts/<id>.json
+ * (voir scripts/build-definitions.py). Ne pas reformuler : ce sont des citations.
+ */
+import type { DefinitionOfficielle } from "../../../plateforme/types";
+
+export const OFFICIELLES = {
+  "donnee": { terme: "donnée", texte: "représentation réinterprétable d’une information de façon formelle et adaptée à la communication, à l’interprétation ou au traitement", langue: "fr", source: "ISO/IEC 2382-1:1993", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/104", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/7229.html" },
+  "information": { terme: "information", texte: "connaissance concernant des objets, tels que des faits, des événements, des choses, des processus, ou des idées, incluant des concepts, qui, dans un certain contexte, a une signification particulière", langue: "fr", source: "ISO/IEC 2382-1:1993", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/241", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/7229.html" },
+  "donnee-geographique": { terme: "donnée géographique", texte: "donnée avec des références implicites ou explicites à une localisation relative à la Terre", langue: "fr", source: "ISO 19109:2015, art. 4.13", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/202", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/59193.html" },
+  "information-geographique": { terme: "information géographique", texte: "information concernant un phénomène implicitement ou explicitement associé à une localisation relative à la Terre", langue: "fr", source: "ISO 19101-1:2014, art. 4.1.18", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/205", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/59164.html" },
+  "sig": { terme: "système d'information géographique", texte: "système d'information traitant des informations concernant des phénomènes associés à une localisation relative à la Terre", langue: "fr", source: "ISO 19101-1:2014, art. 4.1.20", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/207", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/59164.html" },
+  "reference-spatiale": { terme: "référence spatiale", texte: "description de la position dans le monde réel", langue: "fr", source: "ISO 19111:2019, art. 3.1.56", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/421", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/74039.html" },
+  "systeme-reference-spatial": { terme: "système de référence spatial", texte: "système permettant l'identification de la position dans le monde réel", langue: "fr", source: "ISO 19112:2003", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/422", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/26017.html" },
+  "coordonnee": { terme: "coordonnée", texte: "élément d'un n-uplet désignant la position d'un point dans un espace de dimension n", langue: "fr", source: "ISO 19111:2007", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/88", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/41126.html" },
+  "src": { terme: "système de coordonnées de référence", texte: "Système de coordonnées attaché à un objet relativement à un référentiel", langue: "fr", source: "ISO 19111:2019, art. 3.1.9", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/703", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/74039.html" },
+  "systeme-coordonnees": { terme: "système de coordonnées", texte: "ensemble de règles mathématiques spécifiant comment les coordonnées doivent être affectées aux points", langue: "fr", source: "ISO 19111:2019, art. 3.1.11", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/93", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/74039.html" },
+  "referentiel": { terme: "référentiel", texte: "paramètre ou ensemble de paramètres définissant la position de l'origine, l'échelle et l'orientation d'un système de coordonnées", langue: "fr", source: "ISO 19111:2007", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/704", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/41126.html" },
+  "referentiel-geodesique": { terme: "référentiel géodésique", texte: "référentiel décrivant la relation entre un système de coordonnées à deux ou trois dimensions et la Terre", langue: "fr", source: "ISO 19111:2007", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/708", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/41126.html" },
+  "referentiel-vertical": { terme: "référentiel vertical", texte: "référentiel décrivant la relation entre les hauteurs ou les profondeurs relatives à la gravité et la Terre", langue: "fr", source: "ISO 19111:2007", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/629", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/41126.html" },
+  "identifiant-geographique": { terme: "identifiant géographique", texte: "référence spatiale sous forme d'un label ou code qui définit une localisation", langue: "fr", source: "ISO 19112:2019, art. 3.1.2", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/204", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/70742.html" },
+  "repertoire-geographique": { terme: "répertoire géographique", texte: "répertoire des instances d'une classe ou de classes d'entités contenant des informations relatives à la position", langue: "fr", source: "ISO 19112:2003", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/193", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/26017.html" },
+  "localisation": { terme: "localisation", texte: "lieu géographique identifiable", langue: "fr", source: "ISO 19112:2003", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/276", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/26017.html" },
+  "geocodage": { terme: "géocodage", texte: "conversion d'une forme de localisation en une autre", langue: "fr", source: "ISO 19133:2005", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/195", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/32551.html" },
+  "projection": { terme: "projection cartographique", texte: "conversion de coordonnées d'un système ellipsoïdal vers un plan", langue: "fr", source: "ISO 19111:2019, art. 3.1.40", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/618", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/74039.html" },
+  "latitude-geodesique": { terme: "latitude géodésique", texte: "angle entre le plan équatorial et la normale à l'ellipsoïde passant par un point donné, orienté positivement vers le nord", langue: "fr", source: "ISO 19111:2019, art. 3.1.32", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/200", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/74039.html" },
+  "longitude-geodesique": { terme: "longitude géodésique", texte: "angle entre le plan méridien de référence et le plan méridien passant par un point donné, orienté positivement vers l'est", langue: "fr", source: "ISO 19111:2019, art. 3.1.33", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/201", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/74039.html" },
+  "src-projete": { terme: "système de coordonnées projetées de référence", texte: "système de coordonnées de référence dérivé par projection cartographique d'un système de coordonnées de référence bidimentionnel", langue: "fr", source: "ISO 19111:2007", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/765", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/41126.html" },
+  "entite": { terme: "entité", texte: "abstraction d'un phénomène du monde réel", langue: "fr", source: "ISO 19101-1:2014, art. 4.1.11", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/168", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/59164.html" },
+  "entite-geographique": { terme: "entité géographique", texte: "représentation d'un phénomène du monde réel associé à une localisation relative à la Terre", langue: "fr", source: "ISO 19101-2:2018, art. 3.10", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/203", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/69325.html" },
+  "attribut-entite": { terme: "attribut d'entité", texte: "caractéristique d'une entité", langue: "fr", source: "ISO 19101-1:2014, art. 4.1.12", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/170", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/59164.html" },
+  "metadonnees": { terme: "métadonnées", texte: "données décrivant des données", langue: "fr", source: "ISO 19115:2003, art. 4.5", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/289", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/26020.html" },
+  "metadonnees-2014": { terme: "metadata", texte: "information about a resource", langue: "en", source: "ISO 19115-1:2014, art. 4.10", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/1650", ref: "isotc211-mlgt", traduction: "information sur une ressource", norme: "https://www.iso.org/standard/53798.html" },
+  "jeu-donnees": { terme: "jeu de données", texte: "collection identifiable de données", langue: "fr", source: "ISO 19115-1:2014, art. 4.3", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/124", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/53798.html" },
+  "qualite": { terme: "qualité", texte: "ensemble des caractéristiques d'un produit basées sur sa capacité à satisfaire des besoins exprimés et implicites", langue: "fr", source: "ISO 19101:2002", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/359", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/26002.html" },
+  "qualite-donnees": { terme: "data quality", texte: "degree to which a set of inherent characteristics of data fulfils requirements", langue: "en", source: "ISO 8000-2:2022, art. 3.8.1", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/2818", ref: "isotc211-mlgt", traduction: "degré auquel un ensemble de caractéristiques intrinsèques des données satisfait à des exigences", norme: "https://www.iso.org/standard/85032.html" },
+  "exactitude": { terme: "exactitude", texte: "justesse de l'accord entre un résultat de test et la valeur de référence", langue: "fr", source: "ISO 3534-1:1993", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/8", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/8919.html" },
+  "precision-position": { terme: "précision de position (précision géométrique)", texte: "étroitesse de l'accord entre les valeurs de coordonnées et la valeur vraie ou valeur acceptée dans un système de référence spécifié", langue: "fr", source: "ISO 19116:2019, art. 3.22", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/348", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/70882.html" },
+  "tampon": { terme: "tampon (buffer)", texte: "objet géométrique contenant toutes les positions directes dont la distance à un objet géométrique spécifié est inférieure ou égale à une distance donnée", langue: "fr", source: "ISO 19107:2003", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/30", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/26012.html" },
+  "couche": { terme: "couche", texte: "unité de base d'information géographique pouvant être requêtée d'un serveur en tant que carte", langue: "fr", source: "ISO 19128:2005", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/267", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/32546.html" },
+  "objet-geometrique": { terme: "objet géométrique", texte: "objet spatial représentant un ensemble géométrique", langue: "fr", source: "ISO 19107:2019, art. 3.49", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/214", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/66175.html" },
+  "primitive-geometrique": { terme: "primitive géométrique", texte: "objet géométrique représentant un élément d'espace simple, connecté et homogène", langue: "fr", source: "ISO 19107:2003", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/215", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/26012.html" },
+  "point": { terme: "point", texte: "primitive géographique de dimension 0 représentant une position", langue: "fr", source: "ISO 19136-1:2020, art. 3.1.47", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/336", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/75676.html" },
+  "courbe": { terme: "courbe", texte: "primitive géométrique à une dimension représentant l'image continue d'une ligne", langue: "fr", source: "ISO 19136-1:2020, art. 3.1.17", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/101", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/75676.html" },
+  "surface": { terme: "surface", texte: "primitive géométrique bidimensionnelle représentant localement une image continue d'une région d'un plan", langue: "fr", source: "ISO 19136-1:2020, art. 3.1.57", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/437", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/75676.html" },
+  "polygone": { terme: "polygone", texte: "surface plane définie par une frontière extérieure et zéro ou plusieurs frontières intérieures", langue: "fr", source: "ISO 19136-1:2020, art. 3.1.48", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/695", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/75676.html" },
+  "grille": { terme: "grille", texte: "réseau composé de deux ou plusieurs ensembles de courbes dans lesquelles les membres de chaque ensemble croisent les membres des autres ensembles de manière algorithmique", langue: "fr", source: "ISO 19123:2005", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/221", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/40121.html" },
+  "raster": { terme: "raster", texte: "rectilinear grid", langue: "en", source: "ISO 19123-1:2023, art. 3.1.41", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/2858", ref: "isotc211-mlgt", traduction: "grille rectilinéaire", norme: "https://www.iso.org/standard/70743.html" },
+  "pixel": { terme: "pixel", texte: "smallest element of a digital image to which attributes are assigned", langue: "en", source: "ISO 19101-2:2018, art. 3.28", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/619", ref: "isotc211-mlgt", traduction: "plus petit élément d’une image numérique auquel des attributs sont assignés", norme: "https://www.iso.org/standard/69325.html" },
+  "couverture": { terme: "couverture", texte: "entité agissant comme une fonction retournant des valeurs de sa gamme de valeurs pour toute position directe dans son domaine spatial, temporel ou spatiotemporel", langue: "fr", source: "ISO 19123:2005", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/99", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/40121.html" },
+  "nuage-points": { terme: "point cloud", texte: "collection of data points in 3D space", langue: "en", source: "ISO/TS 19130-2:2014, art. 4.51", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/1408", ref: "isotc211-mlgt", traduction: "ensemble de points de données dans un espace à trois dimensions", norme: "https://www.iso.org/standard/56113.html" },
+  "referencement-lineaire": { terme: "linear referencing", texte: "specification of a location relative to a linear element as a measurement along (and optionally offset from) that element", langue: "en", source: "ISO 19148:2021, art. 3.10", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/1172", ref: "isotc211-mlgt", traduction: "localisation exprimée par rapport à un élément linéaire, sous la forme d’une mesure le long de cet élément (et, au besoin, d’un décalage par rapport à lui)", norme: "https://www.iso.org/standard/75150.html" },
+  "adresse": { terme: "address", texte: "structured information that allows the unambiguous determination of an object for purposes of identification and location", langue: "en", source: "ISO 19160-1:2015, art. 4.1", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/1698", ref: "isotc211-mlgt", traduction: "information structurée qui permet de déterminer sans ambiguïté un objet, à des fins d’identification et de localisation", norme: "https://www.iso.org/standard/61710.html" },
+  "position-directe": { terme: "position directe", texte: "position décrite par un ensemble unique de coordonnées dans un système de référence de coordonnées", langue: "fr", source: "ISO 19136-1:2020, art. 3.1.20", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/135", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/75676.html" },
+  "ellipsoide": { terme: "ellipsoïde", texte: "surface formée par la rotation d'une ellipse autour de son axe principal", langue: "fr", source: "ISO 19111:2007", url: "https://isotc211.geolexica.org/dataset/isotc211/concept/149", ref: "isotc211-mlgt", norme: "https://www.iso.org/standard/41126.html" },
+  rive: {
+    terme: "rive",
+    texte: "partie d’un territoire qui borde un lac ou un cours d’eau et dont la largeur se mesure horizontalement, à partir de la limite du littoral vers l’intérieur des terres. Elle est d’une largeur de: 1° 10 m lorsque la pente est inférieure à 30% ou, dans le cas contraire, présente un talus de 5 m de hauteur ou moins; 2° 15 m lorsque la pente est supérieure à 30% et qu’elle est continue ou présente un talus de plus de 5 m de hauteur",
+    langue: "fr",
+    source: "Règlement sur les activités dans des milieux humides, hydriques et sensibles, RLRQ, c. Q-2, r. 0.1, art. 4",
+    url: "https://www.legisquebec.gouv.qc.ca/fr/document/rc/Q-2,%20r.%200.1",
+    ref: "rlrq-q2-r01",
+    note: "Le même article permet à une municipalité d’appliquer une rive plus large si son règlement le prévoit.",
+  },
+  littoral: {
+    terme: "littoral",
+    texte: "partie d’un lac ou d’un cours d’eau qui s’étend à partir de la ligne qui la sépare de la rive vers le centre du plan d’eau",
+    langue: "fr",
+    source: "Règlement sur les activités dans des milieux humides, hydriques et sensibles, RLRQ, c. Q-2, r. 0.1, art. 4",
+    url: "https://www.legisquebec.gouv.qc.ca/fr/document/rc/Q-2,%20r.%200.1",
+    ref: "rlrq-q2-r01",
+  },
+  immatriculation: {
+    terme: "immatriculation (cadastre)",
+    texte: "L’immatriculation consiste à situer les immeubles en position relative sur un plan cadastral, à indiquer leurs limites, leurs mesures et leur contenance et à leur attribuer un numéro particulier.",
+    langue: "fr",
+    source: "Code civil du Québec, RLRQ, c. CCQ-1991, art. 3026",
+    url: "https://www.legisquebec.gouv.qc.ca/fr/document/lc/CCQ-1991",
+    ref: "ccq",
+  },
+  "petit-aeronef-telepilote": {
+    terme: "petit aéronef télépiloté",
+    texte: "Aéronef télépiloté dont la masse opérationnelle est d’au moins 250 g (0,55 livre) et d’au plus 25 kg (55 livres).",
+    langue: "fr",
+    source: "Règlement de l’aviation canadien, DORS/96-433, art. 101.01",
+    url: "https://laws-lois.justice.gc.ca/fra/reglements/DORS-96-433/",
+    ref: "rac",
+  },
+} satisfies Record<string, DefinitionOfficielle>;
+
+export type IdOfficielle = keyof typeof OFFICIELLES;
+export const officielle = (id: IdOfficielle): DefinitionOfficielle => OFFICIELLES[id];

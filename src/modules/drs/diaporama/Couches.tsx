@@ -4,11 +4,11 @@
  * verticale traverse toutes les couches au même lieu, et chaque couche répond.
  */
 import { useEffect, useState } from "react";
-import type { DiapoProps } from "../../../plateforme/types";
+import type { DiapoProps, DefinitionOfficielle } from "../../../plateforme/types";
 import { useTaille } from "../../../plateforme/interactions";
 import { region, vue, chemin, cheminEau, altitude, planEau, routeProche, lieuProche, type Emprise, type Vue } from "../../../core/geo";
 import { nb } from "../../../plateforme/format";
-import { T, montre } from "./commun";
+import { T, DefCarte, montre } from "./commun";
 import { ImageGeo } from "./cartes";
 import { CARTES, CREDIT_OSM } from "./images";
 
@@ -20,6 +20,7 @@ export interface DonneesCouches {
   couches: { id: "lieux" | "routes" | "eau" | "relief" | "image"; nom: string; genre: Genre }[];
   lieu: { x: number; y: number; nom: string };
   lecture: string;
+  definition?: DefinitionOfficielle;
 }
 
 const CARRE: Emprise = { xmin: 309000, xmax: 351000, ymin: 5166500, ymax: 5208500 };
@@ -138,6 +139,7 @@ export function Couches({ donnees: d, revelation: r }: DiapoProps<DonneesCouches
         <p className="dp-petit dpm-couches__lecture" {...montre(r, 1)}>
           <span className="dp-ou">{d.lecture}</span>
         </p>
+        {d.definition && !portrait && <DefCarte def={d.definition} className="dpm-def--compacte dpm-def--sombre" />}
       </div>
       <div className="dpm-couches__scene" ref={ref} data-r={r}>
         {v &&

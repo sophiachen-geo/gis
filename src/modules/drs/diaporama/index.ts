@@ -1,9 +1,9 @@
 /** Registre des gabarits du diaporama : identifiant → composant. */
 import type { GabaritDiapo } from "../../../plateforme/types";
 import { Ensembles } from "./Ensembles";
-import { Titre, Douze, DeuxFacons, Systeme, Fiche, Representations, Snow, Critique } from "./Diapos";
+import { Titre, Douze, DeuxFacons, Systeme, Fiche, Representations, Critique, Loi, Definitions } from "./Diapos";
 import { Couches } from "./Couches";
-import { Analyse } from "./Analyse";
+import { Rive } from "./Rive";
 import "./diaporama.css";
 
 export const GABARITS: Record<string, GabaritDiapo> = {
@@ -15,8 +15,9 @@ export const GABARITS: Record<string, GabaritDiapo> = {
   fiche: Fiche,
   representations: Representations,
   couches: Couches,
-  snow: Snow,
-  analyse: Analyse,
+  loi: Loi,
+  rive: Rive,
   critique: Critique,
+  definitions: Definitions,
 };
 export { CREDITS_IMAGES, PHOTOS, CREDITS_PHOTOS, imageModule, IMAGE_VILLE } from "./images";

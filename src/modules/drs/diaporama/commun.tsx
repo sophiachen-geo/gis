@@ -1,6 +1,7 @@
 /** Éléments communs aux diapositives : photo créditée, révélation, petites icônes. */
 import type { CSSProperties, ReactNode } from "react";
 import { PHOTOS, CREDITS_PHOTOS, type IdPhoto } from "./images";
+import type { DefinitionOfficielle } from "../../../plateforme/types";
 import { Txt } from "../../../plateforme/texte";
 
 /** Attributs d’un élément révélé à partir de la révélation `k`. */
@@ -74,3 +75,21 @@ export const Couches = ({ className = "" }: { className?: string }) => (
     <path d="M3 16.6l9 4.6 9-4.6" />
   </svg>
 );
+
+/** Carte « Définition officielle » : citation exacte et source cliquable (jamais tronquée). */
+export function DefCarte({ def, className = "", attrs }: { def: DefinitionOfficielle; className?: string; attrs?: Record<string, unknown> }) {
+  return (
+    <figure className={`dpm-def ${className}`} {...attrs}>
+      <figcaption>
+        <span className="dpm-def__etiquette">Définition officielle</span> <b>{def.terme}</b>
+      </figcaption>
+      <blockquote lang={def.langue === "en" ? "en" : "fr"}>« {def.texte} »</blockquote>
+      {def.traduction && <p className="dpm-def__trad">Traduction libre : « {def.traduction} »</p>}
+      <p className="dpm-def__source">
+        <a href={def.url} target="_blank" rel="noreferrer">
+          {def.source}
+        </a>
+      </p>
+    </figure>
+  );
+}

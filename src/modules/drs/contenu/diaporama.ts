@@ -1,34 +1,44 @@
 /**
- * Le diaporama : la présentation de 6 minutes, en 12 diapositives simples et imagées.
- * Chaque diapo désigne un gabarit (src/modules/drs/diaporama/) et lui passe ses textes.
- * Pour modifier un texte de la présentation, c’est ici.
+ * Le diaporama : la présentation de 6 à 7 minutes, en 13 diapositives simples et imagées, ancrées
+ * dans le travail d’un technologue en géomatique au Québec (inventaire municipal, relevé GNSS,
+ * adresse et lot, rive, cadre légal). Chaque diapo désigne un gabarit (src/modules/drs/diaporama/)
+ * et lui passe ses textes. Pour modifier un texte de la présentation, c’est ici.
  *
  * Code des couleurs, partout : noir = données · bleu = référence spatiale (« où ») ·
  * rouge = information produite par l’analyse ou l’interprétation.
+ * Les définitions officielles viennent de contenu/definitions-officielles.ts : citations exactes.
+ * Le site, la borne, l’adresse, le lot et le terrain riverain sont FICTIFS ; les règles citées sont réelles.
  */
 import type { Diapo } from "../../../plateforme/types";
 import type { DonneesEnsembles } from "../diaporama/Ensembles";
-import { ERABLE, ARBRES, ECOLE, IDENTIFIANTS, enGeographique, enMTM7 } from "./site.ts";
+import { ERABLE, IDENTIFIANTS, enGeographique, enMTM7 } from "./site.ts";
+import { GARAGE, LOT, PENTE, largeurRive, distanceAuLittoral } from "./riverain.ts";
+import { officielle as o } from "./definitions-officielles.ts";
 import { nb } from "../../../plateforme/format.ts";
 
-const GEO_A = enGeographique(ERABLE.position);
-const MTM_A = enMTM7(ERABLE.position);
+/** La borne d’incendie B-0412 : même emplacement (fictif) que le point A du site du module. */
+const GEO_B = enGeographique(ERABLE.position);
+const MTM_B = enMTM7(ERABLE.position);
 const dms = (v: number, n = 4) => nb(Math.abs(v), n);
 /** « 46,7925° N · 71,2656° O » */
-export const COORD_A = `${dms(GEO_A.lat)}° N · ${dms(GEO_A.lon)}° O`;
-const COORD_A_COURT = `${dms(GEO_A.lat, 2)}° N · ${dms(GEO_A.lon, 2)}° O`;
-const MTM_A_TEXTE = `E ${nb(MTM_A.E, 0)} m · N ${nb(MTM_A.N, 0)} m`;
+export const COORD_B = `${dms(GEO_B.lat)}° N · ${dms(GEO_B.lon)}° O`;
+const MTM_B_COURT = `E ${nb(MTM_B.E, 0)} · N ${nb(MTM_B.N, 0)}`;
+const MTM_B_TEXTE = `E ${nb(MTM_B.E, 0)} m · N ${nb(MTM_B.N, 0)} m`;
+const ADRESSE = IDENTIFIANTS.adresse.split(",").slice(0, 2).join(",");
+const DIST_GARAGE = distanceAuLittoral(GARAGE.emprise);
+const RIVE = largeurRive(PENTE);
 
 const ENSEMBLES: DonneesEnsembles = {
   sur: "Le schéma à retenir",
   titre: "De la donnée à l’information",
   chapeaux: [
     "Les **données** : tout ce qu’on enregistre — des nombres, des mots, des dates.",
-    "Certaines disent **où** : ce sont les **données à référence spatiale**.",
-    "Leur **référence spatiale** les rattache à un lieu : des **coordonnées** ou un **identifiant**.",
+    "Certaines disent **où** : ce sont les **données à référence spatiale** (la norme dit : données géographiques).",
+    "Leur **référence spatiale** les rattache à un lieu : des **coordonnées** ou un **identifiant** (adresse, lot).",
     "Un **SIG** les relie par le lieu et les analyse : il en tire de l’**information**.",
     "Enregistrée, l’information redevient une donnée : le cycle recommence.",
   ],
+  definitions: [o("donnee"), o("donnee-geographique"), o("reference-spatiale"), o("sig"), o("information")],
   etiquettes: {
     donnees: "Données",
     drs: "Données à référence spatiale",
@@ -37,23 +47,20 @@ const ENSEMBLES: DonneesEnsembles = {
     identifiants: "identifiants",
     sig: "SIG",
     information: "Information",
-    exemple: "« L’érable A peut atteindre l’école. »",
+    exemple: `« La borne la plus proche du ${ADRESSE} est à 85 m. »`,
     boucle: "redevient une donnée",
   },
   pastilles: [
-    { id: "valeur", texte: "12" },
-    { id: "nom", texte: "érable à sucre" },
+    { id: "valeur", texte: "3 800 L/min" },
+    { id: "nom", texte: "borne d’incendie" },
     { id: "date", texte: "17 sept. 2024" },
-    { id: "coord", texte: COORD_A_COURT },
-    { id: "adresse", texte: IDENTIFIANTS.adresse.split(",").slice(0, 2).join(",") },
+    { id: "coord", texte: MTM_B_COURT },
+    { id: "adresse", texte: ADRESSE },
     { id: "lot", texte: `lot ${IDENTIFIANTS.lotCadastral}` },
   ],
 };
 
-const A = ARBRES[0];
-const DISTANCE_A_ECOLE = A.position.y - ECOLE.ymax;
-
-/** Typographie française : espaces insécables avant « : » et dans « », espaces fines avant ; ? !, entre les chiffres et devant les unités. */
+/** Typographie française : espaces insécables avant « : » et dans « », espaces fines avant ; ? !, entre les chiffres et devant les unités. Les définitions officielles (citations) ne sont pas touchées. */
 function typo<T>(v: T): T {
   if (typeof v === "string")
     return v
@@ -63,11 +70,16 @@ function typo<T>(v: T): T {
       .replace(/ »/g, "\u00a0»")
       .replace(/(\d) (\d{3})(?!\d)/g, "$1\u202f$2")
       .replace(/(\d) (\d{3})(?!\d)/g, "$1\u202f$2")
-      .replace(/(\d) (m|km|°|%)(?![\p{L}])/gu, "$1\u00a0$2") as T;
+      .replace(/(\d) (m|km|°|%|L\/min)(?![\p{L}])/gu, "$1\u00a0$2") as T;
   if (Array.isArray(v)) return v.map(typo) as T;
-  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typo(x)])) as T;
+  if (v && typeof v === "object") {
+    if ("texte" in v && "source" in v && "url" in v) return v; // citation officielle : intacte
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typo(x)])) as T;
+  }
   return v;
 }
+
+const LQ = "https://www.legisquebec.gouv.qc.ca/fr/document";
 
 const BRUT: Diapo[] = [
   {
@@ -78,15 +90,19 @@ const BRUT: Diapo[] = [
     revelations: 0,
     duree: 15,
     donnees: {
-      sur: "Géomatique · collégial · 6 minutes",
+      sur: "Technologie de la géomatique · Québec · 6 minutes",
       titre: "Les données à référence spatiale",
       sousTitre: "et leur exploitation dans un SIG",
       objectifsTitre: "Dans six minutes, vous saurez",
-      objectifs: ["reconnaître une donnée à référence spatiale ;", "dire « où » de deux façons ;", "expliquer comment un SIG en tire de l’information."],
+      objectifs: [
+        "reconnaître une donnée à référence spatiale ;",
+        "la localiser comme au Québec : coordonnées MTM, adresse, numéro de lot ;",
+        "l’exploiter dans un SIG, dans le respect des règles.",
+      ],
       photo: "quebec-aerien",
     },
     notes:
-      "Accueillir. Trois idées en six minutes. Montrer la photo : les arbres, les rues, les bâtiments que l’on voit peuvent tous devenir des données à référence spatiale.",
+      "Accueillir. Trois idées en six minutes, tirées du travail d’un technologue en géomatique au Québec : inventaire municipal, relevé GNSS, adresse et lot, rive d’un cours d’eau, cadre légal.",
   },
   {
     id: "schema",
@@ -97,36 +113,36 @@ const BRUT: Diapo[] = [
     duree: 60,
     donnees: ENSEMBLES,
     notes:
-      "Le schéma du cours, à construire en cinq clics. 1) Le grand ensemble : les données. 2) Les pastilles se trient : celles qui disent où forment les données à référence spatiale — un sous-ensemble. 3) Ce qui les rend spatiales : des coordonnées ou un identifiant. 4) Le SIG les relie et produit de l’information (en rouge : ce n’est plus une donnée, c’est une conclusion). 5) Si on enregistre cette conclusion, elle redevient une donnée.",
+      "Le schéma du cours, en cinq clics, avec à droite la définition officielle de chaque notion. 1) Les données (ISO/IEC 2382). 2) Les pastilles se trient : celles qui disent où sont les données à référence spatiale ; la norme ISO 19109 les appelle données géographiques. 3) La référence spatiale (ISO 19111) : des coordonnées ou un identifiant. 4) Le SIG (ISO 19101-1) relie et analyse : il produit de l’information, en rouge. 5) Enregistrée, l’information redevient une donnée.",
   },
   {
-    id: "douze",
-    titre: "Que veut dire « 12 » ?",
+    id: "borne",
+    titre: "Que veut dire « 3 800 » ?",
     gabarit: "douze",
     revelations: 4,
     duree: 30,
     donnees: {
       sur: "Une donnée",
-      titre: "Que veut dire « 12 » ?",
-      valeur: "12",
-      unite: " m",
+      titre: "Que veut dire « 3 800 » ?",
+      valeur: "3 800",
+      unite: " L/min",
       lignes: [
-        { texte: "hauteur d’un **érable à sucre**", genre: "quoi" },
-        { texte: `mesurée le **${ERABLE.dateMesureTexte}**`, genre: "quand" },
-        { texte: COORD_A, genre: "ou" },
+        { texte: "débit de la **borne d’incendie B-0412**", genre: "quoi" },
+        { texte: "mesuré le **17 septembre 2024**", genre: "quand" },
+        { texte: `${MTM_B_TEXTE} (MTM 7)`, genre: "ou" },
       ],
       legendes: [
         "Un nombre seul ne dit rien.",
         "Avec une unité, c’est une mesure.",
-        "On sait **quoi**.",
+        "On sait **quoi** : une borne de l’inventaire municipal.",
         "On sait **quand**.",
-        "On sait **où** : c’est une **donnée à référence spatiale**.",
+        "On sait **où** : c’est une **donnée à référence spatiale**, prête pour le SIG de la Ville.",
       ],
-      photo: "erable",
-      carte: { x: 327091, y: 5184600, largeur: 2400, etiquette: "érable A" },
+      photo: "borne",
+      carte: { x: 327091, y: 5184600, largeur: 2400, etiquette: "la borne B-0412" },
     },
     notes:
-      "Écrire 12 au tableau : personne ne peut rien en faire. On ajoute une unité, un objet, une date… et enfin une position. C’est la position qui en fait une donnée à référence spatiale — on peut la placer sur la carte.",
+      "Une valeur tirée d’un inventaire municipal de bornes d’incendie (données fictives). Seule, elle ne sert à rien ; avec une unité, un objet, une date et une position relevée au GNSS dans le système de la Ville (NAD83 (SCRS), MTM fuseau 7), elle devient une donnée à référence spatiale.",
   },
   {
     id: "deux-facons",
@@ -141,22 +157,24 @@ const BRUT: Diapo[] = [
         {
           photo: "gnss",
           nom: "Des coordonnées",
-          texte: "Des nombres mesurés dans un système de référence.",
-          exemples: [COORD_A, `${MTM_A_TEXTE} (MTM 7)`],
+          texte: "Mesurées au GNSS ou à la station totale, dans un système de référence : au Québec, NAD83 (SCRS) et la projection MTM.",
+          exemples: [`${MTM_B_TEXTE} (MTM 7)`, COORD_B],
           icone: "epingle",
+          definition: o("coordonnee"),
         },
         {
           photo: "plaque",
           nom: "Un identifiant",
-          texte: "Un nom ou un code qui désigne un lieu connu.",
-          exemples: [IDENTIFIANTS.adresse.split(",").slice(0, 2).join(","), `code postal ${IDENTIFIANTS.codePostal}`, `lot ${IDENTIFIANTS.lotCadastral}`],
+          texte: "Un code qui renvoie à un lieu déjà décrit : une adresse du Référentiel québécois des adresses, un numéro de lot du cadastre du Québec.",
+          exemples: [ADRESSE, `lot ${IDENTIFIANTS.lotCadastral}`, IDENTIFIANTS.codePostal],
           icone: "etiquette",
+          definition: o("identifiant-geographique"),
         },
       ],
-      conclusion: "Dans les deux cas, la donnée est **rattachée à un lieu**.",
+      conclusion: "Dans les deux cas, la donnée est **rattachée à un lieu**. Le SIG passe de l’un à l’autre : c’est le **géocodage**.",
     },
     notes:
-      "Les coordonnées : on mesure (GPS, arpentage) dans un système de référence. Les identifiants : on nomme (adresse, code postal, numéro de lot, nom de rue). Les deux rattachent la donnée à un lieu ; un SIG sait passer de l’un à l’autre (géocodage).",
+      "Coordonnées : on mesure, au GNSS ou à la station totale, dans un système de référence (NAD83 (SCRS), MTM). Identifiants : on nomme un lieu déjà décrit ailleurs — adresse (Référentiel québécois des adresses du MRNF), numéro de lot (cadastre du Québec ; Code civil, art. 3032 : le numéro de lot est la seule désignation de l’immeuble). Définitions : ISO 19111 et ISO 19112.",
   },
   {
     id: "systeme",
@@ -172,30 +190,33 @@ const BRUT: Diapo[] = [
         { nom: "lus en NAD83 (SCRS)", texte: "Le point est ici." },
         { nom: "lus en NAD27", texte: "Les mêmes chiffres désignent un point **224 m** plus loin… dans l’eau du port." },
       ],
-      morale: "Des coordonnées ne veulent rien dire sans leur **système de référence**.",
+      morale: "Avec des coordonnées, toujours noter le **système de référence** : par exemple NAD83 (SCRS) / MTM fuseau 7.",
+      definition: o("referentiel-geodesique"),
     },
     notes:
-      "Mêmes nombres, UTM fuseau 19N, Vieux-Port de Québec. Lus dans NAD83 (SCRS), le point est ici ; lus dans NAD27, ancien référentiel encore présent dans de vieilles cartes, ils désignent un point à 224 m. Calcul réel (grille NTv2 de RNCan). Règle : toujours noter le système de référence avec les coordonnées.",
+      "Mêmes nombres, UTM fuseau 19N, Vieux-Port de Québec. Lus dans NAD83 (SCRS), le point est ici ; lus dans NAD27, ancien référentiel encore présent dans de vieux plans, ils désignent un point à 224 m. Calcul réel (grille NTv2 de RNCan). Les stations GNSS du MRNF donnent des positions dans NAD83 (SCRS).",
   },
   {
     id: "fiche",
     titre: "Ce que contient une donnée à référence spatiale",
     gabarit: "fiche",
     revelations: 4,
-    duree: 30,
+    duree: 25,
     donnees: {
       sur: "Une donnée à référence spatiale",
       titre: "Où, quoi, quand",
-      photo: "erable",
+      photo: "borne",
+      repere: { x: 760, y: 860 },
       lignes: [
-        { cle: "Où", valeur: `un point · ${COORD_A}`, genre: "ou" },
-        { cle: "Quoi", valeur: `érable à sucre · hauteur ${nb(ERABLE.hauteur, 0)} m`, genre: "quoi" },
-        { cle: "Quand", valeur: ERABLE.dateMesureTexte, genre: "quand" },
-        { cle: "Métadonnées", valeur: "qui a mesuré, comment (GPS ± 3 m, clinomètre), dans quel système (NAD83 (SCRS))", genre: "meta" },
+        { cle: "Où", valeur: `un point · ${MTM_B_TEXTE} (MTM 7)`, genre: "ou" },
+        { cle: "Quoi", valeur: "borne d’incendie B-0412 · débit 3 800 L/min", genre: "quoi" },
+        { cle: "Quand", valeur: "relevée le 17 septembre 2024", genre: "quand" },
+        { cle: "Métadonnées", valeur: "GNSS appuyé sur le réseau géodésique (quelques centimètres), NAD83 (SCRS), MTM fuseau 7 ; producteur : service de la géomatique de la Ville ; licence CC BY 4.0", genre: "meta" },
       ],
+      definition: o("metadonnees"),
     },
     notes:
-      "Trois questions suffisent : où (la géométrie, ici un point), quoi (les attributs), quand (la date). Et la fiche de la fiche : les métadonnées, qui disent d’où vient la donnée et ce qu’elle vaut.",
+      "Trois questions suffisent : où (la géométrie, ici un point), quoi (les attributs), quand (la date). Puis les métadonnées (ISO 19115) : qui a produit la donnée, comment, avec quelle exactitude, dans quel système, sous quelle licence.",
   },
   {
     id: "representations",
@@ -203,7 +224,7 @@ const BRUT: Diapo[] = [
     gabarit: "representations",
     theme: "sombre",
     revelations: 2,
-    duree: 35,
+    duree: 30,
     donnees: {
       sur: "Représenter",
       titre: "Représenter le territoire",
@@ -211,14 +232,14 @@ const BRUT: Diapo[] = [
       matriciel: { nom: "Matriciel et nuage de points", texte: "une grille de cellules, ou des millions de points" },
       tuiles: [
         { id: "point", photo: "borne", nom: "Point", exemple: "une borne d’incendie", groupe: "vecteur" },
-        { id: "ligne", photo: "route", nom: "Ligne", exemple: "une route", groupe: "vecteur" },
-        { id: "polygone", photo: "frontenac", nom: "Polygone", exemple: "un bâtiment", groupe: "vecteur" },
-        { id: "raster", nom: "Raster", exemple: "une image satellite", groupe: "matriciel" },
-        { id: "nuage", photo: "lidar", nom: "Nuage de points", exemple: "un relevé lidar", groupe: "matriciel" },
+        { id: "ligne", photo: "route", nom: "Ligne", exemple: "une route, un cours d’eau", groupe: "vecteur" },
+        { id: "polygone", photo: "frontenac", nom: "Polygone", exemple: "un bâtiment, un lot", groupe: "vecteur" },
+        { id: "raster", nom: "Raster", exemple: "une image satellite, une orthophoto", groupe: "matriciel" },
+        { id: "nuage", photo: "lidar", nom: "Nuage de points", exemple: "un relevé lidar (drone, avion)", groupe: "matriciel" },
       ],
     },
     notes:
-      "Un même territoire, plusieurs façons de l’enregistrer. Vecteur : un point pour la borne, une ligne pour la route, un polygone pour le bâtiment. Matriciel : une grille de cellules, comme l’image satellite (10 m par cellule ici). Le lidar donne un nuage de points.",
+      "Un même territoire, plusieurs façons de l’enregistrer. Vecteur : un point pour la borne, une ligne pour la route ou le ruisseau, un polygone pour le bâtiment ou le lot. Matriciel : une grille de cellules, comme l’image satellite (ISO 19123 : grille). Le lidar, par drone ou par avion, donne un nuage de points.",
   },
   {
     id: "couches",
@@ -226,7 +247,7 @@ const BRUT: Diapo[] = [
     gabarit: "couches",
     theme: "sombre",
     revelations: 1,
-    duree: 30,
+    duree: 25,
     donnees: {
       sur: "Le SIG",
       titre: "Un SIG superpose des couches",
@@ -238,68 +259,79 @@ const BRUT: Diapo[] = [
         { id: "relief", nom: "Relief", genre: "raster" },
         { id: "image", nom: "Image satellite", genre: "raster" },
       ],
-      lieu: { x: 327091, y: 5184600, nom: "L’érable A" },
+      lieu: { x: 327091, y: 5184600, nom: "La borne B-0412" },
       lecture: "Au même point, chaque couche répond :",
+      definition: o("couche"),
     },
     notes:
-      "Cinq couches de la région de Québec, toutes dans le même système (UTM fuseau 19N, NAD83 (SCRS)). Parce qu’elles partagent le même espace, on peut les superposer — et interroger toutes les couches au même point : c’est ce que fait un SIG.",
+      "Cinq couches réelles de la région de Québec, toutes dans le même système (UTM fuseau 19N, NAD83 (SCRS)). Parce qu’elles partagent le même espace, on peut les superposer et interroger toutes les couches au même point : c’est ce que fait un SIG.",
   },
   {
-    id: "snow",
-    titre: "Londres, 1854",
-    gabarit: "snow",
+    id: "loi",
+    titre: "Ce que la loi encadre",
+    gabarit: "loi",
     theme: "papier",
-    revelations: 2,
-    duree: 25,
+    revelations: 0,
+    duree: 45,
     donnees: {
-      sur: "La première analyse spatiale célèbre",
-      titre: "Londres, 1854 : une carte contre le choléra",
-      etapes: [
-        "John Snow place chaque décès sur un plan : des **données à référence spatiale**.",
-        "Les décès se regroupent autour d’**une pompe à eau**.",
-        "**Information** : la pompe de Broad Street est en cause. On retire sa poignée.",
+      sur: "Au Québec",
+      titre: "Ce que la loi encadre",
+      chapeau: "Le technologue relève, traite, analyse et cartographie. Certaines règles s’imposent :",
+      regles: [
+        { titre: "Délimiter une propriété", regle: "Bornage, piquetage, certificat de localisation, opérations cadastrales : réservés à l’**arpenteur-géomètre**.", source: "Loi sur les arpenteurs-géomètres, art. 34 et 35", url: `${LQ}/lc/A-23` },
+        { titre: "Désigner un immeuble", regle: "Le **numéro de lot** est sa seule désignation.", source: "Code civil du Québec, art. 3032", url: `${LQ}/lc/CCQ-1991` },
+        { titre: "Travailler près de l’eau", regle: "**Rive** de 10 m ou de 15 m selon la pente, mesurée depuis la limite du littoral.", source: "RLRQ, c. Q-2, r. 0.1, art. 4", url: `${LQ}/rc/Q-2,%20r.%200.1` },
+        { titre: "Nommer les lieux", regle: "Les **noms officiels** de la Commission de toponymie sont obligatoires dans les documents de l’Administration.", source: "Charte de la langue française, art. 128", url: `${LQ}/lc/C-11` },
+        { titre: "Localiser des personnes", regle: "Informer **au préalable** quand une technologie permet de localiser quelqu’un.", source: "Loi sur la protection des renseignements personnels dans le secteur privé, art. 8.1", url: `${LQ}/lc/P-39.1` },
+        { titre: "Faire voler un drone", regle: "De 250 g à 25 kg : **certificat de pilote** obligatoire, sauf exception.", source: "Règlement de l’aviation canadien, art. 101.01 et 901.54", url: "https://laws-lois.justice.gc.ca/fra/reglements/DORS-96-433/" },
+        { titre: "Réutiliser des données ouvertes", regle: "Licence **CC BY 4.0** (par défaut) : citer la source.", source: "Données Québec, licence Creative Commons 4.0", url: "https://www.donneesquebec.ca/licence/" },
       ],
+      lien: { texte: "Les textes exacts : le cadre québécois", href: "#/page/quebec" },
     },
     notes:
-      "Le SIG avant l’ordinateur. Les décès (données) placés sur la carte révèlent un regroupement autour d’une pompe : l’information naît de la relation spatiale, pas d’une donnée isolée.",
+      "Sept règles à connaître, chacune avec sa source. Insister sur la première : le technologue produit et analyse des données, mais une limite de propriété se détermine sur le terrain par un arpenteur-géomètre (Loi sur les arpenteurs-géomètres, art. 34 et 35). Les textes exacts sont dans la page « Cadre québécois » du module.",
   },
   {
-    id: "analyse",
-    titre: "Quels arbres peuvent atteindre l’école ?",
-    gabarit: "analyse",
+    id: "rive",
+    titre: "Le garage empiète-t-il sur la rive ?",
+    gabarit: "rive",
     revelations: 2,
     duree: 35,
     donnees: {
       sur: "À vous",
-      titre: "Quels arbres peuvent atteindre l’école ?",
+      titre: "Le garage empiète-t-il sur la rive ?",
       etapes: [
-        "Trois arbres, une école. Données : position et hauteur.",
-        "En tombant, un arbre couvre un cercle de **rayon = sa hauteur**.",
-        `**Information** : seul l’érable A (${nb(A.hauteur, 0)} m, à ${nb(DISTANCE_A_ECOLE, 0)} m de l’école) peut l’atteindre.`,
+        `Données : le lot ${LOT.numero}, la maison, le garage, le ruisseau et sa limite du littoral. Pente mesurée : ${nb(PENTE, 0)} %.`,
+        `Règle : pente de moins de 30 % → **rive de ${RIVE} m**. Le SIG la trace : une **zone tampon** depuis la limite du littoral.`,
+        `**Information** : le garage est à ${nb(DIST_GARAGE, 1)} m de la limite du littoral ; il empiète sur la rive. À vérifier : permis, règlement municipal.`,
       ],
+      definition: o("rive"),
     },
     notes:
-      "Faire prédire avant de cliquer. Les cercles sont calculés (zone tampon de rayon égal à la hauteur) ; leur intersection avec le bâtiment est l’information. C’est une possibilité géométrique, pas un risque réel : il faudrait l’état de l’arbre, le vent, la pente…",
+      "Faire prédire avant de cliquer. La rive est une zone tampon (ISO 19107 : tampon) de 10 m, puisque la pente est inférieure à 30 % (RLRQ, c. Q-2, r. 0.1, art. 4). Son intersection avec le garage est l’information. Ce n’est qu’une analyse : la limite du littoral se détermine sur le terrain, et une municipalité peut appliquer une rive plus large (même article). Données fictives.",
   },
   {
     id: "critique",
     titre: "Garder l’esprit critique",
     gabarit: "critique",
     theme: "sombre",
-    revelations: 3,
-    duree: 30,
+    revelations: 4,
+    duree: 35,
     donnees: {
       sur: "Juger",
       titre: "Garder l’esprit critique",
       photo: "gps-faux",
       questions: [
-        { q: "Quelle précision ?", r: `Un GPS de poche : ± 5 m. L’érable est-il à ${nb(DISTANCE_A_ECOLE, 0)} m de l’école… ou à 3 m ?` },
-        { q: "Quelle date ?", r: "Mesuré en 2024 : l’arbre a pu grandir, ou être abattu." },
-        { q: "Quel système ?", r: "Lu en NAD27 plutôt qu’en NAD83 : 224 m d’écart." },
+        { q: "Quelle exactitude ?", r: "Un récepteur GNSS seul : environ 15 m (MRNF). Appuyé sur un point géodésique : de quelques centimètres à quelques mètres. Pour une rive de 10 m, ça change tout." },
+        { q: "Quelle date ?", r: "Un garage bâti après le relevé, un ruisseau qui se déplace : vérifier la date des données." },
+        { q: "Quel système ?", r: "NAD27 plutôt que NAD83 (SCRS) : 224 m d’écart." },
+        { q: "Qui peut trancher ?", r: "Une limite de propriété se détermine sur le terrain par un **arpenteur-géomètre**." },
       ],
       morale: "Une information ne vaut que ce que valent ses données.",
+      definition: o("precision-position"),
     },
-    notes: "Trois questions à poser à toute donnée avant de croire l’information qu’on en tire : précision, date, système de référence.",
+    notes:
+      "Quatre questions à poser à toute donnée avant de croire l’information qu’on en tire : exactitude (chiffres du MRNF, fiche « Données GNSS »), date, système de référence, compétence légale (Loi sur les arpenteurs-géomètres, art. 34).",
   },
   {
     id: "retour",
@@ -307,19 +339,52 @@ const BRUT: Diapo[] = [
     gabarit: "ensembles",
     theme: "papier",
     revelations: 0,
-    duree: 20,
+    duree: 15,
     donnees: {
       ...ENSEMBLES,
       sur: "En résumé",
       titre: "Retenez ce schéma",
       depart: 4,
-      chapeaux: ["La **référence spatiale** rattache les données au territoire. Le **SIG** les relie pour produire de l’**information**."],
+      definitions: undefined,
+      chapeaux: ["La **référence spatiale** rattache les données au territoire. Le **SIG** les relie pour produire de l’**information** — dans le respect des règles."],
       liens: [
         { texte: "Explorer le module en détail", href: "#/chapitre/1" },
+        { texte: "Cadre québécois", href: "#/page/quebec" },
         { texte: "Glossaire", href: "#/glossaire" },
       ],
     } satisfies DonneesEnsembles,
-    notes: "Revenir au schéma, complet. Une phrase à retenir. Pour aller plus loin : le module en détail (chapitres, laboratoires, exercices).",
+    notes: "Revenir au schéma, complet. Une phrase à retenir. Pour aller plus loin : le module détaillé, le cadre québécois (textes de loi exacts) et le glossaire (définitions officielles).",
+  },
+  {
+    id: "definitions",
+    titre: "Les définitions officielles",
+    gabarit: "definitions",
+    theme: "papier",
+    revelations: 0,
+    duree: 20,
+    donnees: {
+      sur: "Pour aller plus loin",
+      titre: "Les définitions officielles",
+      chapeau:
+        "Citées mot pour mot. Normes ISO : glossaire multilingue du comité ISO/TC 211, avec la norme et l’article. Lois : LégisQuébec. La norme dit « donnée géographique » ; en cours, on dit « donnée à référence spatiale ».",
+      definitions: [
+        o("donnee"),
+        o("information"),
+        o("donnee-geographique"),
+        o("information-geographique"),
+        o("reference-spatiale"),
+        o("coordonnee"),
+        o("identifiant-geographique"),
+        o("src"),
+        o("referentiel-geodesique"),
+        o("sig"),
+        o("metadonnees"),
+        o("tampon"),
+        o("rive"),
+        o("immatriculation"),
+      ],
+    },
+    notes: "Diapo de référence, à laisser affichée ou à faire photographier. Chaque définition est citée mot pour mot, avec sa norme ou sa loi et l’article ; le lien ouvre la fiche officielle.",
   },
 ];
 
