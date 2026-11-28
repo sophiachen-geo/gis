@@ -182,7 +182,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
 
   const heros = (
     <>
-      <text x={hx} y={hy - S * 0.92} fontSize={L.fs * 1.15} opacity={pl(t, 1.6, 1.95) * (1 - debutRecul)} className="d-essai__etq d-essai__etq--it">
+      <text x={hx} y={hy - S * 0.92} fontSize={L.fs * 1.15} opacity={pl(t, 1.6, 1.95) * (1 - debutRecul)} className="d-essai__etq--nu d-essai__etq--it">
         {MESURE.grandeur}
       </text>
       <g transform={`translate(${hx.toFixed(2)} ${hy.toFixed(2)}) scale(${(S / 100).toFixed(5)})`} className="d-essai__hero">
@@ -193,7 +193,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
       </g>
       {lignes.map((l, i) =>
         l.op > 0 ? (
-          <text key={i} x={hx} y={yLigneTexte(i)} fontSize={i === 1 ? lerp(L.fs, fsNom, recul) : L.fs} opacity={l.op} className={"d-essai__etq d-essai__ligne" + (i === 1 && debutRecul > 0.5 ? " d-essai__etq--it" : "")}>
+          <text key={i} x={hx} y={yLigneTexte(i)} fontSize={i === 1 ? lerp(L.fs, fsNom, recul) : L.fs} opacity={l.op} className={"d-essai__etq--nu d-essai__ligne" + (i === 1 && debutRecul > 0.5 ? " d-essai__etq--it" : "")}>
             {i === 1 && debutRecul > 0.5 ? stationVQ.nom : l.texte}
           </text>
         ) : null,
@@ -334,7 +334,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
                   <text {...pos(v.pt(331600, 5186690))} fontSize={L.fs * 1.05} className="d-essai__etq d-essai__etq--lieu" textAnchor="middle">
                     Vieux-Québec
                   </text>
-                  <text transform={`translate(${(L.portrait ? v.x(332560) : 0.952 * W).toFixed(1)} ${(L.portrait ? v.y(5186930) : 0.78 * H).toFixed(1)}) rotate(-72)`} fontSize={L.fs * 1.05} className="d-essai__etq--eau d-essai__etq--large" textAnchor="middle">
+                  <text transform={`translate(${(L.portrait ? v.x(332560) : 0.95 * W).toFixed(1)} ${(L.portrait ? v.y(5186930) : 0.36 * H).toFixed(1)}) rotate(-72)`} fontSize={L.fs * 1.05} className="d-essai__etq--eau d-essai__etq--large" textAnchor="middle">
                     fleuve Saint-Laurent
                   </text>
                 </g>
@@ -361,8 +361,8 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
                 <g opacity={doute}>
                   <Bi clip={clipEau}>
                     <line x1={sx} y1={sy} x2={bx} y2={by} className="d-essai__lien d-essai__bi" />
-                    <circle cx={bx} cy={by} r={rPoint * 1.25} className="d-essai__point--creux d-essai__bi" />
-                    <text x={bx + rPoint * 1.6} y={by - L.fs * 1.5} fontSize={L.fs * 1.25} className="d-essai__etq d-essai__etq--it">
+                    <circle cx={bx} cy={by} r={rPoint} className="d-essai__point--creux d-essai__bi" />
+                    <text x={bx + rPoint * 2.6} y={by - L.fs * 1.5} fontSize={L.fs * 1.25} className="d-essai__etq d-essai__etq--it">
                       … ou ici, {distanceLisible(AMBIGUITE_GEO.ecart)} plus à l’est ?
                     </text>
                     <text x={sx - rPoint * 1.6} y={sy - L.fs * 1.5} textAnchor="end" fontSize={L.fs * 1.25} className="d-essai__etq d-essai__etq--it">
@@ -434,7 +434,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
         {/* ───────── les notes : chaque terme est attaché à ce qui le rend nécessaire */}
         {P && (
           <>
-            <Note W={W} H={H} x={0.29 * W} y={k0.y + 0.075 * H} l={0.27 * W} vers={[0.305 * W, k0.y + 0.018 * H]} terme={n(0).concept} op={1 - pl(t, 0.16, 0.4)}>
+            <Note W={W} H={H} x={0.084 * W} y={0.5 * H} l={0.2 * W} vers={[k0.x + 0.012 * W, 0.5 * H + 0.09 * H]} terme={n(0).concept} op={1 - pl(t, 0.16, 0.4)}>
               {n(0).explication}
             </Note>
             <Note W={W} H={H} x={L.xJ + 0.075 * W} y={L.yN(5.02)} l={0.2 * W} vers={[L.xJ + 0.008 * W + L.fs * 0.85, L.yN(5.02)]} terme={n(1).concept} op={presence(t, 1)} clair>
@@ -443,7 +443,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
             <Note W={W} H={H} x={0.084 * W} y={L.yN(VALEUR) - 0.045 * H} l={0.29 * W} vers={[0.096 * W, L.yN(VALEUR)]} terme={n(2).concept} op={pl(t, 1.72, 1.96) * (1 - pl(t, 2.08, 2.24))} pied>
               {n(2).explication}
             </Note>
-            <Note W={W} H={H} x={L.x0h} y={L.yN(VALEUR) + 0.055 * H} l={0.3 * W} vers={[L.x0h - 0.014 * W, L.yZero]} terme={n(3).concept} op={pl(t, 2.92, 3) * (1 - pl(t, 3.16, 3.28))} clair>
+            <Note W={W} H={H} x={L.x0h - 0.014 * W} y={L.yN(VALEUR) + 0.055 * H} l={0.3 * W} vers={[L.x0h - 0.014 * W, L.yZero]} terme={n(3).concept} op={pl(t, 2.92, 3) * (1 - pl(t, 3.16, 3.28))} clair>
               {n(3).explication}
             </Note>
             <Note W={W} H={H} x={0.66 * W} y={yLigneTexte(1) - L.fs * 0.32} l={0.25 * W} vers={[hx + L.fs * 10.8, yLigneTexte(1) - L.fs * 0.32]} terme={n(4).concept} op={presence(t, 4) * opPlan} clair>
@@ -452,7 +452,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
             <Note W={W} H={H} x={sx + 0.05 * W} y={sy - 0.05 * H} l={0.27 * W} vers={[sx + rPoint * 1.3, sy - rPoint * 1.1]} terme={n(5).concept} op={presence(t, 5)} clair pied>
               {n(5).explication}
             </Note>
-            <Note W={W} H={H} x={bx + rPoint * 1.6} y={by - L.fs * 3.5} l={0.27 * W} vers={[bx + rPoint * 0.9, by - rPoint * 1.2]} terme={n(6).concept} op={presence(t, 6) * doute} clair pied>
+            <Note W={W} H={H} x={bx + rPoint * 2.6} y={by - L.fs * 3.5} l={0.27 * W} vers={[bx + rPoint * 0.75, by - rPoint * 0.75]} sansCible terme={n(6).concept} op={presence(t, 6) * doute} clair pied>
               {n(6).explication}
             </Note>
             <Note W={W} H={H} x={0.66 * W} y={yLigneTexte(3) - L.fs * 0.32} l={0.25 * W} vers={[hx + L.fs * 13.4, yLigneTexte(3) - L.fs * 0.32]} terme={MESURE.scr.datumNom} op={presence(t, 7)} clair>

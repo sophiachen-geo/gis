@@ -362,14 +362,6 @@
 .d-atlas--etroit .at-corps { max-width: 44em; }
 .d-atlas--etroit .at-assemblage { max-width: 44em; }
 .d-atlas--etroit .at-index { min-height: 0; }
-@container scene (min-width: 700px) {
-  /* assez de largeur : la notice de levé retrouve sa composition en deux colonnes */
-  .d-atlas--etroit .at-pied1 { grid-template-columns: calc(var(--u) * 15.5) minmax(0, 1fr); }
-  .d-atlas--etroit .at-leve { grid-template-columns: calc(var(--u) * 15) minmax(0, 1fr); }
-  .d-atlas--etroit .at-leve__titre { border-right: 0.5px solid var(--noir); border-bottom: 0; padding: calc(var(--u) * 0.4); }
-  .d-atlas--etroit .at-leve__champs { padding-left: calc(var(--u) * 1.1); }
-  .d-atlas--etroit .at-leve__champs > div { grid-template-columns: calc(var(--u) * 14.6) minmax(0, 1fr); padding: calc(var(--u) * 0.3) 0; }
-}
 @container scene (min-width: 760px) {
   .d-atlas--etroit .at-pied2, .d-atlas--etroit .at-pied3 { grid-template-columns: calc(var(--u) * 20.5) minmax(0, 1fr) minmax(0, 1.2fr) !important; }
 }
@@ -387,6 +379,14 @@
 .d-atlas--etroit .at-coord__saut { display: block; height: 0; }
 @container scene (max-width: 620px) {
   .d-atlas--etroit .at-carte { aspect-ratio: 1 / 1; }
+}
+
+@container scene (min-width: 700px) {
+  /* assez de largeur : la notice de levé retrouve sa composition en deux colonnes */
+  .d-atlas--etroit .at-leve { grid-template-columns: calc(var(--u) * 15) minmax(0, 1fr); }
+  .d-atlas--etroit .at-leve__titre { border-right: 0.5px solid var(--noir); border-bottom: 0; padding: calc(var(--u) * 0.4); }
+  .d-atlas--etroit .at-leve__champs { padding-left: calc(var(--u) * 1.1); }
+  .d-atlas--etroit .at-leve__champs > div { grid-template-columns: calc(var(--u) * 14.6) minmax(0, 1fr); padding: calc(var(--u) * 0.3) 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

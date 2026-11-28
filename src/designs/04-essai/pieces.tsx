@@ -151,12 +151,15 @@ export function Note({
   clair = false,
   pied = false,
   clip,
+  sansCible = false,
 }: {
   W: number;
   H: number;
   x: number;
   y: number;
   l: number;
+  /** Le fil s’arrête sur un symbole déjà dessiné : pas de petit cercle. */
+  sansCible?: boolean;
   /** Ce que la note désigne ; sans cible, la note n’a que son filet. */
   vers?: [number, number];
   terme?: string;
@@ -173,7 +176,7 @@ export function Note({
   const trait = (
     <>
       <path d={d} className="d-essai__fil-trait d-essai__bi" />
-      {vers && <circle cx={vers[0]} cy={vers[1]} r={3.2} className="d-essai__fil-cible d-essai__bi" />}
+      {vers && !sansCible && <circle cx={vers[0]} cy={vers[1]} r={3.2} className="d-essai__fil-cible d-essai__bi" />}
     </>
   );
   return (
@@ -221,7 +224,7 @@ export function placeValeur(id: string, x: number, y: number, uR: number, _nivea
   const p = PLACE[id] ?? { pos: "cote", a: "start" };
   const dx = (p.a === "end" ? 1 : -1) * r;
   // « cote » : à hauteur du point (et non de son niveau), pour rester sur la terre ferme au sud de l’estuaire de la Saint-Charles.
-  if (p.pos === "cote") return { x: x + (p.a === "end" ? -1 : 1) * r * 2.6, y: y + 0.3 * taille, a: p.a };
+  if (p.pos === "cote") return { x: x + (p.a === "end" ? -1 : 1) * r * 4.8, y: y + 0.3 * taille, a: p.a };
   if (p.pos === "haut") return { x: x + dx, y: y - 6 * uR - tailleNom * 1.75, a: p.a };
   return { x: x + dx, y: y + r + taille * 0.98, a: p.a };
 }

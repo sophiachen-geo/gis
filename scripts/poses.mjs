@@ -20,7 +20,7 @@ const defiler = async (page, k) => {
 
 export const POSES = {
   atlas: {
-    1: (p) => fois(p, /Passe suivante/, 7, 260),
+    1: async (p) => { await fois(p, /Passe suivante/, 7, 260); await p.waitForTimeout(1800); },
   },
   cabinet: {
     1: (p) => fois(p, /^Suivant/, 5),
@@ -36,6 +36,7 @@ export const POSES = {
   },
   carnet: {
     1: (p) => fois(p, /Noter la suite/, 7, 420),
+    3: async (p) => { await bouton(p, /Tout numériser/).click(); await p.mouse.move(5, 5); await p.waitForTimeout(900); },
   },
   sig: {
     1: (p) => fois(p, /pas à pas/, 6),
