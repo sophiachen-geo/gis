@@ -5,6 +5,7 @@ import type { DesignProps } from "../core/design";
 import type { NumExperience } from "../core/content";
 import { EXPERIENCES } from "../core/content";
 import { Galerie } from "./Galerie";
+import { Revue } from "./Revue";
 
 const composants = new Map<string, ComponentType<DesignProps>>();
 function composantDe(id: string) {
@@ -17,8 +18,17 @@ const dansChamp = (e: KeyboardEvent) => {
   return !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
 };
 
+/** Ramène les anciens identifiants (alias) à l’identifiant courant de la direction. */
+function normaliser(r: Route): Route {
+  const c = (id: string) => ficheDe(id)?.id ?? id;
+  if (r.page === "design") return { ...r, id: c(r.id) };
+  if (r.page === "duo") return { ...r, a: c(r.a), b: c(r.b) };
+  return r;
+}
+
 export function App() {
-  const route = useRoute();
+  const brute = useRoute();
+  const route = useMemo(() => normaliser(brute), [brute]);
   const [barre, setBarre] = useState(true);
 
   // Raccourcis de comparaison : chiffres = direction, Maj+chiffre = expérience.
@@ -30,7 +40,7 @@ export function App() {
       if (m) {
         const n = Number(m[1]);
         if (e.shiftKey) {
-          if (n <= 3 && r.page !== "galerie") aller({ ...r, exp: n as NumExperience });
+          if (n <= 3 && (r.page === "design" || r.page === "duo")) aller({ ...r, exp: n as NumExperience });
         } else {
           const id = FICHES[n - 1].id;
           aller(r.page === "duo" ? { ...r, b: id } : { page: "design", id, exp: r.page === "design" ? r.exp : 1 });
@@ -43,7 +53,7 @@ export function App() {
         const j = (i + (e.key === "." ? 1 : FICHES.length - 1)) % FICHES.length;
         aller({ ...r, id: FICHES[j].id });
       } else if (e.key === "g" || e.key === "G") aller({ page: "galerie" });
-      else if ((e.key === "f" || e.key === "F") && r.page !== "galerie") setBarre((b) => !b);
+      else if ((e.key === "f" || e.key === "F") && (r.page === "design" || r.page === "duo")) setBarre((b) => !b);
       else if ((e.key === "d" || e.key === "D") && r.page === "design") {
         const i = FICHES.findIndex((x) => x.id === r.id);
         aller({ page: "duo", a: r.id, b: FICHES[(i + 1) % FICHES.length].id, exp: r.exp });
@@ -54,6 +64,7 @@ export function App() {
   }, [route]);
 
   if (route.page === "galerie") return <Galerie />;
+  if (route.page === "revue") return <Revue />;
   if (route.page === "design" && !ficheDe(route.id)) return <Galerie />;
   if (route.page === "duo" && (!ficheDe(route.a) || !ficheDe(route.b))) return <Galerie />;
 

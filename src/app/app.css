@@ -84,3 +84,28 @@ button, select, input { font: inherit; color: inherit; }
 .gal-matrice tbody th { white-space: nowrap; font-weight: 700; }
 .gal-pied { padding: 24px 0 8px; font-size: 13px; color: #555; }
 .gal-pied p { margin: 0 0 4px; }
+
+/* ───────────── Revue avant / après */
+.rev h2 { letter-spacing: -0.01em; }
+.rev-methode, .rev-transversal { padding: 22px 0 6px; border-bottom: 1px solid #111; }
+.rev-methode h2, .rev-transversal h2 { margin: 0 0 10px; font-size: clamp(20px, 2vw, 28px); }
+.rev-methode ul { margin: 0 0 14px; padding-left: 1.1em; max-width: 95ch; font-size: 15.5px; }
+.rev-methode li { margin-bottom: 4px; }
+.rev-transversal dl { margin: 0 0 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px clamp(16px, 2.5vw, 40px); font-size: 14.5px; }
+.rev-transversal dt { font-weight: 700; border-top: 1px solid #111; padding-top: 6px; margin-bottom: 4px; }
+.rev-transversal dd { margin: 0; color: #222; }
+.rev-points { width: 100%; border-collapse: collapse; margin: 20px 0 22px; font-size: 14.5px; line-height: 1.45; table-layout: fixed; }
+.rev-points th, .rev-points td { text-align: left; vertical-align: top; padding: 9px 18px 9px 0; border-top: 1px solid #111; }
+.rev-points thead th { border-top: 2px solid #111; font-size: 13px; }
+.rev-points td:last-child { font-weight: 600; }
+.rev-paires { display: grid; gap: clamp(14px, 2vw, 26px); }
+.rev-paire { margin: 0; }
+.rev-paire__images { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1vw, 14px); }
+.rev-paire__images > div { position: relative; }
+.rev-paire img, .rev-paire__vide { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border: 1px solid #111; background: #f2f2f2; }
+.rev-paire__vide { display: grid; place-items: center; color: #777; }
+.rev-paire__etat { position: absolute; left: 0; top: 0; z-index: 1; background: #fff; color: #111; border: 1px solid #111; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; }
+.rev-paire__etat--apres { background: #111; color: #fff; }
+.rev-paire figcaption { margin-top: 6px; font-size: 13.5px; color: #333; }
+.rev-reste { margin: 16px 0 0; font-size: 14.5px; max-width: 95ch; }
+@media (max-width: 900px) { .rev-transversal dl { grid-template-columns: 1fr; } .rev-points { table-layout: auto; } .rev-points thead { display: none; } .rev-points td { display: block; border-top: 0; padding: 2px 0; } .rev-points tr { display: block; border-top: 1px solid #111; padding: 8px 0; } .rev-paire__images { grid-template-columns: 1fr; } }
