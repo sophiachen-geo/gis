@@ -6,16 +6,17 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { COORD, EXPERIENCES, NOTIONS_SCR, degres, distanceLisible, lectures, nb } from "../contenu/content";
+import { AUTRE_PROJECTION_II, CADRAGES_II, CIBLES_II, COURT_II, NOM_ENONCE, NOM_FICHIER, ORIGINE_II, PROJET, TEXTES_II, WKT_DATUM, WKT_PROJECTION_II, type Projete } from "../contenu/textes";
 import { PORT, REGION, cadre, chemin, cheminPolygones, dansEauPort, graduations, port, region, vue, type Emprise, type Vue } from "../moteur/geo";
 import { SCR, distance, exprimer, lire, versPlan, type EN, type ScrId } from "../moteur/geodesy";
 import { useTaille } from "../moteur/hooks";
-import { BarreEchelle, BarreEtat, Carre, Chaine, Enonce, Hachure, Marque, PROJET, Partie, curseur, etagesEcran, useIdSvg, usePolice, type Etage } from "./commun";
+import { BarreEchelle, BarreEtat, Carre, Chaine, Enonce, Hachure, Marque, Partie, curseur, etagesEcran, useIdSvg, usePolice, type Etage } from "./commun";
 import { useFil } from "./fil";
 
-type Projete = "UTM19_NAD83" | "UTM19_NAD27" | "MTM7_NAD83";
-const CIBLES: Projete[] = ["UTM19_NAD83", "UTM19_NAD27", "MTM7_NAD83"];
-const COURT: Record<Projete, string> = { UTM19_NAD83: "NAD83/UTM19", UTM19_NAD27: "NAD27/UTM19", MTM7_NAD83: "NAD83/MTM7" };
-const ORIGINE: Projete = "UTM19_NAD83";
+// Les systèmes mis en scène, leurs noms courts et celui du levé : contenu (textes.ts).
+const CIBLES = CIBLES_II;
+const COURT = COURT_II;
+const ORIGINE = ORIGINE_II;
 /** La position de référence : la paire COORD lue dans le système du levé (c'est la station, au mètre près). */
 const STATION = lire(COORD, ORIGINE);
 const SP = { x: versPlan(STATION).E, y: versPlan(STATION).N };
@@ -36,11 +37,7 @@ interface OpCalc extends Op {
   horsPort: boolean;
 }
 
-// ───────────────────────────────────────────── WKT abrégé, à partir des paramètres réels
-const WKT_DATUM = {
-  NAD83: { geogcs: "NAD83(CSRS)", datum: "NAD83_Canadian_Spatial_Reference_System", spheroid: "GRS 1980" },
-  NAD27: { geogcs: "NAD27", datum: "North_American_Datum_1927", spheroid: "Clarke 1866" },
-};
+// ───────────────────────────────────────────── WKT abrégé, à partir des paramètres réels (noms : textes.ts)
 interface LigneWkt {
   id: string;
   avant: string;
@@ -51,7 +48,7 @@ function wkt(id: Projete): LigneWkt[] {
   const s = SCR[id as ScrId];
   const p = s.projection!;
   const d = WKT_DATUM[s.datum];
-  const nom = id === "MTM7_NAD83" ? `${d.geogcs} / MTM zone 7` : `${d.geogcs} / UTM zone 19N`;
+  const nom = `${d.geogcs} / ${WKT_PROJECTION_II[id]}`;
   return [
     { id: "nom", avant: 'PROJCS["', valeur: nom, apres: '",' },
     { id: "geogcs", avant: ' GEOGCS["', valeur: d.geogcs, apres: '",' },
@@ -113,7 +110,7 @@ export function Exp2() {
 
   const lignes = wkt(cur.scr);
   const nDiff = lignes.filter((l, i) => l.valeur !== WKT_ORIGINE[i].valeur).length;
-  const milieu = cur.horsPort ? null : dansEauPort(cur.x, cur.y) ? "dans le fleuve" : "sur la terre ferme";
+  const milieu = cur.horsPort ? null : dansEauPort(cur.x, cur.y) ? TEXTES_II.milieu.eau : TEXTES_II.milieu.terre;
   const zero = cur.ecart < 1;
   const canon = Math.abs(cur.coord.E - COORD.E) < 0.5 && Math.abs(cur.coord.N - COORD.N) < 0.5 ? CANON.find((l) => l.scr === cur.scr) : undefined;
   const s = SCR[cur.scr as ScrId];
@@ -123,7 +120,7 @@ export function Exp2() {
       ? "état initial : les chiffres sont lus dans le système du levé"
       : cur.type === "assigner"
         ? `assigner : mêmes chiffres, autre système → le point s’est déplacé de ${distanceLisible(Math.hypot(cur.x - prec!.x, cur.y - prec!.y))}`
-        : `reprojeter : autres chiffres, même endroit → écart à la station : ${distanceLisible(cur.ecart)}`;
+        : TEXTES_II.verdictReprojeter(distanceLisible(cur.ecart));
 
   // ── la chaîne de rendu suit l'état désigné (une ligne du journal survolée), sinon l'état courant
   const iSuivi = actif?.startsWith("op-") ? calc.findIndex((o) => `op-${o.n}` === actif) : -1;
@@ -150,7 +147,7 @@ export function Exp2() {
     {
       nom: "SCR de la couche",
       etat: "passe",
-      lignes: [<b data-n="S">{COURT[o.scr]} · EPSG:{so.epsg}</b>, so.datum === "NAD27" ? `${so.ellipsoide.nom} + grille NTv2` : `ellipsoïde ${so.ellipsoide.nom}`, `→ ${degres(o.lat, "lat")} ; ${degres(o.lon, "lon")}`],
+      lignes: [<b data-n="S">{COURT[o.scr]} · EPSG:{so.epsg}</b>, so.datum === "NAD27" ? `${so.ellipsoide.nom} + ${TEXTES_II.grilleNad27}` : `ellipsoïde ${so.ellipsoide.nom}`, `→ ${degres(o.lat, "lat")} ; ${degres(o.lon, "lon")}`],
       note: "le système déclaré · assigner ne change que lui",
       cle: "scr-declare",
       nature: "S",
@@ -175,9 +172,9 @@ export function Exp2() {
 
   return (
     <>
-      <Enonce titre={EXPERIENCES[2].titre} nom="position">
+      <Enonce titre={EXPERIENCES[2].titre} nom={NOM_ENONCE[2]}>
         ({nb(Math.round(cur.coord.E))} ; {nb(Math.round(cur.coord.N))}) lu en {s.nom} →{" "}
-        {zero ? "sur la station." : `à ${distanceLisible(cur.ecart)} de la station${milieu ? `, ${milieu}` : ""}.`}
+        {zero ? TEXTES_II.surReference : TEXTES_II.aDistance(distanceLisible(cur.ecart), milieu)}
       </Enonce>
 
       <div className="an-cols an-cols--2">
@@ -185,13 +182,13 @@ export function Exp2() {
           <ol className="an-couches" aria-label="Couches du projet">
             <li className="an-couche" data-sel="">
               <div className="an-couche__l1">
-                <span className="an-couche__nom">position</span>
+                <span className="an-couche__nom">{NOM_ENONCE[2]}</span>
                 <span className="an-couche__scr" data-n="S">
                   <Marque n="S" /> {COURT[cur.scr]}
                 </span>
               </div>
               <div className="an-couche__l2">
-                <span>points · 1 entité · source : des chiffres + systeme.prj</span>
+                <span>{`points · 1 entité · source : des chiffres + ${NOM_FICHIER[2]}`}</span>
               </div>
             </li>
           </ol>
@@ -214,7 +211,7 @@ export function Exp2() {
                 <Marque n="S" />
               </span>
               <code className="an-com">
-                systeme.prj{nDiff > 0 ? ` · ${nDiff} ligne${nDiff > 1 ? "s" : ""} ≠ levé` : " · celui du levé"}
+                {NOM_FICHIER[2]}{nDiff > 0 ? ` · ${nDiff} ligne${nDiff > 1 ? "s" : ""} ≠ levé` : " · celui du levé"}
               </code>
             </div>
             {lignes.map((l, i) => {
@@ -267,7 +264,7 @@ export function Exp2() {
           </div>
         </Partie>
 
-        <Partie i={1} titre="table d’attributs" sous={`position · journal de ${calc.length} état${calc.length > 1 ? "s" : ""}`}>
+        <Partie i={1} titre="table d’attributs" sous={`${NOM_ENONCE[2]} · journal de ${calc.length} état${calc.length > 1 ? "s" : ""}`}>
           <div className="an-defile">
             <table className="an-table an-table--journal">
               <thead>
@@ -314,16 +311,16 @@ export function Exp2() {
               </tbody>
             </table>
           </div>
-          <p className="an-table__note">en gras : ce que l’opération a changé · écart : distance à la station</p>
+          <p className="an-table__note">{TEXTES_II.noteJournal}</p>
           <div className="an-notes">
             <h3>{cur.type === "reprojeter" ? "Les chiffres changent, l’endroit reste." : cur.type === "assigner" ? "Les chiffres restent, l’endroit change." : "Assigner ou reprojeter ?"}</h3>
             {canon && <p className="an-notes__ou">{canon.ou}</p>}
             <p>{NOTIONS_SCR.sig}</p>
-            <p className="an-notes__suite">{s.datum !== SCR[ORIGINE as ScrId].datum ? NOTIONS_SCR.referentiel : cur.scr === "MTM7_NAD83" ? NOTIONS_SCR.projection : NOTIONS_SCR.lecon}</p>
+            <p className="an-notes__suite">{s.datum !== SCR[ORIGINE as ScrId].datum ? NOTIONS_SCR.referentiel : cur.scr === AUTRE_PROJECTION_II ? NOTIONS_SCR.projection : NOTIONS_SCR.lecon}</p>
           </div>
         </Partie>
 
-        <Partie i={2} titre="canevas" sous={cur.horsPort ? "vue régionale : le point a quitté le port" : "le port de Québec"}>
+        <Partie i={2} titre="canevas" sous={cur.horsPort ? TEXTES_II.canevasLoin : TEXTES_II.canevasPort}>
           <Rendu2 calc={calc} surVue={setV} />
         </Partie>
       </div>
@@ -357,14 +354,14 @@ function Rendu2({ calc, surVue }: { calc: OpCalc[]; surVue: (v: Vue | null) => v
     if (loin) {
       // La station à 20 % d'un bord, le point à 14 % de l'autre.
       const dx = Math.abs(cur.x - SP.x), dy = Math.abs(cur.y - SP.y);
-      const larg = Math.max(dx / 0.66, dy * ratio * 1.4, 70000);
+      const larg = Math.max(dx / 0.66, dy * ratio * 1.4, CADRAGES_II.largeurMinLoin);
       const sens = cur.x >= SP.x ? 1 : -1;
       e = cadre({ x: SP.x + sens * (0.5 - 0.2) * larg, y: (cur.y + SP.y) / 2 + (larg / ratio) * 0.1 }, larg, ratio);
     } else {
       const pts = [{ x: SP.x, y: SP.y }, ...calc.filter((o) => !o.horsPort)];
       const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
       const dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys);
-      const larg = Math.max(620, dx * 2.4, dy * ratio * 1.9);
+      const larg = Math.max(CADRAGES_II.largeurMinPort, dx * 2.4, dy * ratio * 1.9);
       e = cadre({ x: (Math.max(...xs) + Math.min(...xs)) / 2 + larg * 0.06, y: (Math.max(...ys) + Math.min(...ys)) / 2 }, larg, ratio);
     }
     return vue(e, W, H);
@@ -411,7 +408,7 @@ function Rendu2({ calc, surVue }: { calc: OpCalc[]; surVue: (v: Vue | null) => v
         }}
         onPointerLeave={() => curseur.poser(null)}
       >
-        <svg width={W} height={H} role="img" aria-label={`Carte : la station et l’état n° ${cur.n}, à ${distanceLisible(cur.ecart)} de la station`}>
+        <svg width={W} height={H} role="img" aria-label={TEXTES_II.ariaCarte(cur.n, distanceLisible(cur.ecart))}>
           <defs>
             <Hachure id={hid} />
           </defs>
@@ -430,7 +427,7 @@ function Rendu2({ calc, surVue }: { calc: OpCalc[]; surVue: (v: Vue | null) => v
 
           {!loin && dansEauPort(v.inv(W * 0.8, H * 0.2).E, v.inv(W * 0.8, H * 0.2).N) && (
             <text className="an-txt an-txt--halo an-txt--gris an-txt--eau" x={W - 10} y={H * 0.2} textAnchor="end">
-              fleuve Saint-Laurent
+              {TEXTES_II.etiquetteEau}
             </text>
           )}
           {visibles.length > 1 && <path d={piste} className="an-piste" />}
@@ -449,7 +446,7 @@ function Rendu2({ calc, surVue }: { calc: OpCalc[]; surVue: (v: Vue | null) => v
             <path d={`M${sx - 11} ${sy}H${sx + 11}M${sx} ${sy - 11}V${sy + 11}`} />
             <Carre x={sx} y={sy} c={13} />
             <text className="an-txt an-txt--halo" x={sx < 110 ? sx + 12 : sx - 12} y={sy + fs * 1.7} textAnchor={sx < 110 ? "start" : "end"}>
-              station
+              {TEXTES_II.reference}
             </text>
           </g>
 
@@ -475,7 +472,7 @@ function Rendu2({ calc, surVue }: { calc: OpCalc[]; surVue: (v: Vue | null) => v
         </svg>
       </div>
       <p className="an-carte__leg">
-        <span className="an-leg-pt an-leg-pt--station" aria-hidden="true" /> station <span className="an-leg-pt an-leg-pt--g" aria-hidden="true" /> état courant <span className="an-leg-pt" aria-hidden="true" /> états précédents · quadrillage EPSG:2960 (m)
+        <span className="an-leg-pt an-leg-pt--station" aria-hidden="true" />{` ${TEXTES_II.reference} `}<span className="an-leg-pt an-leg-pt--g" aria-hidden="true" /> état courant <span className="an-leg-pt" aria-hidden="true" />{` états précédents · quadrillage EPSG:${PROJET.epsg} (m)`}
       </p>
     </>
   );

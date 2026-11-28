@@ -6,6 +6,7 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 import { nb } from "../contenu/content";
+import { TERRITOIRE, type PlaceValeur } from "../contenu/textes";
 import { TEINTES, borne, pl, presence } from "./outils";
 
 /** Espaces insécables de la typographie française (fine avant ? ! ; — pleine avant : et dans les guillemets). */
@@ -216,15 +217,9 @@ export function Bouee({ x, y, s, genre }: { x: number; y: number; s: number; gen
   );
 }
 
-/** Où écrire la valeur de chaque station à l’échelle de la région (côté terre, hors du fleuve). */
-const PLACE: Record<string, { pos: "haut" | "bas" | "cote"; a: "start" | "end" }> = {
-  neuville: { pos: "haut", a: "start" },
-  "saint-nicolas": { pos: "bas", a: "start" },
-  "vieux-quebec": { pos: "cote", a: "end" },
-  lauzon: { pos: "bas", a: "start" },
-  "saint-francois": { pos: "bas", a: "end" },
-};
-export type Place = { pos: "haut" | "bas" | "cote"; a: "start" | "end" };
+/** Où écrire la valeur de chaque station à l’échelle de la région (côté terre, hors du fleuve) : voir TERRITOIRE.placeValeurs. */
+const PLACE = TERRITOIRE.placeValeurs;
+export type Place = PlaceValeur;
 /** Position de la ligne de base de la valeur d’une station, selon sa place. */
 export function placeValeur(id: string, x: number, y: number, uR: number, _niveau: number, taille: number, tailleNom: number, r: number, place?: Place) {
   const p = place ?? PLACE[id] ?? { pos: "cote", a: "start" };

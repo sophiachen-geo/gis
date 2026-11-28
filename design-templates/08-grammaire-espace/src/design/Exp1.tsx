@@ -6,37 +6,14 @@
  */
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { AMBIGUITE_GEO, ETAPES, MESURE, VALEUR, degres, distanceLisible, maree, nb } from "../contenu/content";
+import { AXES_I, CADRES_I, DESCRIPTION_I, GRAMMAIRE_I, LIBELLES_I, STATIONS_I, ZONE_I } from "../contenu/textes";
 import { REGION, cadre, chemin, cheminEau, port, region, stations, vue, type Vue } from "../moteur/geo";
 import { nad27VersNad83, versPlan } from "../moteur/geodesy";
 import { useTaille } from "../moteur/hooks";
 import { decouper, grain, longueur, pasRond, r1 } from "./util";
 
-/** Ce que chaque étape ajoute à la grammaire. */
-const GRAMMAIRE: { role: string; texte: string }[] = [
-  { role: "Aucune implantation", texte: "Sans position, un nombre reste hors du plan." },
-  { role: "Variable : la taille", texte: "Une longueur se dessine par une longueur : 4,38 unités le long d’un axe gradué." },
-  { role: "Variable : l’orientation", texte: "Dressée sur une ligne de base — le zéro des cartes —, la longueur devient une hauteur." },
-  { role: "Variable : la position", texte: "Sur l’axe du temps, la barre prend sa place parmi les vingt-quatre heures du jour." },
-  { role: "Implantation : la zone", texte: "Un toponyme désigne une étendue au contour indéterminé, pas encore un point." },
-  { role: "Implantation : le point", texte: `Deux axes se croisent en un point — mais dans quel repère ? Les deux candidats sont à ${distanceLisible(AMBIGUITE_GEO.ecart)} l’un de l’autre.` },
-  { role: "Implantation : le point", texte: "Le repère nommé, il ne reste qu’un point : la mesure a une position." },
-  { role: "Relation : l’ordre, le voisinage", texte: "Cinq points ordonnés le long du fleuve : leurs tailles se comparent, d’amont en aval." },
-];
-
-const DESCRIPTION: string[] = [
-  "Un plan vide, avec son origine et ses deux axes. Le nombre 4,38 reste en dehors.",
-  "Une barre horizontale de 4,38 unités posée sur un axe gradué de 0 à 6 mètres.",
-  "La barre, dressée sur la ligne du zéro des cartes, atteint 4,38 mètres sur l’axe vertical.",
-  "Vingt-quatre barres, une par heure ; celle de 7 h 30 atteint 4,38 mètres.",
-  "Le rivage du Vieux-Port et une zone au contour indéterminé nommée Vieux-Québec, où se trouve la mesure.",
-  "Deux paires d’axes portant la même latitude et la même longitude se croisent en deux points distants de 36 mètres.",
-  "Un seul repère, NAD83 (SCRS) : un seul point, sur le quai, qui porte la mesure de 4,38 mètres.",
-  "Le fleuve et cinq stations reliées d’amont en aval ; chaque station porte une barre proportionnelle à son niveau d’eau.",
-];
-
-/** Placement des étiquettes des cinq stations (côté de la barre). */
-const COTE: Record<string, 1 | -1> = { neuville: 1, "saint-nicolas": 1, "vieux-quebec": -1, lauzon: 1, "saint-francois": -1 };
-const NOM_COURT: Record<string, string> = { "saint-francois": "Saint-François" };
+// Les phrases de grammaire, les descriptions, les cadres des fonds, la zone du toponyme et les
+// étiquettes des stations appartiennent au scénario : voir ../contenu/textes.
 
 /** À l’échelle du port, on ne garde que le fleuve (la plus grande surface) : les bassins brouilleraient la figure. */
 const aire = (r: number[]) => { let a = 0; for (let i = 0; i < r.length - 2; i += 2) a += r[i] * r[i + 3] - r[i + 2] * r[i + 1]; return Math.abs(a / 2); };
@@ -52,18 +29,18 @@ export function Exp1({ fs }: { fs: number }) {
   const [refFig, { largeur: W, hauteur: H }] = useTaille<HTMLDivElement>();
   const refPas = useRef<HTMLOListElement | null>(null);
   const E = ETAPES[etape];
-  const G = GRAMMAIRE[etape];
+  const G = GRAMMAIRE_I[etape];
   const pret = W > 40 && H > 40;
 
   // ── le plan : origine en bas à gauche, y vers le haut
   const mG = fs * 3.6, mB = fs * 3.5, mH = fs * 0.9, mD = fs * 0.9;
   const x0 = mG, yH = mH, w = Math.max(10, W - mG - mD), h = Math.max(10, H - mH - mB), yB = yH + h;
-  const u = Math.min((h * 0.86) / 6, (w * 0.62) / 6); // px par mètre : le même sur les deux axes, pour que la rotation conserve la longueur
+  const u = Math.min((h * 0.86) / AXES_I.max, (w * 0.62) / AXES_I.max); // px par mètre : le même sur les deux axes, pour que la rotation conserve la longueur
   const padT = w * 0.045;
   const xh = (hh: number) => x0 + padT + (hh / 24) * (w - 2 * padT);
   const tb = Math.max(8, ((w - 2 * padT) / 24) * 0.36); // épaisseur des barres
   const L = VALEUR * u;
-  const xBarre = etape >= 3 ? xh(7.5) : x0 + w * 0.3;
+  const xBarre = etape >= 3 ? xh(AXES_I.heureMesure) : x0 + w * 0.3;
   const transfo = etape <= 1 ? "translate(0px, 0px) rotate(0deg)" : `translate(${r1(xBarre - x0 + tb / 2)}px, 0px) rotate(-90deg)`;
   const fsP = fs * 0.82;
 
@@ -71,9 +48,9 @@ export function Exp1({ fs }: { fs: number }) {
   const fonds = useMemo(() => {
     if (!pret) return null;
     const ratio = w / h;
-    const v4 = vue(cadre({ x: 332000, y: 5186520 }, Math.min(1800, 1400 * ratio), ratio), w, h);
+    const v4 = vue(cadre(CADRES_I.toponyme.centre, Math.min(CADRES_I.toponyme.largeurMax, CADRES_I.toponyme.largeurParRatio * ratio), ratio), w, h);
     const A = AMBIGUITE_GEO.nad83, B = AMBIGUITE_GEO.nad27;
-    const v5 = vue(cadre({ x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 + 18 }, Math.min(430, 1000 * ratio), ratio), w, h);
+    const v5 = vue(cadre({ x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 + CADRES_I.reperes.decalageN }, Math.min(CADRES_I.reperes.largeurMax, CADRES_I.reperes.largeurParRatio * ratio), ratio), w, h);
     const v7 = vue(REGION, w, h, ratio > 1.2 && ratio < 1.95 ? "cover" : "contain");
     const f = (v: Vue): Fond => ({ v, eau: chemin(FLEUVE_PORT, v, true) });
     return { f4: f(v4), f5: f(v5), f7: { v: v7, eau: cheminEau(v7, region.eau.slice(0, 1)) } as Fond };
@@ -125,7 +102,7 @@ export function Exp1({ fs }: { fs: number }) {
   }, [fondActif, w, x0]);
 
   // la zone du toponyme (étape 4) : une étendue, pas un point — contour indéterminé par nature
-  const zone = fonds && { cx: fonds.f4.v.x(331700), cy: fonds.f4.v.y(5186700), rx: 380 * fonds.f4.v.k, ry: 320 * fonds.f4.v.k };
+  const zone = fonds && { cx: fonds.f4.v.x(ZONE_I.E), cy: fonds.f4.v.y(ZONE_I.N), rx: ZONE_I.rx * fonds.f4.v.k, ry: ZONE_I.ry * fonds.f4.v.k };
   const us = (h * 0.15) / VALEUR; // px par mètre pour la barre-symbole des étapes géographiques
 
   return (
@@ -133,7 +110,7 @@ export function Exp1({ fs }: { fs: number }) {
       <div className="gr-planche">
         <div ref={refFig} className="gr-figure">
           {pret && (
-            <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Figure I.${etape} — ${DESCRIPTION[etape]}`} style={{ fontSize: fsP }}>
+            <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Figure I.${etape} — ${DESCRIPTION_I[etape]}`} style={{ fontSize: fsP }}>
               <defs>
                 <clipPath id="gr1-plan">
                   <rect x={0} y={0} width={w} height={h} />
@@ -168,18 +145,19 @@ export function Exp1({ fs }: { fs: number }) {
                 {zone && (
                   <g className="gr-fondu" opacity={etape === 4 ? 1 : 0}>
                     <ellipse cx={zone.cx} cy={zone.cy} rx={zone.rx} ry={zone.ry} fill="url(#gr1-points)" className="gr-zone" />
+                    {/* libellés composés : la valeur, puis l’unité, en nœuds de texte distincts comme à l’origine (le placement SVG en dépend) */}
                     <text x={zone.cx} y={zone.cy - zone.ry * 0.5} textAnchor="middle" className="gr-capitales gr-masque gr-masque--large" fontSize={fs}>
-                      Vieux-Québec
+                      {ZONE_I.nom}
                     </text>
                     <rect x={zone.cx - tb / 2} y={zone.cy + zone.ry * 0.42 - us * VALEUR} width={tb} height={us * VALEUR} className="gr-accent" />
                     <text x={zone.cx + tb} y={zone.cy + zone.ry * 0.42 - us * VALEUR + fs * 0.8} className="gr-fort gr-masque gr-masque--large" fontSize={fs}>
-                      {MESURE.valeurTexte} m
+                      {MESURE.valeurTexte}{` ${MESURE.unite}`}
                     </text>
                     <text x={zone.cx + tb} y={zone.cy + zone.ry * 0.42 - fsP * 0.15} className="gr-masque gr-masque--large">
-                      où, dans la zone ?
+                      {LIBELLES_I.questionZone}
                     </text>
                     <text x={w - fs * 0.6} y={h - fs * 0.7} textAnchor="end" className="gr-capitales gr-masque gr-masque--large">
-                      fleuve Saint-Laurent
+                      {MESURE.cours}
                     </text>
                   </g>
                 )}
@@ -209,7 +187,7 @@ export function Exp1({ fs }: { fs: number }) {
                       </text>
                       <circle cx={reperes.b.pt[0]} cy={reperes.b.pt[1]} r={fs * 0.42} className="gr-creux gr-creux--accent" />
                       <text x={reperes.b.pt[0] + fs * 0.9} y={reperes.b.pt[1] + fs * 1.5} className="gr-encre-accent gr-fort gr-masque">
-                        lu en NAD27 ?
+                        {LIBELLES_I.lectureSecond}
                       </text>
                     </g>
                     {/* repère NAD83 (noir) */}
@@ -229,16 +207,16 @@ export function Exp1({ fs }: { fs: number }) {
                       <>
                         <rect x={reperes.a.pt[0] - tb / 2} y={reperes.a.pt[1] - us * VALEUR} width={tb} height={us * VALEUR} className="gr-accent" />
                         <text x={reperes.a.pt[0] + tb} y={reperes.a.pt[1] - us * VALEUR + fsP * 0.8} className="gr-fort">
-                          {MESURE.valeurTexte} m
+                          {MESURE.valeurTexte}{` ${MESURE.unite}`}
                         </text>
                       </>
                     )}
                     <circle cx={reperes.a.pt[0]} cy={reperes.a.pt[1]} r={fs * 0.42} className={etape === 6 ? "gr-plein gr-detoure" : "gr-creux"} />
                     <text x={reperes.a.pt[0] - fs * 0.9} y={reperes.a.pt[1] + fs * 1.5 + (etape === 6 ? 0 : 0)} textAnchor="end" className="gr-fort gr-masque">
-                      {etape === 6 ? "NAD83 (SCRS) · EPSG:4617" : "lu en NAD83 ?"}
+                      {etape === 6 ? LIBELLES_I.repereNomme : LIBELLES_I.lecturePremier}
                     </text>
                     <text x={w - fs * 0.6} y={h - fs * 0.7} textAnchor="end" className="gr-capitales gr-masque gr-masque--large">
-                      fleuve Saint-Laurent
+                      {MESURE.cours}
                     </text>
                   </g>
                 )}
@@ -249,7 +227,7 @@ export function Exp1({ fs }: { fs: number }) {
                     <polyline points={stations.map((s) => fonds.f7.v.pt(s.x, s.y).map(r1).join(",")).join(" ")} className="gr-ordre" />
                     {stations.map((s, i) => {
                       const [sx, sy] = fonds.f7.v.pt(s.x, s.y);
-                      const c = COTE[s.id] ?? 1;
+                      const c = STATIONS_I.cote[s.id] ?? 1;
                       const bx = sx + c * (tb / 2 + fs * 0.4);
                       const hb = us * s.niveau;
                       return (
@@ -260,11 +238,11 @@ export function Exp1({ fs }: { fs: number }) {
                             {nb(s.niveau, 2)}
                           </text>
                           <text x={bx} y={sy + fs * 0.35} textAnchor={c > 0 ? "start" : "end"} className="gr-masque">
-                            {NOM_COURT[s.id] ?? s.nom}
+                            {STATIONS_I.nomCourt[s.id] ?? s.nom}
                           </text>
                           {(i === 0 || i === stations.length - 1) && (
                             <text x={bx} y={sy + fs * 1.5} textAnchor={c > 0 ? "start" : "end"} className="gr-capitales gr-masque">
-                              {i === 0 ? "amont" : "aval"}
+                              {i === 0 ? LIBELLES_I.debut : LIBELLES_I.fin}
                             </text>
                           )}
                         </g>
@@ -293,7 +271,7 @@ export function Exp1({ fs }: { fs: number }) {
                 </g>
                 {/* étape 1 : l’axe gradué des longueurs */}
                 <g className="gr-fondu" opacity={etape === 1 ? 1 : 0}>
-                  {Array.from({ length: 13 }, (_, i) => i / 2).map((m) => (
+                  {Array.from({ length: AXES_I.max * 2 + 1 }, (_, i) => i / 2).map((m) => (
                     <g key={m}>
                       <line x1={x0 + m * u} y1={yB} x2={x0 + m * u} y2={yB + (Number.isInteger(m) ? fs * 0.55 : fs * 0.3)} className="gr-trait" />
                       {Number.isInteger(m) && m > 0 && (
@@ -303,17 +281,17 @@ export function Exp1({ fs }: { fs: number }) {
                       )}
                     </g>
                   ))}
-                  <text x={x0 + 6 * u + fs * 0.9} y={yB + fs * 1.55}>
-                    mètres
+                  <text x={x0 + AXES_I.max * u + fs * 0.9} y={yB + fs * 1.55}>
+                    {LIBELLES_I.uniteAxe}
                   </text>
                   <line x1={x0 + L} y1={yB - tb} x2={x0 + L} y2={yB - tb - fs * 1.3} className="gr-trait" />
                   <text x={x0 + L} y={yB - tb - fs * 1.75} textAnchor="middle" className="gr-fort" fontSize={fs * 1.25}>
-                    {MESURE.valeurTexte} m
+                    {MESURE.valeurTexte}{` ${MESURE.unite}`}
                   </text>
                 </g>
                 {/* étapes 2-3 : l’axe vertical des hauteurs, la ligne de base */}
                 <g className="gr-fondu" opacity={etape === 2 || etape === 3 ? 1 : 0}>
-                  {Array.from({ length: 7 }, (_, i) => i).map((m) => (
+                  {Array.from({ length: AXES_I.max + 1 }, (_, i) => i).map((m) => (
                     <g key={m}>
                       <line x1={x0 - fs * 0.55} y1={yB - m * u} x2={x0} y2={yB - m * u} className="gr-trait" />
                       {m > 0 && (
@@ -323,21 +301,21 @@ export function Exp1({ fs }: { fs: number }) {
                       )}
                     </g>
                   ))}
-                  <text x={x0 - fs * 0.9} y={yB - 6 * u - fs * 1.1} textAnchor="end">
-                    m
+                  <text x={x0 - fs * 0.9} y={yB - AXES_I.max * u - fs * 1.1} textAnchor="end">
+                    {MESURE.unite}
                   </text>
                   <line x1={x0} y1={yB - L} x2={xBarre + tb / 2} y2={yB - L} className="gr-rappel" />
                   {etape === 2 ? (
                     <text x={xBarre + tb / 2 + fs * 0.55} y={yB - L + fsP * 0.35} className="gr-fort gr-masque" fontSize={fs * 1.15}>
-                      niveau d’eau · {MESURE.valeurTexte} m
+                      {`${MESURE.grandeur} · `}{MESURE.valeurTexte}{` ${MESURE.unite}`}
                     </text>
                   ) : (
                     <text x={x0 + fs * 0.5} y={yB - L - fs * 0.5} className="gr-fort" fontSize={fs * 1.15}>
-                      niveau d’eau · {MESURE.valeurTexte} m
+                      {`${MESURE.grandeur} · `}{MESURE.valeurTexte}{` ${MESURE.unite}`}
                     </text>
                   )}
                   <text x={x0 + w} y={etape === 2 ? yB - fs * 0.55 : yB + fs * 2.85} textAnchor="end" className="gr-capitales">
-                    ligne de base : zéro des cartes
+                    {LIBELLES_I.ligneDeBase}
                   </text>
                 </g>
                 {/* étape 3 : vingt-quatre heures */}
@@ -355,8 +333,8 @@ export function Exp1({ fs }: { fs: number }) {
                       )}
                     </g>
                   ))}
-                  <line x1={xh(7.5)} y1={yB} x2={xh(7.5)} y2={yB + fs * 1.95} className="gr-trait gr-trait--fort" />
-                  <text x={xh(7.5) + fs * 0.4} y={yB + fs * 2.85} className="gr-fort" fontSize={fs * 1.08}>
+                  <line x1={xh(AXES_I.heureMesure)} y1={yB} x2={xh(AXES_I.heureMesure)} y2={yB + fs * 1.95} className="gr-trait gr-trait--fort" />
+                  <text x={xh(AXES_I.heureMesure) + fs * 0.4} y={yB + fs * 2.85} className="gr-fort" fontSize={fs * 1.08}>
                     {MESURE.heure}
                     <tspan className="gr-normal" dx={fs * 0.5}>
                       {MESURE.date}
@@ -414,7 +392,7 @@ export function Exp1({ fs }: { fs: number }) {
       <aside className="gr-marge" aria-live="polite">
         <p className="gr-ecrit">
           <b>{MESURE.valeurTexte}</b>
-          {etape >= 1 && <span> m</span>}
+          {etape >= 1 && <span>{` ${MESURE.unite}`}</span>}
           <small>{etape === 0 ? "le signe écrit, hors du plan" : "le signe écrit"}</small>
         </p>
         <p className="gr-fig">

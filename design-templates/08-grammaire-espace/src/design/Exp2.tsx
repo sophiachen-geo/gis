@@ -10,14 +10,15 @@ import { COORD, NOTIONS_SCR, lectures, distanceLisible, nb, type LectureId } fro
 import { PORT, REGION, cadre, chemin, cheminEau, port, vue, type Emprise, type Vue } from "../moteur/geo";
 import { SCR, depuisPlan, exprimer, lire, versPlan, type EN, type ScrId } from "../moteur/geodesy";
 import { pasClavier, useTaille } from "../moteur/hooks";
+import { ETENDUE_II, LIBELLES_II, REPERES_B_II, REPERE_A_II, descriptionII } from "../contenu/textes";
 import { borne, decouper, dedans, grain, longueur, pasRond, r1 } from "./util";
 
-const L_MIN = 420, L_MAX = 260000;
+const L_MIN = ETENDUE_II.largeurMin, L_MAX = ETENDUE_II.largeurMax;
 const largeurDe = (z: number) => L_MIN * Math.pow(L_MAX / L_MIN, z / 1000);
 const zoomDe = (l: number) => Math.round((1000 * Math.log(l / L_MIN)) / Math.log(L_MAX / L_MIN));
-const Z0 = zoomDe(760);
+const Z0 = zoomDe(ETENDUE_II.largeurInitiale);
 /** Le plan reste centré entre la station et sa lecture en NAD27. */
-const CENTRE = { x: COORD.E + 20, y: COORD.N + 110 };
+const CENTRE = { x: COORD.E + ETENDUE_II.decalageCentre.E, y: COORD.N + ETENDUE_II.decalageCentre.N };
 
 const aire = (r: number[]) => { let a = 0; for (let i = 0; i < r.length - 2; i += 2) a += r[i] * r[i + 3] - r[i + 2] * r[i + 1]; return Math.abs(a / 2); };
 const FLEUVE_PORT = [port.eau.reduce((m, p) => (aire(p[0]) > aire(m[0]) ? p : m), port.eau[0])[0]]; // contour extérieur seul : ni quais ni bassins
@@ -77,7 +78,7 @@ export function Exp2({ fs }: { fs: number }) {
   const v = useMemo(() => vue(cadre(CENTRE, largeurM, w / h), w, h), [largeurM, w, h]);
   const e = v.emprise;
   const pas = pasRond(largeurM, 6);
-  const scr2: ScrId = second === "B" ? "UTM19_NAD27" : "MTM7_NAD83";
+  const scr2: ScrId = REPERES_B_II[second].scr;
 
   const L = useMemo(() => lectures(coord), [coord]);
   const A = L.A, S = L[second];
@@ -85,7 +86,7 @@ export function Exp2({ fs }: { fs: number }) {
   const gisement = ((Math.atan2(S.dE, S.dN) * 180) / Math.PI + 360) % 360;
 
   // ── fond : le rivage (ligne) et l’eau (grain)
-  const detail = largeurM <= 2000 && dedans(PORT, e.xmin, e.ymin) && dedans(PORT, e.xmax, e.ymax);
+  const detail = largeurM <= ETENDUE_II.largeurDetail && dedans(PORT, e.xmin, e.ymin) && dedans(PORT, e.xmax, e.ymax);
   const eau = useMemo(() => (pret ? (detail ? chemin(FLEUVE_PORT, v, true) : cheminEau(v)) : ""), [pret, detail, v]);
   const limite = !detail && (e.xmin < REGION.xmin || e.xmax > REGION.xmax) ? [v.x(REGION.xmin), v.y(REGION.ymax), (REGION.xmax - REGION.xmin) * v.k, (REGION.ymax - REGION.ymin) * v.k] : null;
 
@@ -137,8 +138,8 @@ export function Exp2({ fs }: { fs: number }) {
     setCoord((c) => ({ E: Math.round(borne(c.E + d.dx, e.xmin + 1 / v.k, e.xmax - 1 / v.k)), N: Math.round(borne(c.N - d.dy, e.ymin + 1 / v.k, e.ymax - 1 / v.k)) }));
   };
   const deplace = coord.E !== COORD.E || coord.N !== COORD.N;
-  const nomSecond = second === "B" ? "NAD27 / UTM 19N" : "NAD83 / MTM 7";
-  const ou = !deplace ? S.ou : S.milieu === "eau" ? "Dans le fleuve." : S.milieu === "terre" ? "Sur la terre ferme." : "Hors du port.";
+  const nomSecond = REPERES_B_II[second].nom;
+  const ou = !deplace ? S.ou : S.milieu === "eau" ? LIBELLES_II.milieu.eau : S.milieu === "terre" ? LIBELLES_II.milieu.terre : LIBELLES_II.milieu.hors;
   const pasGrain = Math.max(5, fs * 0.42);
   const etq = (n: number) => nb(n);
 
@@ -154,7 +155,7 @@ export function Exp2({ fs }: { fs: number }) {
               viewBox={`0 0 ${W} ${H}`}
               style={{ fontSize: fsP }}
               role="group"
-              aria-label={`Figure II — deux quadrillages sur le plan du port. La paire ${nb(coord.E)} m E, ${nb(coord.N)} m N désigne le point A en NAD83 / UTM 19N et le point B en ${nomSecond}, à ${distanceLisible(S.ecart)}.`}
+              aria-label={`Figure II — ${descriptionII(coord.E, coord.N, nomSecond, S.ecart)}`}
               onPointerMove={(ev) => { if (glisse.current) versCoord(ev); }}
               onPointerUp={() => { glisse.current = false; }}
               onPointerCancel={() => { glisse.current = false; }}
@@ -228,10 +229,10 @@ export function Exp2({ fs }: { fs: number }) {
                       <line x1={ax} y1={ay} x2={ax} y2={ay - finRot} className="gr-rappel" />
                       <line x1={ax} y1={ay} x2={ax + finRot * rot.ux} y2={ay + finRot * rot.uy} className="gr-rappel gr-rappel--accent" />
                       <text x={ax - fs * 0.6} y={fs * 1.5} textAnchor="end" className="gr-masque">
-                        nord du quadrillage UTM
+                        {REPERE_A_II.nord}
                       </text>
                       <text x={ax + finRot * rot.ux + fs * 0.6} y={fs * 1.5} className="gr-encre-accent gr-masque">
-                        nord du quadrillage MTM
+                        {LIBELLES_II.nordB}
                       </text>
                       <text x={ax + finRot * rot.ux + fs * 0.6} y={fs * 2.9} className="gr-fort gr-masque">
                         rotation {nb(Math.abs(sim.rotation), 2)}°
@@ -309,7 +310,7 @@ export function Exp2({ fs }: { fs: number }) {
                       <circle cx={bx} cy={by} r={fs * 0.42} className="gr-creux gr-creux--accent" />
                       {hyp >= fs * 2.4 && (
                         <text x={bx + (bx >= ax ? fs * 0.9 : -fs * 0.9)} y={by + (by <= ay ? -fs * 0.7 : fs * 1.5)} textAnchor={bx >= ax ? "start" : "end"} className="gr-fort gr-encre-accent gr-masque">
-                          B · lu en {second === "B" ? "NAD27" : "MTM 7"}
+                          B · lu en {REPERES_B_II[second].court}
                         </text>
                       )}
                     </g>
@@ -334,7 +335,7 @@ export function Exp2({ fs }: { fs: number }) {
                   <circle cx={ax} cy={ay} r={fs * 0.42} className="gr-plein gr-detoure" />
                 </g>
                 <text x={ax - fs * 1.35} y={ay + fsP * 0.35} textAnchor="end" className="gr-fort gr-masque" aria-hidden="true">
-                  A · lu en NAD83
+                  {REPERE_A_II.etiquette}
                 </text>
               </g>
             </svg>
@@ -343,7 +344,7 @@ export function Exp2({ fs }: { fs: number }) {
 
         <div className="gr-echelle">
           <label htmlFor="gr2-zoom">Échelle du plan</label>
-          <span aria-hidden="true">quai</span>
+          <span aria-hidden="true">{LIBELLES_II.echelleMin}</span>
           <input
             id="gr2-zoom"
             type="range"
@@ -354,7 +355,7 @@ export function Exp2({ fs }: { fs: number }) {
             onChange={(ev) => setZoom(Number(ev.target.value))}
             aria-valuetext={`Plan large de ${longueur(Math.round(largeurM / (largeurM < 3000 ? 10 : 1000)) * (largeurM < 3000 ? 10 : 1000))} ; un carreau vaut ${longueur(pas)}.`}
           />
-          <span aria-hidden="true">région</span>
+          <span aria-hidden="true">{LIBELLES_II.echelleMax}</span>
           <output htmlFor="gr2-zoom">
             largeur du plan <b>{longueur(Math.round(largeurM / (largeurM < 3000 ? 10 : 1000)) * (largeurM < 3000 ? 10 : 1000))}</b> · un carreau <b>{longueur(pas)}</b>
           </output>
@@ -362,7 +363,7 @@ export function Exp2({ fs }: { fs: number }) {
       </div>
 
       <aside className="gr-marge">
-        <p className="gr-fig">Fig. II — une seule paire de coordonnées</p>
+        <p className="gr-fig">{`Fig. II — ${LIBELLES_II.legende}`}</p>
         <p className="gr-coord">
           <span>E</span>
           <b>{nb(coord.E)}</b> m
@@ -377,7 +378,8 @@ export function Exp2({ fs }: { fs: number }) {
               <line x1="0" y1="6" x2="40" y2="6" className="gr-quadri gr-quadri--legende" />
             </svg>
             <span>
-              <b>A</b> — {SCR.UTM19_NAD83.court} : le repère du levé
+              <b>A</b> — {SCR[REPERE_A_II.scr].court}
+              {` : ${REPERE_A_II.role}`}
             </span>
           </p>
           <div role="radiogroup" aria-label="Second repère, pour le point B" className="gr-choix">
@@ -428,7 +430,7 @@ export function Exp2({ fs }: { fs: number }) {
           {NOTIONS_SCR.lecon}
           {deplace && (
             <button type="button" className="gr-lien" onClick={() => setCoord(COORD)}>
-              Replacer A sur la station
+              {LIBELLES_II.replacer}
             </button>
           )}
         </p>

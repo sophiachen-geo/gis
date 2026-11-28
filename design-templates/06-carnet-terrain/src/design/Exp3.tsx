@@ -14,36 +14,25 @@ import { SCR } from "../moteur/geodesy";
 import { useCouches } from "../moteur/hooks";
 import { Double, Ecrit, Frappe, Tampon, case_, gx, gy } from "./commun";
 import { cadreMain, carre, cercle, croixDroite, croquis, fleche, hachures, mainLevee, net, trait, triangle, triangleNet, versPage, type P } from "./crayon";
-import { nomCourt } from "./Exp1";
+import { ATTRIBUTS_3, CONSIGNE_CALAGE_3, CROIX_CALAGE, ECHELLE_3, ETIQ_STATIONS_3, FLEUVE_3, LEGENDE_CROIX, LOUPE_3, NOMS_CALAGE, NOMS_INVENTAIRE, NUMEROS_ROUTES, RELIEF_3, REMARQUE_CROQUIS_3, RUBANS, SOURCES_3, TAMPONS_3, detailMatrice, etiquetteStation, nomCourt } from "../contenu/textes";
 
 // ───────────────────────────────────────────── géométrie de la page de droite
 const CARTE = { x: gx(0), y: gy(3), l: 460, h: 460 / 1.5 };
 const FEUILLE = { x: 12, y: 80, l: 476, h: 332 };
 const VR = vue(REGION, CARTE.l, CARTE.h, "contain");
 const pg = (E: number, N: number): P => [CARTE.x + VR.x(E), CARTE.y + VR.y(N)];
-/** Les croix de calage : quatre intersections du quadrillage UTM 19N (NAD83), de coordonnées connues. */
-const CROIX_UTM = { E: [300000, 364000], N: [5210000, 5170000] };
-const COINS: P[] = CROIX_UTM.N.flatMap((N) => CROIX_UTM.E.map((E) => pg(E, N)));
+/** Les croix de calage : quatre intersections du quadrillage UTM 19N (NAD83), de coordonnées connues (contenu/textes.ts). */
+const COINS: P[] = CROIX_CALAGE.N.flatMap((N) => CROIX_CALAGE.E.map((E) => pg(E, N)));
 const reperes = (graine: number) => COINS.map((c, i) => croixDroite(c, 6, graine + i * 3) + cercle(c, 3, graine + 50 + i, 1.04)).join("");
 const reperesNets = COINS.map((c) => `M${c[0] - 6} ${c[1]}h12M${c[0]} ${c[1] - 6}v12`).join("");
 
-const NOM_RUBAN: Record<CoucheId, string> = { relief: "relief", eau: "hydrographie", routes: "routes", lieux: "lieux habités", stations: "stations" };
-const X_RUBAN: Record<CoucheId, number> = { relief: 52, eau: 143, routes: 240, lieux: 334, stations: 432 };
-const ANGLE_RUBAN: Record<CoucheId, number> = { relief: -2.2, eau: 1.4, routes: -1, lieux: 2, stations: -1.6 };
-const ETIQ: Record<string, [number, number, "start" | "middle" | "end"]> = {
-  neuville: [0, -10, "middle"],
-  "saint-nicolas": [3, 20, "middle"],
-  "vieux-quebec": [-9, -7, "end"],
-  lauzon: [10, 14, "start"],
-  "saint-francois": [-10, 3, "end"],
-};
 
 interface Boite { x: number; y: number; l: number; h: number }
 const croise = (a: Boite, b: Boite) => a.x < b.x + b.l && a.x + a.l > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 function construire() {
   // 1 — relief : une courbe de niveau sur deux (équidistance 100 m)
-  const courbes = relief.courbes.filter((c) => c.h % 100 === 0);
+  const courbes = relief.courbes.filter((c) => c.h % RELIEF_3.equidistance === 0);
   let reliefD = "";
   const cotes: { h: number; p: P }[] = [];
   courbes.forEach((c, ci) => {
@@ -54,7 +43,7 @@ function construire() {
       if (pts.length > plusLongue.length) plusLongue = pts;
       reliefD += mainLevee(pts, { graine: 1000 + ci * 97 + li, amp: 0.45, pas: 12 });
     });
-    if ((c.h === 200 || c.h === 400) && plusLongue.length > 6) cotes.push({ h: c.h, p: plusLongue[Math.floor(plusLongue.length * 0.4)] });
+    if (RELIEF_3.cotees.includes(c.h) && plusLongue.length > 6) cotes.push({ h: c.h, p: plusLongue[Math.floor(plusLongue.length * 0.4)] });
   });
 
   // 2 — hydrographie : rives au crayon bleu, eau hachurée, rivières
@@ -70,7 +59,7 @@ function construire() {
   const lignesPrinc = region.routes.filter((r) => r.classe === "principale").flatMap((r) => r.lignes);
   const autoroutes = croquis(lignesAuto, VR, { graine: 3000, ox: CARTE.x, oy: CARTE.y, tol: 1, amp: 0.35, pas: 12 });
   const principales = croquis(lignesPrinc, VR, { graine: 3100, ox: CARTE.x, oy: CARTE.y, tol: 1.1, amp: 0.35, pas: 12 });
-  const numeros = ["20", "40", "73"].map((ref) => {
+  const numeros = NUMEROS_ROUTES.map((ref) => {
     const r = region.routes.find((x) => x.ref === ref)!;
     const l = r.lignes.reduce((a, b) => (b.length > a.length ? b : a));
     const i = Math.floor(l.length / 4) * 2;
@@ -81,7 +70,7 @@ function construire() {
   const occupe: Boite[] = [];
   const st = stations.map((s, i) => {
     const p = pg(s.x, s.y);
-    const [dx, dy, ancre] = ETIQ[s.id];
+    const [dx, dy, ancre] = ETIQ_STATIONS_3[s.id];
     const l = 30;
     occupe.push({ x: p[0] - 7, y: p[1] - 7, l: 14, h: 14 }, { x: p[0] + dx - (ancre === "middle" ? l / 2 : ancre === "end" ? l : 0), y: p[1] + dy - 13, l, h: 16 });
     return { s, p, d: triangle(p, 5.5, 5000 + i * 7), dx, dy, ancre };
@@ -147,10 +136,11 @@ function imageRelief(): string {
   const ctx = c.getContext("2d");
   if (!ctx) return "";
   const im = ctx.createImageData(relief.nx, relief.ny);
+  const [c1, c2, c3, c4, c5] = RELIEF_3.classes;
   for (let k = 0; k < relief.altitudes.length; k++) {
     const h = relief.altitudes[k];
     // cinq teintes de mine de plomb : des classes d’altitude lisibles plutôt qu’un dégradé
-    const classe = h < 8 ? 0 : h < 100 ? 1 : h < 200 ? 2 : h < 350 ? 3 : h < 500 ? 4 : 5;
+    const classe = h < c1 ? 0 : h < c2 ? 1 : h < c3 ? 2 : h < c4 ? 3 : h < c5 ? 4 : 5;
     im.data[4 * k] = 47;
     im.data[4 * k + 1] = 47;
     im.data[4 * k + 2] = 51;
@@ -178,9 +168,9 @@ const Net = ({ d, sommets, c, e = 0.9 }: { d: string; sommets?: string; c: "grap
 
 type Calage = Extract<LectureId, "A" | "B" | "C">;
 const CALAGES: { id: Calage; nom: string; epsg: number }[] = [
-  { id: "A", nom: "NAD83 — calé", epsg: SCR.UTM19_NAD83.epsg },
-  { id: "B", nom: "NAD27", epsg: SCR.UTM19_NAD27.epsg },
-  { id: "C", nom: "MTM 7", epsg: SCR.MTM7_NAD83.epsg },
+  { id: "A", nom: NOMS_CALAGE.A, epsg: SCR.UTM19_NAD83.epsg },
+  { id: "B", nom: NOMS_CALAGE.B, epsg: SCR.UTM19_NAD27.epsg },
+  { id: "C", nom: NOMS_CALAGE.C, epsg: SCR.MTM7_NAD83.epsg },
 ];
 const TOUS_CROQUIS: Record<CoucheId, boolean> = { relief: false, eau: false, routes: false, lieux: false, stations: false };
 
@@ -212,10 +202,10 @@ export function Exp3() {
   const remarque =
     calage === "B" ? `${NOTIONS_COUCHES.superposition} ${NOTIONS_SCR.echelle}`
     : calage === "C" ? NOTIONS_COUCHES.superposition
-    : !selNum ? "Un croquis n’est pas encore une donnée. Numériser, c’est relever chaque sommet du tracé et le rattacher aux croix de calage, dont les coordonnées sont connues."
+    : !selNum ? REMARQUE_CROQUIS_3
     : sel.modele === "matriciel" ? NOTIONS_COUCHES.matriciel
     : NOTIONS_COUCHES.vectoriel;
-  const notion = calage !== "A" ? "Superposition : un même système" : selNum ? `Mode ${sel.modele} — ${sel.geometrie}` : "Croquis — à numériser";
+  const notion = calage !== "A" ? TAMPONS_3.superposition : selNum ? TAMPONS_3.mode(sel.modele, sel.geometrie) : TAMPONS_3.croquis;
   /** Ce que la numérisation a produit, en clair. */
   const bilan = (id: CoucheId) =>
     id === "relief"
@@ -253,7 +243,7 @@ export function Exp3() {
             <g clipPath="url(#carnet3-eau)"><path d={g.eau} className="d-carnet__hach d-carnet__hach--bleu" /></g>
             <Tr d={g.rivieres} c="bleu" e={0.9} />
             <Tr d={g.rives} c="bleu" e={1.1} />
-            <text transform={`translate(${pg(346500, 5193300).join(" ")}) rotate(-27)`} className="d-carnet__lettre d-carnet__lettre--bleu d-carnet__lettre--halo" style={{ fontSize: 12.5 }}>fleuve Saint-Laurent</text>
+            <text transform={`translate(${pg(FLEUVE_3.E, FLEUVE_3.N).join(" ")}) rotate(${FLEUVE_3.angle})`} className="d-carnet__lettre d-carnet__lettre--bleu d-carnet__lettre--halo" style={{ fontSize: 12.5 }}>{FLEUVE_3.texte}</text>
             <Tr d={reperes(2900)} c="bleu" e={0.8} />
           </>
         );
@@ -343,7 +333,7 @@ export function Exp3() {
           const n = COUCHES.indexOf(c) + 1;
           const v = visible(c.id);
           const num = numerise[c.id];
-          const nom = `${n}. ${c.id === "stations" ? "Stations" : c.nom}`;
+          const nom = `${n}. ${NOMS_INVENTAIRE[c.id] ?? c.nom}`;
           return (
             <div role="row" key={c.id} className={"d-carnet__rang" + (num ? " d-carnet__rang--saisi" : "") + (selection === c.id ? " d-carnet__rang--choisi" : "") + (v ? "" : " d-carnet__rang--leve")} onMouseEnter={() => setSurvol(c.id)} onMouseLeave={() => setSurvol(null)}>
               <span role="cell" className="d-carnet__marge">
@@ -402,13 +392,13 @@ export function Exp3() {
         <Ecrit key={remarque} couleur="rouge" bloc>Rem. : {remarque}</Ecrit>
       </p>
 
-      <div className="d-carnet__table" role="table" aria-label="Attributs de la station touchée" style={{ gridRow: "18 / span 2", gridColumn: "1 / -1" }}>
+      <div className="d-carnet__table" role="table" aria-label={ATTRIBUTS_3.etiquette} style={{ gridRow: "18 / span 2", gridColumn: "1 / -1" }}>
         <div role="row" className={"d-carnet__rang d-carnet__rang--tete" + (numerise.stations ? " d-carnet__rang--saisi" : "")}>
           <span role="columnheader" className="d-carnet__marge" />
-          <span role="columnheader" style={{ gridColumn: "span 2" }}>{numerise.stations ? <Frappe>station</Frappe> : <Ecrit>station</Ecrit>}</span>
-          <span role="columnheader">{numerise.stations ? <Frappe>niveau_m</Frappe> : <Ecrit>niveau_m</Ecrit>}</span>
-          <span role="columnheader" style={{ gridColumn: "span 2" }}>{numerise.stations ? <Frappe>date_heure</Frappe> : <Ecrit>date_heure</Ecrit>}</span>
-          <span role="columnheader">{numerise.stations ? <Frappe>rive</Frappe> : <Ecrit>rive</Ecrit>}</span>
+          <span role="columnheader" style={{ gridColumn: "span 2" }}>{numerise.stations ? <Frappe>{ATTRIBUTS_3.champs.station}</Frappe> : <Ecrit>{ATTRIBUTS_3.champs.station}</Ecrit>}</span>
+          <span role="columnheader">{numerise.stations ? <Frappe>{ATTRIBUTS_3.champs.niveau}</Frappe> : <Ecrit>{ATTRIBUTS_3.champs.niveau}</Ecrit>}</span>
+          <span role="columnheader" style={{ gridColumn: "span 2" }}>{numerise.stations ? <Frappe>{ATTRIBUTS_3.champs.date}</Frappe> : <Ecrit>{ATTRIBUTS_3.champs.date}</Ecrit>}</span>
+          <span role="columnheader">{numerise.stations ? <Frappe>{ATTRIBUTS_3.champs.rive}</Frappe> : <Ecrit>{ATTRIBUTS_3.champs.rive}</Ecrit>}</span>
         </div>
         {stSel && numerise.stations ? (
           <div role="row" className="d-carnet__rang d-carnet__rang--saisi" key={stSel.id + "n"} aria-live="polite">
@@ -429,12 +419,12 @@ export function Exp3() {
         ) : (
           <div role="row" className="d-carnet__rang">
             <span role="cell" className="d-carnet__marge" />
-            <span role="cell" style={{ gridColumn: "span 6" }} className="d-carnet__invite"><Ecrit>(touchez un triangle sur le calque des stations)</Ecrit></span>
+            <span role="cell" style={{ gridColumn: "span 6" }} className="d-carnet__invite"><Ecrit>{ATTRIBUTS_3.invite}</Ecrit></span>
           </div>
         )}
       </div>
 
-      <p className="d-carnet__consigne" style={case_(20, 1, 6)} id="carnet3-calage">Calque des stations dessiné en :</p>
+      <p className="d-carnet__consigne" style={case_(20, 1, 6)} id="carnet3-calage">{CONSIGNE_CALAGE_3}</p>
       <div
         role="radiogroup"
         aria-labelledby="carnet3-calage"
@@ -484,14 +474,14 @@ export function Exp3() {
           <Tr d={reperes(6100)} e={0.9} />
           {/* les croix sont des points connus : c’est ce qui permet de caler, puis de numériser */}
           <text x={CARTE.x + CARTE.l / 2} y={CARTE.y + CARTE.h + 22} textAnchor="middle" className="d-carnet__lettre d-carnet__lettre--imprime" style={{ letterSpacing: 0 }}>
-            CROIX : E {nb(CROIX_UTM.E[0])} / {nb(CROIX_UTM.E[1])} · N {nb(CROIX_UTM.N[1])} / {nb(CROIX_UTM.N[0])} · UTM 19N NAD83
+            {LEGENDE_CROIX}
           </text>
           {/* emprise du détail matriciel, reportée sur la carte */}
           <Tr d={cadreMain(g.emprise.x, g.emprise.y, g.emprise.l, g.emprise.h, 6200, 0.8)} e={0.9} />
           <Tr d={trait([g.emprise.x + 2, g.emprise.y + g.emprise.h], [DET.x + DET.c * 3.2, DET.y - 15], 6210, 0.4)} tirets e={0.8} />
 
           {/* détail : la matrice */}
-          <text x={DET.x} y={DET.y - 19} className="d-carnet__lettre d-carnet__lettre--halo">Calque 1 de près : une altitude (m) par cellule de {relief.pas} m</text>
+          <text x={DET.x} y={DET.y - 19} className="d-carnet__lettre d-carnet__lettre--halo">{detailMatrice(relief.pas)}</text>
           <Tr d={Array.from({ length: 7 }, (_, i) => trait([DET.x + i * DET.c, DET.y - 2], [DET.x + i * DET.c, DET.y + 4 * DET.c + 2], 6300 + i, 0.3)).join("") + Array.from({ length: 5 }, (_, j) => trait([DET.x - 2, DET.y + j * DET.c], [DET.x + 6 * DET.c + 2, DET.y + j * DET.c], 6320 + j, 0.3)).join("")} e={1} />
           {g.valeurs.map((ligne, j) =>
             ligne.map((v, i) => (
@@ -514,13 +504,13 @@ export function Exp3() {
           </g>
           <text x={lx} y={ly + LOUPE.r + 19} textAnchor="middle" className="d-carnet__lettre">croix de calage, à la loupe</text>
           <text x={lx} y={ly + LOUPE.r + 39} textAnchor="middle" className={"d-carnet__lettre d-carnet__lettre--fort" + (calage === "A" ? "" : " d-carnet__lettre--rouge")}>
-            {calage === "A" ? "calques calés : écart 0 m" : `stations décalées de ${distanceLisible(dec.ecart)}`}
+            {calage === "A" ? LOUPE_3.cale : LOUPE_3.decale(distanceLisible(dec.ecart))}
           </text>
 
           {/* échelle graphique et nord */}
-          <Tr d={trait([DET.x, gy(47.8)], [DET.x + 20000 * VR.k, gy(47.8)], 6500, 0.3) + [0, 1, 2].map((i) => trait([DET.x + i * 10000 * VR.k, gy(47.8) - 5], [DET.x + i * 10000 * VR.k, gy(47.8) + 5], 6501 + i, 0.2)).join("")} e={1.2} />
-          {[0, 10, 20].map((km, i) => (
-            <text key={km} x={DET.x + i * 10000 * VR.k} y={gy(47.8) + 19} textAnchor="middle" className="d-carnet__lettre d-carnet__lettre--petite">{km}{i === 2 ? " km" : ""}</text>
+          <Tr d={trait([DET.x, gy(47.8)], [DET.x + 2 * ECHELLE_3.pas * VR.k, gy(47.8)], 6500, 0.3) + [0, 1, 2].map((i) => trait([DET.x + i * ECHELLE_3.pas * VR.k, gy(47.8) - 5], [DET.x + i * ECHELLE_3.pas * VR.k, gy(47.8) + 5], 6501 + i, 0.2)).join("")} e={1.2} />
+          {ECHELLE_3.etiquettes.map((km, i) => (
+            <text key={km} x={DET.x + i * ECHELLE_3.pas * VR.k} y={gy(47.8) + 19} textAnchor="middle" className="d-carnet__lettre d-carnet__lettre--petite">{km}{i === 2 ? ECHELLE_3.unite : ""}</text>
           ))}
           <Tr d={fleche([DET.x + 158, gy(48.7)], [DET.x + 158, gy(46.3)], 6510, 6)} e={1.2} />
           <text x={DET.x + 168} y={gy(48)} className="d-carnet__lettre d-carnet__lettre--petite">N</text>
@@ -553,7 +543,7 @@ export function Exp3() {
                   className="d-carnet__station"
                   style={{ left: `${((p[0] - FEUILLE.x) / FEUILLE.l) * 100}%`, top: `${((p[1] - FEUILLE.y) / FEUILLE.h) * 100}%` }}
                   aria-pressed={station === s.id}
-                  aria-label={`Station ${s.nom} : niveau ${nb(s.niveau, 2)} m`}
+                  aria-label={etiquetteStation(s.nom, nb(s.niveau, 2))}
                   tabIndex={v ? 0 : -1}
                   onClick={() => { setStation(station === s.id ? null : s.id); setSelection("stations"); }}
                 />
@@ -570,7 +560,7 @@ export function Exp3() {
             <button
               key={c.id}
               className="d-carnet__ruban"
-              style={{ left: `${(X_RUBAN[c.id] / 500) * 100}%`, rotate: `${ANGLE_RUBAN[c.id] + (v ? 0 : -5)}deg` }}
+              style={{ left: `${(RUBANS[c.id].x / 500) * 100}%`, rotate: `${RUBANS[c.id].angle + (v ? 0 : -5)}deg` }}
               aria-pressed={v}
               aria-label={`Calque ${i + 1}, ${c.nom} : ${v ? "posé" : "soulevé"}`}
               onClick={() => couches.basculer(c.id)}
@@ -579,12 +569,12 @@ export function Exp3() {
               onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setSurvol(c.id); }}
               onBlur={() => setSurvol(null)}
             >
-              <span>{i + 1}. {NOM_RUBAN[c.id]}</span>
+              <span>{i + 1}. {RUBANS[c.id].nom}</span>
             </button>
           );
         })}
       </div>
-      <p className="d-carnet__sources">FOND : © LES CONTRIBUTEURS D’OPENSTREETMAP · RELIEF : RNCAN, SRTM · NIVEAUX : EXEMPLE</p>
+      <p className="d-carnet__sources">{SOURCES_3}</p>
     </>
   );
 

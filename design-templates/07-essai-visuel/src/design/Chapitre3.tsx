@@ -9,26 +9,18 @@
  * redessine rien pendant le défilement.
  */
 import { memo, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { COUCHE, COUCHES, EXPERIENCES, GENRE_LIEU, MESURE, NOTIONS_COUCHES, distanceLisible, metres, nb, type CoucheId } from "../contenu/content";
+import { COUCHES, EXPERIENCES, GENRE_LIEU, NOTIONS_COUCHES, distanceLisible, metres, type CoucheId } from "../contenu/content";
 import { REGION, region, stations, relief, grilleRelief, vue, altitude, planEau, routeProche, graduations, type Lieu, type Station } from "../moteur/geo";
-import { SCR } from "../moteur/geodesy";
 import { useCouches } from "../moteur/hooks";
 import { TEINTES, melange, pl, traces, transfoMonde, echelleGraphique, presence, sommetsFleuve, type PropsChapitre } from "./outils";
 import { Bi, Echelle, Note, Recit, StationValeur, placeValeur, typo, type PasDef, type Place, type Pose } from "./pieces";
+import { CHAPITRE_III } from "../contenu/textes";
 
+const X = CHAPITRE_III;
 const COLONNE: Pose = { x: 0.07, y: 0.14, l: 0.25 };
-const sansSujet = (phrase: string, sujet: string) => phrase.replace(sujet, "").replace(/^\s+/, "").replace(/^./, (c) => c.toUpperCase());
-const DEF_MATRICIEL = sansSujet(NOTIONS_COUCHES.matriciel, "Mode matriciel :");
-const DEF_VECTORIEL = sansSujet(NOTIONS_COUCHES.vectoriel, "Mode vectoriel :");
 
-const PAS: PasDef[] = [
-  { dit: "Videz la carte. Il reste une feuille, et un système de référence.", notion: SCR.UTM19_NAD83.nom, texte: "Un quadrillage de 10 km : tout ce qui viendra se poser ici sera exprimé dans ce même système.", ou: COLONNE },
-  { dit: "Posez d’abord le relief.", notion: `${COUCHE.relief.nom} — mode ${COUCHE.relief.modele}`, texte: `${COUCHE.relief.description} ${NOTIONS_COUCHES.matriciel}`, ou: COLONNE },
-  { dit: "Puis l’eau.", notion: `${COUCHE.eau.nom} — mode ${COUCHE.eau.modele}`, texte: `${COUCHE.eau.description} ${NOTIONS_COUCHES.vectoriel}`, ou: COLONNE },
-  { dit: "Les routes.", notion: `${COUCHE.routes.nom} — des ${COUCHE.routes.geometrie}`, texte: COUCHE.routes.description, ou: COLONNE },
-  { dit: "Les lieux.", notion: `${COUCHE.lieux.nom} — des ${COUCHE.lieux.geometrie}`, texte: COUCHE.lieux.description, ou: COLONNE },
-  { dit: "Et vos cinq stations.", notion: `${COUCHE.stations.nom} — des ${COUCHE.stations.geometrie}`, texte: COUCHE.stations.description, ou: COLONNE },
-];
+// Tous les pas se posent dans la même colonne, à gauche de la feuille.
+const PAS: PasDef[] = X.pas.map((p) => ({ dit: p.dit, notion: p.notion, texte: p.texte, ou: COLONNE }));
 export const N3 = PAS.length + 1;
 const DERNIER = PAS.length;
 
@@ -60,30 +52,31 @@ function imageRelief(facteur: number): string {
   return c.toDataURL("image/png");
 }
 
-const NOMMES = new Set(["Québec", "Lévis", "Beauport", "Sainte-Foy", "Château-Richer", "Saint-Henri", "Beaumont", "Saint-Jean-Chrysostome", "Sainte-Anne-de-Beaupré", "Stoneham"]);
-const A_GAUCHE = new Set(["Sainte-Foy", "Québec", "Beauport", "Sainte-Anne-de-Beaupré"]);
-// À cette échelle, la station Vieux-Québec et le point « Québec » se touchent : la valeur passe sous le point, le nom au-dessus.
-const PLACE_VQ: Place = { pos: "bas", a: "end" };
+const NOMMES = new Set(X.lieux.nommes);
+const A_GAUCHE = new Set(X.lieux.aGauche);
+// Places de valeur propres à cette échelle (par exemple, la valeur passe sous le point quand il touche un nom de lieu).
+const PLACES: Partial<Record<string, Place>> = X.placeValeurs;
 const LIEUX = region.lieux.filter((l) => l.rang <= 3);
-const ARTICLE: Record<CoucheId, string> = { relief: "le ", eau: "l’", routes: "le ", lieux: "les ", stations: "les " };
-const NOM: Record<CoucheId, string> = { relief: "relief", eau: "hydrographie", routes: "réseau routier", lieux: "lieux habités", stations: "stations de niveau d’eau" };
+const ARTICLE = X.fin.article;
+const NOM = X.fin.nom;
 
-// ── Ce que chaque note désigne sur la feuille (positions du plan, calculées une fois)
+// ── Ce que chaque note désigne sur la feuille (positions du plan, calculées une fois ; voir CHAPITRE_III.cibles)
+const C = X.cibles;
 const G8 = grilleRelief(8);
 const CELLULE = (() => {
-  const i = Math.floor((309000 - REGION.xmin) / G8.pas), j = Math.floor((REGION.ymax - 5199000) / G8.pas);
+  const i = Math.floor((C.cellule.E - REGION.xmin) / G8.pas), j = Math.floor((REGION.ymax - C.cellule.N) / G8.pas);
   return { x: REGION.xmin + i * G8.pas, y: REGION.ymax - j * G8.pas, cote: G8.pas, altitude: G8.v[j * G8.nx + i] };
 })();
-const SOMMETS = sommetsFleuve(300500, 309500, 5172500, 5179000);
-const SOMMET = SOMMETS.reduce((m, s) => (Math.hypot(s[0] - 304600, s[1] - 5176200) < Math.hypot(m[0] - 304600, m[1] - 5176200) ? s : m), SOMMETS[0] ?? [304600, 5176200]);
-const A40 = region.routes.find((r) => r.ref === "40");
-const SUR_A40 = (() => {
-  let m: [number, number] = [306000, 5181000], d = Infinity;
-  for (const l of A40?.lignes ?? []) for (let i = 0; i < l.length; i += 2) { const e = Math.hypot(l[i] - 306500, l[i + 1] - 5181500); if (e < d) { d = e; m = [l[i], l[i + 1]]; } }
+const SOMMETS = sommetsFleuve(C.rive.fenetre.xmin, C.rive.fenetre.xmax, C.rive.fenetre.ymin, C.rive.fenetre.ymax);
+const SOMMET = SOMMETS.reduce((m, s) => (Math.hypot(s[0] - C.rive.pres.E, s[1] - C.rive.pres.N) < Math.hypot(m[0] - C.rive.pres.E, m[1] - C.rive.pres.N) ? s : m), SOMMETS[0] ?? [C.rive.pres.E, C.rive.pres.N]);
+const ROUTE_NOTE = region.routes.find((r) => r.ref === C.route.ref);
+const SUR_ROUTE = (() => {
+  let m: [number, number] = [C.route.defaut.E, C.route.defaut.N], d = Infinity;
+  for (const l of ROUTE_NOTE?.lignes ?? []) for (let i = 0; i < l.length; i += 2) { const e = Math.hypot(l[i] - C.route.pres.E, l[i + 1] - C.route.pres.N); if (e < d) { d = e; m = [l[i], l[i + 1]]; } }
   return m;
 })();
-const LIEU_NOTE = LIEUX.find((l) => l.nom === "Stoneham") ?? LIEUX[0];
-const STATION_NOTE = stations.find((s) => s.id === "neuville") ?? stations[0];
+const LIEU_NOTE = LIEUX.find((l) => l.nom === C.lieu) ?? LIEUX[0];
+const STATION_NOTE = stations.find((s) => s.id === C.station) ?? stations[0];
 
 type Cible = { genre: "lieu"; lieu: Lieu } | { genre: "station"; station: Station } | { genre: "point"; x: number; y: number } | null;
 
@@ -131,7 +124,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
 
   // ── calques sans état : construits une fois par taille de feuille
   const fonds = useMemo(() => {
-    const grille = { E: graduations(REGION.xmin, REGION.xmax, 10000), N: graduations(REGION.ymin, REGION.ymax, 10000) };
+    const grille = { E: graduations(REGION.xmin, REGION.xmax, X.feuille.pasQuadrillage), N: graduations(REGION.ymin, REGION.ymax, X.feuille.pasQuadrillage) };
     return {
       grilleE: grille.E,
       grilleN: grille.N,
@@ -175,32 +168,33 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
 
   // ── la sonde : ce que disent, ensemble, les couches visibles en un point
   const sonder = (x: number, y: number): string => {
+    const S = X.sonde;
     const dits: string[] = [];
     if (vu("relief")) {
       const h = altitude(x, y);
-      if (h != null) dits.push(`altitude ${nb(Math.max(0, Math.round(h)))} m (cellule de ${relief.pas} m)`);
+      if (h != null) dits.push(S.altitude(h, relief.pas));
     }
     if (vu("eau")) {
       const p = planEau(x, y);
-      dits.push(p ? `dans l’eau${p.nom ? ` — ${typo(p.nom)}` : ""}` : "sur la terre ferme");
+      dits.push(p ? S.eau(p.nom ? typo(p.nom) : null) : S.terre);
     }
     if (vu("routes")) {
       const r = routeProche(x, y);
-      if (r) dits.push(`à ${distanceLisible(r.distance)} — ${typo(r.route.nom)}${r.route.ref ? ` (${r.route.ref})` : ""}`);
+      if (r) dits.push(S.route(distanceLisible(r.distance), typo(r.route.nom), r.route.ref));
     }
-    return dits.length ? dits.join(" ; ") + "." : "aucune couche à interroger.";
+    return dits.length ? dits.join(S.separateur) + "." : S.aucune;
   };
   const legende = (): { titre: string; attributs: string; sonde: string } | null => {
     if (!cible) return null;
     if (cible.genre === "lieu") {
       const l = cible.lieu;
-      return { titre: typo(l.nom), attributs: `${GENRE_LIEU[l.genre]}${l.population ? ` — ${nb(l.population)} habitants (OpenStreetMap)` : ""}`, sonde: sonder(l.x, l.y) };
+      return { titre: typo(l.nom), attributs: X.legende.lieu(l), sonde: sonder(l.x, l.y) };
     }
     if (cible.genre === "station") {
       const s = cible.station;
-      return { titre: `Station ${typo(s.nom)}`, attributs: `niveau d’eau ${nb(s.niveau, 2)} m, le ${MESURE.date} à ${MESURE.heure} — rive ${s.rive === "île" ? "de l’île" : s.rive}`, sonde: sonder(s.x, s.y) };
+      return { titre: X.legende.titreStation(typo(s.nom)), attributs: X.legende.station(s), sonde: sonder(s.x, s.y) };
     }
-    return { titre: `${metres(Math.round(cible.x))} E, ${metres(Math.round(cible.y))} N`, attributs: "position du pointeur", sonde: sonder(cible.x, cible.y) };
+    return { titre: `${metres(Math.round(cible.x))} E, ${metres(Math.round(cible.y))} N`, attributs: X.legende.pointeur, sonde: sonder(cible.x, cible.y) };
   };
   const lg = actif ? legende() : null;
 
@@ -231,7 +225,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
     });
     const valeurs = stations.map((s) => {
       const [x, y] = v.pt(s.x, s.y);
-      const e = placeValeur(s.id, x, y, uR, s.niveau, fsVal, fs * 0.2, rPoint * 1.25, s.id === "vieux-quebec" ? PLACE_VQ : undefined);
+      const e = placeValeur(s.id, x, y, uR, s.niveau, fsVal, fs * 0.2, rPoint * 1.25, PLACES[s.id]);
       const larg = fsVal * 3.45;
       return { x: e.a === "end" ? e.x - larg : e.x - 3, y: e.y - fsVal * 0.82, l: larg + 3, h: fsVal * 1.08 };
     });
@@ -259,7 +253,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
   return (
     <section className="d-essai__section" style={{ ["--n" as string]: N3 }} aria-labelledby="essai-titre-3">
       <div className="d-essai__scene">
-        <div ref={refFeuille} className="d-essai__feuille-carte" style={{ left: F.x, top: F.y, width: F.l, height: F.h }} onPointerMove={surCarte} role="group" aria-label="Carte de la région de Québec, en cinq couches">
+        <div ref={refFeuille} className="d-essai__feuille-carte" style={{ left: F.x, top: F.y, width: F.l, height: F.h }} onPointerMove={surCarte} role="group" aria-label={X.feuille.aria}>
           {/* 1. relief (matriciel) : quatre résolutions, de la plus grossière à la plus fine */}
           <svg {...boite} className={"d-essai__svg d-essai__calque" + libre} style={calque(oRelief)} aria-hidden="true">
             <g transform={monde}>
@@ -315,10 +309,10 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
             {stations.map((s) => {
               const [x, y] = v.pt(s.x, s.y);
               return (
-                <g key={s.id} {...prop({ genre: "station", station: s }, `Station ${typo(s.nom)}, ${nb(s.niveau, 2)} mètres`, oStations > 0.5)}>
+                <g key={s.id} {...prop({ genre: "station", station: s }, X.legende.ariaStation(typo(s.nom), s.niveau), oStations > 0.5)}>
                   <rect x={x - rPoint * 3.4} y={y - 6 * uR - 4} width={rPoint * 6.8} height={6 * uR + rPoint * 3} className="d-essai__zone" />
                   <Bi clip="essai-eau-3">
-                    <StationValeur id={s.id} niveau={s.niveau} x={x} y={y} uR={uR} r={rPoint * 1.25} taille={fsVal} tailleNom={fs} vu={cible?.genre === "station" && cible.station === s} place={s.id === "vieux-quebec" ? PLACE_VQ : undefined} />
+                    <StationValeur id={s.id} niveau={s.niveau} x={x} y={y} uR={uR} r={rPoint * 1.25} taille={fsVal} tailleNom={fs} vu={cible?.genre === "station" && cible.station === s} place={PLACES[s.id]} />
                   </Bi>
                 </g>
               );
@@ -358,7 +352,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
               </text>
             ))}
           <text x={F.x} y={F.y - fs * 0.7} fontSize={Math.max(13, fs * 0.9)} className="d-essai__etq d-essai__etq--it">
-            {portrait ? SCR.UTM19_NAD83.court : `${SCR.UTM19_NAD83.nom} — quadrillage de 10 km`}
+            {portrait ? X.feuille.titreCourt : X.feuille.titre}
           </text>
           <Echelle x={F.x + F.l} y={F.y - fs * 0.55} px={ech.px} texte={ech.texte} taille={Math.max(13, fs * 0.9)} />
         </svg>
@@ -366,23 +360,23 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
         {/* ───────── les notes : chaque couche est nommée là où elle se pose */}
         {P && (
           <>
-            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(300000, 5200000)} terme={SCR.UTM19_NAD83.nom} op={1 - pl(tv, 0.2, 0.46)}>
-              Un quadrillage de 10 km : tout ce qui viendra se poser ici sera exprimé dans ce même système.
+            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(C.quadrillage.E, C.quadrillage.N)} terme={X.pas[0].notion} op={1 - pl(tv, 0.2, 0.46)}>
+              {X.pas[0].texte}
             </Note>
-            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(CELLULE.x + CELLULE.cote * 0.1, CELLULE.y - CELLULE.cote / 2)} terme={`${COUCHE.relief.nom} — mode ${COUCHE.relief.modele}`} op={presence(tv, 1)}>
-              {`${DEF_MATRICIEL} Celle-ci, grossie à ${nb(CELLULE.cote / 1000, 1)} km de côté pour être vue, porte ${nb(Math.round(CELLULE.altitude))} m. La grille d’origine compte ${relief.nx} × ${relief.ny} cellules de ${relief.pas} m.`}
+            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(CELLULE.x + CELLULE.cote * 0.1, CELLULE.y - CELLULE.cote / 2)} terme={X.pas[1].notion} op={presence(tv, 1)}>
+              {X.notes.relief(CELLULE.cote, CELLULE.altitude)}
             </Note>
-            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(SOMMET[0], SOMMET[1])} terme={`${COUCHE.eau.nom} — mode ${COUCHE.eau.modele}`} op={presence(tv, 2)}>
-              {`${DEF_VECTORIEL} ${COUCHE.eau.description} Voici quelques sommets de la rive.`}
+            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(SOMMET[0], SOMMET[1])} terme={X.pas[2].notion} op={presence(tv, 2)}>
+              {X.notes.eau}
             </Note>
-            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(SUR_A40[0], SUR_A40[1])} terme={`${COUCHE.routes.nom} — des ${COUCHE.routes.geometrie}`} op={presence(tv, 3)}>
-              {COUCHE.routes.description}
+            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(SUR_ROUTE[0], SUR_ROUTE[1])} terme={X.pas[3].notion} op={presence(tv, 3)}>
+              {X.pas[3].texte}
             </Note>
-            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(LIEU_NOTE.x, LIEU_NOTE.y)} terme={`${COUCHE.lieux.nom} — des ${COUCHE.lieux.geometrie}`} op={presence(tv, 4)}>
-              {COUCHE.lieux.description}
+            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(LIEU_NOTE.x, LIEU_NOTE.y)} terme={X.pas[4].notion} op={presence(tv, 4)}>
+              {X.pas[4].texte}
             </Note>
-            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(STATION_NOTE.x, STATION_NOTE.y)} terme={`${COUCHE.stations.nom} — des ${COUCHE.stations.geometrie}`} op={presence(tv, 5)}>
-              {COUCHE.stations.description}
+            <Note W={W} H={H} x={xNote} y={yNote} l={lNote} vers={sc(STATION_NOTE.x, STATION_NOTE.y)} terme={X.pas[5].notion} op={presence(tv, 5)}>
+              {X.pas[5].texte}
             </Note>
           </>
         )}
@@ -401,12 +395,12 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
           finOu={{ x: COLONNE.x, y: 0.105, l: 0.26 }}
           fin={
             <div className="d-essai__avous">
-              <p className="d-essai__dit">Cinq couches, une seule carte. À vous.</p>
+              <p className="d-essai__dit">{X.fin.titre}</p>
               <p className="d-essai__phrase">
-                Cette carte superpose{" "}
+                {X.fin.phrase}{" "}
                 {COUCHES.map((c, i) => (
                   <span key={c.id}>
-                    {i === COUCHES.length - 1 ? " et " : i > 0 ? ", " : ""}
+                    {i === COUCHES.length - 1 ? X.fin.et : i > 0 ? ", " : ""}
                     {/* l’article élidé ne se sépare pas de son mot */}
                     <span style={ARTICLE[c.id].trimEnd().endsWith("’") ? { whiteSpace: "nowrap" } : undefined}>
                       {ARTICLE[c.id]}
@@ -418,13 +412,13 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H, aller, reduit }: Pro
                 ))}
                 .
               </p>
-              <p className="d-essai__expl d-essai__plus">Activez un mot pour retirer sa couche, puis la remettre{" "}: les autres ne bougent pas. Survolez la feuille, ou parcourez les lieux et les stations au clavier.</p>
+              <p className="d-essai__expl d-essai__plus">{X.fin.aide[0]}{X.fin.aide[1]}{X.fin.aide[2]}</p>
               <p className="d-essai__lecture" aria-live="polite">
                 {lg ? (
                   <>
                     <b>{lg.titre}</b> — {lg.attributs}
                     <br />
-                    <span>Ici{" "}: {lg.sonde}</span>
+                    <span>{X.fin.ici[0]}{X.fin.ici[1]}{X.fin.ici[2]}{lg.sonde}</span>
                   </>
                 ) : (
                   <span>{typo(NOTIONS_COUCHES.superposition)}</span>

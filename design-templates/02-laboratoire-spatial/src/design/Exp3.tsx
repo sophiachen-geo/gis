@@ -5,6 +5,7 @@
  */
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { COORD, COUCHES, EXPERIENCES, GENRE_LIEU, NOTIONS_COUCHES, distanceLisible, dms, metres, nb, type CoucheId } from "../contenu/content";
+import { EXP3 as T } from "../contenu/textes";
 import { REGION, cellule, chemin, cheminEau, grilleRelief, lieuProche, planEau, region, relief, riviereProche, routeProche, stationProche, stations, vue, type Vue } from "../moteur/geo";
 import { depuisPlan, type EN } from "../moteur/geodesy";
 import { useCouches } from "../moteur/hooks";
@@ -13,8 +14,10 @@ import { EchelleGraphique, Lecture } from "./Pieces";
 import { Lieux, Station, boitesStations, etiquettesLieux } from "./Cartes";
 import { borne, couvrir, pasMetres } from "./outils";
 
-const COURT: Record<CoucheId, string> = { relief: "Relief", eau: "Hydrographie", routes: "Routes", lieux: "Lieux", stations: "Stations" };
-const NATURE: Record<CoucheId, string> = { relief: "matriciel · cellules de 300 m", eau: "vectoriel · polygones et lignes", routes: "vectoriel · lignes", lieux: "vectoriel · points", stations: "vectoriel · points" };
+// Scénario (noms et natures des couches, système des règles, ancrages) : voir contenu/textes.ts.
+const COURT: Record<CoucheId, string> = T.lames;
+const NATURE: Record<CoucheId, string> = T.natures;
+const TITRE: Record<CoucheId, string> = T.lectures;
 
 export function Exp3({ e }: { e: number }) {
   const { etat, basculer, opacite } = useCouches();
@@ -26,7 +29,7 @@ export function Exp3({ e }: { e: number }) {
   const o = (id: CoucheId) => (etat[id].visible ? etat[id].opacite : 0);
 
   const pas = pasMetres(v.k, 96 * e);
-  const ech = (axe: "E" | "N"): Echelle => ({ ton: "blanc", titre: `${axe} · NAD83 (SCRS) / UTM 19N`, court: `${axe} · NAD83`, de: (u) => u, vers: (val) => val, ...pas, texte: (val) => nb(val), texteCourt: (val) => nb(Math.round(val / 1000) % 1000) + " k" });
+  const ech = (axe: "E" | "N"): Echelle => ({ ton: "blanc", titre: `${axe} · ${T.systeme.titre}`, court: `${axe} · ${T.systeme.court}`, de: (u) => u, vers: (val) => val, ...pas, texte: (val) => nb(val), texteCourt: (val) => nb(Math.round(val / 1000) % 1000) + " k" });
   const marge = 10 / v.k;
   const b = { xmin: Math.ceil(emprise.xmin + marge), xmax: Math.floor(emprise.xmax - marge), ymin: Math.ceil(emprise.ymin + marge), ymax: Math.floor(emprise.ymax - marge) };
   const haut: Rail = { echelles: [ech("E")], curseur: { u: sonde.E, lecture: `E ${nb(sonde.E)}`, nom: "Abscisse E de la sonde", valeurTexte: `${nb(sonde.E)} mètres`, min: b.xmin, max: b.xmax, pas: 100, grandPas: 5000, surChange: (u) => setSonde((s) => ({ ...s, E: Math.round(u) })) } };
@@ -71,7 +74,7 @@ export function Exp3({ e }: { e: number }) {
           gauche={gauche}
           surLit={(ux, uy) => setSonde({ E: Math.round(borne(ux, b.xmin, b.xmax)), N: Math.round(borne(uy, b.ymin, b.ymax)) })}
           fond={<Teintes v={v} l={l} h={h} opacite={o("relief")} />}
-          etiquette={`Carte de la région de Québec en cinq couches superposées. Plaques montées : ${COUCHES.filter((k) => etat[k.id].visible).map((k) => k.nom).join(", ") || "aucune"}.`}
+          etiquette={T.etiquette(COUCHES.filter((k) => etat[k.id].visible).map((k) => k.nom))}
         >
           {() => (
             <>
@@ -114,26 +117,26 @@ export function Exp3({ e }: { e: number }) {
       <section className="i-lect" aria-label="Lectures de la sonde et notice">
         {/* 1. ce que la main règle */}
         <div className="i-reglage">
-          <span className="i-cap">Réglé · la sonde · UTM 19N, NAD83</span>
+          <span className="i-cap">{T.capReglage}</span>
           <p className="i-reglage__val i-reglage__val--paire"><span aria-hidden="true">E</span> {metres(sonde.E)}</p>
           <p className="i-reglage__val i-reglage__val--paire"><span aria-hidden="true">N</span> {metres(sonde.N)}</p>
           <small>{dms(geo.lat, "lat")} · {dms(geo.lon, "lon")}</small>
         </div>
         {/* 2. ce que l’instrument lit : une plaque par couche, du dessus vers le fond */}
         <dl className="i-lectures i-lectures--sonde">
-          <Lecture nom={<>5 · Stations <i>{NATURE.stations}</i></>} note={etat.stations.visible ? `niveau ${nb(st.station.niveau, 2)} m · à ${distanceLisible(st.distance)}` : undefined}>
+          <Lecture nom={<>{`5 · ${TITRE.stations} `}<i>{NATURE.stations}</i></>} note={etat.stations.visible ? T.noteStation(nb(st.station.niveau, 2), distanceLisible(st.distance)) : undefined}>
             {etat.stations.visible ? st.station.nom : retiree}
           </Lecture>
-          <Lecture nom={<>4 · Lieux habités <i>{NATURE.lieux}</i></>} note={etat.lieux.visible ? `${GENRE_LIEU[li.lieu.genre]}${li.lieu.population ? ` · ${nb(li.lieu.population)} hab.` : ""} · à ${distanceLisible(li.distance)}` : undefined}>
+          <Lecture nom={<>{`4 · ${TITRE.lieux} `}<i>{NATURE.lieux}</i></>} note={etat.lieux.visible ? `${GENRE_LIEU[li.lieu.genre]}${li.lieu.population ? ` · ${nb(li.lieu.population)} hab.` : ""} · à ${distanceLisible(li.distance)}` : undefined}>
             {etat.lieux.visible ? li.lieu.nom : retiree}
           </Lecture>
-          <Lecture nom={<>3 · Réseau routier <i>{NATURE.routes}</i></>} note={etat.routes.visible && rt ? `${rt.route.classe}${rt.route.ref ? ` ${rt.route.ref}` : ""} · à ${distanceLisible(rt.distance)}` : undefined}>
+          <Lecture nom={<>{`3 · ${TITRE.routes} `}<i>{NATURE.routes}</i></>} note={etat.routes.visible && rt ? `${rt.route.classe}${rt.route.ref ? ` ${rt.route.ref}` : ""} · à ${distanceLisible(rt.distance)}` : undefined}>
             {etat.routes.visible && rt ? rt.route.nom : retiree}
           </Lecture>
-          <Lecture nom={<>2 · Hydrographie <i>{NATURE.eau}</i></>} note={etat.eau.visible && riv ? `${riv.riviere.nom.replace(/^R/, "r")} à ${distanceLisible(riv.distance)}` : undefined}>
+          <Lecture nom={<>{`2 · ${TITRE.eau} `}<i>{NATURE.eau}</i></>} note={etat.eau.visible && riv ? `${riv.riviere.nom.replace(/^R/, "r")} à ${distanceLisible(riv.distance)}` : undefined}>
             {etat.eau.visible ? (eau ? eau.nom ?? "Plan d’eau" : "Terre ferme") : retiree}
           </Lecture>
-          <Lecture nom={<>1 · Relief <i>{NATURE.relief}</i></>} note={etat.relief.visible && c ? `cellule colonne ${c.i + 1}, rangée ${c.j + 1}` : undefined}>
+          <Lecture nom={<>{`1 · ${TITRE.relief} `}<i>{NATURE.relief}</i></>} note={etat.relief.visible && c ? `cellule colonne ${c.i + 1}, rangée ${c.j + 1}` : undefined}>
             {etat.relief.visible && c ? `${nb(c.altitude)} m` : retiree}
           </Lecture>
         </dl>
@@ -149,7 +152,7 @@ export function Exp3({ e }: { e: number }) {
         )}
         {/* 3. la notice */}
         <div className="i-notice">
-          <span className="i-cap">Notice · la superposition</span>
+          <span className="i-cap">{`Notice · ${T.notice}`}</span>
           <p>{NOTIONS_COUCHES.superposition}</p>
         </div>
       </section>
@@ -171,7 +174,7 @@ const Plaques = memo(function Plaques({ v, e, relief: oRelief, eau, routes, lieu
     [v],
   );
   // Les niveaux des stations passent d’abord : un toponyme qui les gênerait se place ailleurs, ou se tait.
-  const ancres = { "saint-francois": "fin" } as Record<string, "debut" | "fin">;
+  const ancres = T.ancresStations;
   const noms = useMemo(() => etiquettesLieux(v, e, 3, boitesStations(v, e, { valeur: true, ancres })), [v, e]);
   return (
     <g className="i-fond">

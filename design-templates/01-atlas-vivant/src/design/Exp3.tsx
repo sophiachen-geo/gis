@@ -1,6 +1,7 @@
 /** Planche III — la région, couche d’encre par couche d’encre ; la légende commande l’impression. */
 import { useMemo, useState } from "react";
 import { COUCHE, COUCHES, GENRE_LIEU, NOTIONS_COUCHES, degres, dms, ligneStation, nb, type CoucheId } from "../contenu/content";
+import { COMMUN, PLANCHE_3 } from "../contenu/textes";
 import {
   ATTRIBUTION, REGION, altitude, cellule, chemin, grilleRelief, ombrage, planEau, region, relief, riviereProche, routeProche, stations,
   type Lieu, type PlanEau, type Riviere, type Route, type Station, type Vue,
@@ -12,16 +13,18 @@ import { BOITE_REGION, Plan, TRACES } from "./fond";
 import { AXE_AMONT, AXE_AVAL, courbe, tient } from "./hydro";
 
 // ───────────────────────────────────────────── teintes hypsométriques
-const TEINTES: { max: number; rgb: [number, number, number] }[] = [
-  { max: 10, rgb: [214, 230, 201] },
-  { max: 50, rgb: [226, 237, 208] },
-  { max: 100, rgb: [238, 242, 214] },
-  { max: 150, rgb: [246, 241, 210] },
-  { max: 250, rgb: [246, 231, 192] },
-  { max: 400, rgb: [239, 216, 170] },
-  { max: 550, rgb: [228, 198, 150] },
-  { max: Infinity, rgb: [214, 178, 132] },
+/** Rampe du design, de la plus basse à la plus haute classe ; les bornes des classes (m) sont celles du contenu (paliersHypso). */
+const RAMPE_HYPSO: [number, number, number][] = [
+  [214, 230, 201],
+  [226, 237, 208],
+  [238, 242, 214],
+  [246, 241, 210],
+  [246, 231, 192],
+  [239, 216, 170],
+  [228, 198, 150],
+  [214, 178, 132],
 ];
+const TEINTES: { max: number; rgb: [number, number, number] }[] = RAMPE_HYPSO.map((rgb, i) => ({ max: PLANCHE_3.paliersHypso[i], rgb }));
 const css = (c: [number, number, number]) => `rgb(${c[0]} ${c[1]} ${c[2]})`;
 let hypso: string | null = null;
 /** Image matricielle du relief : une teinte par classe d’altitude, modulée par l’ombrage. Une cellule = un pixel. */
@@ -51,11 +54,13 @@ function imageHypso(): string {
 /** Lieux portés sur la planche : la capitale, la ville et les repères régionaux. */
 const LIEUX_CARTE = region.lieux.filter((l) => l.rang <= 3);
 const apostrophe = (s: string) => s.replace(/'/g, "’");
-/** Écus portés à cette échelle : les grands axes seulement (généralisation ; les antennes urbaines encombreraient la ville). */
-const ECUS = new Set(["20", "40", "73", "175", "138"]);
+/** Écus portés à cette échelle : les grands axes seulement (généralisation ; les antennes urbaines encombreraient la ville) — contenu/textes.ts. */
+const ECUS = new Set(PLANCHE_3.ecus);
 
-const abrege = (nom: string) =>
-  apostrophe(nom).replace(/-de-l[’']Île-d[’']Orléans$/, "").replace(/^Sainte-/, "Ste-").replace(/^Saint-/, "St-").replace("-de-Desmaures", "").replace("-de-Bellechasse", "").replace("-de-Beaupré", "");
+/** Nom abrégé pour la carte (règles d’abréviation : contenu/textes.ts). */
+const abrege = (nom: string) => PLANCHE_3.abregerLieu(apostrophe(nom));
+/** Oronyme posé à la main (contenu/textes.ts). */
+const ORONYME = PLANCHE_3.oronyme;
 
 interface Boite { x0: number; y0: number; x1: number; y1: number }
 const touche = (a: Boite, b: Boite) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
@@ -83,13 +88,8 @@ function placer<T extends { x: number; y: number; texte: string; corps: number; 
   return out;
 }
 
-const POSE_STATION: Record<string, { dx: number; dy: number; ancre: "start" | "end" }> = {
-  neuville: { dx: 0.9, dy: -0.7, ancre: "start" },
-  "saint-nicolas": { dx: 0.9, dy: 1.75, ancre: "start" },
-  "vieux-quebec": { dx: -0.75, dy: 1.95, ancre: "end" },
-  lauzon: { dx: 0.9, dy: -0.75, ancre: "start" },
-  "saint-francois": { dx: -0.9, dy: 1.7, ancre: "end" },
-};
+/** Étiquettes des stations, posées à la main (contenu/textes.ts). */
+const POSE_STATION = PLANCHE_3.poseStations;
 
 type Entite =
   | { type: "station"; s: Station }
@@ -137,7 +137,7 @@ function Echantillon({ id, u }: { id: CoucheId; u: number }) {
       {id === "stations" && (
         <>
           <path d="M0 -5 L5 4 L-5 4 Z" transform={`translate(${W * 0.17} ${H * 0.52}) scale(${u / 11})`} fill="var(--noir)" />
-          <text x={W * 0.36} y={H * 0.73} fontSize={u * 1.12} className="at-station__val">4,38</text>
+          <text x={W * 0.36} y={H * 0.73} fontSize={u * 1.12} className="at-station__val">{PLANCHE_3.echantillonStation}</text>
         </>
       )}
     </svg>
@@ -148,7 +148,7 @@ export function Exp3() {
   const { u } = useAtlas();
   const couches = useCouches();
   const [ret, setRet] = useState<{ x: number; y: number } | null>(null);
-  const c = useCadre((ratio) => fenetre({ x: (REGION.xmin + REGION.xmax) / 2, y: (REGION.ymin + REGION.ymax) / 2 }, 72000, ratio, REGION), []);
+  const c = useCadre((ratio) => fenetre({ x: (REGION.xmin + REGION.xmax) / 2, y: (REGION.ymin + REGION.ymax) / 2 }, COMMUN.largeurRegion, ratio, REGION), []);
   const v = c.v;
   const on = (id: CoucheId) => couches.etat[id].visible;
 
@@ -167,13 +167,13 @@ export function Exp3() {
       return { nom: e.nom!.replace("Lac ", "L. "), x: v.x(x1) + u * 0.35, y: v.y((y0 + y1) / 2) };
     }).filter((l) => l.x > 0 && l.x + l.nom.length * u * 0.52 < v.largeur - 4 && l.y > u && l.y < v.hauteur - u);
     const nomsRivieres = region.rivieres
-      .filter((x) => ["Rivière Chaudière", "Rivière Etchemin", "Rivière Montmorency", "Rivière Boyer"].includes(x.nom))
+      .filter((x) => PLANCHE_3.rivieres.includes(x.nom))
       .map((x) => {
         const l = x.lignes.slice().sort((a, b) => b.length - a.length)[0];
-        return { nom: x.nom.replace("Rivière ", "R. "), ...surTrace(l, x.nom.includes("Montmorency") ? 0.36 : 0.5, v) };
+        return { nom: x.nom.replace("Rivière ", "R. "), ...surTrace(l, PLANCHE_3.positionNomRiviere[x.nom] ?? 0.5, v) };
       });
     return {
-      axes: [{ id: "at-axe3-amont", pts: AXE_AMONT() }, { id: "at-axe3-aval", pts: AXE_AVAL() }].filter((a) => tient(a.pts, v, 20, u * 1.5, 0.26)).map((a) => ({ id: a.id, d: courbe(a.pts, v) })),
+      axes: [{ id: "at-axe3-amont", pts: AXE_AMONT() }, { id: "at-axe3-aval", pts: AXE_AVAL() }].filter((a) => tient(a.pts, v, COMMUN.fleuve.length, u * 1.5, 0.26)).map((a) => ({ id: a.id, d: courbe(a.pts, v) })),
       lacs,
       nomsRivieres,
     };
@@ -203,10 +203,10 @@ export function Exp3() {
       }
       if (E) for (const l of E.lacs) occupe.push({ x0: l.x, y0: l.y - u * 0.7, x1: l.x + l.nom.length * u * 0.5, y1: l.y + u * 0.7 });
     }
-    if (on("lieux")) for (let k = -3; k <= 3; k++) { const px = v.x(350600) + k * u * 1.75 * Math.cos(-0.593), py = v.y(5200300) + k * u * 1.75 * Math.sin(-0.593); occupe.push({ x0: px - u, y0: py - u, x1: px + u, y1: py + u }); }
+    if (on("lieux")) for (let k = -3; k <= 3; k++) { const px = v.x(ORONYME.x) + k * u * 1.75 * Math.cos(ORONYME.pente), py = v.y(ORONYME.y) + k * u * 1.75 * Math.sin(ORONYME.pente); occupe.push({ x0: px - u, y0: py - u, x1: px + u, y1: py + u }); }
     const petit = v.largeur < 480;
     const candidats = LIEUX_CARTE
-      .filter((l) => !petit || l.rang <= 2 || ["Beauport", "Sainte-Foy", "Stoneham", "Saint-Henri", "Château-Richer", "Saint-Nicolas"].includes(l.nom))
+      .filter((l) => !petit || l.rang <= 2 || PLANCHE_3.lieuxPetitFormat.includes(l.nom))
       .map((l) => {
         const [x, y] = v.pt(l.x, l.y);
         return { l, x, y, texte: abrege(l.nom), corps: l.rang === 1 ? u * 1.5 : l.rang === 2 ? u * 1.3 : u * 1.05, r: l.rang === 1 ? u * 0.5 : l.rang === 2 ? u * 0.38 : u * 0.22 };
@@ -311,7 +311,7 @@ export function Exp3() {
                     <path id={ax.id} d={ax.d} fill="none" />
                     <text className="at-hydronyme at-hydronyme--serre" fontSize={u * 1.5} dy={u * 0.45}>
                       <textPath href={`#${ax.id}`} startOffset="50%" textAnchor="middle">
-                        Fleuve Saint-Laurent
+                        {COMMUN.fleuve}
                       </textPath>
                     </text>
                   </g>
@@ -356,8 +356,8 @@ export function Exp3() {
         lieux: ecritures ? (
           <g key="lieux" className="at-ecrit">
             {v.largeur >= 480 && (
-              <text className="at-oronyme" fontSize={u * 1.25} textAnchor="middle" transform={`translate(${v.x(350600)} ${v.y(5200300)}) rotate(-34)`}>
-                Île d’Orléans
+              <text className="at-oronyme" fontSize={u * 1.25} textAnchor="middle" transform={`translate(${v.x(ORONYME.x)} ${v.y(ORONYME.y)}) rotate(${ORONYME.angle})`}>
+                {ORONYME.nom}
               </text>
             )}
             {ecritures.lieux.map((l) => (
@@ -397,7 +397,7 @@ export function Exp3() {
   const carte = (
     <Cadre
       c={c}
-      etiquette={`Carte de la région de Québec. Couches imprimées : ${COUCHES.filter((k) => on(k.id)).map((k) => k.nom).join(", ") || "aucune"}.`}
+      etiquette={PLANCHE_3.etiquetteCarte(COUCHES.filter((k) => on(k.id)).map((k) => k.nom).join(", ") || "aucune")}
       graduations={cadreGradue ? { bas: { amorces: cadreGradue.grille.bas }, gauche: { amorces: cadreGradue.grille.gauche }, haut: { amorces: cadreGradue.geo.haut }, droite: { amorces: cadreGradue.geo.droite } } : {}}
       reticule={ret}
       lecture={lecture}
@@ -435,7 +435,7 @@ export function Exp3() {
         </svg>
       </div>
       <p className="at-note at-note--nue">
-        Projection : Mercator transverse universelle, fuseau 19N. Système de référence : {SCR.UTM19_NAD83.datumNom} — EPSG:{SCR.UTM19_NAD83.epsg}. Équidistance des courbes : 50&nbsp;m. {typo(ATTRIBUTION)}
+        {`${PLANCHE_3.colophon.projection} Système de référence : `}{SCR.UTM19_NAD83.datumNom} — EPSG:{SCR.UTM19_NAD83.epsg}{`. ${PLANCHE_3.colophon.equidistance} `}{typo(ATTRIBUTION)}
       </p>
     </div>
   );

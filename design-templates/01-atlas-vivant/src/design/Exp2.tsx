@@ -4,6 +4,7 @@
  */
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { COORD, LECTURES, NOTIONS_SCR, distanceLisible, lectures, nb, type LectureId } from "../contenu/content";
+import { COMMUN, PLANCHE_2 } from "../contenu/textes";
 import { ATTRIBUTION, REGION, chemin, region, vue, type Vue } from "../moteur/geo";
 import { SCR, depuisPlan, exprimer, versPlan, type EN, type ScrId } from "../moteur/geodesy";
 import { pasClavier, useGlisser } from "../moteur/hooks";
@@ -14,14 +15,12 @@ import {
 import { Plan, PortDetail, TRACES, largeurTerrain, rampe } from "./fond";
 import { courbe, tient } from "./hydro";
 
-/** Repères du Vieux-Port (© OpenStreetMap), pour situer les deux lectures. */
-const REPERES: { nom: string; x: number; y: number; ancre: "start" | "end" }[] = [
-  { nom: "Château Frontenac", x: 331773, y: 5186557, ancre: "end" },
-  { nom: "Place de Paris", x: 332022, y: 5186747, ancre: "end" },
-  { nom: "Place des Canotiers", x: 332099, y: 5186891, ancre: "end" },
-];
-/** Ligne de base de l’hydronyme à l’échelle du quai (au large, parallèle à la rive). */
-const AXE_PORT: [number, number][] = [[332420, 5186170], [332470, 5186450], [332560, 5186760], [332690, 5187060]];
+/** Repères du Vieux-Port (© OpenStreetMap), pour situer les deux lectures — contenu/textes.ts. */
+const REPERES = PLANCHE_2.reperes;
+/** Ligne de base de l’hydronyme à l’échelle du quai (au large, parallèle à la rive) — contenu/textes.ts. */
+const AXE_PORT = PLANCHE_2.axePort;
+/** Carton de situation de la lecture C : cadrage, méridiens centraux, faux est — contenu/textes.ts. */
+const SITUATION = PLANCHE_2.carton;
 
 const Symbole = ({ x, y, r, encre }: { x: number; y: number; r: number; encre: string }) => (
   <g className="at-point" stroke={encre} transform={`translate(${x} ${y})`}>
@@ -40,16 +39,16 @@ export function Exp2() {
   const fixe = !c.mouvement;
   // Le détail du levé du port n’existe qu’autour du quai : il s’efface quand la caméra recule.
   const pres = v ? rampe(v, 4600, 2600) : 1;
-  const largeur = v ? largeurTerrain(v) : 1350;
+  const largeur = v ? largeurTerrain(v) : ECHELLES[0].largeur;
 
   const L = useMemo(() => lectures(coord), [coord]);
-  const scr2: ScrId = second === "B" ? "UTM19_NAD27" : "MTM7_NAD83";
+  const scr2: ScrId = PLANCHE_2.scrLecture[second];
   const S = L[second];
   const deplace = coord.E !== COORD.E || coord.N !== COORD.N;
-  const ou = (id: LectureId) => (!deplace ? typo(L[id].ou) : L[id].milieu === "eau" ? "Dans le fleuve." : L[id].milieu === "terre" ? "Sur la terre ferme." : id === "C" ? "Loin vers l’est, hors de la planche." : "Hors du plan du port.");
+  const ou = (id: LectureId) => (!deplace ? typo(L[id].ou) : L[id].milieu === "eau" ? PLANCHE_2.ou.eau : L[id].milieu === "terre" ? PLANCHE_2.ou.terre : id === "C" ? PLANCHE_2.ou.horsC : PLANCHE_2.ou.hors);
 
   // ── écritures de fond (seulement à l’arrêt : pendant le mouvement, la géométrie suffit)
-  const axe = useMemo(() => (v && fixe && ech === 0 && tient(AXE_PORT, v, 20, u * 1.55, 0.34) ? courbe(AXE_PORT, v) : ""), [v, fixe, ech, u]);
+  const axe = useMemo(() => (v && fixe && ech === 0 && tient(AXE_PORT, v, COMMUN.fleuve.length, u * 1.55, 0.34) ? courbe(AXE_PORT, v) : ""), [v, fixe, ech, u]);
 
   // ── les deux carroyages
   const pas = v ? pasRond(v.k, u * 4.7) : 100;
@@ -65,7 +64,7 @@ export function Exp2() {
     const A = v.pt(L.A.x, L.A.y);
     const B = v.pt(L.B.x, L.B.y);
     const C = v.pt(L.C.x, L.C.y);
-    const dE = droiteScr(v, "UTM19_NAD27", "E", coord.E), dN = droiteScr(v, "UTM19_NAD27", "N", coord.N);
+    const dE = droiteScr(v, PLANCHE_2.scrLecture.B, "E", coord.E), dN = droiteScr(v, PLANCHE_2.scrLecture.B, "N", coord.N);
     // sortie de la flèche vers C par le bord est
     const t = (v.largeur - A[0]) / (C[0] - A[0]);
     const sortie = [v.largeur, A[1] + t * (C[1] - A[1])];
@@ -109,21 +108,21 @@ export function Exp2() {
   const carton = useMemo(() => {
     if (!v || second !== "C") return null;
     const cw = Math.min(v.largeur * 0.52, u * 31), ch = cw / 2.05;
-    const em = fenetre({ x: 390000, y: (L.A.y + L.C.y) / 2 }, 250000, cw / ch);
+    const em = fenetre({ x: SITUATION.centreX, y: (L.A.y + L.C.y) / 2 }, SITUATION.largeur, cw / ch);
     const vc: Vue = vue(em, cw, ch, "contain");
     const mer = (lon: number) => {
       const pts: [number, number][] = [];
-      for (let lat = 45.9; lat <= 47.75; lat += 0.15) { const p = versPlan({ lon, lat }); pts.push([p.E, p.N]); }
+      for (let lat = SITUATION.latMin; lat <= SITUATION.latMax; lat += SITUATION.pasLat) { const p = versPlan({ lon, lat }); pts.push([p.E, p.N]); }
       return "M" + pts.map(([x, y]) => vc.pt(x, y).map((n) => n.toFixed(1)).join(" ")).join("L");
     };
-    const xMtm = versPlan({ lon: -70.5, lat: L.C.position.lat }).E;
+    const xMtm = versPlan({ lon: SITUATION.meridienMtm, lat: L.C.position.lat }).E;
     return {
       cw, ch, vc,
       x: v.largeur - cw - u * 0.9, y: v.hauteur - ch - u * 0.9,
       eau: chemin(region.eau[0].anneaux, vc, true),
       feuille: [vc.x(REGION.xmin), vc.y(REGION.ymax), (REGION.xmax - REGION.xmin) * vc.k, (REGION.ymax - REGION.ymin) * vc.k],
-      m69: mer(-69), m705: mer(-70.5),
-      x69: vc.x(500000), x705: vc.x(xMtm),
+      m69: mer(SITUATION.meridienUtm), m705: mer(SITUATION.meridienMtm),
+      x69: vc.x(SITUATION.fauxEstUtm), x705: vc.x(xMtm),
       A: vc.pt(L.A.x, L.A.y), C: vc.pt(L.C.x, L.C.y),
     };
   }, [v, second, L, u]);
@@ -135,7 +134,7 @@ export function Exp2() {
   const carte = (
     <Cadre
       c={c}
-      etiquette={`Plan à l’échelle de ${ECHELLES[ech].nom}. Carroyage NAD83 au noir, carroyage ${SCR[scr2].court} en magenta. Les coordonnées ${nb(coord.E)} et ${nb(coord.N)} désignent deux endroits distants de ${distanceLisible(S.ecart)}.`}
+      etiquette={PLANCHE_2.etiquetteCarte(ECHELLES[ech].nom, SCR[scr2].court, nb(coord.E), nb(coord.N), distanceLisible(S.ecart))}
       graduations={grilles ? { bas: { amorces: grilles.noir.bas }, gauche: { amorces: grilles.noir.gauche }, haut: { amorces: grilles.second.haut, encre: "magenta" }, droite: { amorces: grilles.second.droite, encre: "magenta" } } : {}}
       epingles={epingles}
       reticule={ret}
@@ -147,7 +146,7 @@ export function Exp2() {
             type="button"
             className="at-poignee"
             style={{ left: geom.A[0], top: geom.A[1] }}
-            aria-label={`Point A, lu en NAD83 : ${nb(coord.E)} mètres est, ${nb(coord.N)} mètres nord. Flèches : déplacer ; Maj : dix fois plus vite.`}
+            aria-label={`${PLANCHE_2.poignee(nb(coord.E), nb(coord.N))} Flèches : déplacer ; Maj : dix fois plus vite.`}
             onKeyDown={touchePoint}
             {...{ onPointerDown: glisser.onPointerDown, onPointerMove: glisser.onPointerMove, onPointerUp: glisser.onPointerUp, onPointerCancel: glisser.onPointerCancel }}
           />
@@ -177,7 +176,7 @@ export function Exp2() {
               {second === "B" && axe && (
                 <text className="at-hydronyme" fontSize={u * 1.55} dy={u * 0.5}>
                   <textPath href="#at-axe2" startOffset="50%" textAnchor="middle">
-                    Fleuve Saint-Laurent
+                    {COMMUN.fleuve}
                   </textPath>
                 </text>
               )}
@@ -197,12 +196,12 @@ export function Exp2() {
           {fixe && ech > 0 && (
             <g className="at-ecrit">
               {region.lieux
-                .filter((l) => (ech === 1 ? ["Québec", "Lévis", "Limoilou", "Sillery", "Lauzon", "Beauport"].includes(l.nom) : l.rang <= 2 || ["Beauport", "Sainte-Foy", "Neuville", "Charlesbourg"].includes(l.nom)))
+                .filter((l) => (ech === 1 ? PLANCHE_2.lieux.ville.includes(l.nom) : l.rang <= 2 || PLANCHE_2.lieux.region.includes(l.nom)))
                 .map((l) => {
                   const [x, y] = v.pt(l.x, l.y);
                   if (x < 20 || y < 20 || x > v.largeur - 60 || y > v.hauteur - 20) return null;
                   const grand = l.rang <= 2;
-                  const adroite = l.nom === "Lévis";
+                  const adroite = PLANCHE_2.lieux.aDroite.includes(l.nom);
                   return (
                     <g key={l.nom} className="at-lieu">
                       <circle cx={x} cy={y} r={grand ? 3.2 : 2.2} className={grand ? "at-lieu__anneau" : undefined} />
@@ -244,7 +243,7 @@ export function Exp2() {
               <Symbole x={geom.B[0]} y={geom.B[1]} r={r} encre="var(--magenta)" />
               {!fusion && (
                 <text className="at-nompoint at-nompoint--magenta" x={geom.B[0] + u * 1.3} y={geom.B[1] - u * 0.75} fontSize={u * 1.12}>
-                  <tspan className="at-nompoint__id">B</tspan> lu en NAD27
+                  <tspan className="at-nompoint__id">B</tspan>{` ${PLANCHE_2.nomsPoints.B}`}
                 </text>
               )}
             </>
@@ -253,13 +252,13 @@ export function Exp2() {
               <line x1={geom.A[0]} y1={geom.A[1]} x2={geom.sortie[0] - 3} y2={geom.sortie[1]} />
               <path d={`M${geom.sortie[0] - 2} ${geom.sortie[1]}l${-u * 0.95} ${-u * 0.38}v${u * 0.76}z`} />
               <text x={geom.sortie[0] - u * 1.4} y={geom.sortie[1] - u * 0.75} textAnchor="end" fontSize={u * 1.12}>
-                <tspan className="at-nompoint__id">C</tspan> lu en MTM 7 : à {distanceLisible(L.C.ecart)} vers l’est
+                <tspan className="at-nompoint__id">C</tspan>{` ${PLANCHE_2.nomsPoints.C.avant} `}{distanceLisible(L.C.ecart)}{` ${PLANCHE_2.nomsPoints.C.apres}`}
               </text>
             </g>
           )}
           <Symbole x={geom.A[0]} y={geom.A[1]} r={r} encre="var(--noir)" />
           <text className="at-nompoint" x={geom.A[0] + u * 1.3} y={geom.A[1] + (fusion || second === "C" ? -u * 1.1 : u * 1.55)} fontSize={u * 1.12}>
-            <tspan className="at-nompoint__id">{fusion ? "A · B" : "A"}</tspan> {fusion ? "confondus à cette échelle" : "lu en NAD83"}
+            <tspan className="at-nompoint__id">{fusion ? "A · B" : "A"}</tspan> {fusion ? PLANCHE_2.nomsPoints.fusion : PLANCHE_2.nomsPoints.A}
           </text>
 
           {/* carton de situation */}
@@ -276,7 +275,7 @@ export function Exp2() {
                   <line x1={carton.A[0]} y1={carton.A[1] - u * 1.2} x2={carton.x69} y2={carton.A[1] - u * 1.2} />
                   <line x1={carton.A[0]} y1={carton.A[1]} x2={carton.A[0]} y2={carton.A[1] - u * 1.5} />
                   <text x={(carton.C[0] + carton.x69) / 2 + u * 0.6} y={carton.A[1] - u * 1.65} textAnchor="middle" fontSize={u}>
-                    − {nb(500000 - coord.E)} m
+                    − {nb(SITUATION.fauxEstUtm - coord.E)} m
                   </text>
                 </g>
                 {/* E = 304 800 + … (MTM 7) */}
@@ -284,18 +283,18 @@ export function Exp2() {
                   <line x1={carton.x705} y1={carton.C[1] + u * 1.2} x2={carton.C[0]} y2={carton.C[1] + u * 1.2} />
                   <line x1={carton.C[0]} y1={carton.C[1]} x2={carton.C[0]} y2={carton.C[1] + u * 1.5} />
                   <text x={carton.C[0] + u * 0.5} y={carton.C[1] + u * 1.55} textAnchor="start" fontSize={u}>
-                    + {nb(coord.E - 304800)} m
+                    + {nb(coord.E - SITUATION.fauxEstMtm)} m
                   </text>
                 </g>
                 <circle cx={carton.A[0]} cy={carton.A[1]} r={3.4} className="at-carton__pt" />
                 <circle cx={carton.C[0]} cy={carton.C[1]} r={3.4} className="at-carton__pt at-carton__pt--magenta" />
                 <text x={carton.A[0] - u * 0.5} y={carton.A[1] + u * 1.25} textAnchor="end" fontSize={u * 1.05} className="at-carton__nom">A</text>
                 <text x={carton.C[0] + u * 0.55} y={carton.C[1] - u * 0.5} fontSize={u * 1.05} className="at-carton__nom at-carton__nom--magenta">C</text>
-                <text x={carton.x69 - u * 0.45} y={u * 1.45} textAnchor="end" fontSize={u} className="at-carton__lab">{"69°\u00a0O"}</text>
-                <text x={carton.x705 + u * 0.45} y={u * 1.45} fontSize={u} className="at-carton__lab at-carton__lab--magenta">{"70°\u00a030′\u00a0O"}</text>
+                <text x={carton.x69 - u * 0.45} y={u * 1.45} textAnchor="end" fontSize={u} className="at-carton__lab">{SITUATION.etiquetteUtm}</text>
+                <text x={carton.x705 + u * 0.45} y={u * 1.45} fontSize={u} className="at-carton__lab at-carton__lab--magenta">{SITUATION.etiquetteMtm}</text>
                 <text x={u * 0.7} y={u * 1.45} fontSize={u} className="at-carton__titre">Carton de situation</text>
                 <text x={carton.cw / 2} y={carton.ch - u * 0.75} textAnchor="middle" fontSize={u} className="at-carton__lab">
-                  {nb(500000)} − {nb(500000 - coord.E)} = <tspan className="at-carton__lab--magenta">{nb(304800)} + {nb(coord.E - 304800)}</tspan> = {nb(coord.E)}
+                  {nb(SITUATION.fauxEstUtm)} − {nb(SITUATION.fauxEstUtm - coord.E)} = <tspan className="at-carton__lab--magenta">{nb(SITUATION.fauxEstMtm)} + {nb(coord.E - SITUATION.fauxEstMtm)}</tspan> = {nb(coord.E)}
                 </text>
               </svg>
               <rect width={carton.cw} height={carton.ch} className="at-carton__filet" />
@@ -336,10 +335,8 @@ export function Exp2() {
         <li className="at-legligne__src">{typo(ATTRIBUTION)}</li>
       </ul>
       <p className="at-note">
-        <span className="at-note__titre">{second === "B" ? "Note de conversion" : "Note de projection"}</span>
-        {second === "B"
-          ? `Pour passer du NAD27 au NAD83 sur cette feuille\u00a0: ajouter ${nb(Math.round(L.B.dE))}\u00a0m à l’abscisse et ${nb(Math.round(L.B.dN))}\u00a0m à l’ordonnée.`
-          : `UTM\u00a019 compte ses abscisses depuis le méridien 69°\u00a0O (faux est ${nb(500000)}\u00a0m)\u202f; MTM\u00a07, depuis 70°\u00a030′\u00a0O (faux est ${nb(304800)}\u00a0m).`}
+        <span className="at-note__titre">{second === "B" ? PLANCHE_2.notes.B.titre : PLANCHE_2.notes.C.titre}</span>
+        {second === "B" ? PLANCHE_2.notes.B.texte(nb(Math.round(L.B.dE)), nb(Math.round(L.B.dN))) : PLANCHE_2.notes.C.texte}
       </p>
     </div>
   );
@@ -355,7 +352,7 @@ export function Exp2() {
         <p className="at-aide">
           {deplace ? (
             <button type="button" className="at-lien" onClick={() => setCoord(COORD)}>
-              Replacer le point sur la station
+              {PLANCHE_2.replacer}
             </button>
           ) : (
             "Le point A se déplace : faites-le glisser, ou utilisez les flèches."
@@ -396,7 +393,7 @@ export function Exp2() {
       </section>
 
       <section aria-label="Explication">
-        <p className="at-rubrique">{ech === 2 ? "L’effet de l’échelle" : second === "B" ? "La cause\u00a0: le référentiel géodésique" : "La cause\u00a0: la projection"}</p>
+        <p className="at-rubrique">{ech === 2 ? PLANCHE_2.rubriquesCause.echelle : second === "B" ? PLANCHE_2.rubriquesCause.B : PLANCHE_2.rubriquesCause.C}</p>
         <p className="at-texte">{typo(ech === 2 ? NOTIONS_SCR.echelle : second === "B" ? NOTIONS_SCR.referentiel : NOTIONS_SCR.projection)}</p>
       </section>
     </>

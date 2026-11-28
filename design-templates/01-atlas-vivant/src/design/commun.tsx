@@ -8,6 +8,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, 
 import { PORT, REGION, interpolerEmprise, stationVQ, vue, type Emprise, type Vue } from "../moteur/geo";
 import { pasClavier, useMouvementReduit, useTaille } from "../moteur/hooks";
 import { EXPERIENCES, nb, type NumExperience } from "../contenu/content";
+import { COMMUN, PLANCHE_2 } from "../contenu/textes";
 import { depuisPlan, exprimer, lire, versPlan, type EN, type ScrId } from "../moteur/geodesy";
 import { Plan, TRACES } from "./fond";
 
@@ -40,16 +41,13 @@ export const useAtlas = () => useContext(AtlasCtx);
 export const typo = (s: string) => s.replace(/ ([?!;:»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 
 export const ROMAIN: Record<NumExperience, string> = { 1: "I", 2: "II", 3: "III" };
-const COURT: Record<NumExperience, string> = { 1: "La valeur", 2: "Les systèmes", 3: "Les couches" };
+/** Titres courts des planches (contenu/textes.ts). */
+const COURT = COMMUN.titresCourts;
 
-/** Centre de la feuille du port (planche II). */
-export const CENTRE_PORT = { x: 332150, y: 5186650 };
-/** Les trois cadrages de la planche II, du quai à la région. */
-export const ECHELLES = [
-  { largeur: 1350, limites: PORT, nom: "le quai" },
-  { largeur: 9000, limites: REGION, nom: "la ville" },
-  { largeur: 72000, limites: REGION, nom: "la région" },
-];
+/** Centre de la feuille du port (planche II) — contenu/textes.ts. */
+export const CENTRE_PORT = PLANCHE_2.centrePort;
+/** Les trois cadrages de la planche II, du quai à la région — contenu/textes.ts. */
+export const ECHELLES = PLANCHE_2.echelles;
 
 // ───────────────────────────────────────────── emprises
 /** Fenêtre centrée de `largeurM` mètres au rapport donné, réduite et recentrée pour tenir dans `limites`. */
@@ -714,8 +712,8 @@ export function Assemblage() {
   const serre = largeur < 520;
   const niveaux = useMemo<NiveauCarton[]>(
     () => [
-      { cle: "III", emprise: REGION, aria: `Planche III — ${EXPERIENCES[3].titre} : la feuille de la région`, legende: <><b>III</b> {COURT[3]}</>, chiffre: "III" },
-      { cle: "II", emprise: fenetre(CENTRE_PORT, ECHELLES[0].largeur, 1.42, PORT), aria: `Planche II — ${EXPERIENCES[2].titre} : la feuille du port`, legende: <><b>II</b> {COURT[2]}</>, chiffre: "II" },
+      { cle: "III", emprise: REGION, aria: `Planche III — ${EXPERIENCES[3].titre} : ${COMMUN.assemblage[3]}`, legende: <><b>III</b> {COURT[3]}</>, chiffre: "III" },
+      { cle: "II", emprise: fenetre(CENTRE_PORT, ECHELLES[0].largeur, 1.42, PORT), aria: `Planche II — ${EXPERIENCES[2].titre} : ${COMMUN.assemblage[2]}`, legende: <><b>II</b> {COURT[2]}</>, chiffre: "II" },
     ],
     [],
   );
@@ -729,7 +727,7 @@ export function Assemblage() {
         largeurs={serre ? [8.6, 6.4] : [11.8, 8.6]}
         actif={exp === 3 ? 0 : exp === 2 ? 1 : null}
         surChoix={(i) => surExp(i === 0 ? 3 : 2)}
-        point={{ x: stationVQ.x, y: stationVQ.y, aria: `Planche I — ${EXPERIENCES[1].titre} : le point de la station`, legende: <><b>I</b> {COURT[1]}</>, actif: exp === 1, surChoix: () => surExp(1) }}
+        point={{ x: stationVQ.x, y: stationVQ.y, aria: `Planche I — ${EXPERIENCES[1].titre} : ${COMMUN.assemblage[1]}`, legende: <><b>I</b> {COURT[1]}</>, actif: exp === 1, surChoix: () => surExp(1) }}
       />
     </nav>
   );

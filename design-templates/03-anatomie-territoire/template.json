@@ -2,6 +2,7 @@
   "id": "tpl-anatomie-territoire",
   "nom": "Anatomie du territoire",
   "sousTitre": "plan, coupe, axonométrie",
+  "description": "Planche de dessin technique sur carton gris : une donnée à référence spatiale dessinée en plan, en coupe et en axonométrie, les trois vues liées par des lignes de rappel, un trait de coupe et un fil à plomb.",
   "version": "1.0.0",
   "direction": 3,
   "classeRacine": ".d-geometral",
@@ -32,6 +33,23 @@
       "maree",
       "metres",
       "nb"
+    ],
+    "contenu/textes": [
+      "CLASSES_RELIEF",
+      "COUPE_BB",
+      "DETAIL_QUAI",
+      "ETIQUETTES_AXO",
+      "FEUILLES",
+      "GRADUATIONS_PLAN",
+      "HEURE_RELEVE",
+      "JEU_DE_DESSINS",
+      "NOMS_COURTS_STATIONS",
+      "TEXTES_EXP1",
+      "TEXTES_EXP2",
+      "TEXTES_EXP3",
+      "TOPONYMES_PLAN",
+      "TRAIT_AA",
+      "TRANSLATION_NAD27"
     ],
     "moteur/design": [
       "DesignProps"
@@ -79,6 +97,7 @@
       "useTaille"
     ]
   },
+  "textes": "src/contenu/textes.ts",
   "apercus": {
     "planche": "apercu/apercu.jpg",
     "ecrans": [

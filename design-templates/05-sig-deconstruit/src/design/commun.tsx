@@ -5,6 +5,7 @@
  */
 import { useId, useLayoutEffect, useState, useSyncExternalStore, type ReactNode, type RefObject, type SVGProps } from "react";
 import { nb } from "../contenu/content";
+import { PROJET } from "../contenu/textes";
 import type { Vue } from "../moteur/geo";
 import { useFil, type Nature } from "./fil";
 
@@ -14,9 +15,6 @@ export const NOM_NATURE: Record<Nature, string> = {
   G: "géométrie",
   S: "système de référence",
 };
-
-/** Le SCR du projet : celui du canevas, dans lequel toute couche est dessinée. */
-export const PROJET = { epsg: 2960, nom: "NAD83 (SCRS) / UTM 19N", meridien: "69° O" };
 
 /** La lettre qui double toujours la couleur : D, T, G ou S. */
 export function Marque({ n }: { n: Nature }) {
@@ -226,7 +224,7 @@ export function BarreEtat({ v, repli, niveau = "info", children }: { v: Vue | nu
             <Marque n="S" /> SCR du projet
           </dt>
           <dd>
-            <span className="an-barre__val">EPSG:{PROJET.epsg}</span> <small>· UTM 19N</small>
+            <span className="an-barre__val">EPSG:{PROJET.epsg}</span> <small>{`· ${PROJET.zone}`}</small>
           </dd>
         </div>
       </dl>

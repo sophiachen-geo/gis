@@ -2,6 +2,7 @@
 import { memo, useMemo } from "react";
 import { PORT, chemin, cheminEau, cheminPolygones, port, region, stations, stationVQ, type Vue } from "../moteur/geo";
 import { nb } from "../contenu/content";
+import { HYDRONYME_PORT } from "../contenu/textes";
 
 /** Région : eau, rivières, routes, toponymes. `fin` ajoute les routes secondaires (échelles moyennes). */
 export const FondRegion = memo(function FondRegion({ v, e, fin = false, noms = 2, eviter }: { v: Vue; e: number; fin?: boolean; noms?: 0 | 2 | 3; eviter?: Boite[] }) {
@@ -102,7 +103,7 @@ export const FondPort = memo(function FondPort({ v, e }: { v: Vue; e: number }) 
   );
   const [px0, py0] = v.pt(PORT.xmin, PORT.ymax), [px1, py1] = v.pt(PORT.xmax, PORT.ymin);
   const cy = (v.emprise.ymin + v.emprise.ymax) / 2;
-  const [fx, fy] = v.pt(Math.min(332560 + (cy - 5186400) * 0.19, v.emprise.xmax - (30 * e) / v.k), cy);
+  const [fx, fy] = v.pt(Math.min(HYDRONYME_PORT.e0 + (cy - HYDRONYME_PORT.n0) * HYDRONYME_PORT.pente, v.emprise.xmax - (30 * e) / v.k), cy);
   return (
     <g className="i-fond">
       <path className="i-eau" d={d.eauRegion} fillRule="evenodd" />
@@ -112,7 +113,7 @@ export const FondPort = memo(function FondPort({ v, e }: { v: Vue; e: number }) 
       <path className="i-rue i-rue--locale" d={d.locale} />
       <path className="i-rue i-rue--coll" d={d.coll} />
       <path className="i-rue i-rue--princ" d={d.princ} />
-      <text className="i-hydronyme" fontSize={14 * e} transform={`translate(${fx} ${fy}) rotate(-79)`} textAnchor="middle">Fleuve Saint-Laurent</text>
+      <text className="i-hydronyme" fontSize={14 * e} transform={`translate(${fx} ${fy}) rotate(${HYDRONYME_PORT.rotation})`} textAnchor="middle">{HYDRONYME_PORT.nom}</text>
     </g>
   );
 });

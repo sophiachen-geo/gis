@@ -12,15 +12,10 @@ import "./carnet.css";
 import type { DesignProps } from "../moteur/design";
 import type { NumExperience } from "../contenu/content";
 import { EXPERIENCES } from "../contenu/content";
+import { ONGLETS } from "../contenu/textes";
 import { Exp1 } from "./Exp1";
 import { Exp2 } from "./Exp2";
 import { Exp3 } from "./Exp3";
-
-const ONGLETS: { n: NumExperience; chiffre: string; court: string }[] = [
-  { n: 1, chiffre: "I", court: "La valeur" },
-  { n: 2, chiffre: "II", court: "Les systèmes" },
-  { n: 3, chiffre: "III", court: "Les couches" },
-];
 
 export default function Carnet({ exp, surExp }: DesignProps) {
   // ← → tournent les pages, sauf quand le focus est dans un contrôle qui se sert des flèches.

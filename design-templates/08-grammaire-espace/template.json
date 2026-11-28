@@ -2,10 +2,12 @@
   "id": "tpl-grammaire-espace",
   "nom": "Grammaire de l’espace",
   "sousTitre": "point, ligne, zone, cellule",
+  "description": "Une expérience abstraite fondée sur la géométrie : la donnée à référence spatiale dite avec les implantations de Jacques Bertin (le point, la ligne, la zone) et la cellule matricielle, ses variables visuelles, et des relations spatiales tracées comme lignes de construction.",
   "version": "1.0.0",
   "direction": 8,
   "classeRacine": ".d-registre",
   "entree": "src/design/index.tsx",
+  "textes": "src/contenu/textes.ts",
   "proprietes": "DesignProps : { exp: 1 | 2 | 3 ; surExp(n) } — voir src/moteur/design.ts",
   "conteneur": "élément avec container-type: size et container-name: scene (voir src/scene.css)",
   "polices": [
@@ -20,7 +22,6 @@
       "CoucheId",
       "ETAPES",
       "EXPERIENCES",
-      "GENRE_LIEU",
       "LectureId",
       "MESURE",
       "MODULE",
@@ -33,6 +34,25 @@
       "lectures",
       "maree",
       "nb"
+    ],
+    "contenu/textes": [
+      "AXES_I",
+      "CADRES_I",
+      "CURSEUR_III",
+      "DESCRIPTION_I",
+      "ETENDUE_II",
+      "GRAMMAIRE_I",
+      "LECTURE_III",
+      "LIBELLES_I",
+      "LIBELLES_II",
+      "LIBELLES_III",
+      "RELIEF_III",
+      "REPERES_B_II",
+      "REPERE_A_II",
+      "STATIONS_I",
+      "VARIABLES_III",
+      "ZONE_I",
+      "descriptionII"
     ],
     "moteur/design": [
       "DesignProps"

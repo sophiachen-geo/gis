@@ -12,6 +12,7 @@ import "./essai.css";
 import type { DesignProps } from "../moteur/design";
 import { EXPERIENCES, MODULE, type NumExperience } from "../contenu/content";
 import { ATTRIBUTION } from "../moteur/geo";
+import { ESSAI } from "../contenu/textes";
 import { useMouvementReduit, useTaille } from "../moteur/hooks";
 import { borne, PALIER } from "./outils";
 import { Chapitre1, N1 } from "./Chapitre1";
@@ -217,7 +218,7 @@ export default function Essai({ exp, surExp }: DesignProps) {
 
       <footer className="d-essai__pied">
         <p>{MODULE.avertissement}</p>
-        <p>{ATTRIBUTION} Courbe de marée : onde semi-diurne simplifiée, à titre d’exemple.</p>
+        <p>{ATTRIBUTION}{` ${ESSAI.pied}`}</p>
       </footer>
     </div>
   );

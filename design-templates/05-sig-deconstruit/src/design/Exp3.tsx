@@ -7,14 +7,15 @@
  */
 import { memo, useCallback, useEffect, useMemo, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { COUCHE, EXPERIENCES, NOTIONS_COUCHES, distanceLisible, ligneStation, nb, type CoucheId } from "../contenu/content";
+import { ALTITUDE_MAX_III, ARIA_CARTE_III, CHAMPS_III, COURT_III, ETIQUETTES_STATIONS, ETIQUETTE_III, GENRE_III, INITIAL_III, PROJET, RX_RELIEF_III, SCR_COUCHE_III, SCR_MESURE, TYPE_ENTITE, TYPE_RIVIERE_III, VALEUR_RASTER_III, typeEau } from "../contenu/textes";
 import { GRS80, versPlan } from "../moteur/geodesy";
 import { REGION, cellule, chemin, grilleRelief, lieuProche, planEau, region, relief, routeProche, stationProche, stations, vue, type Trace, type Vue } from "../moteur/geo";
 import { pasClavier, useCouches, useTaille, type EtatCouche } from "../moteur/hooks";
-import { BarreEchelle, BarreEtat, Carre, Chaine, Enonce, Hachure, Marque, PROJET, Partie, curseur, etagesEcran, useIdSvg, usePolice, type Etage } from "./commun";
+import { BarreEchelle, BarreEtat, Carre, Chaine, Enonce, Hachure, Marque, Partie, curseur, etagesEcran, useIdSvg, usePolice, type Etage } from "./commun";
 import { useFil, type Nature } from "./fil";
 
-// ───────────────────────────────────────────── entités et tables (statiques)
-const GENRE: Record<string, string> = { state_capital: "capitale", city: "ville", town: "municipalité", village: "village", suburb: "arr. / quartier" };
+// ───────────────────────────────────────────── entités et tables (statiques ; champs et libellés : textes.ts)
+const GENRE = GENRE_III;
 const rivieres = region.rivieres.filter((r) => r.nom);
 const routesT = region.routes.filter((r) => r.classe !== "secondaire");
 const lieuxT = region.lieux.filter((l) => l.rang <= 3);
@@ -28,10 +29,9 @@ interface Table {
   champs: Champ[];
   lignes: string[][];
 }
-const typeEau = (nom: string | null, i: number) => (i === 0 ? "fleuve" : nom?.startsWith("Lac") ? "lac" : nom?.startsWith("Rivière") ? "rivière" : "plan d’eau");
 const TABLES: Record<Exclude<CoucheId, "relief">, Table> = {
   stations: {
-    champs: [{ nom: "station", n: "G" }, { nom: "niveau_m", n: "D", num: true }, { nom: "date_heure", n: "T" }, { nom: "rive", n: "D" }],
+    champs: CHAMPS_III.stations,
     lignes: stations.map((s) => {
       const l = ligneStation(s);
       // Trait d'union insécable : le nom ne se coupe pas dans une colonne étroite.
@@ -39,18 +39,18 @@ const TABLES: Record<Exclude<CoucheId, "relief">, Table> = {
     }),
   },
   lieux: {
-    champs: [{ nom: "nom", n: "D" }, { nom: "genre", n: "D" }, { nom: "population", n: "D", num: true }],
+    champs: CHAMPS_III.lieux,
     lignes: lieuxT.map((l) => [l.nom, GENRE[l.genre] ?? l.genre, l.population != null ? String(l.population) : "—"]),
   },
   routes: {
-    champs: [{ nom: "nom", n: "D" }, { nom: "numero", n: "D" }, { nom: "classe", n: "D" }, { nom: "longueur_km", n: "D", num: true }],
+    champs: CHAMPS_III.routes,
     lignes: routesT.map((r) => [r.nom, r.ref || "—", r.classe, r.km.toFixed(1)]),
   },
   eau: {
-    champs: [{ nom: "nom", n: "D" }, { nom: "type", n: "D" }, { nom: "superficie_km2", n: "D", num: true }],
+    champs: CHAMPS_III.eau,
     lignes: [
       ...region.eau.map((p, i) => [p.nom ?? "(sans nom)", typeEau(p.nom, i), p.km2.toFixed(2)]),
-      ...rivieres.map((r) => [r.nom, "rivière · ligne", "—"]),
+      ...rivieres.map((r) => [r.nom, TYPE_RIVIERE_III, "—"]),
     ],
   },
 };
@@ -62,7 +62,7 @@ const SOMMETS: Record<CoucheId, number> = {
   lieux: lieuxT.length,
   stations: stations.length,
 };
-const COURT: Record<CoucheId, string> = { relief: "relief", eau: "hydrographie", routes: "routes", lieux: "lieux", stations: "stations" };
+const COURT = COURT_III;
 
 /** Un point à l'intérieur d'un polygone : milieu du plus large segment intérieur d'une ligne de balayage. */
 function pointInterieur(anneaux: Trace[]): [number, number] {
@@ -119,8 +119,8 @@ const ANCRES = {
   eau: [...region.eau.map((p) => sommetProche(p.anneaux, pointInterieur(p.anneaux), "Polygon")), ...rivieres.map((r) => sommetProche(r.lignes, milieuLigne(r.lignes), "LineString"))],
   routes: routesT.map((r) => sommetProche(r.lignes, milieuLigne(r.lignes), "LineString")),
 };
-/** Le SCR dans lequel chaque couche est stockée. Les stations viennent du fichier I : longitude, latitude. */
-const SCR_COUCHE: Record<CoucheId, number> = { relief: PROJET.epsg, eau: PROJET.epsg, routes: PROJET.epsg, lieux: PROJET.epsg, stations: 4617 };
+/** Le SCR dans lequel chaque couche est stockée (textes.ts). */
+const SCR_COUCHE = SCR_COUCHE_III;
 
 let urlRelief: string | null = null;
 /** Le MNT tel quel : une image de 240 × 160 valeurs, une nuance de gris par altitude. */
@@ -132,7 +132,7 @@ function imageRelief(): string {
   const ctx = c.getContext("2d")!;
   const img = ctx.createImageData(relief.nx, relief.ny);
   for (let k = 0; k < relief.altitudes.length; k++) {
-    const t = Math.sqrt(Math.min(1, Math.max(0, relief.altitudes[k]) / 760));
+    const t = Math.sqrt(Math.min(1, Math.max(0, relief.altitudes[k]) / ALTITUDE_MAX_III));
     const g = Math.round(252 - t * 92);
     img.data[k * 4] = img.data[k * 4 + 1] = img.data[k * 4 + 2] = g;
     img.data[k * 4 + 3] = 255;
@@ -184,14 +184,14 @@ function suivre(actif: string | null, sonde: { E: number; N: number }, sel: Couc
     const stocke = `[${st.lon.toFixed(5)}, ${st.lat.toFixed(5)}]`;
     return {
       cle: actif!,
-      nom: <><b>{st.nom.replace(/\s*\(.*\)$/, "").replace(/-/g, "\u2011")}</b><span>station · un point</span></>,
+      nom: <><b>{st.nom.replace(/\s*\(.*\)$/, "").replace(/-/g, "\u2011")}</b><span>{`${TYPE_ENTITE.station} · un point`}</span></>,
       p,
       etages: [
         { nom: "données", etat: "passe", lignes: [<b data-n="G">{stocke}</b>, "longitude, latitude (°)"], note: "← géométrie de l’entité : un point, un sommet", cle: actif!, nature: "G", vers: "gauche", dit: `Coordonnées stockées : ${stocke}.` },
-        { nom: "SCR de la couche", etat: "passe", lignes: [<b data-n="S">EPSG:4617 · NAD83 (SCRS)</b>, `ellipsoïde ${GRS80.nom}`, `a = ${nb(GRS80.a)} m`], note: "des degrés : ce n’est pas le SCR du projet", cle: "scr-stations", nature: "S", vers: "gauche", dit: "La couche est stockée en degrés, EPSG 4617." },
+        { nom: "SCR de la couche", etat: "passe", lignes: [<b data-n="S">{`EPSG:${SCR_MESURE.epsg} · ${SCR_MESURE.nom}`}</b>, `ellipsoïde ${GRS80.nom}`, `a = ${nb(GRS80.a)} m`], note: "des degrés : ce n’est pas le SCR du projet", cle: "scr-stations", nature: "S", vers: "gauche", dit: `La couche est stockée en degrés, EPSG ${SCR_MESURE.epsg}.` },
         { nom: "projection", etat: "passe", lignes: [<>E <b data-n="G">{nb(p.E, 2)}</b>{" "}m</>, <>N <b data-n="G">{nb(p.N, 2)}</b>{" "}m</>], note: `reprojetée à la volée vers EPSG:${PROJET.epsg}`, cle: "projet", nature: "S", vers: "bas", dit: `Reprojetée à la volée : E ${fmt(p.E)}, N ${fmt(p.N)}.` },
       ],
-      symbole: () => "symbole : carré plein · étiquette : niveau_m",
+      symbole: () => `symbole : carré plein · étiquette : ${ETIQUETTE_III.stations}`,
     };
   }
   if (m && m[1] === "lieux" && lieuxT[+m[2]]) {
@@ -199,14 +199,14 @@ function suivre(actif: string | null, sonde: { E: number; N: number }, sel: Couc
     const p = { E: l.x, N: l.y };
     return {
       cle: actif!,
-      nom: <><b>{l.nom.replace(/-/g, "\u2011")}</b><span>lieu habité · un point</span></>,
+      nom: <><b>{l.nom.replace(/-/g, "\u2011")}</b><span>{`${TYPE_ENTITE.lieu} · un point`}</span></>,
       p,
       etages: [
         { nom: "données", etat: "passe", lignes: [<b data-n="G">[{l.x}, {l.y}]</b>, "abscisse, ordonnée (m)"], note: "← géométrie de l’entité : un point, un sommet", cle: actif!, nature: "G", vers: "gauche", dit: `Coordonnées stockées : ${l.x}, ${l.y}.` },
         scrProjet("lieux"),
         identite(p),
       ],
-      symbole: () => "symbole : carré creux · étiquette : nom",
+      symbole: () => `symbole : carré creux · étiquette : ${ETIQUETTE_III.lieux}`,
     };
   }
   if (m && (m[1] === "routes" || m[1] === "eau")) {
@@ -234,7 +234,7 @@ function suivre(actif: string | null, sonde: { E: number; N: number }, sel: Couc
   void sel;
   return {
     cle: "cellule",
-    nom: <><b>cellule ({c.i}, {c.j})</b><span>relief · une cellule</span></>,
+    nom: <><b>cellule ({c.i}, {c.j})</b><span>{`${COURT.relief} · une cellule`}</span></>,
     p,
     etages: [
       { nom: "données", etat: "passe", lignes: [<b data-n="G">colonne {c.i}, rangée {c.j}</b>, <>valeur <b data-n="D">{c.altitude}</b>{" "}m</>], note: "← une matrice : des indices, pas de sommets", cle: "cellule", nature: "D", vers: "gauche", dit: `Cellule colonne ${c.i}, rangée ${c.j}, valeur ${c.altitude} mètres.` },
@@ -245,18 +245,18 @@ function suivre(actif: string | null, sonde: { E: number; N: number }, sel: Couc
   };
 }
 
-const SONDE0 = { E: 331700, N: 5186300 }; // le cap Diamant
+const SONDE0 = INITIAL_III.sonde; // position de départ de la sonde (textes.ts)
 
 export function Exp3() {
   const { lier, lierPrefixe, epingler, actif } = useFil();
   const { etat, ordre, basculer, deplacer } = useCouches();
-  const [sel, setSel] = useState<CoucheId>("stations");
+  const [sel, setSel] = useState<CoucheId>(INITIAL_III.couche);
   const [rx, setRx] = useState<Record<CoucheId, boolean>>({ relief: false, eau: false, routes: false, lieux: false, stations: false });
   const [sonde, setSonde] = useState(SONDE0);
   const [v, setV] = useState<Vue | null>(null);
 
   useEffect(() => {
-    epingler("e-stations-2");
+    epingler(`e-${INITIAL_III.couche}-${INITIAL_III.rang}`);
     return () => curseur.poser(null);
   }, [epingler]);
   // La barre d'état lit la position de la sonde : c'est le curseur du canevas.
@@ -335,7 +335,7 @@ export function Exp3() {
                     <div className="an-couche__l3">
                       ↳{" "}
                       {id === "relief"
-                        ? "agrégé ×16 : cellules de 4,8 km"
+                        ? RX_RELIEF_III
                         : id === "lieux" || id === "stations"
                           ? `${nb(SOMMETS[id])} sommets, un par point`
                           : `${nb(SOMMETS[id])} sommets${unSur(id === "eau" ? rxEau : rxRoutes)}`}
@@ -467,7 +467,7 @@ function Matrice({ sonde, surTouche }: { sonde: { E: number; N: number }; surTou
         </table>
       </div>
       <p className="an-table__note">
-        <Marque n="D" /> altitude (m) · cellule ({c.i}, {c.j}) : {c.altitude} m · flèches pour déplacer la sonde
+        <Marque n="D" />{` ${VALEUR_RASTER_III} · cellule (`}{c.i}, {c.j}) : {c.altitude} m · flèches pour déplacer la sonde
       </p>
     </>
   );
@@ -552,7 +552,7 @@ function Rendu3({ etat, ordre, rx, rxEau, rxRoutes, sel, sonde, setSonde, surTou
   };
   const sx = v ? v.x(sonde.E) : 0, sy = v ? v.y(sonde.N) : 0;
   return (
-    <div className="an-carte an-carte--region" ref={ref} tabIndex={0} role="application" aria-label="Carte de la région de Québec. Flèches : déplacer la sonde (Maj : dix cellules)." aria-describedby="an-sonde" onPointerMove={bouger} onPointerDown={bouger} onKeyDown={surTouche}>
+    <div className="an-carte an-carte--region" ref={ref} tabIndex={0} role="application" aria-label={ARIA_CARTE_III} aria-describedby="an-sonde" onPointerMove={bouger} onPointerDown={bouger} onKeyDown={surTouche}>
       {v && <Couches v={v} fs={fs} etat={etat} ordre={ordre} rx={rx} rxEau={rxEau} rxRoutes={rxRoutes} sel={sel} choisir={choisir} suivie={suivie} />}
       {v && (
         <svg className="an-carte__sonde" width={W} height={H} aria-hidden="true">
@@ -684,8 +684,8 @@ const Couches = memo(function Couches({ v, fs, etat, ordre, rx, rxEau, rxRoutes,
         {stations.map((s, i) => {
           const x = v.x(s.x), y = v.y(s.y);
           const cle = `e-stations-${i}`;
-          const gauche = x > v.largeur * 0.72 || s.id === "vieux-quebec";
-          const haut = s.id === "lauzon";
+          const gauche = x > v.largeur * 0.72 || ETIQUETTES_STATIONS.aGauche.includes(s.id);
+          const haut = ETIQUETTES_STATIONS.auDessus.includes(s.id);
           return (
             <g key={s.id} className="an-ent" {...ent("stations", i, [x, y])}>
               {rx.stations && <path className="an-croix" d={`M${x - 12} ${y}H${x + 12}M${x} ${y - 12}V${y + 12}`} />}

@@ -5,8 +5,9 @@
  */
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AMBIGUITE_GEO, ETAPES, MESURE, distanceLisible, dms, nb } from "../contenu/content";
+import { COMMUN, PLANCHE_1 } from "../contenu/textes";
 import { REGION, stationVQ, stations, type Emprise } from "../moteur/geo";
-import { SCR, depuisPlan } from "../moteur/geodesy";
+import { depuisPlan } from "../moteur/geodesy";
 import { Cadre, EchelleGraphique, Planche, typo, amorcesGeo, croiseMeridien, croiseParallele, echelleNominale, fenetre, useAtlas, useCadre, type Epingle, type Graduation } from "./commun";
 import { Hydro, PortDetail, largeurTerrain, rampe } from "./fond";
 import { AXE_AMONT, AXE_AVAL, courbe, tient } from "./hydro";
@@ -16,46 +17,36 @@ const CENTRE = (() => {
   return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
 })();
 
-/** Feuille de la station : 620 m de large ; la station un peu à droite et au-dessous du centre. */
+/** Feuille de la station (largeur et décalages : contenu/textes.ts) : la station un peu à droite et au-dessous du centre. */
 const cadreStation = (ratio: number): Emprise => {
-  const w = 620, h = w / ratio;
-  const cx = stationVQ.x - w * 0.05, cy = stationVQ.y + h * 0.06;
+  const F = PLANCHE_1.feuilleStation;
+  const w = F.largeur, h = w / ratio;
+  const cx = stationVQ.x - w * F.decalageOuest, cy = stationVQ.y + h * F.decalageNord;
   return { xmin: cx - w / 2, xmax: cx + w / 2, ymin: cy - h / 2, ymax: cy + h / 2 };
 };
 
-/** Où poser l’étiquette de chaque station voisine (dx, dy en unités u ; ancrage). */
-const POSE: Record<string, { dx: number; dy: number; ancre: "start" | "end" }> = {
-  neuville: { dx: -0.4, dy: -2.6, ancre: "start" },
-  "saint-nicolas": { dx: 0.9, dy: 1.7, ancre: "start" },
-  lauzon: { dx: 0.9, dy: 1.9, ancre: "start" },
-  "saint-francois": { dx: -0.9, dy: 1.6, ancre: "end" },
-};
-const COURT: Record<string, string> = { "saint-francois": "Saint-François" };
+/** Où poser l’étiquette de chaque station voisine (dx, dy en unités u ; ancrage), et noms abrégés — contenu/textes.ts. */
+const POSE = PLANCHE_1.poseStations;
+const COURT = PLANCHE_1.nomsCourts;
 const DERNIERE = ETAPES.length - 1;
 const TRIANGLE = "M0 -5 L5 4 L-5 4 Z";
 
 /** Notice de levé, composée comme le cartouche d’une carte : elle se remplit champ par champ. */
 function NoticeLeve({ etape }: { etape: number }) {
   const a = (n: number) => etape >= n;
-  const champs: { n: number; nom: string; valeur: string }[] = [
-    { n: 3, nom: "Levé du", valeur: `${MESURE.date}, à ${MESURE.heure} (${MESURE.fuseau})` },
-    { n: 4, nom: "Station", valeur: `${MESURE.station}, ${MESURE.cours}` },
-    { n: 5, nom: "Position", valeur: `${dms(stationVQ.lat, "lat")}, ${dms(stationVQ.lon, "lon")}` },
-    { n: 6, nom: "Système de référence", valeur: `${SCR.GEO_NAD83.datumNom} — EPSG:${SCR.GEO_NAD83.epsg}` },
-    { n: 7, nom: "Voisinage", valeur: `${stations.length} stations le long du fleuve` },
-  ];
+  const champs = PLANCHE_1.notice.champs;
   return (
     <section className="at-leve" aria-label="Notice de levé">
       <div className="at-leve__titre">
         <p className="at-leve__sujet" data-on={a(2)}>
-          Niveau d’eau
+          {PLANCHE_1.sujet}
         </p>
         <p className="at-leve__valeur" data-courant={etape <= 1}>
           {MESURE.valeurTexte}
-          {a(1) && <span>&nbsp;m</span>}
+          {a(1) && <span>{PLANCHE_1.unite}</span>}
         </p>
         <p className="at-leve__zero" data-on={a(2)}>
-          au-dessus du zéro des cartes
+          {PLANCHE_1.notice.zero}
         </p>
       </div>
       <dl className="at-leve__champs">
@@ -74,7 +65,7 @@ export function Exp1() {
   const { u, etape, setEtape } = useAtlas();
   const [ret, setRet] = useState<{ x: number; y: number } | null>(null);
   const loin = etape >= DERNIERE;
-  const c = useCadre((ratio) => (loin ? fenetre(CENTRE, 72000, ratio, REGION) : cadreStation(ratio)), [loin]);
+  const c = useCadre((ratio) => (loin ? fenetre(CENTRE, COMMUN.largeurRegion, ratio, REGION) : cadreStation(ratio)), [loin]);
   const v = c.v;
   const a = (n: number) => etape >= n;
   const E = ETAPES[etape];
@@ -85,8 +76,8 @@ export function Exp1() {
   const geo = useMemo(() => (v ? amorcesGeo(v, u * 7.5) : null), [v, u]);
   const axes = useMemo(() => {
     if (!v || !fixe || !loin) return [] as { id: string; d: string }[];
-    return [{ id: "at-axe1-amont", pts: AXE_AMONT(304500, 327000) }, { id: "at-axe1-aval", pts: AXE_AVAL() }]
-      .filter((x) => tient(x.pts, v, 20, u * 1.4, 0.26))
+    return [{ id: "at-axe1-amont", pts: AXE_AMONT(PLANCHE_1.axeAmont.de, PLANCHE_1.axeAmont.a) }, { id: "at-axe1-aval", pts: AXE_AVAL() }]
+      .filter((x) => tient(x.pts, v, COMMUN.fleuve.length, u * 1.4, 0.26))
       .map((x) => ({ id: x.id, d: courbe(x.pts, v) }));
   }, [v, u, fixe, loin]);
 
@@ -136,12 +127,12 @@ export function Exp1() {
       c={c}
       etiquette={
         loin
-          ? "Planche achevée : le fleuve Saint-Laurent et cinq stations de niveau d’eau, dont Vieux-Québec, 4,38 mètres."
+          ? PLANCHE_1.carte.achevee
           : indefini
-            ? `Papier blanc gradué en latitude et en longitude, système inconnu : deux points possibles pour la station, à ${distanceLisible(AMBIGUITE_GEO.ecart)} l’un de l’autre.`
+            ? PLANCHE_1.carte.indefinie
             : a(5)
-              ? "Papier blanc gradué en latitude et en longitude ; un point, la station Vieux-Québec."
-              : `Papier blanc. ${E.lecture}`
+              ? PLANCHE_1.carte.graduee
+              : PLANCHE_1.carte.vierge(E.lecture)
       }
       graduations={graduations}
       epingles={epingles}
@@ -158,17 +149,17 @@ export function Exp1() {
           </svg>
           <div className="at-heros__bloc">
             <span className="at-heros__sujet" data-on={a(2) && !etiquette}>
-              Niveau d’eau
+              {PLANCHE_1.sujet}
             </span>
             <span className="at-heros__lieu" data-on={etiquette}>
-              Vieux-Québec
+              {PLANCHE_1.heros.lieu}
             </span>
             <span className="at-heros__nombre">
               {MESURE.valeurTexte}
-              {a(1) && <span className="at-heros__unite">&nbsp;m</span>}
+              {a(1) && <span className="at-heros__unite">{PLANCHE_1.unite}</span>}
             </span>
             <span className="at-heros__date" data-on={a(3) && !etiquette}>
-              Levé du 14 mai 2024, 7&nbsp;h&nbsp;30
+              {PLANCHE_1.heros.date}
             </span>
           </div>
         </div>
@@ -185,7 +176,7 @@ export function Exp1() {
                   <path id={ax.id} d={ax.d} fill="none" />
                   <text className="at-hydronyme at-hydronyme--serre" fontSize={u * 1.4} dy={u * 0.42}>
                     <textPath href={`#${ax.id}`} startOffset="50%" textAnchor="middle">
-                      Fleuve Saint-Laurent
+                      {COMMUN.fleuve}
                     </textPath>
                   </text>
                 </g>
@@ -208,10 +199,10 @@ export function Exp1() {
               </text>
               <path d={TRIANGLE} transform={`translate(${pin.gx} ${pin.gy}) scale(${u / 10})`} className="at-doute__point" />
               <text x={pin.gx + u * 1.1} y={pin.gy - u * 0.55} fontSize={u * 1.15} className="at-doute__nom">
-                … ou ici, si ces chiffres sont en NAD27{" "}?
+                {PLANCHE_1.doute.nad27}{" "}?
               </text>
               <text x={pin.x - u * 0.9} y={pin.y + u * 1.75} textAnchor="end" fontSize={u * 1.15} className="at-doute__nom at-doute__nom--noir">
-                ici, s’ils sont en NAD83{" "}?
+                {PLANCHE_1.doute.nad83}{" "}?
               </text>
             </g>
           )}
@@ -231,7 +222,7 @@ export function Exp1() {
                         </text>
                         <text x={x + p.dx * u} y={y + p.dy * u + u * 1.55} textAnchor={p.ancre} className="at-station__val" fontSize={u * 1.6}>
                           {nb(s.niveau, 2)}
-                          <tspan className="at-station__unite">&nbsp;m</tspan>
+                          <tspan className="at-station__unite">{PLANCHE_1.unite}</tspan>
                         </text>
                       </g>
                     )}
@@ -249,10 +240,10 @@ export function Exp1() {
         {a(5) && v ? (
           <>
             <EchelleGraphique v={v} nominal={echelleNominale(v.emprise)} />
-            <p className="at-note at-note--nue">{loin ? "Hydrographie\u00a0: © les contributeurs d’OpenStreetMap (ODbL)." : indefini ? "Graduations en degrés, minutes et secondes — système de référence non précisé." : `Graduations en degrés, minutes et secondes. ${SCR.GEO_NAD83.datumNom}.`}</p>
+            <p className="at-note at-note--nue">{loin ? PLANCHE_1.pied.achevee : indefini ? PLANCHE_1.pied.indefinie : PLANCHE_1.pied.graduee}</p>
           </>
         ) : (
-          <p className="at-pied1__vierge">Feuille vierge : sans coordonnées, ni échelle ni orientation.</p>
+          <p className="at-pied1__vierge">{PLANCHE_1.pied.vierge}</p>
         )}
       </div>
       <NoticeLeve etape={etape} />
@@ -297,7 +288,7 @@ export function Exp1() {
         <p className="at-concept">{E.concept}</p>
         <p className="at-texte">
           {typo(E.explication)}
-          {indefini && ` Ici : ${distanceLisible(AMBIGUITE_GEO.ecart)} d’écart, vers l’${AMBIGUITE_GEO.direction}, selon que ces chiffres sont en NAD83 ou en NAD27.`}
+          {indefini && ` ${PLANCHE_1.ecartIci}`}
         </p>
         <p className="at-lecture">
           <span className="at-lecture__titre">S’écrit</span>

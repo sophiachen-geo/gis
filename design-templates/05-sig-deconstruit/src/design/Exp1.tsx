@@ -5,35 +5,31 @@
  * dessine, à quel étage de la chaîne la donnée s'arrête.
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { AMBIGUITE_GEO, ETAPES, EXPERIENCES, MESURE, capacites, degres, distanceLisible, dms, nb, type Etape, type EtapeId } from "../contenu/content";
+import { AMBIGUITE_GEO, ETAPES, EXPERIENCES, MESURE, capacites, distanceLisible, dms, nb, type Etape, type EtapeId } from "../contenu/content";
+import { AMBIGU_I, ARIA_CARTE_I, CADRAGES_I, CHAMPS_I, CLES_I, DIT_SCR_I, ENTITE_I, ETIQUETTES_STATIONS, NOM_ENONCE, NOM_FICHIER, PROJET, SCR_MESURE, TYPE_ENTITE, VIDE_LIEU_I, VOISINAGE_I, lectureLibreI } from "../contenu/textes";
 import { REGION, cadre, chemin, cheminPolygones, port, region, stations, stationVQ, vue, type Station, type Vue } from "../moteur/geo";
 import { GRS80, lireGeo, versPlan } from "../moteur/geodesy";
 import { useTaille } from "../moteur/hooks";
-import { BarreEchelle, BarreEtat, Carre, Chaine, Enonce, Hachure, Marque, PROJET, Partie, curseur, etagesEcran, useIdSvg, usePolice, type Etage } from "./commun";
+import { BarreEchelle, BarreEtat, Carre, Chaine, Enonce, Hachure, Marque, Partie, curseur, etagesEcran, useIdSvg, usePolice, type Etage } from "./commun";
 import { useFil, type Ancre, type Nature } from "./fil";
 
 const ET = Object.fromEntries(ETAPES.map((e) => [e.id, e])) as Record<EtapeId, Etape>;
 const ORDRE: EtapeId[] = ["unite", "grandeur", "temps", "lieu", "coordonnees", "scr", "contexte"];
 const NAT: Partial<Record<EtapeId, Nature>> = { valeur: "D", unite: "D", grandeur: "D", temps: "T", lieu: "G", coordonnees: "G", scr: "S" };
-const CLE: Record<EtapeId, string> = { valeur: "valeur", unite: "unite", grandeur: "grandeur", temps: "date", lieu: "station", coordonnees: "geometry", scr: "crs", contexte: "4 voisines" };
+/** Clés de l'enregistrement, champs de la table, valeurs de l'entité : contenu (textes.ts). */
+const CLE = CLES_I;
 const NB = " ";
 const court = (nom: string) => nom.replace(/\s*\(.*\)$/, "");
 const voisines = stations.filter((s) => s.id !== stationVQ.id);
 
-const CHAMPS: { id: EtapeId; nom: string; type: string }[] = [
-  { id: "valeur", nom: "valeur", type: "réel" },
-  { id: "unite", nom: "unite", type: "texte" },
-  { id: "grandeur", nom: "grandeur", type: "texte" },
-  { id: "temps", nom: "date", type: "date" },
-  { id: "lieu", nom: "station", type: "texte" },
-  { id: "coordonnees", nom: "geom", type: "point" },
-];
+const CHAMPS = CHAMPS_I;
+/** Cellule de la table : les valeurs viennent de la station (niveau, nom) ou de l'enregistrement d'exemple. */
 function cellule(id: EtapeId, s: Station): string {
   switch (id) {
     case "valeur": return s.niveau.toFixed(2);
-    case "unite": return "m";
-    case "grandeur": return "niveau d’eau";
-    case "temps": return "2024-05-14 07:30";
+    case "unite": return ENTITE_I.unite;
+    case "grandeur": return ENTITE_I.grandeur;
+    case "temps": return ENTITE_I.dateTable;
     case "lieu": return court(s.nom);
     default: return "POINT";
   }
@@ -45,14 +41,8 @@ function lecture(c: ReadonlySet<EtapeId>): string {
   const n = ORDRE.findIndex((id) => !c.has(id));
   const prefixe = (n < 0 ? ORDRE : ORDRE.slice(0, n)).length === c.size - 1;
   if (prefixe) return ETAPES[c.size - 1].lecture;
-  const V = MESURE.valeurTexte;
-  let s = c.has("unite") ? `${V}${NB}m` : V;
-  if (c.has("grandeur")) s = `Niveau d’eau : ${s}`;
-  if (c.has("temps")) s += `, le ${MESURE.date} à ${MESURE.heure.replace(/ /g, NB)}`;
-  if (c.has("lieu")) s += `, station ${MESURE.station}`;
-  if (c.has("coordonnees")) s += ` (${degres(MESURE.lat, "lat")}, ${degres(MESURE.lon, "lon")}${c.has("scr") ? " ; NAD83 SCRS" : " ; système inconnu"})`;
-  else if (c.has("scr")) s += ` [NAD83 SCRS, sans coordonnées]`;
-  return s;
+  // Sinon, la phrase se compose clé par clé (contenu : textes.ts).
+  return lectureLibreI(c);
 }
 
 export function Exp1() {
@@ -109,7 +99,7 @@ export function Exp1() {
         <span className="an-ligne__case">
           {tete &&
             (id === "valeur" ? (
-              <input type="checkbox" checked disabled aria-label="Clé « valeur » — toujours présente" />
+              <input type="checkbox" checked disabled aria-label={`Clé « ${CLE.valeur} » — toujours présente`} />
             ) : (
               <input type="checkbox" checked={on} disabled={bloque} onChange={() => basculer(id)} aria-label={`Clé « ${CLE[id]} » — ${ET[id].ajout}`} />
             ))}
@@ -155,24 +145,24 @@ export function Exp1() {
 
   const etages: Etage[] = [
     geo
-      ? { nom: "données", etat: "passe", lignes: [<b data-n="G">{stocke}</b>, "longitude, latitude (°)"], note: "← clé « geometry » de la source", cle: cleEntite, nature: "G", vers: "gauche", dit: `Coordonnées stockées : ${stocke}.` }
-      : { nom: "données", etat: "bloque", lignes: ["aucune coordonnée"], note: "bloqué ici : clé « geometry » absente", cle: "coordonnees", nature: "G", vers: "gauche", dit: "Aucune coordonnée stockée : rien à placer." },
+      ? { nom: "données", etat: "passe", lignes: [<b data-n="G">{stocke}</b>, "longitude, latitude (°)"], note: `← clé « ${CLE.coordonnees} » de la source`, cle: cleEntite, nature: "G", vers: "gauche", dit: `Coordonnées stockées : ${stocke}.` }
+      : { nom: "données", etat: "bloque", lignes: ["aucune coordonnée"], note: `bloqué ici : clé « ${CLE.coordonnees} » absente`, cle: "coordonnees", nature: "G", vers: "gauche", dit: "Aucune coordonnée stockée : rien à placer." },
     !geo
-      ? { nom: "SCR de la couche", etat: "attente", lignes: [scr ? <b data-n="S">EPSG:4617 déclaré</b> : "—"], note: scr ? "mais aucune coordonnée à y lire" : "← clé « crs » de la source", cle: "scr", nature: "S", vers: "gauche", dit: scr ? "Un système est déclaré, sans coordonnée à y lire." : "Aucun système déclaré." }
+      ? { nom: "SCR de la couche", etat: "attente", lignes: [scr ? <b data-n="S">{`EPSG:${SCR_MESURE.epsg} déclaré`}</b> : "—"], note: scr ? "mais aucune coordonnée à y lire" : `← clé « ${CLE.scr} » de la source`, cle: "scr", nature: "S", vers: "gauche", dit: scr ? "Un système est déclaré, sans coordonnée à y lire." : "Aucun système déclaré." }
       : !scr
-        ? { nom: "SCR de la couche", etat: "bloque", lignes: [<b data-n="S">SCR ?</b>, "NAD83 · GRS 80 ?", "NAD27 · Clarke 1866 ?"], note: "bloqué ici : clé « crs » absente", cle: "scr", nature: "S", vers: "gauche", dit: "Aucun système déclaré : les mêmes degrés peuvent se lire en NAD83 ou en NAD27." }
-        : { nom: "SCR de la couche", etat: "passe", lignes: [<b data-n="S">EPSG:4617 · NAD83 (SCRS)</b>, `ellipsoïde ${GRS80.nom}`, `a = ${nb(GRS80.a)} m`], note: "← clé « crs » : des degrés sur cet ellipsoïde", cle: "scr", nature: "S", vers: "gauche", dit: "Les degrés se lisent sur l’ellipsoïde GRS 80 du NAD83." },
+        ? { nom: "SCR de la couche", etat: "bloque", lignes: [<b data-n="S">SCR ?</b>, AMBIGU_I.candidats[0], AMBIGU_I.candidats[1]], note: `bloqué ici : clé « ${CLE.scr} » absente`, cle: "scr", nature: "S", vers: "gauche", dit: AMBIGU_I.ditBloque }
+        : { nom: "SCR de la couche", etat: "passe", lignes: [<b data-n="S">{`EPSG:${SCR_MESURE.epsg} · ${SCR_MESURE.nom}`}</b>, `ellipsoïde ${GRS80.nom}`, `a = ${nb(GRS80.a)} m`], note: `← clé « ${CLE.scr} » : des degrés sur cet ellipsoïde`, cle: "scr", nature: "S", vers: "gauche", dit: DIT_SCR_I },
     cap.cartographiable
-      ? { nom: "projection", etat: "passe", lignes: [<>E <b data-n="G">{nb(p83.E, 2)}</b>{" "}m</>, <>N <b data-n="G">{nb(p83.N, 2)}</b>{" "}m</>], note: `vers le SCR du projet, EPSG:${PROJET.epsg} (UTM 19N)`, cle: "projet", nature: "S", vers: "bas", dit: `Projetée dans le système du projet : E ${Math.round(p83.E)}, N ${Math.round(p83.N)}.` }
+      ? { nom: "projection", etat: "passe", lignes: [<>E <b data-n="G">{nb(p83.E, 2)}</b>{" "}m</>, <>N <b data-n="G">{nb(p83.N, 2)}</b>{" "}m</>], note: `vers le SCR du projet, EPSG:${PROJET.epsg} (${PROJET.zone})`, cle: "projet", nature: "S", vers: "bas", dit: `Projetée dans le système du projet : E ${Math.round(p83.E)}, N ${Math.round(p83.N)}.` }
       : cap.ambigue
-        ? { nom: "projection", etat: "attente", lignes: [`NAD83 → ${nb(Math.round(p83.E))} ; ${nb(Math.round(p83.N))}`, `NAD27 → ${nb(Math.round(p27.E))} ; ${nb(Math.round(p27.N))}`], note: `${distanceLisible(ecart27)} d’écart : laquelle dessiner ?`, cle: "projet", nature: "S", vers: "bas", dit: `Deux résultats possibles, à ${distanceLisible(ecart27)} l’un de l’autre.` }
+        ? { nom: "projection", etat: "attente", lignes: [`${AMBIGU_I.datums[0]} → ${nb(Math.round(p83.E))} ; ${nb(Math.round(p83.N))}`, `${AMBIGU_I.datums[1]} → ${nb(Math.round(p27.E))} ; ${nb(Math.round(p27.N))}`], note: `${distanceLisible(ecart27)} d’écart : laquelle dessiner ?`, cle: "projet", nature: "S", vers: "bas", dit: `Deux résultats possibles, à ${distanceLisible(ecart27)} l’un de l’autre.` }
         : { nom: "projection", etat: "attente", lignes: ["—"], note: `vers le SCR du projet, EPSG:${PROJET.epsg}`, cle: "projet", nature: "S", vers: "bas", dit: "Rien à projeter." },
     ...etagesEcran(v, geo ? p83 : null, { bloque: !cap.cartographiable, alt: cap.ambigue ? p27 : null, cle: cleEntite, symbole: `symbole : un carré · étiquette : ${nEtq} attribut${nEtq > 1 ? "s" : ""}` }),
   ];
 
   return (
     <>
-      <Enonce titre={EXPERIENCES[1].titre} nom="mesure" corps={cles.size === 1 ? "geant" : lecture(cles).length < 40 ? "grand" : undefined}>
+      <Enonce titre={EXPERIENCES[1].titre} nom={NOM_ENONCE[1]} corps={cles.size === 1 ? "geant" : lecture(cles).length < 40 ? "grand" : undefined}>
         {lecture(cles)}
       </Enonce>
 
@@ -181,14 +171,14 @@ export function Exp1() {
           <ol className="an-couches" aria-label="Couches du projet">
             <li className="an-couche" data-sel="">
               <div className="an-couche__l1">
-                <span className="an-couche__nom">mesure</span>
+                <span className="an-couche__nom">{NOM_ENONCE[1]}</span>
                 <span className="an-couche__scr" data-n="S" data-fil-on={actif === "scr" ? "" : undefined}>
-                  <Marque n="S" /> {scr ? "EPSG:4617" : "SCR ?"}
+                  <Marque n="S" /> {scr ? `EPSG:${SCR_MESURE.epsg}` : "SCR ?"}
                 </span>
               </div>
               <div className="an-couche__l2">
                 <span>
-                  {geo ? "points" : "table seule"} · {nEnr} entité{nEnr > 1 ? "s" : ""} · source : mesure.geojson
+                  {geo ? "points" : "table seule"} · {nEnr} entité{nEnr > 1 ? "s" : ""}{` · source : ${NOM_FICHIER[1]}`}
                 </span>
               </div>
             </li>
@@ -199,27 +189,27 @@ export function Exp1() {
               <span />
               <code>{"{"}</code>
             </div>
-            {ligne("valeur", kv("valeur", "4.38", "valeur"), true, "valeur")}
-            {ligne("unite", kv("unite", '"m"', "unite"), true, "unite")}
-            {ligne("grandeur", kv("grandeur", '"niveau d’eau"', "grandeur"), true, "grandeur")}
-            {ligne("temps", kv("date", `"${MESURE.dateISO}"`, "temps"), true, "temps")}
-            {ligne("lieu", kv("station", `"${MESURE.station}"`, "lieu"), true, "lieu")}
-            {ligne("coordonnees", <>{"  "}<span className="an-k">"geometry"</span>: {"{ "}<span className="an-k">"type"</span>: <span className="an-v">"Point"</span>,</>, true, "g0")}
+            {ligne("valeur", kv(CLE.valeur, ENTITE_I.valeurSource, "valeur"), true, "valeur")}
+            {ligne("unite", kv(CLE.unite, `"${ENTITE_I.unite}"`, "unite"), true, "unite")}
+            {ligne("grandeur", kv(CLE.grandeur, `"${ENTITE_I.grandeur}"`, "grandeur"), true, "grandeur")}
+            {ligne("temps", kv(CLE.temps, `"${MESURE.dateISO}"`, "temps"), true, "temps")}
+            {ligne("lieu", kv(CLE.lieu, `"${MESURE.station}"`, "lieu"), true, "lieu")}
+            {ligne("coordonnees", <>{"  "}<span className="an-k">{`"${CLE.coordonnees}"`}</span>: {"{ "}<span className="an-k">"type"</span>: <span className="an-v">"Point"</span>,</>, true, "g0")}
             {ligne("coordonnees", <>{"   "}<span className="an-k">"coordinates"</span>: <span className="an-v">[{MESURE.lon.toFixed(5)}, {MESURE.lat.toFixed(5)}]</span>{" }"}{virg("coordonnees")}</>, false, "g1")}
-            {ligne("scr", kv("crs", '"EPSG:4617"', "scr"), true, "scr")}
+            {ligne("scr", kv(CLE.scr, `"EPSG:${SCR_MESURE.epsg}"`, "scr"), true, "scr")}
             <div className="an-ligne an-ligne--nue">
               <span />
               <span />
               <code>{a("contexte") ? "}," : "}"}</code>
             </div>
-            {ligne("contexte", <>+ 4 entités voisines{!cap.cartographiable && <i> — exige geometry et crs</i>}</>, true, "ctx")}
+            {ligne("contexte", <>{VOISINAGE_I}{!cap.cartographiable && <i>{` — exige ${CLE.coordonnees} et ${CLE.scr}`}</i>}</>, true, "ctx")}
             {a("contexte") &&
               voisines.map((s) => (
                 <div key={s.id} className="an-ligne an-ligne--voisine" tabIndex={0} {...lier(`st-${s.id}`, { nature: "G" })}>
                   <span />
                   <code>
                     {"{ "}
-                    <span className="an-k">"station"</span>: "{court(s.nom)}", <span className="an-k">"valeur"</span>: {s.niveau.toFixed(2)}, … {"}"}
+                    <span className="an-k">{`"${CLE.lieu}"`}</span>: "{court(s.nom)}", <span className="an-k">{`"${CLE.valeur}"`}</span>: {s.niveau.toFixed(2)}, … {"}"}
                   </code>
                 </div>
               ))}
@@ -234,7 +224,7 @@ export function Exp1() {
           </div>
         </Partie>
 
-        <Partie i={1} titre="table d’attributs" sous={`mesure · ${nEnr} ligne${nEnr > 1 ? "s" : ""} · ${champs.length} champ${champs.length > 1 ? "s" : ""}`}>
+        <Partie i={1} titre="table d’attributs" sous={`${NOM_ENONCE[1]} · ${nEnr} ligne${nEnr > 1 ? "s" : ""} · ${champs.length} champ${champs.length > 1 ? "s" : ""}`}>
           <div className="an-defile">
             <table className="an-table">
               <thead>
@@ -292,7 +282,7 @@ export function Exp1() {
         </Partie>
       </div>
 
-      <Chaine entite={<><b>{court(suivie.nom).replace(/-/g, "\u2011")}</b><span>{geo ? "station · un point" : "sans géométrie"}</span></>} etages={etages} />
+      <Chaine entite={<><b>{court(suivie.nom).replace(/-/g, "\u2011")}</b><span>{geo ? `${TYPE_ENTITE.station} · un point` : "sans géométrie"}</span></>} etages={etages} />
 
       <BarreEtat v={v} repli={cap.cartographiable ? p83 : null} niveau={cap.complete ? "ok" : cap.ambigue ? "alerte" : "info"}>
         <b>{verdict}</b>
@@ -318,8 +308,8 @@ function Rendu1({ cles, regarder, surVue }: { cles: ReadonlySet<EtapeId>; regard
   const v = useMemo(() => {
     if (!W || !H || mode === "vide") return null;
     if (mode === "region") return vue(REGION, W, H, "contain");
-    if (mode === "ambigu") return vue(cadre({ x: (stationVQ.x + ambi.bx) / 2 + 20, y: (stationVQ.y + ambi.by) / 2 + 10 }, 230, W / H), W, H);
-    return vue(cadre({ x: stationVQ.x + 150, y: stationVQ.y + 120 }, 1250, W / H), W, H);
+    if (mode === "ambigu") return vue(cadre({ x: (stationVQ.x + ambi.bx) / 2 + CADRAGES_I.ambigu.dx, y: (stationVQ.y + ambi.by) / 2 + CADRAGES_I.ambigu.dy }, CADRAGES_I.ambigu.largeur, W / H), W, H);
+    return vue(cadre({ x: stationVQ.x + CADRAGES_I.port.dx, y: stationVQ.y + CADRAGES_I.port.dy }, CADRAGES_I.port.largeur, W / H), W, H);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [W, H, mode]);
   // Le canevas dit à la chaîne et à la barre d'état quelle vue il affiche.
@@ -341,7 +331,7 @@ function Rendu1({ cles, regarder, surVue }: { cles: ReadonlySet<EtapeId>; regard
   let legende: ReactNode;
   if (mode === "vide") legende = cles.size === 1 ? "0 entité dessinée" : "0 entité dessinée · 1 ligne de table";
   else if (mode === "ambigu") legende = `2 positions possibles · ${distanceLisible(ambi.d)} d’écart`;
-  else legende = `${mode === "region" ? stations.length : 1} entité${mode === "region" ? "s" : ""} · Point · EPSG:4617`;
+  else legende = `${mode === "region" ? stations.length : 1} entité${mode === "region" ? "s" : ""} · Point · EPSG:${SCR_MESURE.epsg}`;
 
   return (
     <>
@@ -363,7 +353,7 @@ function Rendu1({ cles, regarder, surVue }: { cles: ReadonlySet<EtapeId>; regard
               {cles.size === 1
                 ? "Un nombre n’a pas de position."
                 : a("lieu")
-                  ? "« Vieux-Québec » est un nom, pas une position : il faudrait le géocoder."
+                  ? VIDE_LIEU_I
                   : a("scr")
                     ? "Un système de référence, mais aucune coordonnée à y lire."
                     : "Entité non spatiale : la table l’affiche, la carte non."}
@@ -371,7 +361,7 @@ function Rendu1({ cles, regarder, surVue }: { cles: ReadonlySet<EtapeId>; regard
           </div>
         )}
         {v && fond && (
-          <svg width={W} height={H} role="img" aria-label={mode === "ambigu" ? `Deux positions possibles pour les mêmes coordonnées, à ${distanceLisible(ambi.d)} l’une de l’autre` : mode === "region" ? "Les cinq stations le long du fleuve Saint-Laurent" : "La station Vieux-Québec, au bord du fleuve"}>
+          <svg width={W} height={H} role="img" aria-label={mode === "ambigu" ? `Deux positions possibles pour les mêmes coordonnées, à ${distanceLisible(ambi.d)} l’une de l’autre` : mode === "region" ? ARIA_CARTE_I.region : ARIA_CARTE_I.port}>
             <defs>
               <Hachure id={hid} />
             </defs>
@@ -387,13 +377,13 @@ function Rendu1({ cles, regarder, surVue }: { cles: ReadonlySet<EtapeId>; regard
                   <Carre x={v.x(ambi.bx)} y={v.y(ambi.by)} c={13} className="an-pt an-pt--creux" />
                 </g>
                 <text className="an-txt an-txt--halo" data-n="S" x={v.x(stationVQ.x) - 4} y={v.y(stationVQ.y) - fs * 1.1} textAnchor="end">
-                  si NAD83
+                  {AMBIGU_I.etiquettes[0]}
                 </text>
                 <text className="an-txt an-txt--halo" data-n="S" x={v.x(ambi.bx) + 4} y={v.y(ambi.by) - fs * 1.1} textAnchor="start">
-                  si NAD27
+                  {AMBIGU_I.etiquettes[1]}
                 </text>
                 <text className="an-txt an-txt--halo" x={v.x(ambi.bx) + 14} y={v.y(ambi.by) + fs * 0.35} textAnchor="start">
-                  {distanceLisible(ambi.d)} plus à l’est
+                  {distanceLisible(ambi.d)}{` ${AMBIGU_I.sens}`}
                 </text>
               </g>
             )}
@@ -404,7 +394,7 @@ function Rendu1({ cles, regarder, surVue }: { cles: ReadonlySet<EtapeId>; regard
                   <g data-fil="contexte" data-fil-ancre="centre">
                     {voisines.map((s) => {
                       const gauche = v.x(s.x) > W * 0.7;
-                      const haut = s.id === "lauzon";
+                      const haut = ETIQUETTES_STATIONS.auDessus.includes(s.id);
                       return (
                         <g key={s.id} {...lier(`st-${s.id}`, { ancre: "centre", xy: [v.x(s.x), v.y(s.y)] })}>
                           <Carre x={v.x(s.x)} y={v.y(s.y)} c={actif === `st-${s.id}` ? 13 : 9} className="an-pt" />
@@ -443,9 +433,9 @@ function Etiquette({ cles, x, y, fs, lien }: { cles: ReadonlySet<EtapeId>; x: nu
   const a = (id: EtapeId) => cles.has(id);
   const lignes: { id: EtapeId; n: Nature; t: string }[] = [];
   if (a("lieu")) lignes.push({ id: "lieu", n: "G", t: MESURE.station });
-  lignes.push({ id: a("unite") ? "unite" : "valeur", n: "D", t: a("unite") ? `${MESURE.valeurTexte}${NB}m` : MESURE.valeurTexte });
-  if (a("grandeur")) lignes.push({ id: "grandeur", n: "D", t: "niveau d’eau" });
-  if (a("temps")) lignes.push({ id: "temps", n: "T", t: "07:30" });
+  lignes.push({ id: a("unite") ? "unite" : "valeur", n: "D", t: a("unite") ? `${MESURE.valeurTexte}${NB}${ENTITE_I.unite}` : MESURE.valeurTexte });
+  if (a("grandeur")) lignes.push({ id: "grandeur", n: "D", t: ENTITE_I.grandeur });
+  if (a("temps")) lignes.push({ id: "temps", n: "T", t: ENTITE_I.heure });
   return (
     <g>
       {lignes.map((l, i) => (

@@ -6,6 +6,7 @@
  */
 import { useMemo, useState } from "react";
 import { COORD, EXPERIENCES, NOTIONS_SCR, distanceLisible, dms, lectures, metres, nb, type Lecture as Lec } from "../contenu/content";
+import { EXP2 as T, REVENIR_STATION } from "../contenu/textes";
 import { REGION, planEau, vue } from "../moteur/geo";
 import { SCR, depuisPlan, exprimer, type EN } from "../moteur/geodesy";
 import { Table, useLit, type Echelle, type Rail } from "./Table";
@@ -14,8 +15,9 @@ import { FondPort, FondRegion, Station } from "./Cartes";
 import { borne, couvrir, fenetre, pasMetres, pxParMetre } from "./outils";
 
 type SysJaune = "UTM19_NAD27" | "MTM7_NAD83";
-const DENOMINATEURS = [5000, 25000];
-const CENTRE0 = { x: COORD.E + 20, y: COORD.N + 110 };
+// Scénario (échelles proposées, centrage de la table) : voir contenu/textes.ts.
+const DENOMINATEURS = T.echelles.map((x) => x.denominateur);
+const CENTRE0 = { x: COORD.E + T.decalageCentre.dx, y: COORD.N + T.decalageCentre.dy };
 
 const lin = (a0: number, a1: number, v0: number, v1: number) => ({
   de: (u: number) => v0 + ((u - a0) * (v1 - v0)) / (a1 - a0),
@@ -56,10 +58,10 @@ export function Exp2({ e }: { e: number }) {
     [emprise, L.A.x, sys],
   );
   const nomB = SCR.UTM19_NAD83.nom, nomJ = SCR[sys].nom;
-  const courtJ = sys === "UTM19_NAD27" ? "NAD27" : "MTM 7";
+  const courtJ = sys === "UTM19_NAD27" ? T.jaunes.UTM19_NAD27.court : T.jaunes.MTM7_NAD83.court;
   // Table étroite : on ne grave que les quatre derniers chiffres (la plaquette du fil donne la valeur entière).
   const abrege = (val: number) => nb(Math.round(val) % 10000);
-  const blanc = (axe: "E" | "N"): Echelle => ({ ton: "blanc", titre: `${axe} · ${nomB}`, court: `${axe} · NAD83`, de: (u) => u, vers: (val) => val, ...pas, texte: (val) => nb(val), texteCourt: abrege });
+  const blanc = (axe: "E" | "N"): Echelle => ({ ton: "blanc", titre: `${axe} · ${nomB}`, court: `${axe} · ${T.courtBlanc}`, de: (u) => u, vers: (val) => val, ...pas, texte: (val) => nb(val), texteCourt: abrege });
   const jaune = (axe: "E" | "N"): Echelle => ({ ton: "jaune", titre: `${axe} · ${nomJ}`, court: `${axe} · ${courtJ}`, ...(axe === "E" ? jx : jy), ...pas, texte: (val) => nb(val), texteCourt: abrege });
 
   const marge = 10 / v.k;
@@ -80,7 +82,7 @@ export function Exp2({ e }: { e: number }) {
 
   const choisirEchelle = (n: 0 | 1 | 2) => {
     setEch(n);
-    if (n < 2) setCentre({ x: coord.E + 20, y: coord.N + 110 }); // on remonte la table autour de l’aiguille
+    if (n < 2) setCentre({ x: coord.E + T.decalageCentre.dx, y: coord.N + T.decalageCentre.dy }); // on remonte la table autour de l’aiguille
   };
   const station = coord.E === COORD.E && coord.N === COORD.N;
   const milieu = (lec: Lec) => {
@@ -111,12 +113,12 @@ export function Exp2({ e }: { e: number }) {
           second={{ ux: J.x, uy: J.y, hors: distanceLisible(J.ecart) }}
           cote={distanceLisible(J.ecart)}
           surLit={(ux, uy) => setCoord({ E: Math.round(borne(ux, b.xmin, b.xmax)), N: Math.round(borne(uy, b.ymin, b.ymax)) })}
-          etiquette={`Plan ${ech === 0 ? "du port de Québec" : "de la région de Québec"}. Les coordonnées E ${nb(coord.E)}, N ${nb(coord.N)} désignent deux positions distantes de ${distanceLisible(J.ecart)} selon qu’on les lit en ${nomB} ou en ${nomJ}.`}
+          etiquette={T.etiquette(ech === 0, nb(coord.E), nb(coord.N), distanceLisible(J.ecart), nomB, nomJ)}
         >
           {() => (
             <>
               {ech === 0 ? <FondPort v={v} e={e} /> : <FondRegion v={v} e={e} fin={ech === 1} noms={ech === 1 ? 3 : 2} />}
-              <Station v={v} e={e} id="vieux-quebec" nom={ech === 0 && l > 520} ancre="fin" bas />
+              <Station v={v} e={e} id={T.station.id} nom={ech === 0 && l > 520} ancre={T.station.ancre} bas />
               <EchelleGraphique v={v} e={e} />
             </>
           )}
@@ -127,8 +129,8 @@ export function Exp2({ e }: { e: number }) {
         <Crans<0 | 1 | 2>
           titre="Échelle de la table"
           options={[
-            { cle: 0, label: "1:5 000", aria: "Échelle 1 : 5 000" },
-            { cle: 1, label: "1:25 000", aria: "Échelle 1 : 25 000" },
+            { cle: 0, label: T.echelles[0].label, aria: T.echelles[0].aria },
+            { cle: 1, label: T.echelles[1].label, aria: T.echelles[1].aria },
             { cle: 2, label: `1:${nb(denRegion)}`, aria: `Échelle 1 : ${nb(denRegion)}` },
           ]}
           valeur={ech}
@@ -138,21 +140,21 @@ export function Exp2({ e }: { e: number }) {
           titre="Graduation jaune"
           ton="jaune"
           options={[
-            { cle: "UTM19_NAD27", label: "NAD27 / UTM 19N" },
-            { cle: "MTM7_NAD83", label: "NAD83 / MTM 7" },
+            { cle: "UTM19_NAD27", label: T.jaunes.UTM19_NAD27.label },
+            { cle: "MTM7_NAD83", label: T.jaunes.MTM7_NAD83.label },
           ]}
           valeur={sys}
           surChange={setSys}
         />
         <div className="i-regl__boutons">
-          {!station && <button type="button" className="i-bouton" onClick={() => { setCoord(COORD); if (ech < 2) setCentre(CENTRE0); }}>Revenir à la station</button>}
+          {!station && <button type="button" className="i-bouton" onClick={() => { setCoord(COORD); if (ech < 2) setCentre(CENTRE0); }}>{REVENIR_STATION}</button>}
         </div>
       </div>
 
       <section className="i-lect" aria-label="Lectures et notice">
         {/* 1. ce que la main règle */}
         <div className="i-reglage">
-          <span className="i-cap">Réglé · une seule paire de coordonnées</span>
+          <span className="i-cap">{T.capReglage}</span>
           <p className="i-reglage__val i-reglage__val--paire"><span aria-hidden="true">E</span> {metres(coord.E)}</p>
           <p className="i-reglage__val i-reglage__val--paire"><span aria-hidden="true">N</span> {metres(coord.N)}</p>
         </div>
@@ -167,13 +169,13 @@ export function Exp2({ e }: { e: number }) {
           <Lecture ton="rouge" grand nom="Écart entre les deux aiguilles" note={`ΔE ${signe(J.dE)} m · ΔN ${signe(J.dN)} m · ${vers(J.direction)}`}>
             {distanceLisible(J.ecart)}
           </Lecture>
-          <Lecture ton="jaune" mono nom="L’aiguille ronde, lue sur la jaune" note="Reprojeter, c’est cela : lire l’autre graduation.">
+          <Lecture ton="jaune" mono nom="L’aiguille ronde, lue sur la jaune" note={T.noteReprojeter}>
             E{"\u00a0"}{nb(Math.round(R.E))} · N{"\u00a0"}{nb(Math.round(R.N))}
           </Lecture>
         </dl>
         {/* 3. la notice */}
         <div className="i-notice">
-          <span className="i-cap">Notice · {ech > 0 ? "l’échelle" : sys === "UTM19_NAD27" ? "le référentiel géodésique" : "la projection"}</span>
+          <span className="i-cap">Notice · {ech > 0 ? T.notices.echelle : sys === "UTM19_NAD27" ? T.notices.referentiel : T.notices.projection}</span>
           <p>{ech > 0 ? NOTIONS_SCR.echelle : sys === "UTM19_NAD27" ? NOTIONS_SCR.referentiel : NOTIONS_SCR.projection}</p>
           <p className="i-notice__lecon">{NOTIONS_SCR.lecon}</p>
         </div>

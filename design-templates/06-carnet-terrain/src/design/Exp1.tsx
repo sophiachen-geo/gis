@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AMBIGUITE_GEO, ETAPES, MESURE, EXPERIENCES, distanceLisible, maree, nb, degres } from "../contenu/content";
 import { REGION, port, region, stations, stationVQ, vue, cadre, chemin } from "../moteur/geo";
 import { versPlan } from "../moteur/geodesy";
+import { CASES_RELEVE, CONCLUSION_1, ECHELLE_1, ETIQ_FLEUVE_1, FLEUVE_1, HEURE_LECTURE, PORT_1, REPORTS_1, SAISIE_1, TETES_1, enregistrement, noteSaisie, nomCourt } from "../contenu/textes";
 import { Double, Ecrit, Frappe, Tampon, case_, marge, gx, gy, CARREAU } from "./commun";
 import { aire, cadreMain, cercle, cote, croix, croquis, fleche, hachures, mainLevee, sansBras, touche, trait, triangle, type P } from "./crayon";
 
@@ -60,12 +61,12 @@ function construire() {
   const pts: P[] = [];
   for (let h = 0; h <= 24; h += 0.5) pts.push([xHeure(h), yNiv(maree(h))]);
   const courbe = mainLevee(pts, { graine: 120, amp: 0.55, pas: 12 });
-  const pointMaree = cercle([xHeure(7.5), yNiv(MESURE.valeur)], 5, 130);
-  const rappelH = trait([gx(13.6), yNiv(MESURE.valeur)], [xHeure(7.5) - 6, yNiv(MESURE.valeur)], 131, 0.3);
-  const rappelV = trait([xHeure(7.5), yNiv(MESURE.valeur) + 6], [xHeure(7.5), Z0], 132, 0.3);
+  const pointMaree = cercle([xHeure(HEURE_LECTURE), yNiv(MESURE.valeur)], 5, 130);
+  const rappelH = trait([gx(13.6), yNiv(MESURE.valeur)], [xHeure(HEURE_LECTURE) - 6, yNiv(MESURE.valeur)], 131, 0.3);
+  const rappelV = trait([xHeure(HEURE_LECTURE), yNiv(MESURE.valeur) + 6], [xHeure(HEURE_LECTURE), Z0], 132, 0.3);
 
   // — croquis du port (850 m de large : 1 carreau = 25 m)
-  const vp = vue(cadre({ x: stationVQ.x + 105, y: stationVQ.y + 70 }, 850, F.l / F.h), F.l, F.h);
+  const vp = vue(cadre({ x: stationVQ.x + PORT_1.centre.dx, y: stationVQ.y + PORT_1.centre.dy }, PORT_1.largeur, F.l / F.h), F.l, F.h);
   const cadrePort = cadreMain(F.x, F.y, F.l, F.h, 200);
   const rivage = croquis(port.eau.flat(), vp, { graine: 210, ox: F.x, oy: F.y, tol: 0.9, amp: 0.7, ferme: true });
   const eauClip = port.eau.map((poly) => chemin(poly, vp, true)).join("");
@@ -98,7 +99,7 @@ function construire() {
   const vr = vue(REGION, R.l, R.h, "contain");
   const cadreFleuve = cadreMain(R.x, R.y, R.l, R.h, 300);
   const fleuve = region.eau[0];
-  const contour = [sansBras(sansBras(fleuve.anneaux[0], 620), 620), ...fleuve.anneaux.slice(1).filter((a) => aire(a) > 2.5e6)];
+  const contour = [sansBras(sansBras(fleuve.anneaux[0], FLEUVE_1.gorge), FLEUVE_1.gorge), ...fleuve.anneaux.slice(1).filter((a) => aire(a) > FLEUVE_1.aireIleMin)];
   const rives = croquis(contour, vr, { graine: 310, ox: R.x, oy: R.y, tol: 0.7, amp: 0.3, pas: 10, ferme: true });
   const fleuveClip = chemin(contour, vr, true);
   const eauFleuve = hachures(R.x, R.y, R.l, R.h, { angle: 58, espacement: 7.5, graine: 320, amp: 0.4 });
@@ -107,21 +108,12 @@ function construire() {
     return { s, p, d: triangle(p, 6.5, 330 + i * 5) };
   });
   // la marée remonte le fleuve : flèche d’aval (NE) vers l’amont (SO)
-  const flot = fleche([R.x + vr.x(352500), R.y + vr.y(5197000)], [R.x + vr.x(341500), R.y + vr.y(5190300)], 360, 11);
+  const flot = fleche([R.x + vr.x(FLEUVE_1.flot.de[0]), R.y + vr.y(FLEUVE_1.flot.de[1])], [R.x + vr.x(FLEUVE_1.flot.vers[0]), R.y + vr.y(FLEUVE_1.flot.vers[1])], 360, 11);
   const filet = trait([gx(0), gy(34.4)], [gx(40), gy(34.4)], 400, 0.5);
 
   return { echelle, grad, quai, terre, fond, surface, eauGauge, zero, coteNiv, lecture, axes, tiques, courbe, pointMaree, rappelH, rappelV, cadrePort, rivage, eauClip, eauPort, rues, S, S27, nord, parIci, croixS, croixDoute, coteDoute, rappelLat, rappelLon, amorces, boiteRef, cadreFleuve, rives, fleuveClip, eauFleuve, st, flot, filet };
 }
 
-/** Décalage des étiquettes de niveau sur le croquis du fleuve. */
-const ETIQ: Record<string, [number, number, "start" | "middle" | "end"]> = {
-  neuville: [2, -12, "start"],
-  "saint-nicolas": [10, 20, "middle"],
-  "vieux-quebec": [-11, -9, "end"],
-  lauzon: [12, 17, "start"],
-  "saint-francois": [-12, 4, "end"],
-};
-export const nomCourt = (nom: string) => nom.replace(/ \(île d.Orléans\)/, " (Î.O.)").replace("Saint-", "St-");
 /** D’aval en amont : l’ordre dans lequel la marée atteint les stations. */
 const AVAL_AMONT = [...stations].sort((a, b) => b.x - a.x);
 
@@ -131,7 +123,7 @@ const Tr = ({ d, c = "graphite", e = 1.3, tirets = false, o }: { d: string; c?: 
 );
 
 /** Mention imprimée en tête de la page de droite : l’échelle du croquis qui domine. */
-const teteCroquis = (n: number) => (n === 0 ? "CROQUIS" : n <= 3 ? "CROQUIS · 4 CARREAUX = 1 m" : n <= 6 ? "CROQUIS · 1 CARREAU = 25 m" : "CROQUIS · 1 CARREAU = 2 km");
+const teteCroquis = (n: number) => (n === 0 ? "CROQUIS" : n <= 3 ? TETES_1.echelle : n <= 6 ? TETES_1.port : TETES_1.fleuve);
 
 function Croquis({ n }: { n: number }) {
   const g = useMemo(construire, []);
@@ -166,11 +158,11 @@ function Croquis({ n }: { n: number }) {
             {[0, 1, 2, 3, 4, 5, 6].map((m) => (
               <text key={m} x={XE + 19} y={yNiv(m) + 5} className="d-carnet__lettre">{m}</text>
             ))}
-            <text x={XE + 17} y={yNiv(6) - 12} className="d-carnet__lettre">(m)</text>
+            <text x={XE + 17} y={yNiv(6) - 12} className="d-carnet__lettre">{ECHELLE_1.unite}</text>
             {n === 1 && (
               <>
                 <Tr d={g.lecture} e={1.6} />
-                <text x={XE + 58} y={yv + 8} className="d-carnet__lettre d-carnet__lettre--grand">{MESURE.valeurTexte} m</text>
+                <text x={XE + 58} y={yv + 8} className="d-carnet__lettre d-carnet__lettre--grand">{ECHELLE_1.lecture}</text>
               </>
             )}
           </g>
@@ -184,10 +176,10 @@ function Croquis({ n }: { n: number }) {
               <path d={g.eauGauge} className="d-carnet__hach d-carnet__hach--bleu" clipPath="url(#carnet1-eau)" />
               <Tr d={g.surface} c="bleu" e={2} />
               <Tr d={g.zero} tirets e={1.1} />
-              <text x={gx(13.6)} y={Z0 + 44} className="d-carnet__lettre" textAnchor="end">zéro des cartes</text>
+              <text x={gx(13.6)} y={Z0 + 44} className="d-carnet__lettre" textAnchor="end">{ECHELLE_1.zero}</text>
               <Tr d={g.coteNiv} e={1.2} />
-              <text transform={`translate(${gx(12) - 6} ${(Z0 + yv) / 2}) rotate(-90)`} className="d-carnet__lettre d-carnet__lettre--grand" textAnchor="middle">{MESURE.valeurTexte} m</text>
-              <text x={XE + 30} y={yv - 9} className="d-carnet__lettre d-carnet__lettre--bleu">niveau d’eau</text>
+              <text transform={`translate(${gx(12) - 6} ${(Z0 + yv) / 2}) rotate(-90)`} className="d-carnet__lettre d-carnet__lettre--grand" textAnchor="middle">{ECHELLE_1.lecture}</text>
+              <text x={XE + 30} y={yv - 9} className="d-carnet__lettre d-carnet__lettre--bleu">{ECHELLE_1.niveau}</text>
             </g>
           )}
 
@@ -200,11 +192,11 @@ function Croquis({ n }: { n: number }) {
               <Tr d={g.rappelH} tirets e={1} />
               <Tr d={g.rappelV} tirets e={1} />
               <Tr d={g.pointMaree} e={1.8} />
-              <text x={xHeure(0)} y={Z0 + 18} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">0 h</text>
-              <text x={xHeure(12)} y={Z0 + 18} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">12 h</text>
-              <text x={xHeure(24)} y={Z0 + 18} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">24 h</text>
-              <text x={xHeure(7.5)} y={Z0 + 19} className="d-carnet__lettre d-carnet__lettre--fort" textAnchor="middle">{MESURE.heure}</text>
-              <text x={xHeure(13.2)} y={yNiv(5.5)} className="d-carnet__lettre" textAnchor="middle">{MESURE.date} — marée à Québec</text>
+              <text x={xHeure(0)} y={Z0 + 18} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">{ECHELLE_1.heures[0]}</text>
+              <text x={xHeure(12)} y={Z0 + 18} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">{ECHELLE_1.heures[1]}</text>
+              <text x={xHeure(24)} y={Z0 + 18} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">{ECHELLE_1.heures[2]}</text>
+              <text x={xHeure(HEURE_LECTURE)} y={Z0 + 19} className="d-carnet__lettre d-carnet__lettre--fort" textAnchor="middle">{MESURE.heure}</text>
+              <text x={xHeure(13.2)} y={yNiv(5.5)} className="d-carnet__lettre" textAnchor="middle">{ECHELLE_1.titreMaree}</text>
             </g>
           )}
         </g>
@@ -223,12 +215,12 @@ function Croquis({ n }: { n: number }) {
             <Tr d={g.cadrePort} e={1.3} />
             <Tr d={g.nord} e={1.3} />
             <text x={F.x + 18} y={F.y + 61} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">N</text>
-            <text x={F.x + 40} y={F.y + 30} className="d-carnet__lettre d-carnet__lettre--grand d-carnet__lettre--halo">Vieux-Québec</text>
-            <text transform={`translate(${F.x + F.l - 104} ${F.y + F.h - 24}) rotate(-62)`} className="d-carnet__lettre d-carnet__lettre--bleu d-carnet__lettre--halo">fleuve Saint-Laurent</text>
+            <text x={F.x + PORT_1.lieu.x} y={F.y + PORT_1.lieu.y} className="d-carnet__lettre d-carnet__lettre--grand d-carnet__lettre--halo">{PORT_1.lieu.texte}</text>
+            <text transform={`translate(${F.x + F.l - PORT_1.fleuve.droite} ${F.y + F.h - PORT_1.fleuve.bas}) rotate(${PORT_1.fleuve.angle})`} className="d-carnet__lettre d-carnet__lettre--bleu d-carnet__lettre--halo">{PORT_1.fleuve.texte}</text>
             {n === 4 && (
               <>
                 <Tr d={g.parIci} c="rouge" e={1.6} />
-                <text x={g.S[0] - 38} y={g.S[1] - 26} textAnchor="end" className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo">station : par ici ?</text>
+                <text x={g.S[0] - 38} y={g.S[1] - 26} textAnchor="end" className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo">{PORT_1.parIci}</text>
               </>
             )}
           </g>
@@ -247,9 +239,9 @@ function Croquis({ n }: { n: number }) {
                   {/* sans système de référence : la même latitude et la même longitude, lues en NAD27 */}
                   <Tr d={g.croixDoute} c="rouge" e={1.9} />
                   <Tr d={g.coteDoute} c="rouge" e={1.1} />
-                  <text x={g.S27[0] + 12} y={g.S27[1] - 8} className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo">ou ici ?</text>
+                  <text x={g.S27[0] + 12} y={g.S27[1] - 8} className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo">{PORT_1.ouIci}</text>
                   <text x={(g.S[0] + g.S27[0]) / 2} y={g.S[1] + 42} textAnchor="middle" className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo">{distanceLisible(AMBIGUITE_GEO.ecart)}</text>
-                  <text x={gx(40)} y={gy(32.8)} className="d-carnet__lettre d-carnet__lettre--rouge" textAnchor="end">NAD83 ou NAD27 ? selon quel système ?</text>
+                  <text x={gx(40)} y={gy(32.8)} className="d-carnet__lettre d-carnet__lettre--rouge" textAnchor="end">{PORT_1.quelSysteme}</text>
                 </>
               )}
             </g>
@@ -259,7 +251,7 @@ function Croquis({ n }: { n: number }) {
           {n >= 6 && (
             <g className="d-carnet__dessin">
               <Tr d={g.boiteRef} e={1.4} />
-              <text x={(gx(21) + gx(40)) / 2} y={gy(31.3) + 17} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">Réf. : NAD83 (SCRS) · EPSG:4617</text>
+              <text x={(gx(21) + gx(40)) / 2} y={gy(31.3) + 17} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">{PORT_1.reference}</text>
             </g>
           )}
         </g>
@@ -276,7 +268,7 @@ function Croquis({ n }: { n: number }) {
           <Tr d={g.cadreFleuve} e={1.3} />
           {g.st.map(({ s, p, d }) => {
             const vq = s.id === stationVQ.id;
-            const [dx, dy, ancre] = ETIQ[s.id] ?? [0, -11, "middle"];
+            const [dx, dy, ancre] = ETIQ_FLEUVE_1[s.id] ?? [0, -11, "middle"];
             return (
               <g key={s.id}>
                 <Tr d={d} e={vq ? 2.3 : 1.6} />
@@ -286,13 +278,13 @@ function Croquis({ n }: { n: number }) {
               </g>
             );
           })}
-          <text x={R.x} y={R.y + R.h + 23} className="d-carnet__lettre d-carnet__lettre--fort">Le fleuve à {MESURE.heure} — niveaux en m, d’aval en amont :</text>
+          <text x={R.x} y={R.y + R.h + 23} className="d-carnet__lettre d-carnet__lettre--fort">{FLEUVE_1.legende}</text>
           {AVAL_AMONT.map((s, i) => (
             <text key={s.id} x={R.x + (i < 3 ? 0 : 218)} y={R.y + R.h + 46 + (i % 3) * 21} className={"d-carnet__lettre" + (s.id === stationVQ.id ? " d-carnet__lettre--fort" : "")}>
               {nomCourt(s.nom)} : {nb(s.niveau, 2)}
             </text>
           ))}
-          <text x={R.x + 218} y={R.y + R.h + 46 + 2 * 21} className="d-carnet__lettre d-carnet__lettre--bleu">↙ la marée remonte</text>
+          <text x={R.x + 218} y={R.y + R.h + 46 + 2 * 21} className="d-carnet__lettre d-carnet__lettre--bleu">{FLEUVE_1.maree}</text>
         </g>
       )}
 
@@ -300,12 +292,12 @@ function Croquis({ n }: { n: number }) {
       {reduit1 && (
         <g className="d-carnet__dessin">
           <Tr d={g.filet} e={0.9} o={0.7} />
-          <text x={CASE_1.x} y={gy(49.7)} className="d-carnet__lettre">{MESURE.valeurTexte} m au-dessus du zéro, à {MESURE.heure}</text>
+          <text x={CASE_1.x} y={gy(49.7)} className="d-carnet__lettre">{REPORTS_1.echelle}</text>
         </g>
       )}
       {reduit2 && (
         <g className="d-carnet__dessin">
-          <text x={CASE_2.x} y={gy(49.7)} className="d-carnet__lettre">{MESURE.station} · NAD83 (SCRS)</text>
+          <text x={CASE_2.x} y={gy(49.7)} className="d-carnet__lettre">{REPORTS_1.port}</text>
         </g>
       )}
     </svg>
@@ -313,67 +305,8 @@ function Croquis({ n }: { n: number }) {
 }
 
 // ───────────────────────────────────────────── page de gauche : le relevé
-interface CaseDef {
-  cle: string;
-  bande: number; // 0, 1, 2
-  col: number; // 1, 3, 5 (deux colonnes imprimées chacune)
-  entete: string;
-  valeur: string;
-  /** Étape à laquelle l’en-tête, puis la valeur, sont notés. */
-  eEntete: number;
-  eValeur: number;
-}
-const CASES: CaseDef[] = [
-  { cle: "lecture", bande: 0, col: 1, entete: "Niveau d’eau", valeur: MESURE.valeurTexte, eEntete: 2, eValeur: 0 },
-  { cle: "unite", bande: 0, col: 3, entete: "Unité", valeur: MESURE.unite, eEntete: 1, eValeur: 1 },
-  { cle: "zero", bande: 0, col: 5, entete: "Mesuré depuis", valeur: "zéro des cartes", eEntete: 2, eValeur: 2 },
-  { cle: "date", bande: 1, col: 1, entete: "Date", valeur: MESURE.date, eEntete: 3, eValeur: 3 },
-  { cle: "heure", bande: 1, col: 3, entete: "Heure", valeur: `${MESURE.heure} ${MESURE.fuseau}`, eEntete: 3, eValeur: 3 },
-  { cle: "station", bande: 1, col: 5, entete: "Station", valeur: MESURE.station, eEntete: 4, eValeur: 4 },
-  { cle: "lat", bande: 2, col: 1, entete: "Latitude", valeur: degres(MESURE.lat, "lat"), eEntete: 5, eValeur: 5 },
-  { cle: "lon", bande: 2, col: 3, entete: "Longitude", valeur: degres(MESURE.lon, "lon"), eEntete: 5, eValeur: 5 },
-  { cle: "scr", bande: 2, col: 5, entete: "Syst. de référence", valeur: "NAD83 (SCRS)", eEntete: 6, eValeur: 6 },
-];
-
-// ───────────────────────────────────────────── la transcription : du carnet au fichier
-// Ce qui est noté au crayon est saisi au clavier. La frappe n’est pas une copie : le point
-// remplace la virgule, la date et l’heure fusionnent en ISO 8601, le signe remplace « O »,
-// l’unité passe dans le nom du champ — et une case restée vide devient NULL.
-const SAISI = {
-  niveau: MESURE.valeur.toFixed(2),
-  date: MESURE.dateISO.replace(/:00(?=[+-])/, ""),
-  lat: MESURE.lat.toFixed(5),
-  lon: MESURE.lon.toFixed(5),
-  scr: `EPSG:${MESURE.scr.epsg}`,
-};
-const RANG_FICHIER = stations.findIndex((s) => s.id === stationVQ.id) + 1;
-
-function enregistrement(n: number): { nom: string; valeur: string | null }[][] {
-  return [
-    [
-      { nom: "station", valeur: n >= 4 ? MESURE.station : null },
-      { nom: "date_heure", valeur: n >= 3 ? SAISI.date : null },
-      { nom: n >= 2 ? "niveau_m" : n === 1 ? "?_m" : "?", valeur: SAISI.niveau },
-    ],
-    [
-      { nom: "lat", valeur: n >= 5 ? SAISI.lat : null },
-      { nom: "lon", valeur: n >= 5 ? SAISI.lon : null },
-      { nom: "scr", valeur: n >= 6 ? SAISI.scr : null },
-    ],
-  ];
-}
-/** Ce que la frappe a changé à cette étape. */
-const noteSaisie = (n: number): string =>
-  [
-    `${MESURE.valeurTexte} → ${SAISI.niveau} : point décimal ; champ sans nom`,
-    `« ${MESURE.unite} » → ?_m : l’unité passe dans le nom du champ`,
-    `« Niveau d’eau » → niveau_m : ni espace ni accent`,
-    `${MESURE.date}, ${MESURE.heure} ${MESURE.fuseau} → ISO 8601, décalage UTC compris`,
-    `un nom de lieu ne suffit pas : lat, lon et scr restent NULL`,
-    `${degres(MESURE.lon, "lon")} → ${SAISI.lon} ; scr NULL : position à ${distanceLisible(AMBIGUITE_GEO.ecart)} près`,
-    `NAD83 (SCRS) → ${SAISI.scr} : l’enregistrement est complet`,
-    `ligne ${RANG_FICHIER} sur ${stations.length} du fichier : prête pour l’analyse`,
-  ][n];
+// Les neuf cases (CASES_RELEVE), puis la transcription : ce qui est noté au crayon est saisi au
+// clavier (enregistrement, noteSaisie) — voir contenu/textes.ts.
 
 export function Exp1() {
   const [n, setN] = useState(0);
@@ -409,7 +342,7 @@ export function Exp1() {
         <Ecrit>n° 1</Ecrit>
       </span>
 
-      {CASES.map((c) => {
+      {CASES_RELEVE.map((c) => {
         const l = 2 + c.bande * 2;
         const enteteFait = n >= c.eEntete;
         const valeurFaite = n >= c.eValeur;
@@ -455,10 +388,10 @@ export function Exp1() {
       </p>
 
       {/* le bordereau de saisie : la même ligne, telle qu’elle entre dans le fichier */}
-      <section className="d-carnet__saisie" style={case_(15, 1, 6, 5)} aria-label="Transcription : la ligne du carnet, saisie dans le fichier stations.csv">
+      <section className="d-carnet__saisie" style={case_(15, 1, 6, 5)} aria-label={SAISIE_1.etiquette}>
         <p className="d-carnet__saisie-tete">
-          <b>SAISIE → stations.csv</b>
-          <span>{n >= 6 ? "enregistrement complet" : `${nuls} champ${nuls > 1 ? "s" : ""} NULL sur 6`}</span>
+          <b>{SAISIE_1.tete}</b>
+          <span>{n >= 6 ? SAISIE_1.complet : SAISIE_1.nuls(nuls)}</span>
         </p>
         <div className="d-carnet__fiche">
           {fiche.map((colonne, k) => (
@@ -486,7 +419,7 @@ export function Exp1() {
         ) : (
           <>
             <span className="d-carnet__imprime">RELEVÉ COMPLET</span>
-            <Ecrit couleur="rouge">une donnée à référence spatiale.</Ecrit>
+            <Ecrit couleur="rouge">{CONCLUSION_1}</Ecrit>
           </>
         )}
       </p>

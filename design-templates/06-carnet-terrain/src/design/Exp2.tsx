@@ -10,23 +10,15 @@ import { COORD, EXPERIENCES, NOTIONS_SCR, distanceLisible, lectures, nb, type Le
 import { port, stationVQ, vue, cadre, chemin } from "../moteur/geo";
 import { SCR, distance, exprimer, lire, type EN } from "../moteur/geodesy";
 import { useGlisser, pasClavier } from "../moteur/hooks";
+import { BOUTONS_2, CADRE_2, CROQUIS_2, NOTES_2, REPERES_2, TABLE_2, TAMPONS_2, TETE_2 } from "../contenu/textes";
 import { Double, Ecrit, Frappe, Tampon, case_, gx, gy } from "./commun";
 import { aire, cadreMain, cercle, cote, croix, croquis, fleche, hachures, touche, trait, type P } from "./crayon";
 
 // cadre du croquis : 1 000 m de large
 const F = { x: gx(0), y: gy(1), l: gx(40) - gx(0), h: gy(43) - gy(1) };
-const CENTRE = { x: stationVQ.x + 60, y: stationVQ.y + 150 };
-const VP = vue(cadre(CENTRE, 1000, F.l / F.h), F.l, F.h);
+const CENTRE = { x: stationVQ.x + CADRE_2.centre.dx, y: stationVQ.y + CADRE_2.centre.dy };
+const VP = vue(cadre(CENTRE, CADRE_2.largeur, F.l / F.h), F.l, F.h);
 const pg = (E: number, N: number): P => [F.x + VP.x(E), F.y + VP.y(N)];
-
-/** Repères nommés (positions : OpenStreetMap). */
-const REPERES: { nom: string; x: number; y: number; dx?: number; dy?: number; ancre?: "start" | "middle" | "end" }[] = [
-  { nom: "Château Frontenac", x: 331773, y: 5186557, dy: -8, ancre: "middle" },
-  { nom: "pl. de Paris", x: 332022, y: 5186747, dx: -12, dy: -3, ancre: "end" },
-  { nom: "traverse", x: 331988, y: 5186644, dx: -12, dy: 4, ancre: "end" },
-  { nom: "pl. des Canotiers", x: 332099, y: 5186891, dx: -10, ancre: "end" },
-  { nom: "Garde côtière", x: 331944, y: 5186480, dx: -6, dy: 4, ancre: "end" },
-];
 
 function fond() {
   const e = VP.emprise;
@@ -36,11 +28,11 @@ function fond() {
   const dedans = (t: number[]) => touche(t, e);
   const ruesFortes = croquis([...port.rues.principale, ...port.rues.collectrice].filter(dedans), VP, { graine: 520, ox: F.x, oy: F.y, tol: 0.7, amp: 0.55 });
   const ruesFines = croquis(port.rues.locale.filter(dedans), VP, { graine: 530, ox: F.x, oy: F.y, tol: 0.7, amp: 0.5 });
-  const bati = croquis(port.batiments.filter((b) => dedans(b) && aire(b) > 420), VP, { graine: 540, ox: F.x, oy: F.y, tol: 1.1, amp: 0.35, pas: 14, ferme: true });
+  const bati = croquis(port.batiments.filter((b) => dedans(b) && aire(b) > CADRE_2.aireBatimentMin), VP, { graine: 540, ox: F.x, oy: F.y, tol: 1.1, amp: 0.35, pas: 14, ferme: true });
   const filet = cadreMain(F.x, F.y, F.l, F.h, 550);
   const nord = fleche([F.x + 20, F.y + 52], [F.x + 20, F.y + 16], 560, 7);
   // échelle graphique : 0 – 100 – 200 m
-  const y0 = F.y + F.h + 20, x0 = F.x + 6, c = 100 * VP.k;
+  const y0 = F.y + F.h + 20, x0 = F.x + 6, c = CROQUIS_2.echelle.pas * VP.k;
   const echelle = trait([x0, y0], [x0 + 2 * c, y0], 570, 0.3) + [0, 1, 2].map((i) => trait([x0 + i * c, y0 - 5], [x0 + i * c, y0 + 5], 571 + i, 0.2)).join("");
   return { rivage, eauClip, eau, ruesFortes, ruesFines, bati, filet, nord, echelle, xEch: x0, yEch: y0, cEch: c };
 }
@@ -50,7 +42,6 @@ const Tr = ({ d, c = "graphite", e = 1.3, tirets = false, o }: { d: string; c?: 
 );
 
 const memeCoord = (a: EN, b: EN) => a.E === b.E && a.N === b.N;
-const MILIEU = { eau: "eau", terre: "terre" } as const;
 
 export function Exp2() {
   const [coord, setCoord] = useState<EN>(COORD);
@@ -94,26 +85,26 @@ export function Exp2() {
 
   const ou = (l: Lecture): string => {
     if (origine) return l.ou;
-    const milieu = l.milieu === "eau" ? "dans le fleuve" : l.milieu === "terre" ? "sur la terre ferme" : "hors du croquis";
-    return l.id === "A" ? `Croix déplacée : ${milieu}.` : `À ${distanceLisible(l.ecart)} de là, vers le ${l.direction} : ${milieu}.`;
+    const milieu = l.milieu === "eau" ? NOTES_2.milieu.eau : l.milieu === "terre" ? NOTES_2.milieu.terre : NOTES_2.milieu.hors;
+    return l.id === "A" ? NOTES_2.deplacee(milieu) : NOTES_2.ailleurs(distanceLisible(l.ecart), l.direction, milieu);
   };
   const remarque = dernier === "sig" ? NOTIONS_SCR.sig : dernier === "proj" ? NOTIONS_SCR.projection : NOTIONS_SCR.referentiel;
-  const notion = dernier === "sig" ? "Reprojeter n’est pas assigner" : dernier === "proj" ? "Projection cartographique" : "Référentiel géodésique (datum)";
+  const notion = dernier === "sig" ? TAMPONS_2.sig : dernier === "proj" ? TAMPONS_2.projection : TAMPONS_2.referentiel;
 
   const lignes: { n: string; c: "graphite" | "rouge" | "bleu"; coord: EN; scr: string; ecart: string; tombe: string; calcul?: boolean }[] = [
-    { n: "1", c: "graphite", coord, scr: "UTM 19N · NAD83", ecart: "—", tombe: L.A.milieu ? MILIEU[L.A.milieu] : "—" },
-    { n: "2", c: "rouge", coord, scr: "UTM 19N · NAD27", ecart: distanceLisible(L.B.ecart), tombe: L.B.milieu ? MILIEU[L.B.milieu] : "hors page" },
+    { n: "1", c: "graphite", coord, scr: TABLE_2.scr.A, ecart: "—", tombe: L.A.milieu ? TABLE_2.milieu[L.A.milieu] : "—" },
+    { n: "2", c: "rouge", coord, scr: TABLE_2.scr.B, ecart: distanceLisible(L.B.ecart), tombe: L.B.milieu ? TABLE_2.milieu[L.B.milieu] : TABLE_2.horsPage },
   ];
-  if (mtm) lignes.push({ n: "3", c: "bleu", coord, scr: "MTM 7 · NAD83", ecart: distanceLisible(L.C.ecart), tombe: "hors page" });
+  if (mtm) lignes.push({ n: "3", c: "bleu", coord, scr: TABLE_2.scr.C, ecart: distanceLisible(L.C.ecart), tombe: TABLE_2.horsPage });
   // le résultat du calcul : frappé, sans séparateur de milliers, système désigné par son code
-  if (converti) lignes.push({ n: "1 bis", c: "graphite", coord: vrai.coord, scr: `EPSG:${SCR.UTM19_NAD27.epsg} · NAD27`, ecart: distanceLisible(vrai.ecart), tombe: "= n° 1", calcul: true });
+  if (converti) lignes.push({ n: "1 bis", c: "graphite", coord: vrai.coord, scr: TABLE_2.scrCalcul(SCR.UTM19_NAD27.epsg), ecart: distanceLisible(vrai.ecart), tombe: TABLE_2.memeLieu, calcul: true });
 
   const notes: { n: string; c: "graphite" | "rouge" | "bleu"; t: string }[] = [
     { n: "1", c: "graphite", t: ou(L.A) },
     { n: "2", c: "rouge", t: ou(L.B) },
   ];
   if (mtm) notes.push({ n: "3", c: "bleu", t: ou(L.C) });
-  if (converti) notes.push({ n: "1 bis", c: "graphite", t: `Calculé (grille NTv2) : même lieu que le n° 1, autres chiffres — ${nb(vrai.coord.E - coord.E)} m en E, ${nb(vrai.coord.N - coord.N)} m en N.` });
+  if (converti) notes.push({ n: "1 bis", c: "graphite", t: NOTES_2.calcul(vrai.coord.E - coord.E, vrai.coord.N - coord.N) });
 
   const gauche = (
     <div className="d-carnet__corps">
@@ -121,14 +112,14 @@ export function Exp2() {
         <Ecrit>II. {EXPERIENCES[2].titre}</Ecrit>
       </h2>
 
-      <div className="d-carnet__table" role="table" aria-label="Relevé : les mêmes coordonnées lues dans plusieurs systèmes" style={{ gridRow: `2 / span ${1 + lignes.length}`, gridColumn: "1 / -1" }}>
+      <div className="d-carnet__table" role="table" aria-label={TABLE_2.etiquette} style={{ gridRow: `2 / span ${1 + lignes.length}`, gridColumn: "1 / -1" }}>
         <div role="row" className="d-carnet__rang d-carnet__rang--tete">
           <span role="columnheader" className="d-carnet__marge"><Ecrit>n°</Ecrit></span>
-          <span role="columnheader"><Ecrit>E (m)</Ecrit></span>
-          <span role="columnheader"><Ecrit>N (m)</Ecrit></span>
-          <span role="columnheader" style={{ gridColumn: "span 2" }}><Ecrit>Système de référence</Ecrit></span>
-          <span role="columnheader"><Ecrit>Écart</Ecrit></span>
-          <span role="columnheader"><Ecrit>Tombe</Ecrit></span>
+          <span role="columnheader"><Ecrit>{TABLE_2.entetes.E}</Ecrit></span>
+          <span role="columnheader"><Ecrit>{TABLE_2.entetes.N}</Ecrit></span>
+          <span role="columnheader" style={{ gridColumn: "span 2" }}><Ecrit>{TABLE_2.entetes.scr}</Ecrit></span>
+          <span role="columnheader"><Ecrit>{TABLE_2.entetes.ecart}</Ecrit></span>
+          <span role="columnheader"><Ecrit>{TABLE_2.entetes.tombe}</Ecrit></span>
         </div>
         {lignes.map((l) =>
           l.calcul ? (
@@ -174,12 +165,12 @@ export function Exp2() {
       <p className="d-carnet__consigne" style={case_(21, 1, 6)}>Glissez la croix n° 1 · clavier : flèches (Maj × 10)</p>
       <div className="d-carnet__actions" style={case_(22, 1, 6)}>
         <button className="d-carnet__bouton" aria-pressed={mtm} onClick={() => { setMtm(!mtm); setDernier(!mtm ? "proj" : "ref"); }}>
-          Lire en MTM 7
+          {BOUTONS_2.mtm}
         </button>
         <button className="d-carnet__bouton" aria-pressed={converti} onClick={() => { setConverti(!converti); setDernier(!converti ? "sig" : "ref"); }}>
-          Convertir en NAD27
+          {BOUTONS_2.convertir}
         </button>
-        <button className="d-carnet__bouton" onClick={() => setCoord(COORD)} disabled={origine} aria-label="Replacer la croix n° 1 sur la station">
+        <button className="d-carnet__bouton" onClick={() => setCoord(COORD)} disabled={origine} aria-label={BOUTONS_2.replacer}>
           Replacer
         </button>
       </div>
@@ -188,7 +179,7 @@ export function Exp2() {
 
   const droite = (
     <>
-      <svg ref={svg} className="d-carnet__croquis" viewBox="0 0 500 667" role="img" aria-label={`Croquis du Vieux-Port de Québec. Les mêmes coordonnées, lues en NAD83 et en NAD27, tombent à ${distanceLisible(L.B.ecart)} l’une de l’autre.`}>
+      <svg ref={svg} className="d-carnet__croquis" viewBox="0 0 500 667" role="img" aria-label={CROQUIS_2.etiquette(distanceLisible(L.B.ecart))}>
         <defs>
           <clipPath id="carnet2-cadre"><rect x={F.x} y={F.y} width={F.l} height={F.h} /></clipPath>
           <clipPath id="carnet2-eau"><path d={f.eauClip} transform={`translate(${F.x} ${F.y})`} clipRule="evenodd" /></clipPath>
@@ -204,9 +195,9 @@ export function Exp2() {
           <Tr d={f.filet} e={1.3} />
           <Tr d={f.nord} e={1.3} />
           <text x={F.x + 20} y={F.y + 66} className="d-carnet__lettre d-carnet__lettre--petite" textAnchor="middle">N</text>
-          <text transform={`translate(${F.x + F.l - 62} ${F.y + F.h - 22}) rotate(-76)`} className="d-carnet__lettre d-carnet__lettre--bleu d-carnet__lettre--halo">fleuve Saint-Laurent</text>
-          <text x={F.x + 16} y={F.y + F.h - 58} className="d-carnet__lettre d-carnet__lettre--halo">cap Diamant</text>
-          {REPERES.map((r) => {
+          <text transform={`translate(${F.x + F.l - CROQUIS_2.fleuve.droite} ${F.y + F.h - CROQUIS_2.fleuve.bas}) rotate(${CROQUIS_2.fleuve.angle})`} className="d-carnet__lettre d-carnet__lettre--bleu d-carnet__lettre--halo">{CROQUIS_2.fleuve.texte}</text>
+          <text x={F.x + CROQUIS_2.cap.x} y={F.y + F.h - CROQUIS_2.cap.bas} className="d-carnet__lettre d-carnet__lettre--halo">{CROQUIS_2.cap.texte}</text>
+          {REPERES_2.map((r) => {
             const p = pg(r.x, r.y);
             return (
               <text key={r.nom} x={p[0] + (r.dx ?? 0)} y={p[1] + (r.dy ?? 0)} textAnchor={r.ancre ?? "start"} className="d-carnet__lettre d-carnet__lettre--petite d-carnet__lettre--halo">
@@ -215,10 +206,10 @@ export function Exp2() {
             );
           })}
           <Tr d={f.echelle} e={1.2} />
-          {[0, 100, 200].map((m, i) => (
-            <text key={m} x={f.xEch + i * f.cEch} y={f.yEch + 20} textAnchor="middle" className="d-carnet__lettre d-carnet__lettre--petite">{m}{i === 2 ? " m" : ""}</text>
+          {CROQUIS_2.echelle.etiquettes.map((m, i) => (
+            <text key={m} x={f.xEch + i * f.cEch} y={f.yEch + 20} textAnchor="middle" className="d-carnet__lettre d-carnet__lettre--petite">{m}{i === 2 ? CROQUIS_2.echelle.unite : ""}</text>
           ))}
-          <text x={F.x + F.l} y={f.yEch + 6} textAnchor="end" className="d-carnet__lettre">Vieux-Port de Québec — croquis</text>
+          <text x={F.x + F.l} y={f.yEch + 6} textAnchor="end" className="d-carnet__lettre">{CROQUIS_2.titre}</text>
         </g>
 
         {/* les lectures : une croix par ligne du tableau */}
@@ -226,7 +217,7 @@ export function Exp2() {
           {mtm && (
             <g className="d-carnet__dessin" key="mtm">
               <Tr d={fleche([A[0] + 16, A[1] + Math.tan(angC) * 16], finC, 640, 8)} c="bleu" e={1.6} />
-              <text x={finC[0] - 6} y={finC[1] - 9} textAnchor="end" className="d-carnet__lettre d-carnet__lettre--bleu d-carnet__lettre--fort d-carnet__lettre--halo">3 : à {distanceLisible(L.C.ecart)} →</text>
+              <text x={finC[0] - 6} y={finC[1] - 9} textAnchor="end" className="d-carnet__lettre d-carnet__lettre--bleu d-carnet__lettre--fort d-carnet__lettre--halo">{CROQUIS_2.horsCroquis(distanceLisible(L.C.ecart))}</text>
             </g>
           )}
           <Tr d={cote(A, B, 600)} c="rouge" e={1.2} />
@@ -258,5 +249,5 @@ export function Exp2() {
     </>
   );
 
-  return <Double folio={3} gauche={gauche} droite={droite} teteDroite="CROQUIS · 1 CARREAU = 25 m" />;
+  return <Double folio={3} gauche={gauche} droite={droite} teteDroite={TETE_2} />;
 }

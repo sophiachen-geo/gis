@@ -13,15 +13,16 @@ import "@fontsource/b612-mono/700.css";
 import "./instrument.css";
 import type { DesignProps } from "../moteur/design";
 import { EXPERIENCES, type NumExperience } from "../contenu/content";
+import { NOMS_CRANS } from "../contenu/textes";
 import { useTaille } from "../moteur/hooks";
 import { Exp1 } from "./Exp1";
 import { Exp2 } from "./Exp2";
 import { Exp3 } from "./Exp3";
 
 const CRANS: { n: NumExperience; chiffre: string; nom: string }[] = [
-  { n: 1, chiffre: "I", nom: "Valeur" },
-  { n: 2, chiffre: "II", nom: "Systèmes" },
-  { n: 3, chiffre: "III", nom: "Couches" },
+  { n: 1, chiffre: "I", nom: NOMS_CRANS[1] },
+  { n: 2, chiffre: "II", nom: NOMS_CRANS[2] },
+  { n: 3, chiffre: "III", nom: NOMS_CRANS[3] },
 ];
 
 export default function Instrument({ exp, surExp }: DesignProps) {

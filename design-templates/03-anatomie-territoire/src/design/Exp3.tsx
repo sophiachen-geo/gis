@@ -11,6 +11,7 @@
  */
 import { useId, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from "react";
 import { COUCHES, NOTIONS_COUCHES, distanceLisible, metres, nb, type CoucheId } from "../contenu/content";
+import { CLASSES_RELIEF, COUPE_BB, TEXTES_EXP3 as T } from "../contenu/textes";
 import { REGION, chemin, cheminEau, grilleRelief, lieuProche, planEau, region, routeProche, stationProche, stationVQ, stations, vue, type Vue } from "../moteur/geo";
 import { pasClavier, useCouches, useGlisser, useTaille } from "../moteur/hooks";
 import { LIBELLES_RELIEF, croisementsRoutes, lieuxDuCouloir, rangeeRelief, stationsDuCouloir, teinteRelief, traverseesEau } from "./coupes";
@@ -21,8 +22,8 @@ const Q = 0.37;
 const SI = Math.abs(Math.sin(TH)), CO = Math.cos(TH);
 const INSEC = "\u00a0";
 const FACTEUR = 4; // cellules de relief de 1,2 km : assez grosses pour être vues, assez fines pour dire le terrain
-const COULOIR = 2000; // demi-largeur du couloir de projection des points sur la coupe (m)
-const Z_COUPE = 760; // altitude du haut de la bande de relief (m)
+const COULOIR = COUPE_BB.couloir; // demi-largeur du couloir de projection des points sur la coupe (m) — contenu/textes.ts
+const Z_COUPE = COUPE_BB.zHaut; // altitude du haut de la bande de relief (m) — contenu/textes.ts
 const EXAG = 20; // exagération des hauteurs dans la coupe du relief
 const LARGEUR = REGION.xmax - REGION.xmin;
 const MODELE: Record<CoucheId, string> = { relief: "matriciel · cellules", eau: "vectoriel · polygones et lignes", routes: "vectoriel · lignes", lieux: "vectoriel · points", stations: "vectoriel · points" };
@@ -77,7 +78,7 @@ function dessinCouche(id: CoucheId, v: Vue, ep: number): ReactNode {
   return (
     <g>
       {stations.map((st) => (
-        <circle key={st.id} cx={v.x(st.x)} cy={v.y(st.y)} r={(st.id === "vieux-quebec" ? 5.4 : 4.2) * ep} fill="#f6f4ec" stroke="#111110" strokeWidth={1.8 * ep} vectorEffect={ns} />
+        <circle key={st.id} cx={v.x(st.x)} cy={v.y(st.y)} r={(st.id === stationVQ.id ? 5.4 : 4.2) * ep} fill="#f6f4ec" stroke="#111110" strokeWidth={1.8 * ep} vectorEffect={ns} />
       ))}
     </g>
   );
@@ -154,7 +155,7 @@ function bande(id: CoucheId, C: ReturnType<typeof useCoupe>, x0: number, y: numb
     <g>
       <line x1={x0} y1={y} x2={x0 + w} y2={y} stroke="#111110" strokeWidth={0.7 * t.ep} />
       {C.stations.map((st) => (
-        <circle key={st.id} cx={X(st.x)} cy={y} r={(st.id === "vieux-quebec" ? 5.4 : 4.2) * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={1.8 * t.ep} />
+        <circle key={st.id} cx={X(st.x)} cy={y} r={(st.id === stationVQ.id ? 5.4 : 4.2) * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={1.8 * t.ep} />
       ))}
     </g>
   );
@@ -351,7 +352,7 @@ export function Exp3({ t }: { t: Tailles }) {
               {/* quelques noms, écrits droit par-dessus le plan */}
               {p.visible && p.id === "stations" && stations.map((st) => {
                 const [x, yy] = p.M.pt(vA.x(st.x), vA.y(st.y));
-                const g = st.id === "vieux-quebec";
+                const g = st.id === stationVQ.id;
                 return <text key={st.id} x={x + (g ? -9 : 9)} y={yy - 7} fontSize={t.min} fontWeight={g ? 600 : 400} textAnchor={g ? "end" : "start"} className="geo-chiffres geo-halo">{nb(st.niveau, 2)}</text>;
               })}
               {p.visible && voile > 0.4 && p.id === "lieux" && region.lieux.filter((l) => l.rang <= 2).map((l) => {
@@ -411,7 +412,7 @@ export function Exp3({ t }: { t: Tailles }) {
                   {p.visible ? lecture[p.id] : "plan retiré de la pile"}
                 </text>
               ))}
-              <TitreVue x={xB} y={G.Hd - hTitre + t.cote + 12} titre="Coupe B–B′" sous={etroite ? `72 km d’ouest en est · relief × ${EXAG}` : `72 km d’ouest en est · relief : hauteurs × ${EXAG} · points à moins de ${nb(COULOIR / 1000)} km`} t={t} />
+              <TitreVue x={xB} y={G.Hd - hTitre + t.cote + 12} titre="Coupe B–B′" sous={etroite ? T.coupeSous.court(EXAG) : T.coupeSous.long(EXAG, nb(COULOIR / 1000))} t={t} />
             </g>
           )}
 
@@ -431,7 +432,7 @@ export function Exp3({ t }: { t: Tailles }) {
           </g>
           <Cap x={xp + 11} y={ySommet + t.min * 0.36} taille={t.min} gras={600} fond>Fil à plomb</Cap>
 
-          <TitreVue x={0} y={G.Hd - hTitre + t.cote + 12} titre="Axonométrie éclatée" sous={t.compact || etroite ? "région de Québec · plan tourné de 30°" : "plan tourné de 30°, hauteurs réduites · un même carroyage pour les cinq couches"} t={t} />
+          <TitreVue x={0} y={G.Hd - hTitre + t.cote + 12} titre="Axonométrie éclatée" sous={t.compact || etroite ? T.axoSous.court : T.axoSous.long} t={t} />
         </svg>
 
         {/* le nom de chaque plan est sa commande : on le retire de la pile, on l’y remet */}
@@ -476,8 +477,8 @@ export function Exp3({ t }: { t: Tailles }) {
             <b>Relief</b> — une altitude par cellule de {nb(pasCell / 1000, 1)}{INSEC}km, en mètres
           </p>
           <ol aria-hidden="true">
-            {["0", "10", "50", "100", "200", "350"].map((borneBasse, i) => {
-              const tt = teinteRelief([5, 30, 75, 150, 275, 400][i]);
+            {CLASSES_RELIEF.bornesBasses.map((borneBasse, i) => {
+              const tt = teinteRelief(CLASSES_RELIEF.representants[i]);
               return (
                 <li key={borneBasse}>
                   <span className="geo-teintes__case">

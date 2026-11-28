@@ -6,13 +6,14 @@
  * le segment vers la station et vers le lieu les plus proches.
  */
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { COUCHE, COUCHES, GENRE_LIEU, NOTIONS_COUCHES, distanceLisible, nb, type CoucheId } from "../contenu/content";
+import { COUCHE, COUCHES, NOTIONS_COUCHES, VALEUR, distanceLisible, nb, type CoucheId } from "../contenu/content";
+import { CURSEUR_III, LECTURE_III, LIBELLES_III, RELIEF_III, VARIABLES_III } from "../contenu/textes";
 import { REGION, chemin, cheminEau, grilleRelief, lieuProche, planEau, region, stationProche, stations, stationVQ, vue, type Route } from "../moteur/geo";
 import { pasClavier, useCouches, useTaille } from "../moteur/hooks";
 import { borne, grain, pied, r1, type Pied } from "./util";
 
-const FACTEUR = 8; // cellules de 2,4 km : 30 × 20
-const SEUILS = [25, 75, 150, 250, 400]; // six classes de valeur (m)
+const FACTEUR = RELIEF_III.facteur; // blocs de cellules du MNT (8 : cellules de 2,4 km, 30 × 20)
+const SEUILS = RELIEF_III.seuils; // bornes des six classes de valeur (m), une par gris
 const GRIS = ["#ffffff", "#f0f0f0", "#e0e0e0", "#cecece", "#bababa", "#a3a3a3"];
 const classe = (alt: number) => SEUILS.findIndex((s) => alt < s) === -1 ? SEUILS.length : SEUILS.findIndex((s) => alt < s);
 
@@ -23,13 +24,6 @@ const rayon = (pop: number | null, fs: number) => (pop ? Math.max(fs * 0.2, Math
 
 /** De haut en bas dans la marge : l’ordre de la pile. */
 const ORDRE: CoucheId[] = ["stations", "lieux", "routes", "eau", "relief"];
-const VARIABLE: Record<CoucheId, { impl: string; variable: string }> = {
-  stations: { impl: "point", variable: "forme, encre et taille : une barre par niveau" },
-  lieux: { impl: "point", variable: "taille : la surface du cercle suit la population" },
-  routes: { impl: "ligne", variable: "taille : l’épaisseur suit la classe" },
-  eau: { impl: "zone", variable: "grain : des lignes horizontales" },
-  relief: { impl: "cellule", variable: "valeur : six classes, de 0 à plus de 400 m" },
-};
 
 function Echantillon({ id }: { id: CoucheId }) {
   return (
@@ -69,7 +63,7 @@ function Echantillon({ id }: { id: CoucheId }) {
 export function Exp3({ fs }: { fs: number }) {
   const couches = useCouches();
   const on = (id: CoucheId) => couches.etat[id].visible;
-  const [cur, setCur] = useState({ x: stationVQ.x + 11200, y: stationVQ.y - 3600 });
+  const [cur, setCur] = useState({ x: stationVQ.x + CURSEUR_III.depart.dE, y: stationVQ.y + CURSEUR_III.depart.dN });
   const [refFig, { largeur: W, hauteur: H }] = useTaille<HTMLDivElement>();
   const refSvg = useRef<SVGSVGElement | null>(null);
   const raf = useRef(0);
@@ -112,7 +106,7 @@ export function Exp3({ fs }: { fs: number }) {
     };
   }, [pret, v, g, cote]);
 
-  const us = (fs * 2.9) / 4.38; // px par mètre de niveau : la barre de 4,38 m mesure 2,9 corps
+  const us = (fs * 2.9) / VALEUR; // px par mètre de niveau : la barre de la valeur mise en scène (VALEUR) mesure 2,9 corps
   const tb = Math.max(6, fs * 0.42);
 
   // ── les relations au curseur
@@ -141,7 +135,7 @@ export function Exp3({ fs }: { fs: number }) {
     raf.current = requestAnimationFrame(() => { const p = v.inv(px, py); deplacer(p.E, p.N); });
   };
   const surTouche = (ev: KeyboardEvent) => {
-    const d = pasClavier(ev, 300);
+    const d = pasClavier(ev, CURSEUR_III.pas);
     if (!d) return;
     ev.preventDefault();
     deplacer(cur.x + d.dx, cur.y - d.dy);
@@ -149,11 +143,11 @@ export function Exp3({ fs }: { fs: number }) {
 
   // phrases de lecture (aussi lues par les lecteurs d’écran)
   const lit = {
-    cellule: on("relief") ? `cellule (colonne ${rel.i + 1}, rangée ${rel.j + 1}) : ${nb(Math.round(rel.alt))} m` : null,
-    zone: on("eau") ? (rel.eau ? `dans ${rel.eau.nom ?? "un plan d’eau sans nom"}` : "dans aucune zone d’eau") : null,
-    route: on("routes") && rel.route ? `${rel.route.r.nom}${rel.route.r.ref ? ` (${rel.route.r.ref})` : ""} — ${distanceLisible(rel.route.p.distance)}` : null,
-    station: on("stations") ? `station ${rel.station.station.nom}, ${nb(rel.station.station.niveau, 2)} m — ${distanceLisible(rel.station.distance)}` : null,
-    lieu: on("lieux") ? `${rel.lieu.lieu.nom} (${GENRE_LIEU[rel.lieu.lieu.genre]}${rel.lieu.lieu.population ? `, ${nb(rel.lieu.lieu.population)} hab.` : ""}) — ${distanceLisible(rel.lieu.distance)}` : null,
+    cellule: on("relief") ? LECTURE_III.cellule(rel.i + 1, rel.j + 1, rel.alt) : null,
+    zone: on("eau") ? LECTURE_III.zone(rel.eau) : null,
+    route: on("routes") && rel.route ? LECTURE_III.route(rel.route.r, rel.route.p.distance) : null,
+    station: on("stations") ? LECTURE_III.station(rel.station.station, rel.station.distance) : null,
+    lieu: on("lieux") ? LECTURE_III.lieu(rel.lieu.lieu, rel.lieu.distance) : null,
   };
   const resume = [lit.cellule, lit.zone, lit.route, lit.station, lit.lieu].filter(Boolean).join(" ; ") || "Aucune couche tracée.";
 
@@ -161,8 +155,9 @@ export function Exp3({ fs }: { fs: number }) {
   const gradE: number[] = [], gradN: number[] = [];
   if (pret) {
     const a = v.inv(pl.x, pl.y + pl.h), b = v.inv(pl.x + pl.w, pl.y);
-    for (let x = Math.ceil(a.E / 10000) * 10000; x <= b.E; x += 10000) gradE.push(x);
-    for (let y = Math.ceil(a.N / 10000) * 10000; y <= b.N; y += 10000) gradN.push(y);
+    const pg = CURSEUR_III.pasGraduation;
+    for (let x = Math.ceil(a.E / pg) * pg; x <= b.E; x += pg) gradE.push(x);
+    for (let y = Math.ceil(a.N / pg) * pg; y <= b.N; y += pg) gradN.push(y);
   }
 
   const etiquette = (x: number, y: number, texte: ReactNode, ancre: "start" | "end" | "middle" = "start", cls = "") => (
@@ -189,7 +184,7 @@ export function Exp3({ fs }: { fs: number }) {
       <div className="gr-planche">
         <div ref={refFig} className="gr-figure">
           {pret && fond && (
-            <svg ref={refSvg} width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ fontSize: fsP }} role="group" aria-label="Figure III — la région de Québec en cinq couches ; le curseur de lecture dessine les relations spatiales." onPointerMove={surPointeur} onPointerDown={surPointeur}>
+            <svg ref={refSvg} width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ fontSize: fsP }} role="group" aria-label={`Figure III — ${LIBELLES_III.description}`} onPointerMove={surPointeur} onPointerDown={surPointeur}>
               <defs>
                 <clipPath id="gr3-plan">
                   <rect x={pl.x} y={pl.y} width={pl.w} height={pl.h} />
@@ -330,7 +325,7 @@ export function Exp3({ fs }: { fs: number }) {
                     </g>
                   ))}
                   <text x={pl.x + pl.w} y={pl.y + pl.h + fs * 2.4} textAnchor="end" className="gr-capitales gr-gris">
-                    {pl.w > fs * 34 ? "abscisse E et ordonnée N, en kilomètres — NAD83 (SCRS) / UTM 19N" : "E et N en km — UTM 19N"}
+                    {pl.w > fs * 34 ? LIBELLES_III.axes : LIBELLES_III.axesCourt}
                   </text>
                 </g>
 
@@ -392,7 +387,7 @@ export function Exp3({ fs }: { fs: number }) {
       </div>
 
       <aside className="gr-marge">
-        <p className="gr-fig">Fig. III — cinq couches, cinq manières d’occuper le plan</p>
+        <p className="gr-fig">{`Fig. III — ${LIBELLES_III.legende}`}</p>
         <ul className="gr-couches">
           {ORDRE.map((id) => (
             <li key={id}>
@@ -401,7 +396,7 @@ export function Exp3({ fs }: { fs: number }) {
                 <span>
                   <b>{COUCHE[id].nom}</b>
                   <small>
-                    {VARIABLE[id].impl} · {VARIABLE[id].variable}
+                    {VARIABLES_III[id].impl} · {VARIABLES_III[id].variable}
                   </small>
                 </span>
                 <em>{on(id) ? "tracée" : "retirée"}</em>
@@ -419,7 +414,7 @@ export function Exp3({ fs }: { fs: number }) {
           {NOTIONS_COUCHES.matriciel}
         </p>
         <p className="gr-lecture gr-lecture--note">
-          {COUCHES.every((c) => on(c.id)) ? NOTIONS_COUCHES.superposition : `${COUCHES.filter((c) => on(c.id)).length} couche${COUCHES.filter((c) => on(c.id)).length > 1 ? "s" : ""} sur 5 : les autres n’ont pas bougé — chacune est indépendante.`}
+          {COUCHES.every((c) => on(c.id)) ? NOTIONS_COUCHES.superposition : LIBELLES_III.noteCouches(COUCHES.filter((c) => on(c.id)).length)}
         </p>
       </aside>
     </main>

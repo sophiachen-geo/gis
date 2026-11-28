@@ -3,6 +3,7 @@ import "./geometral.css";
 import { useEffect, type CSSProperties } from "react";
 import type { DesignProps } from "../moteur/design";
 import { EXPERIENCES, MODULE, type NumExperience } from "../contenu/content";
+import { FEUILLES, JEU_DE_DESSINS } from "../contenu/textes";
 import { useTaille } from "../moteur/hooks";
 import { tailles } from "./outils";
 import { Exp1 } from "./Exp1";
@@ -10,11 +11,11 @@ import { Exp2 } from "./Exp2";
 import { Exp3 } from "./Exp3";
 
 const VUES: { n: NumExperience; nom: string; axes: string; dessin: string; feuille: string; note: string }[] = [
-  { n: 1, nom: "Coupe", axes: "Z", dessin: "Coupe A–A′", feuille: "AT-01", note: "Plan orienté au nord." },
-  { n: 2, nom: "Plan", axes: "XY", dessin: "Coupe terrestre et plan", feuille: "AT-02", note: "Plan orienté au nord." },
-  { n: 3, nom: "Axonométrie", axes: "XYZ", dessin: "Axonométrie éclatée", feuille: "AT-03", note: "Axonométrie : plan tourné de 30°." },
+  { n: 1, nom: "Coupe", axes: "Z", dessin: FEUILLES[1].dessin, feuille: FEUILLES[1].numero, note: "Plan orienté au nord." },
+  { n: 2, nom: "Plan", axes: "XY", dessin: FEUILLES[2].dessin, feuille: FEUILLES[2].numero, note: "Plan orienté au nord." },
+  { n: 3, nom: "Axonométrie", axes: "XYZ", dessin: FEUILLES[3].dessin, feuille: FEUILLES[3].numero, note: "Axonométrie : plan tourné de 30°." },
 ];
-const JEU = "Anatomie du territoire";
+const JEU = JEU_DE_DESSINS;
 
 /** Trièdre : la même origine, trois façons de regarder. */
 function Triedre({ vue }: { vue: NumExperience }) {

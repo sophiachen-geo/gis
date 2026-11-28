@@ -8,22 +8,24 @@
  * Étape 7 : plan de la région, cinq stations. Dans les trois plans, l’aiguille se déplace.
  */
 import { useId, useMemo, useState } from "react";
-import { ETAPES, EXPERIENCES, MAREE, MESURE, VALEUR, distanceLisible, dms, maree, nb, type EtapeId } from "../contenu/content";
-import { dansEauPort, stations, stationVQ, vue, type Emprise } from "../moteur/geo";
+import { ETAPES, EXPERIENCES, MAREE, MESURE, VALEUR, distanceLisible, dms, maree, nb } from "../contenu/content";
+import { EXP1 as T, REVENIR_STATION } from "../contenu/textes";
+import { dansEauPort, stations, stationVQ, vue } from "../moteur/geo";
 import { depuisPlan, distance, lireGeo, versPlan } from "../moteur/geodesy";
 import { Table, useLit, type Geometrie, type Rail } from "./Table";
 import { Crans, EchelleGraphique, Lecture } from "./Pieces";
 import { FondPort, FondRegion, Station, boitesStations } from "./Cartes";
 import { arcTexte, borne, contenir, fenetre, heureTexte, pasArc, pasMinutes } from "./outils";
 
-const AXE_H: [number, number] = [-9.1, 24.6]; // heures ; la coupe du quai occupe la zone « avant 0 h »
-const AXE_N: [number, number] = [-0.7, 6.6]; // mètres
-const HEURE = 7.5;
-const STATIONS_EMPRISE: Emprise = { xmin: 299500, xmax: 366500, ymin: 5169500, ymax: 5211500 };
-const ANCRES: Record<string, "debut" | "fin"> = { "neuville": "debut", "saint-nicolas": "debut", "vieux-quebec": "fin", "lauzon": "debut", "saint-francois": "fin" };
+// Scénario (cadrages, heure, emprise, ancrages, noms des plaques) : voir contenu/textes.ts.
+const AXE_H = T.axeHeures; // heures ; la coupe du quai occupe la zone « avant 0 h »
+const AXE_N = T.axeNiveaux; // mètres
+const HEURE = T.heure;
+const STATIONS_EMPRISE = T.empriseStations;
+const ANCRES = T.ancresStations;
 const STATION = { x: stationVQ.x, y: stationVQ.y };
 /** Noms gravés sur les plaques de lecture (une ligne, lisibles de loin). */
-const NOM_COURT: Partial<Record<EtapeId, string>> = { unite: "Unité", grandeur: "Grandeur", temps: "Date, heure", lieu: "Lieu", coordonnees: "Coordonnées", scr: "Système", contexte: "Voisinage" };
+const NOM_COURT = T.nomsPlaques;
 
 export function Exp1({ e }: { e: number }) {
   const [etape, setEtape] = useState(0);
@@ -38,11 +40,11 @@ export function Exp1({ e }: { e: number }) {
   const l = Math.max(1, lit.l), h = Math.max(1, lit.h);
   const vTxt = nb(niveau, 2), hTxt = heureTexte(heure);
   /** Les textes communs citent 4,38 et 7 h 30 : on y reporte les réglages en cours. */
-  const vivant = (s: string) => s.replaceAll(MESURE.valeurTexte, vTxt).replaceAll("7\u00a0h\u00a030", hTxt.replaceAll(" ", "\u00a0")).replaceAll("7 h 30", hTxt);
+  const vivant = (s: string) => s.replaceAll(MESURE.valeurTexte, vTxt).replaceAll(T.heureEcrite.insecable, hTxt.replaceAll(" ", "\u00a0")).replaceAll(T.heureEcrite.simple, hTxt);
 
   const changerEtape = (n: number) => {
     // En revenant à l’échelle du quai, une aiguille partie au loin est ramenée sur la station.
-    if ((n === 5 || n === 6) && (Math.abs(pos.x - STATION.x) > 220 || Math.abs(pos.y - STATION.y) > 150)) setPos(STATION);
+    if ((n === 5 || n === 6) && (Math.abs(pos.x - STATION.x) > T.quai.rappel.dx || Math.abs(pos.y - STATION.y) > T.quai.rappel.dy)) setPos(STATION);
     setEtape(n);
   };
 
@@ -53,8 +55,8 @@ export function Exp1({ e }: { e: number }) {
     echelles: [
       {
         ton: "blanc",
-        titre: etape >= 2 ? "Niveau d’eau · mètres" : etape >= 1 ? "Longueur · mètres" : "Règle nue",
-        court: etape >= 2 ? "Niveau · m" : etape >= 1 ? "Mètres" : "Règle nue",
+        titre: etape >= 2 ? T.regleNiveaux.titre : etape >= 1 ? T.regleNiveaux.titreUnite : "Règle nue",
+        court: etape >= 2 ? T.regleNiveaux.court : etape >= 1 ? T.regleNiveaux.courtUnite : "Règle nue",
         alerte: etape === 0 ? "unité ?" : undefined,
         de: (u) => u,
         vers: (v) => v,
@@ -67,9 +69,9 @@ export function Exp1({ e }: { e: number }) {
     curseur: {
       u: niveau,
       // Tant que la valeur est seule sur la feuille, elle s’écrit en grand contre l’index : pas de plaquette.
-      lecture: etape <= 2 ? "" : `${vTxt} m`,
-      nom: etape >= 2 ? "Niveau d’eau" : "Valeur",
-      valeurTexte: etape >= 1 ? `${vTxt} mètres` : vTxt,
+      lecture: etape <= 2 ? "" : T.niveauCourt(vTxt),
+      nom: etape >= 2 ? T.nomNiveau : "Valeur",
+      valeurTexte: etape >= 1 ? T.niveauLong(vTxt) : vTxt,
       min: 0,
       max: 6,
       pas: 0.01,
@@ -96,7 +98,7 @@ export function Exp1({ e }: { e: number }) {
             u: heure,
             lecture: hTxt,
             nom: "Heure de la mesure",
-            valeurTexte: `${hTxt}, niveau ${nb(maree(heure), 2)} mètres`,
+            valeurTexte: T.valeurTexteHeure(hTxt, nb(maree(heure), 2)),
             min: 0,
             max: 24,
             pas: 1 / 12,
@@ -109,7 +111,7 @@ export function Exp1({ e }: { e: number }) {
 
   // ── montage « plan » : au quai (étapes 5 et 6), puis à la région (étape 7)
   const emprise = useMemo(
-    () => (quai ? fenetre(STATION.x + 58, STATION.y + 6, l / (1.45 * e), l, h) : lit.l > 60 && lit.h > 60 ? contenir(STATIONS_EMPRISE, l, h) : STATIONS_EMPRISE),
+    () => (quai ? fenetre(STATION.x + T.quai.dx, STATION.y + T.quai.dy, l / (T.quai.pxParMetre * e), l, h) : lit.l > 60 && lit.h > 60 ? contenir(STATIONS_EMPRISE, l, h) : STATIONS_EMPRISE),
     [quai, l, h, e, lit.l, lit.h],
   );
   const v = useMemo(() => vue(emprise, l, h, "contain"), [emprise, l, h]);
@@ -140,8 +142,8 @@ export function Exp1({ e }: { e: number }) {
     echelles: [
       {
         ton: "blanc",
-        titre: sys ? `Longitude ouest · ${sys}` : "Longitude ouest",
-        court: sys ? `Long. O · ${sys}` : "Long. O",
+        titre: sys ? `${T.longitude.titre} · ${sys}` : T.longitude.titre,
+        court: sys ? `${T.longitude.court} · ${sys}` : T.longitude.court,
         alerte: sys ? undefined : "système ?",
         de: (u) => axes.lonA + ((u - emprise.xmin) * (axes.lonB - axes.lonA)) / (emprise.xmax - emprise.xmin),
         vers: (val) => emprise.xmin + ((val - axes.lonA) * (emprise.xmax - emprise.xmin)) / (axes.lonB - axes.lonA),
@@ -156,8 +158,8 @@ export function Exp1({ e }: { e: number }) {
     echelles: [
       {
         ton: "blanc",
-        titre: sys ? `Latitude nord · ${sys}` : "Latitude nord",
-        court: sys ? `Lat. N · ${sys}` : "Lat. N",
+        titre: sys ? `${T.latitude.titre} · ${sys}` : T.latitude.titre,
+        court: sys ? `${T.latitude.court} · ${sys}` : T.latitude.court,
         alerte: sys ? undefined : "système ?",
         de: (u) => axes.latA + ((u - emprise.ymin) * (axes.latB - axes.latA)) / (emprise.ymax - emprise.ymin),
         vers: (val) => emprise.ymin + ((val - axes.latA) * (emprise.ymax - emprise.ymin)) / (axes.latB - axes.latA),
@@ -172,13 +174,13 @@ export function Exp1({ e }: { e: number }) {
   const long = vivant(E.lecture).length;
   const deplace = Math.abs(niveau - VALEUR) > 0.004 || Math.abs(heure - HEURE) > 0.01 || (plan && !surStation);
   const revenir = () => { setNiveau(VALEUR); setHeure(HEURE); setPos(STATION); };
-  const milieu = (x: number, y: number) => (dansEauPort(x, y) ? "dans le fleuve" : "sur la terre ferme");
+  const milieu = (x: number, y: number) => (dansEauPort(x, y) ? T.milieu.eau : T.milieu.terre);
 
   return (
     <>
       <header className="i-tete">
         <h1>{EXPERIENCES[1].titre}</h1>
-        <p className="i-tete__geste">{plan ? "Tirez un chariot ou l’aiguille." : etape >= 3 ? "Tirez l’heure : le niveau suit la marée." : "Tirez le chariot de gauche : la valeur suit."}</p>
+        <p className="i-tete__geste">{plan ? T.gestes.plan : etape >= 3 ? T.gestes.heure : T.gestes.valeur}</p>
       </header>
 
       <div className="i-zone">
@@ -194,11 +196,11 @@ export function Exp1({ e }: { e: number }) {
             pointille={etape === 5}
             second={etape === 5 ? { ux: p27.E, uy: p27.N, hors: distanceLisible(ecart) } : null}
             cote={etape === 5 ? distanceLisible(ecart) : null}
-            marques={etape === 5 ? { premier: "si NAD83", second: "si NAD27" } : undefined}
+            marques={etape === 5 ? T.marques : undefined}
             surLit={(ux, uy) => setPos({ x: arr(borne(ux, bornes.xmin, bornes.xmax)), y: arr(borne(uy, bornes.ymin, bornes.ymax)) })}
-            etiquette={`Plan ${quai ? "du quai, à Québec" : "de la région de Québec"}. L’aiguille est à ${dms(geoP.lat, "lat", dec)}, ${dms(geoP.lon, "lon", dec)}${sys ? `, dans le système ${sys}` : `, système de référence non précisé : deux positions possibles, à ${distanceLisible(ecart)} l’une de l’autre`}.`}
+            etiquette={T.etiquettePlan(quai, dms(geoP.lat, "lat", dec), dms(geoP.lon, "lon", dec), sys, distanceLisible(ecart))}
           >
-            {() => <Plan v={v} e={e} etape={etape} quai={quai} valeur={`${vTxt} m`} />}
+            {() => <Plan v={v} e={e} etape={etape} quai={quai} valeur={T.niveauCourt(vTxt)} />}
           </Table>
         ) : (
           <Table
@@ -210,7 +212,7 @@ export function Exp1({ e }: { e: number }) {
             haut={railHeure}
             gauche={railNiveau}
             surLit={(_, uy) => setNiveau(Math.round(Math.min(6, Math.max(0, uy)) * 100) / 100)}
-            etiquette={etape >= 2 ? `Coupe d’un quai : l’eau atteint ${vTxt} mètres sur l’échelle limnimétrique${etape >= 3 ? `, à ${hTxt}` : ""}.` : `Une valeur, ${vTxt}, repérée sur une règle${etape >= 1 ? " graduée en mètres" : " sans graduation"}.`}
+            etiquette={etape >= 2 ? T.etiquetteCoupe(vTxt, etape >= 3 ? hTxt : null) : T.etiquetteRegle(vTxt, etape >= 1)}
             dessus={(g) => <Drapeau g={g} e={e} etape={etape} niveau={niveau} heure={heure} texte={vTxt} />}
           >
             {(g) => <Coupe g={g} e={e} etape={etape} niveau={niveau} />}
@@ -227,7 +229,7 @@ export function Exp1({ e }: { e: number }) {
           surChange={changerEtape}
         />
         <div className="i-regl__boutons">
-          {deplace && <button type="button" className="i-bouton" onClick={revenir}>{plan ? "Revenir à la station" : `Revenir à ${MESURE.valeurTexte}`}</button>}
+          {deplace && <button type="button" className="i-bouton" onClick={revenir}>{plan ? REVENIR_STATION : `Revenir à ${MESURE.valeurTexte}`}</button>}
           <button type="button" className="i-bouton i-bouton--plein" onClick={() => changerEtape(Math.min(ETAPES.length - 1, etape + 1))} disabled={etape === ETAPES.length - 1}>
             Étape suivante
           </button>
@@ -237,7 +239,7 @@ export function Exp1({ e }: { e: number }) {
       <section className="i-lect" aria-label="Lectures et notice">
         {/* 1. ce que la main règle : la valeur, telle qu’elle s’écrit à ce stade */}
         <div className="i-reglage">
-          <span className="i-cap">Réglé · la valeur, telle qu’elle s’écrit</span>
+          <span className="i-cap">{T.capReglage}</span>
           <p className={"i-afficheur" + (long <= 6 ? " i-afficheur--xl" : long <= 9 ? " i-afficheur--l" : long <= 26 ? " i-afficheur--m" : long <= 70 ? " i-afficheur--s" : " i-afficheur--xs")}>{vivant(E.lecture)}</p>
           {plan && (
             <>
@@ -250,7 +252,7 @@ export function Exp1({ e }: { e: number }) {
           )}
           {etape === 5 && (
             <small className="i-reglage__alerte">
-              Système ? Lus en NAD83, ces nombres tombent {milieu(P.x, P.y)} ; lus en NAD27, {distanceLisible(ecart)} plus à l’est, {milieu(p27.E, p27.N)}.
+              {T.alerteSysteme(milieu(P.x, P.y), distanceLisible(ecart), milieu(p27.E, p27.N))}
             </small>
           )}
         </div>
@@ -297,7 +299,7 @@ function Coupe({ g, e, etape, niveau }: { g: Geometrie; e: number; etape: number
     mire += `M${sx} ${y}h${(k % 10 === 0 ? sw : k % 5 === 0 ? sw * 0.62 : sw * 0.34).toFixed(1)}`;
   }
   const fs = 13 * e;
-  const tPM = MAREE.heurePleineMer, tBM = tPM + 6.21;
+  const tPM = MAREE.heurePleineMer, tBM = tPM + T.coupe.demiPeriode;
   const large = qx >= 12.5 * fs * 0.8;
   return (
     <g className="i-coupe">
@@ -308,14 +310,14 @@ function Coupe({ g, e, etape, niveau }: { g: Geometrie; e: number; etape: number
       </defs>
       <rect className="i-coupe__eau" x={qx} y={yN} width={l - qx} height={Math.max(0, h - yN)} />
       <path className="i-coupe__zero" d={`M${qx} ${yZ}H${l}`} />
-      <text className="i-coupe__note" x={l - 8 * e} y={yZ + fs + 5 * e} textAnchor="end" fontSize={fs}>ZÉRO DES CARTES</text>
+      <text className="i-coupe__note" x={l - 8 * e} y={yZ + fs + 5 * e} textAnchor="end" fontSize={fs}>{T.coupe.zero}</text>
       {etape >= 3 && (
         <>
           <path className="i-coupe__courbe" d={courbe} />
           <path className="i-coupe__repere" d={`M${g.x(tPM)} ${g.y(MAREE.pleineMer) - 5 * e}v${-9 * e}M${g.x(tBM)} ${g.y(MAREE.basseMer) + 5 * e}v${9 * e}`} />
-          <text className="i-coupe__note" x={g.x(tPM) + 7 * e} y={g.y(MAREE.pleineMer) - 12 * e} fontSize={fs}>PLEINE MER · {nb(MAREE.pleineMer, 2)}{"\u00a0"}m</text>
-          <text className="i-coupe__note" x={g.x(tBM)} y={g.y(MAREE.basseMer) + 14 * e + fs} textAnchor="middle" fontSize={fs}>BASSE MER · {nb(MAREE.basseMer, 2)}{"\u00a0"}m</text>
-          <text className="i-coupe__note i-coupe__note--sourd" x={g.x(10.4)} y={g.y(maree(10.4)) + 2 * e} fontSize={fs}>COURBE D’EXEMPLE</text>
+          <text className="i-coupe__note" x={g.x(tPM) + 7 * e} y={g.y(MAREE.pleineMer) - 12 * e} fontSize={fs}>{T.coupe.pleineMer}{nb(MAREE.pleineMer, 2)}{"\u00a0"}{T.coupe.unite}</text>
+          <text className="i-coupe__note" x={g.x(tBM)} y={g.y(MAREE.basseMer) + 14 * e + fs} textAnchor="middle" fontSize={fs}>{T.coupe.basseMer}{nb(MAREE.basseMer, 2)}{"\u00a0"}{T.coupe.unite}</text>
+          <text className="i-coupe__note i-coupe__note--sourd" x={g.x(T.coupe.heureNoteCourbe)} y={g.y(maree(T.coupe.heureNoteCourbe)) + 2 * e} fontSize={fs}>{T.coupe.courbe}</text>
         </>
       )}
       {/* le quai, en coupe : massif hachuré, arête et parement en trait fort */}
@@ -330,9 +332,9 @@ function Coupe({ g, e, etape, niveau }: { g: Geometrie; e: number; etape: number
       </g>
       {etape >= 4 && (
         <>
-          <g className="i-coupe__plaque" fontSize={fs} transform={large ? `translate(${qx / 2} ${g.y(1.7)})` : `translate(${qx * 0.42} ${g.y(2.4)}) rotate(-90)`}>
+          <g className="i-coupe__plaque" fontSize={fs} transform={large ? `translate(${qx / 2} ${g.y(T.coupe.niveauPlaque.large)})` : `translate(${qx * 0.42} ${g.y(T.coupe.niveauPlaque.etroite)}) rotate(-90)`}>
             <rect x={-6.4 * fs * 0.8} y={-fs * 1.5} width={12.8 * fs * 0.8} height={fs * 3.1} />
-            <text y={-fs * 0.28} textAnchor="middle">Station</text>
+            <text y={-fs * 0.28} textAnchor="middle">{T.coupe.plaque}</text>
             <text y={fs * 1.02} textAnchor="middle" className="i-coupe__plaque-nom">{MESURE.station}</text>
           </g>
           <text className="i-hydronyme" x={l - 8 * e} y={h - 9 * e} textAnchor="end" fontSize={14 * e}>{MESURE.cours}</text>
@@ -349,7 +351,7 @@ function Coupe({ g, e, etape, niveau }: { g: Geometrie; e: number; etape: number
 function Drapeau({ g, e, etape, niveau, heure, texte }: { g: Geometrie; e: number; etape: number; niveau: number; heure: number; texte: string }) {
   const { l, h } = g;
   const yN = g.y(niveau);
-  const s = etape >= 1 ? `${texte} m` : texte;
+  const s = etape >= 1 ? T.niveauCourt(texte) : texte;
   if (etape <= 2) {
     const fs = Math.min(l * 0.15, h * 0.25, 150 * e);
     // étape 2 : la coupe du quai et la mire occupent la gauche de la feuille
@@ -386,7 +388,7 @@ function Plan({ v, e, etape, quai, valeur }: { v: ReturnType<typeof vue>; e: num
           <g className="i-station" fontSize={fs}>
             <path d={`M${sxp} ${syp - r}L${sxp + r} ${syp}L${sxp} ${syp + r}L${sxp - r} ${syp}Z`} />
             <text className="i-station__val" x={sxp - 15 * e} y={syp - 30 * e} textAnchor="end" fontSize={24 * e}>{valeur}</text>
-            <text x={sxp - 15 * e} y={syp - 11 * e} textAnchor="end">Station {MESURE.station}</text>
+            <text x={sxp - 15 * e} y={syp - 11 * e} textAnchor="end">{T.prefixeStation}{MESURE.station}</text>
           </g>
         )}
       <g className={"i-plaque-sys" + (sys ? "" : " i-plaque-sys--alerte")} fontSize={fs} transform={`translate(${10 * e} ${v.hauteur - 10 * e - fs * 3.3})`}>

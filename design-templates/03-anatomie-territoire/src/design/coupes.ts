@@ -8,6 +8,7 @@
  * couche — le dessin le dit.
  */
 import { REGION, altitude, grilleRelief, region, stations, type ClasseRoute, type Lieu, type Station } from "../moteur/geo";
+import { CLASSES_RELIEF } from "../contenu/textes";
 
 export interface Traversee {
   /** Abscisses E des deux rives (m). */
@@ -134,8 +135,8 @@ export function rangeeRelief(N: number, facteur: number): { pas: number; j: numb
   return { pas: g.pas, j, z: Array.from(g.v.subarray(j * g.nx, (j + 1) * g.nx)) };
 }
 
-/** Classes de valeur du relief, communes au plan, à l’axonométrie et à la coupe (seuils en mètres). */
-export const SEUILS_RELIEF = [10, 50, 100, 200, 350];
+/** Classes de valeur du relief, communes au plan, à l’axonométrie et à la coupe (seuils en mètres) — contenu/textes.ts. */
+export const SEUILS_RELIEF = CLASSES_RELIEF.seuils;
 /**
  * Dessin sur papier teinté : sous le ton du carton, l’encre (les bas) ; au-dessus, la gouache
  * (les hauts). Renvoie la couleur et l’opacité d’une cellule.
@@ -146,4 +147,4 @@ export function teinteRelief(z: number): { fill: string; opacite: number; classe
   const table: [string, number][] = [["#111110", 0.5], ["#111110", 0.2], ["#b9b7af", 0], ["#f6f4ec", 0.36], ["#f6f4ec", 0.68], ["#f6f4ec", 1]];
   return { fill: table[classe][0], opacite: table[classe][1], classe };
 }
-export const LIBELLES_RELIEF = ["moins de 10", "10 – 50", "50 – 100", "100 – 200", "200 – 350", "350 et plus"];
+export const LIBELLES_RELIEF = CLASSES_RELIEF.libelles;

@@ -10,6 +10,7 @@
  */
 import { useId, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from "react";
 import { COORD, LECTURES, NOTIONS_SCR, distanceLisible, dms, lectures, metres, nb } from "../contenu/content";
+import { TEXTES_EXP2 as T, TRANSLATION_NAD27 } from "../contenu/textes";
 import { PORT, chemin, cheminPolygones, port } from "../moteur/geo";
 import { CLARKE1866, GRS80, SCR, distance, lireGeo, tmInverse, versPlan, type EN } from "../moteur/geodesy";
 import { pasClavier, useGlisser, useTaille } from "../moteur/hooks";
@@ -18,8 +19,8 @@ import { Bulle, Cap, Cote, EchelleGraphique, Hachures, Nord, Plaque, TitreVue, T
 const RAD = Math.PI / 180;
 const INSEC = "\u00a0";
 const EXAG = [1, 10, 100, 500, 1000, 2000, 3000, 4000, 5000];
-/** Translation moyenne NAD27 → WGS 84, est du Canada (NIMA TR 8350.2), en mètres. */
-const T_NAD27 = [-22, 160, 190];
+/** Translation moyenne NAD27 → WGS 84, est du Canada (NIMA TR 8350.2), en mètres — contenu/textes.ts. */
+const T_NAD27 = TRANSLATION_NAD27;
 const ECART_CENTRES = Math.hypot(T_NAD27[0], T_NAD27[1], T_NAD27[2]);
 
 const e2de = (f: number) => 2 * f - f * f;
@@ -166,7 +167,7 @@ export function Exp2({ t }: { t: Tailles }) {
 
   const lectB = LECTURES[1], lectC = LECTURES[2];
   const cible = mode === "B" ? Lc.B : Lc.C;
-  const ouTexte = !deplace ? (mode === "B" ? lectB.ou : lectC.ou) : mode === "B" ? (Lc.B.milieu === "eau" ? "Ici, la lecture NAD27 tombe dans l’eau." : "Ici, la lecture NAD27 tombe sur la terre ferme.") : "Le décalage reste le même : il suit le point.";
+  const ouTexte = !deplace ? (mode === "B" ? lectB.ou : lectC.ou) : mode === "B" ? (Lc.B.milieu === "eau" ? T.ouDeplace.eau : T.ouDeplace.terre) : T.ouDeplace.projection;
   const lat27 = tmInverse(coord, SCR.UTM19_NAD27.projection!, CLARKE1866).lat;
   const memeLatLon = distance(Lc.A.position, lireGeo(Lc.A.position, "NAD27"));
 
@@ -183,52 +184,52 @@ export function Exp2({ t }: { t: Tailles }) {
       {mode === "B" ? (
         <>
           <table className="geo-table">
-            <caption>Deux ellipsoïdes de référence</caption>
+            <caption>{T.ellipsoides.titre}</caption>
             <thead>
               <tr>
-                <th scope="col">Ellipsoïde</th>
-                <th scope="col">Demi-grand axe a</th>
-                <th scope="col">1 / f</th>
+                <th scope="col">{T.ellipsoides.colonnes[0]}</th>
+                <th scope="col">{T.ellipsoides.colonnes[1]}</th>
+                <th scope="col">{T.ellipsoides.colonnes[2]}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row"><i className="geo-pt geo-pt--noir" />GRS 80 · NAD83</th>
+                <th scope="row"><i className="geo-pt geo-pt--noir" />{T.ellipsoides.recent}</th>
                 <td>{nb(GRS80.a, 1)}{INSEC}m</td>
                 <td>{nb(GRS80.invF, 3)}</td>
               </tr>
               <tr>
-                <th scope="row"><i className="geo-pt geo-pt--blanc" />Clarke 1866 · NAD27</th>
+                <th scope="row"><i className="geo-pt geo-pt--blanc" />{T.ellipsoides.ancien}</th>
                 <td>{nb(CLARKE1866.a, 1)}{INSEC}m</td>
                 <td>{nb(CLARKE1866.invF, 3)}</td>
               </tr>
             </tbody>
           </table>
           <ol className="geo-renvois">
-            <li><span className="geo-bulle">1</span><span>Ni la même forme, ni le même centre : {nb(CLARKE1866.a - GRS80.a, 1)}{INSEC}m d’écart sur a, centres distants d’environ {nb(Math.round(ECART_CENTRES / 10) * 10)}{INSEC}m.</span></li>
-            <li><span className="geo-bulle">2</span><span>L’ordonnée N est une longueur d’arc de méridien, comptée depuis l’équateur de chaque ellipsoïde.</span></li>
-            <li><span className="geo-bulle">3</span><span>Le même arc ne s’arrête pas au même endroit : {nb(G.ecartArc, 0)}{INSEC}m plus au nord sur Clarke 1866. Même N, deux latitudes : {dms(Lc.A.position.lat, "lat", 1)} et {dms(lat27, "lat", 1)}.</span></li>
+            <li><span className="geo-bulle">1</span><span>{T.renvois.forme(nb(CLARKE1866.a - GRS80.a, 1), nb(Math.round(ECART_CENTRES / 10) * 10))}</span></li>
+            <li><span className="geo-bulle">2</span><span>{T.renvois.arc}</span></li>
+            <li><span className="geo-bulle">3</span><span>{T.renvois.latitudes(nb(G.ecartArc, 0), dms(Lc.A.position.lat, "lat", 1), dms(lat27, "lat", 1))}</span></li>
           </ol>
         </>
       ) : (
         <>
           <table className="geo-table">
-            <caption>Deux Mercator transverses</caption>
+            <caption>{T.projections.titre}</caption>
             <thead>
               <tr>
-                <th scope="col">Projection</th>
-                <th scope="col">Méridien central</th>
-                <th scope="col">Faux est</th>
+                <th scope="col">{T.projections.colonnes[0]}</th>
+                <th scope="col">{T.projections.colonnes[1]}</th>
+                <th scope="col">{T.projections.colonnes[2]}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row"><i className="geo-pt geo-pt--noir" />UTM fuseau 19</th>
+                <th scope="row"><i className="geo-pt geo-pt--noir" />{T.projections.recente}</th>
                 <td>{dms(utm.lon0, "lon").replace(/ 00″/, "").replace(/ 00′/, "")}</td>
                 <td>{metres(utm.E0)}</td>
               </tr>
               <tr>
-                <th scope="row"><i className="geo-pt geo-pt--blanc" />MTM fuseau 7</th>
+                <th scope="row"><i className="geo-pt geo-pt--blanc" />{T.projections.autre}</th>
                 <td>{dms(mtm.lon0, "lon").replace(/ 00″/, "")}</td>
                 <td>{metres(mtm.E0)}</td>
               </tr>
@@ -244,7 +245,7 @@ export function Exp2({ t }: { t: Tailles }) {
     <>
       <div className="geo-dessin" ref={ref} style={t.compact ? { height: "auto" } : undefined}>
         {t.compact && tableau}
-        <svg ref={svgRef} width={Wd} height={L.H} viewBox={`0 0 ${Wd} ${L.H}`} role="group" aria-label={`Les coordonnées E ${metres(coord.E)}, N ${metres(coord.N)} lues dans deux systèmes : écart de ${distanceLisible(cible.ecart)}.`}>
+        <svg ref={svgRef} width={Wd} height={L.H} viewBox={`0 0 ${Wd} ${L.H}`} role="group" aria-label={T.ariaDessin(metres(coord.E), metres(coord.N), distanceLisible(cible.ecart))}>
           <defs>
             <Hachures id={`h${uid}`} pas={6 * t.ep} ep={0.7 * t.ep} />
             <clipPath id={`ch${uid}`}>
@@ -262,13 +263,13 @@ export function Exp2({ t }: { t: Tailles }) {
             <path d={planD.bati} fill="#111110" />
             {!t.compact && (
               <Cap x={L.plan.x + L.plan.w - 16} y={L.plan.y + L.plan.h - 14} taille={t.min} ancre="end" gras={400} fond="eau">
-                Fleuve Saint-Laurent
+                {T.eau}
               </Cap>
             )}
           </g>
           <rect x={L.plan.x} y={L.plan.y} width={L.plan.w} height={L.plan.h} fill="none" stroke="#111110" strokeWidth={1.3 * t.ep} />
           <Nord x={L.plan.x + L.plan.w - t.min * 1.7} y={L.plan.y + t.min * 2.8} r={t.min * 0.74} t={t} />
-          <TitreVue x={L.plan.x} y={L.plan.y + L.plan.h + t.cote + 12} titre="Plan" sous={t.compact ? "Vieux-Port de Québec, à l’échelle" : "Vieux-Port de Québec, à l’échelle · les mêmes coordonnées, lues dans deux systèmes"} t={t} />
+          <TitreVue x={L.plan.x} y={L.plan.y + L.plan.h + t.cote + 12} titre="Plan" sous={t.compact ? T.planSous.court : T.planSous.long} t={t} />
           <EchelleGraphique x={L.plan.x + L.plan.w - 1} y={L.plan.y + L.plan.h + t.min + 16} pxParUnite={kPlan} pas={50} n={2} unite="m" t={t} droite />
 
           {mode === "B" ? (
@@ -312,23 +313,23 @@ export function Exp2({ t }: { t: Tailles }) {
               <circle cx={P27.x} cy={P27.y} r={5.5 * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={2 * t.ep} />
               <circle cx={P83.x} cy={P83.y} r={5.5 * t.ep} fill="#111110" />
               <Bulle x={Math.min(P83.x, P27.x) - t.min * 2.2} y={Math.min(P83.y, P27.y) - t.min * 1.6} n={3} t={t} />
-              <Txt x={P83.x - 16} y={P83.y + t.lab * 1.5} taille={t.lab} gras={600} ancre="end" fond>GRS 80</Txt>
-              {k > 1 && <Txt x={P27.x + 11} y={P27.y - 9} taille={t.lab} gras={600} fond>Clarke 1866</Txt>}
+              <Txt x={P83.x - 16} y={P83.y + t.lab * 1.5} taille={t.lab} gras={600} ancre="end" fond>{T.points.recent}</Txt>
+              {k > 1 && <Txt x={P27.x + 11} y={P27.y - 9} taille={t.lab} gras={600} fond>{T.points.ancien}</Txt>}
               {k > 1 && !t.compact && (
                 <g>
-                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36)} taille={t.min} fond>ici, les deux surfaces</Txt>
-                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36) + t.min * 1.25} taille={t.min} fond>se suivent : NAD27 est</Txt>
-                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36) + t.min * 2.5} taille={t.min} fond>ajusté à l’Amérique du Nord</Txt>
-                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.36)} taille={t.min} ancre="end" fond>à l’opposé du globe,</Txt>
-                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.36) + t.min * 1.25} taille={t.min} ancre="end" fond>elles s’écartent</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36)} taille={t.min} fond>{T.annotations.ici[0]}</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36) + t.min * 1.25} taille={t.min} fond>{T.annotations.ici[1]}</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36) + t.min * 2.5} taille={t.min} fond>{T.annotations.ici[2]}</Txt>
+                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.36)} taille={t.min} ancre="end" fond>{T.annotations.oppose[0]}</Txt>
+                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.36) + t.min * 1.25} taille={t.min} ancre="end" fond>{T.annotations.oppose[1]}</Txt>
                 </g>
               )}
               {/* titre de la vue et annonce de l’exagération */}
               <TitreVue
                 x={0}
                 y={t.compact ? oy + t.cote * 1.7 : oy + t.min * 0.4}
-                titre="Coupe méridienne"
-                sous={k === 1 ? (t.compact ? "à l’échelle : les deux tracés se confondent" : "à l’échelle (× 1) : les deux tracés se confondent dans l’épaisseur du trait") : t.compact ? `schématique · écarts exagérés × ${nb(k)}` : `figure schématique · écarts de forme et de centre exagérés × ${nb(k)}`}
+                titre={T.coupeMeridienne.titre}
+                sous={k === 1 ? (t.compact ? T.coupeMeridienne.aEchelle.court : T.coupeMeridienne.aEchelle.long) : t.compact ? T.coupeMeridienne.exageree.court(nb(k)) : T.coupeMeridienne.exageree.long(nb(k))}
                 t={t}
               />
               {/* report sur le plan */}
@@ -343,12 +344,12 @@ export function Exp2({ t }: { t: Tailles }) {
               <path d={`M${A.x} ${A.y}H${B.x}V${B.y}`} fill="none" stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="2 3" />
               <Cote x1={A.x} y1={A.y} x2={B.x} y2={B.y} t={t} lourd />
               <circle cx={B.x} cy={B.y} r={6.5 * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={2.2 * t.ep} />
-              <Plaque x={B.x + 14} y={B.y - t.lab * 0.5} texte="B · lue en NAD27" t={t} />
+              <Plaque x={B.x + 14} y={B.y - t.lab * 0.5} texte={T.plaques.bNad27} t={t} />
               <g transform={`translate(${Math.min(Math.max(A.x, B.x) + 16, Wd - t.min * 16.5 - 3)} ${(A.y + B.y) / 2 - t.cote * 1.35})`}>
                 <rect x={0} y={0} width={t.min * 16.5} height={t.cote * 1.95 + t.min * 1.5} fill="#b9b7af" stroke="#111110" strokeWidth={0.9} />
                 <text x={10} y={t.cote * 1.65} fontSize={t.cote * 1.6} fontWeight={600} className="geo-chiffres">{distanceLisible(Lc.B.ecart)}</text>
                 <text x={10} y={t.cote * 1.65 + t.min * 1.45} fontSize={t.min} className="geo-chiffres">
-                  + {nb(Lc.B.dN, 0)}{INSEC}m nord · + {nb(Lc.B.dE, 0)}{INSEC}m est
+                  {T.composantes(nb(Lc.B.dN, 0), nb(Lc.B.dE, 0))}
                 </text>
               </g>
             </g>
@@ -358,8 +359,8 @@ export function Exp2({ t }: { t: Tailles }) {
               <rect x={xb(Lc.A.x) - 34} y={yS} width={Wd - xb(Lc.A.x) + 34} height={11 * t.ep} fill={`url(#h${uid})`} />
               <line x1={xb(Lc.A.x) - 34} y1={yS} x2={Wd} y2={yS} stroke="#111110" strokeWidth={2.8 * t.ep} />
               {[
-                { x: xb(mcMtm), l1: "Méridien central · MTM 7", l2: `${dms(mtm.lon0, "lon").replace(/ 00″/, "")} · abscisse ${metres(mtm.E0)}`, ancre: "middle" as const },
-                { x: xb(utm.E0), l1: "Méridien central · UTM 19", l2: `${dms(utm.lon0, "lon").replace(/ 00″/, "").replace(/ 00′/, "")} · abscisse ${metres(utm.E0)}`, ancre: "end" as const },
+                { x: xb(mcMtm), l1: T.parallele.meridienMtm, l2: `${dms(mtm.lon0, "lon").replace(/ 00″/, "")} · abscisse ${metres(mtm.E0)}`, ancre: "middle" as const },
+                { x: xb(utm.E0), l1: T.parallele.meridienUtm, l2: `${dms(utm.lon0, "lon").replace(/ 00″/, "").replace(/ 00′/, "")} · abscisse ${metres(utm.E0)}`, ancre: "end" as const },
               ].map((m) => (
                 <g key={m.l1}>
                   <line x1={m.x} y1={t.min * 3.4} x2={m.x} y2={yS + 30} stroke="#b3261a" strokeWidth={1.3 * t.ep} strokeDasharray="14 4 2 4" />
@@ -367,16 +368,16 @@ export function Exp2({ t }: { t: Tailles }) {
                   <Txt x={m.x + (m.ancre === "end" ? 6 : 0)} y={t.min * 2.5} taille={t.min} ancre={m.ancre} chiffres>{m.l2}</Txt>
                 </g>
               ))}
-              <Cote x1={xb(mcMtm)} y1={yS - t.cote * 8.2} x2={xb(utm.E0)} y2={yS - t.cote * 8.2} texte={`${nb(entreMeridiens / 1000, 1)}${INSEC}km entre les deux méridiens`} t={t} taille={t.min} gras={400} />
-              <Cote x1={xb(Lc.A.x)} y1={yS - t.cote * 5.6} x2={xb(utm.E0)} y2={yS - t.cote * 5.6} texte={t.compact ? `E − ${nb(utm.E0)} = ${nb(coord.E - utm.E0)}${INSEC}m` : `UTM 19 : ${nb(coord.E)} − ${nb(utm.E0)} = ${nb(coord.E - utm.E0)}${INSEC}m, donc à l’ouest de 69° O`} t={t} taille={t.lab} attache={t.cote * 5.6 - 8} />
-              <Cote x1={xb(mcMtm)} y1={yS - t.cote * 2.6} x2={xb(Lc.C.x)} y2={yS - t.cote * 2.6} texte={t.compact ? `+ ${nb(coord.E - mtm.E0)}${INSEC}m` : `MTM 7 : ${nb(coord.E)} − ${nb(mtm.E0)} = + ${nb(coord.E - mtm.E0)}${INSEC}m, donc à l’est de 70° 30′ O`} t={t} taille={t.lab} attache={t.cote * 2.6 - 8} />
+              <Cote x1={xb(mcMtm)} y1={yS - t.cote * 8.2} x2={xb(utm.E0)} y2={yS - t.cote * 8.2} texte={T.parallele.entreMeridiens(nb(entreMeridiens / 1000, 1))} t={t} taille={t.min} gras={400} />
+              <Cote x1={xb(Lc.A.x)} y1={yS - t.cote * 5.6} x2={xb(utm.E0)} y2={yS - t.cote * 5.6} texte={t.compact ? T.parallele.abscisseUtm.court(nb(utm.E0), nb(coord.E - utm.E0)) : T.parallele.abscisseUtm.long(nb(coord.E), nb(utm.E0), nb(coord.E - utm.E0))} t={t} taille={t.lab} attache={t.cote * 5.6 - 8} />
+              <Cote x1={xb(mcMtm)} y1={yS - t.cote * 2.6} x2={xb(Lc.C.x)} y2={yS - t.cote * 2.6} texte={t.compact ? T.parallele.abscisseMtm.court(nb(coord.E - mtm.E0)) : T.parallele.abscisseMtm.long(nb(coord.E), nb(mtm.E0), nb(coord.E - mtm.E0))} t={t} taille={t.lab} attache={t.cote * 2.6 - 8} />
               <Cote x1={xb(Lc.A.x)} y1={yS + t.cote * 3.1} x2={xb(Lc.C.x)} y2={yS + t.cote * 3.1} texte={distanceLisible(Lc.C.ecart)} t={t} taille={t.cote * 1.5} gras={600} cote={-1} lourd attache={0} />
               <line x1={xb(Lc.C.x)} y1={yS} x2={xb(Lc.C.x)} y2={yS + t.cote * 3.1} stroke="#111110" strokeWidth={0.6 * t.ep} />
               <circle cx={xb(Lc.C.x)} cy={yS} r={6.5 * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={2.2 * t.ep} />
-              <Plaque x={xb(Lc.C.x) + 13} y={yS + t.lab * 1.9} texte="C · lue en MTM 7" t={t} />
+              <Plaque x={xb(Lc.C.x) + 13} y={yS + t.lab * 1.9} texte={T.plaques.cMtm} t={t} />
               <circle cx={xb(Lc.A.x)} cy={yS} r={6.5 * t.ep} fill="#111110" />
-              <Plaque x={xb(Lc.A.x) - 13} y={yS - t.lab * 1.1} texte="A · lue en UTM 19" t={t} ancre="end" />
-              {!t.compact && <TitreVue x={0} y={L.hHaut - t.min * 2.6} titre="Coupe le long du parallèle" sous="de la station aux deux méridiens centraux · vraie grandeur" t={t} />}
+              <Plaque x={xb(Lc.A.x) - 13} y={yS - t.lab * 1.1} texte={T.plaques.aUtm} t={t} ancre="end" />
+              {!t.compact && <TitreVue x={0} y={L.hHaut - t.min * 2.6} titre={T.parallele.titre} sous={T.parallele.sous} t={t} />}
               <EchelleGraphique x={Wd - 2} y={L.hHaut - t.min * 0.6} pxParUnite={kBande * 1000} pas={10} n={2} unite="km" t={t} droite />
               {/* rappel vers le plan, et C hors de la feuille */}
               <line x1={xb(Lc.A.x)} y1={yS + 8} x2={A.x} y2={A.y - 8} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="6 4" />
@@ -384,7 +385,7 @@ export function Exp2({ t }: { t: Tailles }) {
                 <path d={`M${A.x + 16} ${A.y}H${L.plan.x + L.plan.w - 26}`} fill="none" stroke="#111110" strokeWidth={1.2 * t.ep} strokeDasharray="10 5" />
                 <path d={`M${L.plan.x + L.plan.w - 8} ${A.y}l-20 -8v16z`} fill="#111110" />
                 <Txt x={L.plan.x + L.plan.w - 34} y={A.y - 12} taille={t.lab} gras={600} ancre="end" fond="eau">
-                  C est à {distanceLisible(Lc.C.ecart)} vers l’est, hors de la feuille
+                  {T.parallele.horsFeuille(distanceLisible(Lc.C.ecart))}
                 </Txt>
               </g>
             </g>
@@ -411,27 +412,27 @@ export function Exp2({ t }: { t: Tailles }) {
             <path d={`M${A.x - 15 * t.ep} ${A.y}H${A.x + 15 * t.ep}M${A.x} ${A.y - 15 * t.ep}V${A.y + 15 * t.ep}`} stroke="#111110" strokeWidth={1 * t.ep} />
             <circle cx={A.x} cy={A.y} r={6.5 * t.ep} fill="#111110" stroke="#b9b7af" strokeWidth={1.2} />
           </g>
-          <Plaque x={A.x - 18} y={A.y + t.lab * 0.36} texte="A · lue en NAD83" t={t} ancre="end" />
+          <Plaque x={A.x - 18} y={A.y + t.lab * 0.36} texte={T.plaques.aNad83} t={t} ancre="end" />
         </svg>
         {!t.compact && tableau}
       </div>
 
       <aside className="geo-notes">
-        <p className="geo-n-rang">Une seule paire de coordonnées</p>
+        <p className="geo-n-rang">{T.rang}</p>
         <dl className="geo-coord" aria-live="polite">
           <dt>E</dt>
           <dd>{metres(coord.E)}</dd>
           <dt>N</dt>
           <dd>{metres(coord.N)}</dd>
         </dl>
-        <div className="geo-choix" role="radiogroup" aria-label="Second système de lecture" onKeyDown={choisir}>
+        <div className="geo-choix" role="radiogroup" aria-label={T.choix.groupe} onKeyDown={choisir}>
           <button type="button" className="geo-bouton" role="radio" aria-checked={mode === "B"} tabIndex={mode === "B" ? 0 : -1} onClick={() => setMode("B")}>
-            Lue en NAD27
-            <small>même projection, autre référentiel</small>
+            {T.choix.B.titre}
+            <small>{T.choix.B.precision}</small>
           </button>
           <button type="button" className="geo-bouton" role="radio" aria-checked={mode === "C"} tabIndex={mode === "C" ? 0 : -1} onClick={() => setMode("C")}>
-            Lue en MTM 7
-            <small>même référentiel, autre projection</small>
+            {T.choix.C.titre}
+            <small>{T.choix.C.precision}</small>
           </button>
         </div>
         <p className="geo-resultat" aria-live="polite">
@@ -454,11 +455,11 @@ export function Exp2({ t }: { t: Tailles }) {
             </div>
             <p className="geo-n-petit">{NOTIONS_SCR.referentiel}</p>
             <p className="geo-n-source">
-              À latitude et longitude égales, l’écart serait de {nb(memeLatLon, 0)}{INSEC}m. Transformation{INSEC}: grille NTv2 (RNCan). Décalage des centres{INSEC}: valeur moyenne pour l’est du Canada (NIMA TR 8350.2).
+              {T.source(nb(memeLatLon, 0))}
             </p>
           </>
         ) : (
-          <p className="geo-n-petit">Une abscisse se compte à partir du méridien central de SA projection, auquel on attribue un faux est. Changer de projection, c’est changer d’origine : les mêmes chiffres partent d’ailleurs.</p>
+          <p className="geo-n-petit">{T.abscisse}</p>
         )}
         <div className="geo-n-pousse">
           <p className="geo-n-expl">{NOTIONS_SCR.lecon}</p>

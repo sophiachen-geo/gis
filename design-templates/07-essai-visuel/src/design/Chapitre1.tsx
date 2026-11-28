@@ -14,36 +14,29 @@ import { stations, stationVQ, vue, interpolerEmprise } from "../moteur/geo";
 import { SCR, versPlan } from "../moteur/geodesy";
 import { TEINTES, borne, pl, lerp, lerpGeo, melange, traces, transfoMonde, empriseAncree, empriseRegion, largeurVue, detailPort, coupeX, coupeY, heure, presence, type PropsChapitre } from "./outils";
 import { Bi, Note, Recit, StationValeur, placeValeur, typo, type PasDef, type Pose } from "./pieces";
+import { CHAPITRE_I, LIBELLE_COMPOSANTE } from "../contenu/textes";
 
+const X = CHAPITRE_I;
 const SUR_EAU: Pose = { x: 0.57, y: 0.12, l: 0.36, clair: true };
+/** Où se pose la phrase de chaque pas en paysage : sur le fleuve pendant les pas 4 à 7 (sinon, place par défaut). */
+const OU: (Pose | undefined)[] = [undefined, undefined, undefined, undefined, SUR_EAU, SUR_EAU, SUR_EAU, SUR_EAU, undefined];
 /** Étape du contenu commun portée par chaque pas (le système de référence en occupe deux : le doute, puis le nom). */
-const ETAPE_DU_PAS = [0, 1, 2, 3, 4, 5, 6, 6, 7];
-const DITS: [string, Pose?][] = [
-  ["Voici un nombre."],
-  ["Donnez-lui une unité."],
-  ["Regardez ce qu’il mesure : l’eau monte jusqu’à lui."],
-  ["Mais l’eau ne tient pas en place. Notez la date et l’heure."],
-  ["Prenez de la hauteur. Où êtes-vous ?", SUR_EAU],
-  ["Soyez précis : deux coordonnées.", SUR_EAU],
-  ["Deux coordonnées… dans quel système ?", SUR_EAU],
-  ["Nommez-le : NAD83 (SCRS). Le doute tombe.", SUR_EAU],
-  ["Reculez encore. Votre valeur a des voisines."],
-];
-const PAS: PasDef[] = DITS.map(([dit, ou], i) => {
+const ETAPE_DU_PAS = X.pas.map((p) => p.etape);
+const PAS: PasDef[] = X.pas.map(({ dit }, i) => {
   const e = ETAPES[ETAPE_DU_PAS[i]];
+  const ou = OU[i];
   return i === 7 ? { dit, ou, notion: MESURE.scr.datumNom, texte: SCR.UTM19_NAD83.note } : { dit, ou, notion: e.concept, texte: e.explication };
 });
 export const N1 = PAS.length + 1; // + le pas final : la phrase complète
 const DERNIER_VISUEL = PAS.length - 1;
 
-const H_BASSE = MAREE.heurePleineMer - 6.21; // basse mer précédente (demi-période de l’onde d’exemple)
-const HEURES = [0, 2, 4, 6];
-const HEURES_ETROIT = [0, 2, 4];
+const H_BASSE = MAREE.heurePleineMer - X.coupe.demiPeriode; // basse mer précédente (demi-période de l’onde d’exemple)
+const HEURES = X.coupe.heures;
+const HEURES_ETROIT = X.coupe.heuresEtroit;
 const ESP = 30; // espace entre « 4,38 » et « m », pour un corps de 100 px
-const COMPOSANTE: Record<string, string> = { aucune: "valeur", descriptive: "descriptive", temporelle: "temporelle", spatiale: "spatiale" };
 
-// La marée « se joue » entre t = 2,4 et t = 2,9 : de minuit à 7 h 30, à vitesse constante.
-const T_JEU0 = 2.4, T_JEU1 = 2.9, H_FIN = 7.5;
+// La marée « se joue » entre t = 2,4 et t = 2,9 : de minuit à l’heure de la mesure (7 h 30), à vitesse constante.
+const T_JEU0 = 2.4, T_JEU1 = 2.9, H_FIN = X.coupe.heureMesure;
 
 function disposition(W: number, H: number) {
   const portrait = W / H < 0.95;
@@ -114,8 +107,8 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
   }, [L, hCourant, jeu]);
 
   // ── le plan : port (avec un rapprochement pour le doute), puis région
-  const eH = useMemo(() => empriseAncree(stationVQ, L.portrait ? 900 : 1600, W, H, L.ax, L.ay), [W, H, L]);
-  const eZ = useMemo(() => empriseAncree(stationVQ, L.portrait ? 300 : 560, W, H, L.ax, L.ay), [W, H, L]);
+  const eH = useMemo(() => empriseAncree(stationVQ, L.portrait ? X.plan.port.portrait : X.plan.port.paysage, W, H, L.ax, L.ay), [W, H, L]);
+  const eZ = useMemo(() => empriseAncree(stationVQ, L.portrait ? X.plan.pres.portrait : X.plan.pres.paysage, W, H, L.ax, L.ay), [W, H, L]);
   const eR = useMemo(() => empriseRegion(W, H), [W, H]);
   const pres = pl(t, 5.2, 5.62) * (1 - pl(t, 6.42, 6.8)); // 36 m ne se voient que de près
   const recul = pl(t, 7.3, 7.95);
@@ -175,6 +168,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
   const opVoisines = pl(t, 7.62, 7.98);
 
   const etape = ETAPES[ETAPE_DU_PAS[Math.min(DERNIER_VISUEL, Math.max(0, Math.round(t)))]];
+  const fleche = X.voisines.fleche;
   const clipEau = oPort > 0.5 ? "essai-eau-1p" : "essai-eau-1r";
   const P = !L.portrait; // les notes vivent dans la scène en paysage seulement
   const n = (i: number) => ETAPES[i];
@@ -236,7 +230,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
               <rect x={L.xJ + 0.07 * W} y={L.yN(6.3) - 0.022 * H} width={0.016 * W} height={0.024 * H} rx={0.004 * W} fill={TEINTES.pierre} />
               {P && (
                 <text x={L.xJ + 0.105 * W} y={L.yN(6.3) - L.fs * 0.55} fontSize={L.fs} className="d-essai__etq d-essai__etq--it">
-                  le quai
+                  {X.coupe.quai}
                 </text>
               )}
 
@@ -264,7 +258,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
                 {P && (
                   <tspan className="d-essai__etq--it" opacity={pl(t, 1.8, 1.98) * (1 - pl(t, 2.1, 2.26))}>
                     {" "}
-                    — le niveau d’où l’on compte les hauteurs d’eau, sur les cartes marines
+                    {X.coupe.zero}
                   </tspan>
                 )}
               </text>
@@ -285,7 +279,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
                   <g opacity={pl(hCourant, 3.4, 4.4)}>
                     <line x1={xH(H_BASSE)} y1={L.yN(MAREE.basseMer) - 6} x2={xH(H_BASSE)} y2={L.yN(MAREE.basseMer) - L.fs * 1.5} stroke={TEINTES.ecume} strokeWidth={1} />
                     <text x={xH(H_BASSE)} y={L.yN(MAREE.basseMer) - L.fs * 1.95} textAnchor={L.portrait ? "start" : "middle"} fontSize={L.fs} className="d-essai__etq--eau">
-                      basse mer, {nb(MAREE.basseMer, 2)} m à {heure(H_BASSE)}
+                      {X.coupe.basseMer[0]}{nb(MAREE.basseMer, 2)}{X.coupe.basseMer[1]}{heure(H_BASSE)}
                     </text>
                   </g>
                   {/* la plume : elle court sur la ligne d’eau */}
@@ -330,11 +324,11 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
 
               {oPort > 0.01 && (
                 <g opacity={oPort * pl(t, 3.8, 4) * (1 - pres)}>
-                  <text {...pos(v.pt(331600, 5186690))} fontSize={L.fs * 1.05} className="d-essai__etq d-essai__etq--lieu" textAnchor="middle">
-                    Vieux-Québec
+                  <text {...pos(v.pt(X.plan.quartier.E, X.plan.quartier.N))} fontSize={L.fs * 1.05} className="d-essai__etq d-essai__etq--lieu" textAnchor="middle">
+                    {X.plan.quartier.texte}
                   </text>
-                  <text transform={`translate(${(L.portrait ? v.x(332560) : 0.95 * W).toFixed(1)} ${(L.portrait ? v.y(5186930) : 0.36 * H).toFixed(1)}) rotate(-72)`} fontSize={L.fs * 1.05} className="d-essai__etq--eau d-essai__etq--large" textAnchor="middle">
-                    fleuve Saint-Laurent
+                  <text transform={`translate(${(L.portrait ? v.x(X.plan.fleuve.E) : 0.95 * W).toFixed(1)} ${(L.portrait ? v.y(X.plan.fleuve.N) : 0.36 * H).toFixed(1)}) rotate(${X.plan.fleuve.rotation ?? 0})`} fontSize={L.fs * 1.05} className="d-essai__etq--eau d-essai__etq--large" textAnchor="middle">
+                    {X.plan.fleuve.texte}
                   </text>
                 </g>
               )}
@@ -362,10 +356,10 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
                     <line x1={sx} y1={sy} x2={bx} y2={by} className="d-essai__lien d-essai__bi" />
                     <circle cx={bx} cy={by} r={rPoint} className="d-essai__point--creux d-essai__bi" />
                     <text x={bx + rPoint * 2.6} y={by - L.fs * 1.5} fontSize={L.fs * 1.25} className="d-essai__etq d-essai__etq--it">
-                      … ou ici, {distanceLisible(AMBIGUITE_GEO.ecart)} plus à l’est ?
+                      {X.plan.ouIci[0]}{distanceLisible(AMBIGUITE_GEO.ecart)}{X.plan.ouIci[1]}
                     </text>
                     <text x={sx - rPoint * 1.6} y={sy - L.fs * 1.5} textAnchor="end" fontSize={L.fs * 1.25} className="d-essai__etq d-essai__etq--it">
-                      ici ?
+                      {X.plan.ici}
                     </text>
                   </Bi>
                 </g>
@@ -375,18 +369,18 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
               {opVoisines > 0 && (
                 <g opacity={opVoisines}>
                   <path
-                    d={`M${v.pt(357500, 5196900).join(" ")} Q${v.pt(350000, 5190500).join(" ")} ${v.pt(341200, 5189700).join(" ")}`}
+                    d={`M${v.pt(fleche[0].E, fleche[0].N).join(" ")} Q${v.pt(fleche[1].E, fleche[1].N).join(" ")} ${v.pt(fleche[2].E, fleche[2].N).join(" ")}`}
                     className="d-essai__fleche"
                     markerEnd="url(#essai-pointe)"
                   />
                   {P && (
-                    <text transform={`translate(${v.pt(349300, 5191050).join(" ")}) rotate(-27)`} fontSize={fsNom} textAnchor="middle" className="d-essai__etq--eau">
-                      la marée remonte le fleuve
+                    <text transform={`translate(${v.pt(X.voisines.maree.E, X.voisines.maree.N).join(" ")}) rotate(${X.voisines.maree.rotation ?? 0})`} fontSize={fsNom} textAnchor="middle" className="d-essai__etq--eau">
+                      {X.voisines.maree.texte}
                     </text>
                   )}
                   {P && (
-                    <text transform={`translate(${v.pt(349000, 5197800).join(" ")}) rotate(-33)`} fontSize={fsNom} textAnchor="middle" className="d-essai__etq d-essai__etq--lieu">
-                      île d’Orléans
+                    <text transform={`translate(${v.pt(X.voisines.ile.E, X.voisines.ile.N).join(" ")}) rotate(${X.voisines.ile.rotation ?? 0})`} fontSize={fsNom} textAnchor="middle" className="d-essai__etq d-essai__etq--lieu">
+                      {X.voisines.ile.texte}
                     </text>
                   )}
                   <Bi clip="essai-eau-1r">
@@ -479,19 +473,19 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
           surFocusFin={() => { if (tBrut < PAS.length - 0.3) aller(PAS.length, false); }}
           fin={
             <div className="d-essai__avous">
-              <p className="d-essai__dit">En une phrase.</p>
+              <p className="d-essai__dit">{X.fin.titre}</p>
               <p className="d-essai__phrase d-essai__phrase--donnee">
-                <Fragment i={2} pas={2} aller={aller}>Niveau d’eau</Fragment> de{" "}
+                <Fragment i={2} pas={2} aller={aller}>{X.fin.phrase.grandeur}</Fragment>{X.fin.phrase.de}{" "}
                 <span className="d-essai__lie">
                   <Fragment i={0} pas={0} aller={aller}>{MESURE.valeurTexte}</Fragment>
                   {" "}
                   <Fragment i={1} pas={1} aller={aller}>{MESURE.unite}</Fragment>,
                 </span>{" "}
-                le{" "}
+                {X.fin.phrase.le}{" "}
                 <Fragment i={3} pas={3} aller={aller}>
-                  {MESURE.date} à {MESURE.heure}
+                  {MESURE.date}{X.fin.phrase.a}{MESURE.heure}
                 </Fragment>
-                , à la{" "}
+                {X.fin.phrase.aLa}{" "}
                 <span className="d-essai__lie">
                   <Fragment i={4} pas={4} aller={aller}>{ETAPES[4].fragment}</Fragment>
                 </span>{" "}
@@ -504,8 +498,8 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, aller, reduit
                 </span>
               </p>
               <p className="d-essai__expl">
-                Trois soulignés pour les trois composantes d’une donnée à référence spatiale{" "}: <span className="d-essai__cle d-essai__cle--descriptive">descriptive</span>,{" "}
-                <span className="d-essai__cle d-essai__cle--temporelle">temporelle</span>, <span className="d-essai__cle d-essai__cle--spatiale">spatiale</span>. Activez un fragment pour revenir au pas qui l’a apporté.
+                {X.fin.cle.avant[0]}{X.fin.cle.avant[1]}{X.fin.cle.avant[2]}<span className="d-essai__cle d-essai__cle--descriptive">{LIBELLE_COMPOSANTE.descriptive}</span>,{" "}
+                <span className="d-essai__cle d-essai__cle--temporelle">{LIBELLE_COMPOSANTE.temporelle}</span>, <span className="d-essai__cle d-essai__cle--spatiale">{LIBELLE_COMPOSANTE.spatiale}</span>{X.fin.cle.apres}
               </p>
             </div>
           }
@@ -521,7 +515,7 @@ const pos = (p: [number, number]) => ({ x: Number(p[0].toFixed(1)), y: Number(p[
 function Fragment({ i, pas, aller, children }: { i: number; pas: number; aller: (i: number) => void; children: ReactNode }) {
   const e = ETAPES[i];
   return (
-    <button type="button" className={`d-essai__mot d-essai__mot--${e.composante}`} onClick={() => aller(pas)} title={`${typo(e.question)} — composante ${COMPOSANTE[e.composante]}`}>
+    <button type="button" className={`d-essai__mot d-essai__mot--${e.composante}`} onClick={() => aller(pas)} title={X.fin.infobulle(typo(e.question), LIBELLE_COMPOSANTE[e.composante])}>
       {children}
     </button>
   );

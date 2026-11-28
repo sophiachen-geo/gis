@@ -18,19 +18,14 @@ import "./anatomie.css";
 
 import { useRef } from "react";
 import type { DesignProps } from "../moteur/design";
-import { EXPERIENCES, type NumExperience } from "../contenu/content";
+import { EXPERIENCES } from "../contenu/content";
+import { FICHIERS } from "../contenu/textes";
 import { Marque, NOM_NATURE } from "./commun";
 import { Fil, FilProvider, type Nature } from "./fil";
 import { Exp1 } from "./Exp1";
 import { Exp2 } from "./Exp2";
 import { Exp3 } from "./Exp3";
 
-/** Le contenu du projet : trois fichiers réels d'un SIG, et ce que chacun contient. */
-const FICHIERS: { n: NumExperience; rang: string; nom: string; role: string }[] = [
-  { n: 1, rang: "I", nom: "mesure.geojson", role: "une entité" },
-  { n: 2, rang: "II", nom: "systeme.prj", role: "son système" },
-  { n: 3, rang: "III", nom: "carte.qgz", role: "cinq couches" },
-];
 const NATURES: Nature[] = ["D", "T", "G", "S"];
 
 export default function Anatomie({ exp, surExp }: DesignProps) {

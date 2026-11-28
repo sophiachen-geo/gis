@@ -6,7 +6,7 @@ import type { Emprise, Trace, Vue } from "../moteur/geo";
 import { nb } from "../contenu/content";
 
 export const ENCRE = "#0c0c0c";
-/** Encre d’accent : l’objet de la phrase (la mesure, puis le second repère). 4,6:1 sur blanc. */
+/** Encre d’accent : l’objet de la phrase (la mesure, puis le second repère). 5,3:1 sur blanc. */
 export const ACCENT = "#c9321d";
 
 export const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));

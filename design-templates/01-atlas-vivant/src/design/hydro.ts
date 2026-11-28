@@ -1,5 +1,6 @@
 /** Axe du fleuve, calculé sur le polygone réel : sert de ligne de base aux hydronymes. */
 import { REGION, planEau, region, type Vue } from "../moteur/geo";
+import { COMMUN } from "../contenu/textes";
 
 const cache = new Map<string, [number, number][]>();
 
@@ -52,9 +53,9 @@ const suite = (a: number, b: number, pas: number) => {
   for (let x = a; x <= b; x += pas) o.push(x);
   return o;
 };
-/** Tronçon amont (de Neuville aux ponts) et chenal sud de l’île d’Orléans. */
-export const AXE_AMONT = (de = 300500, a = 325500) => axeFleuve(suite(de, a, 2500));
-export const AXE_AVAL = (de = 338500, a = 363500) => axeFleuve(suite(de, a, 2500), "sud");
+/** Tronçon amont (de Neuville aux ponts) et chenal sud de l’île d’Orléans — emprises : contenu/textes.ts. */
+export const AXE_AMONT = (de = COMMUN.axesFleuve.amont.de, a = COMMUN.axesFleuve.amont.a) => axeFleuve(suite(de, a, 2500));
+export const AXE_AVAL = (de = COMMUN.axesFleuve.aval.de, a = COMMUN.axesFleuve.aval.a) => axeFleuve(suite(de, a, 2500), "sud");
 
 /** Vrai si un texte de `n` signes, au corps et à l’interlettrage donnés, tient sur la ligne de base. */
 export function tient(pts: [number, number][], v: Vue, n: number, corps: number, interlettre: number): boolean {

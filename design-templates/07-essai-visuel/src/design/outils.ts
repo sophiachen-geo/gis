@@ -1,6 +1,7 @@
 /** Outils propres à l’essai défilant : interpolation pilotée par le défilement, caméra, tracés mémorisés. */
 import { REGION, PORT, region, port, vue, chemin, cheminEau, cheminPolygones, type Emprise, type Vue } from "../moteur/geo";
 import { nb } from "../contenu/content";
+import { CHAPITRE_II, TERRITOIRE } from "../contenu/textes";
 
 export const borne = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -70,11 +71,12 @@ export const largeurVue = (e: Emprise) => e.xmax - e.xmin;
 /** Vue d’ensemble de la région, adaptée au format de la scène. */
 export function empriseRegion(W: number, H: number): Emprise {
   const portrait = W / H < 0.95;
-  return empriseAncree({ x: 332000, y: 5190400 }, portrait ? 77000 : 72000, W, H, portrait ? 0.53 : 0.5, portrait ? 0.68 : 0.5);
+  const { centre, largeur } = TERRITOIRE.vueRegion;
+  return empriseAncree({ x: centre.E, y: centre.N }, portrait ? largeur.portrait : largeur.paysage, W, H, portrait ? 0.53 : 0.5, portrait ? 0.68 : 0.5);
 }
 
 /** Opacité du détail portuaire (bâti, quais) selon la largeur de terrain visible. */
-export const detailPort = (largeurM: number) => 1 - pl(Math.log(largeurM), Math.log(1750), Math.log(3700));
+export const detailPort = (largeurM: number) => 1 - pl(Math.log(largeurM), Math.log(TERRITOIRE.detailPort.plein), Math.log(TERRITOIRE.detailPort.nul));
 
 const RONDS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
 /** Échelle graphique : la plus grande longueur ronde qui tient dans `maxPx`. */
@@ -131,11 +133,12 @@ export function distanceRive(E: number, N: number): number {
   return d;
 }
 
-/** « dans l’eau », « sur le quai » (à moins de 12 m de la rive, côté terre) ou « sur la terre ferme ». */
+/** « dans l’eau », « sur le quai » (à moins de largeurQuai m de la rive, côté terre) ou « sur la terre ferme » : voir CHAPITRE_II.milieux. */
 export function milieuLisible(milieu: "eau" | "terre" | null, E: number, N: number): string {
-  if (milieu == null) return "hors du port";
-  if (milieu === "eau") return "dans l’eau";
-  return distanceRive(E, N) <= 12 ? "sur le quai" : "sur la terre ferme";
+  const M = CHAPITRE_II.milieux;
+  if (milieu == null) return M.horsPort;
+  if (milieu === "eau") return M.eau;
+  return distanceRive(E, N) <= M.largeurQuai ? M.quai : M.terre;
 }
 
 /** Sommets du contour du fleuve (plan) compris dans une fenêtre : pour montrer ce qu’est un polygone. */
