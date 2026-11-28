@@ -2,10 +2,12 @@
   "id": "tpl-essai-visuel",
   "nom": "Essai visuel",
   "sousTitre": "la ligne d’eau",
+  "description": "Un essai que l’on fait défiler : la valeur 4,38 devient un niveau d’eau, l’eau monte dans la page jusqu’à la ligne d’eau, puis la caméra s’élève, sans rupture, de la coupe du quai jusqu’à la carte de la région.",
   "version": "1.0.0",
   "direction": 7,
   "classeRacine": ".d-essai",
   "entree": "src/design/index.tsx",
+  "textes": "src/contenu/textes.ts",
   "proprietes": "DesignProps : { exp: 1 | 2 | 3 ; surExp(n) } — voir src/moteur/design.ts",
   "conteneur": "élément avec container-type: size et container-name: scene (voir src/scene.css)",
   "polices": [
