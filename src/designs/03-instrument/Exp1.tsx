@@ -8,7 +8,7 @@
  * Étape 7 : plan de la région, cinq stations. Dans les trois plans, l’aiguille se déplace.
  */
 import { useId, useMemo, useState } from "react";
-import { ETAPES, EXPERIENCES, MAREE, MESURE, VALEUR, distanceLisible, dms, maree, nb } from "../../core/content";
+import { ETAPES, EXPERIENCES, MAREE, MESURE, VALEUR, distanceLisible, dms, maree, nb, type EtapeId } from "../../core/content";
 import { dansEauPort, stations, stationVQ, vue, type Emprise } from "../../core/geo";
 import { depuisPlan, distance, lireGeo, versPlan } from "../../core/geodesy";
 import { Table, useLit, type Geometrie, type Rail } from "./Table";
@@ -22,6 +22,8 @@ const HEURE = 7.5;
 const STATIONS_EMPRISE: Emprise = { xmin: 299500, xmax: 366500, ymin: 5169500, ymax: 5211500 };
 const ANCRES: Record<string, "debut" | "fin"> = { "neuville": "debut", "saint-nicolas": "debut", "vieux-quebec": "fin", "lauzon": "debut", "saint-francois": "fin" };
 const STATION = { x: stationVQ.x, y: stationVQ.y };
+/** Noms gravés sur les plaques de lecture (une ligne, lisibles de loin). */
+const NOM_COURT: Partial<Record<EtapeId, string>> = { unite: "Unité", grandeur: "Grandeur", temps: "Date, heure", lieu: "Lieu", coordonnees: "Coordonnées", scr: "Système", contexte: "Voisinage" };
 
 export function Exp1({ e }: { e: number }) {
   const [etape, setEtape] = useState(0);
@@ -167,6 +169,7 @@ export function Exp1({ e }: { e: number }) {
     curseur: { u: P.y, lecture: dms(geoP.lat, "lat", dec), nom: "Latitude de l’aiguille", valeurTexte: dms(geoP.lat, "lat", dec), min: bornes.ymin, max: bornes.ymax, pas: pasPlan, grandPas: grandPlan, surChange: (u) => setPos({ x: P.x, y: arr(u) }) },
   };
 
+  const long = vivant(E.lecture).length;
   const deplace = Math.abs(niveau - VALEUR) > 0.004 || Math.abs(heure - HEURE) > 0.01 || (plan && !surStation);
   const revenir = () => { setNiveau(VALEUR); setHeure(HEURE); setPos(STATION); };
   const milieu = (x: number, y: number) => (dansEauPort(x, y) ? "dans le fleuve" : "sur la terre ferme");
@@ -232,18 +235,18 @@ export function Exp1({ e }: { e: number }) {
       </div>
 
       <section className="i-lect" aria-label="Lectures et notice">
-        {/* 1. ce que la main règle */}
+        {/* 1. ce que la main règle : la valeur, telle qu’elle s’écrit à ce stade */}
         <div className="i-reglage">
-          <span className="i-cap">{plan ? "Réglé · la mesure, puis l’aiguille" : etape >= 3 ? "Réglé · le niveau et l’heure" : "Réglé · la valeur"}</span>
-          <p className={"i-reglage__val i-reglage__val--" + (etape === 0 ? "xl" : etape <= 2 ? "l" : "m")}>
-            {etape >= 1 ? `${vTxt}\u00a0m` : vTxt}
-            {etape >= 3 && <span> · {hTxt.replaceAll(" ", "\u00a0")}</span>}
-          </p>
+          <span className="i-cap">Réglé · la valeur, telle qu’elle s’écrit</span>
+          <p className={"i-afficheur" + (long <= 6 ? " i-afficheur--xl" : long <= 9 ? " i-afficheur--l" : long <= 26 ? " i-afficheur--m" : long <= 70 ? " i-afficheur--s" : " i-afficheur--xs")}>{vivant(E.lecture)}</p>
           {plan && (
-            <p className="i-reglage__geo">
-              <span>{dms(geoP.lat, "lat", dec)}</span>
-              <span>{dms(geoP.lon, "lon", dec)}</span>
-            </p>
+            <>
+              <span className="i-cap i-reglage__sep">Aiguille · latitude, longitude</span>
+              <p className="i-reglage__geo">
+                <span>{dms(geoP.lat, "lat", dec)}</span>
+                <span>{dms(geoP.lon, "lon", dec)}</span>
+              </p>
+            </>
           )}
           {etape === 5 && (
             <small className="i-reglage__alerte">
@@ -255,15 +258,10 @@ export function Exp1({ e }: { e: number }) {
         {etape >= 1 && (
           <dl className="i-lectures i-lectures--pile">
             {ETAPES.slice(1, etape + 1).map((s, i) => (
-              <Lecture key={s.id} nom={s.ajout} courant={i + 1 === etape}>
+              <Lecture key={s.id} nom={NOM_COURT[s.id] ?? s.ajout} courant={i + 1 === etape}>
                 {vivant(s.fragment)}
               </Lecture>
             ))}
-            {etape >= 2 && (
-              <Lecture nom="S’écrit" phrase>
-                {vivant(E.lecture)}
-              </Lecture>
-            )}
           </dl>
         )}
         {/* 3. la notice */}

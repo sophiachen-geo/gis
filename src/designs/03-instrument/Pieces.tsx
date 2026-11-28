@@ -40,11 +40,11 @@ export function Crans<T extends string | number>({ titre, options, valeur, surCh
 /**
  * Une plaque de lecture : nom gravé (précédé d’un repère carré à la couleur de la graduation),
  * valeur, note facultative. À placer dans un <dl className="i-lectures">.
- * `courant` : la plaque que l’on vient de monter (index rouge). `phrase` : valeur rédigée.
+ * `courant` : la plaque que l’on vient de monter (repère rouge). `petit` : lecture secondaire.
  */
-export function Lecture({ nom, ton = "blanc", grand, mono, courant, phrase, children, note }: { nom: ReactNode; ton?: "blanc" | "jaune" | "rouge"; grand?: boolean; mono?: boolean; courant?: boolean; phrase?: boolean; children: ReactNode; note?: ReactNode }) {
+export function Lecture({ nom, ton = "blanc", grand, mono, petit, courant, children, note }: { nom: ReactNode; ton?: "blanc" | "jaune" | "rouge"; grand?: boolean; mono?: boolean; petit?: boolean; courant?: boolean; children: ReactNode; note?: ReactNode }) {
   return (
-    <div className={`i-lecture i-lecture--${ton}${grand ? " i-lecture--grand" : ""}${mono ? " i-lecture--mono" : ""}${phrase ? " i-lecture--phrase" : ""}`} data-courant={courant || undefined}>
+    <div className={`i-lecture i-lecture--${ton}${grand ? " i-lecture--grand" : ""}${mono ? " i-lecture--mono" : ""}${petit ? " i-lecture--petit" : ""}`} data-courant={courant || undefined}>
       <dt className="i-cap">{nom}</dt>
       <dd>
         <span className="i-lecture__val">{children}</span>

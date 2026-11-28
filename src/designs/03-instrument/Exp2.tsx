@@ -158,17 +158,17 @@ export function Exp2({ e }: { e: number }) {
         </div>
         {/* 2. ce que l’instrument lit : une plaque par grandeur */}
         <dl className="i-lectures">
-          <Lecture nom={<>Lue sur la blanche · {SCR.UTM19_NAD83.court}</>} note={station ? L.A.ou : milieu(L.A)}>
-            {dms(L.A.position.lat, "lat", 1)}<br />{dms(L.A.position.lon, "lon", 1)}
+          <Lecture petit nom={<>Aiguille ronde · {SCR.UTM19_NAD83.court}</>} note={station ? L.A.ou : milieu(L.A)}>
+            {dms(L.A.position.lat, "lat", 1)} · {dms(L.A.position.lon, "lon", 1)}
           </Lecture>
-          <Lecture ton="jaune" nom={<>Lue sur la jaune · {SCR[sys].court}</>} note={station ? J.ou : milieu(J)}>
-            {dms(J.position.lat, "lat", 1)}<br />{dms(J.position.lon, "lon", 1)}
+          <Lecture petit ton="jaune" nom={<>Aiguille carrée · {SCR[sys].court}</>} note={station ? J.ou : milieu(J)}>
+            {dms(J.position.lat, "lat", 1)} · {dms(J.position.lon, "lon", 1)}
           </Lecture>
           <Lecture ton="rouge" grand nom="Écart entre les deux aiguilles" note={`ΔE ${signe(J.dE)} m · ΔN ${signe(J.dN)} m · ${vers(J.direction)}`}>
             {distanceLisible(J.ecart)}
           </Lecture>
           <Lecture ton="jaune" mono nom="L’aiguille ronde, lue sur la jaune" note="Reprojeter, c’est cela : lire l’autre graduation.">
-            E {nb(Math.round(R.E))}<br />N {nb(Math.round(R.N))}
+            E {nb(Math.round(R.E))} · N {nb(Math.round(R.N))}
           </Lecture>
         </dl>
         {/* 3. la notice */}
