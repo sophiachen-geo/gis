@@ -38,6 +38,10 @@ const DESCRIPTION: string[] = [
 const COTE: Record<string, 1 | -1> = { neuville: 1, "saint-nicolas": 1, "vieux-quebec": -1, lauzon: 1, "saint-francois": -1 };
 const NOM_COURT: Record<string, string> = { "saint-francois": "Saint-François" };
 
+/** À l’échelle du port, on ne garde que le fleuve (la plus grande surface) : les bassins brouilleraient la figure. */
+const aire = (r: number[]) => { let a = 0; for (let i = 0; i < r.length - 2; i += 2) a += r[i] * r[i + 3] - r[i + 2] * r[i + 1]; return Math.abs(a / 2); };
+const FLEUVE_PORT = port.eau.reduce((m, p) => (aire(p[0]) > aire(m[0]) ? p : m), port.eau[0]);
+
 interface Fond {
   v: Vue;
   eau: string;
@@ -71,7 +75,7 @@ export function Exp1({ fs }: { fs: number }) {
     const A = AMBIGUITE_GEO.nad83, B = AMBIGUITE_GEO.nad27;
     const v5 = vue(cadre({ x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 + 18 }, Math.min(430, 1000 * ratio), ratio), w, h);
     const v7 = vue(REGION, w, h, ratio > 1.2 && ratio < 1.95 ? "cover" : "contain");
-    const f = (v: Vue): Fond => ({ v, eau: port.eau.map((p) => chemin(p, v, true)).join("") });
+    const f = (v: Vue): Fond => ({ v, eau: chemin(FLEUVE_PORT, v, true) });
     return { f4: f(v4), f5: f(v5), f7: { v: v7, eau: cheminEau(v7, region.eau.slice(0, 1)) } as Fond };
   }, [pret, w, h]);
 
@@ -155,7 +159,7 @@ export function Exp1({ fs }: { fs: number }) {
                         <g clipPath={`url(#gr1-eau-${k})`}>
                           <path d={grain(0, 0, w, h, pasGrain)} className="gr-grain" />
                         </g>
-                        <path d={fonds[k].eau} className="gr-rive" fillRule="evenodd" />
+                        <path d={fonds[k].eau} className={k === "f5" ? "gr-rive gr-rive--fine" : "gr-rive"} fillRule="evenodd" />
                       </g>
                     );
                   })}
@@ -164,19 +168,17 @@ export function Exp1({ fs }: { fs: number }) {
                 {zone && (
                   <g className="gr-fondu" opacity={etape === 4 ? 1 : 0}>
                     <ellipse cx={zone.cx} cy={zone.cy} rx={zone.rx} ry={zone.ry} fill="url(#gr1-points)" className="gr-zone" />
-                    <rect x={zone.cx - fs * 5.6} y={zone.cy - zone.ry * 0.5 - fs * 1.15} width={fs * 11.2} height={fs * 1.55} className="gr-reserve" />
-                    <text x={zone.cx} y={zone.cy - zone.ry * 0.5} textAnchor="middle" className="gr-capitales" fontSize={fs}>
+                    <text x={zone.cx} y={zone.cy - zone.ry * 0.5} textAnchor="middle" className="gr-capitales gr-masque gr-masque--large" fontSize={fs}>
                       Vieux-Québec
                     </text>
-                    <rect x={zone.cx - tb / 2 - fs * 0.3} y={zone.cy + zone.ry * 0.42 - us * VALEUR - fs * 0.3} width={fs * 9.4} height={us * VALEUR + fs * 0.6} className="gr-reserve" />
                     <rect x={zone.cx - tb / 2} y={zone.cy + zone.ry * 0.42 - us * VALEUR} width={tb} height={us * VALEUR} className="gr-accent" />
-                    <text x={zone.cx + tb} y={zone.cy + zone.ry * 0.42 - us * VALEUR + fsP * 0.8} className="gr-fort">
+                    <text x={zone.cx + tb} y={zone.cy + zone.ry * 0.42 - us * VALEUR + fs * 0.8} className="gr-fort gr-masque gr-masque--large" fontSize={fs}>
                       {MESURE.valeurTexte} m
                     </text>
-                    <text x={zone.cx + tb} y={zone.cy + zone.ry * 0.42 - fsP * 0.15}>
+                    <text x={zone.cx + tb} y={zone.cy + zone.ry * 0.42 - fsP * 0.15} className="gr-masque gr-masque--large">
                       où, dans la zone ?
                     </text>
-                    <text x={w - fs * 0.6} y={h - fs * 0.7} textAnchor="end" className="gr-capitales gr-gris">
+                    <text x={w - fs * 0.6} y={h - fs * 0.7} textAnchor="end" className="gr-capitales gr-masque gr-masque--large">
                       fleuve Saint-Laurent
                     </text>
                   </g>
@@ -190,12 +192,12 @@ export function Exp1({ fs }: { fs: number }) {
                       {reperes.b.par && <line x1={reperes.b.par[0]} y1={reperes.b.par[1]} x2={reperes.b.par[2]} y2={reperes.b.par[3]} className="gr-axe gr-axe--accent" />}
                       {reperes.b.mer && <line x1={reperes.b.mer[0]} y1={reperes.b.mer[1]} x2={reperes.b.mer[2]} y2={reperes.b.mer[3]} className="gr-axe gr-axe--accent" />}
                       {reperes.b.par && (
-                        <text x={w - fs * 0.6} y={reperes.b.par[3] - fs * 0.55} textAnchor="end" className="gr-encre-accent">
+                        <text x={w - fs * 0.6} y={reperes.b.par[3] - fs * 0.55} textAnchor="end" className="gr-encre-accent gr-masque">
                           {degres(MESURE.lat, "lat")}
                         </text>
                       )}
                       {reperes.b.mer && (
-                        <text x={reperes.b.pt[0] + fs * 0.55} y={fs * 1.25} className="gr-encre-accent">
+                        <text x={(reperes.b.mer[1] < reperes.b.mer[3] ? reperes.b.mer[0] : reperes.b.mer[2]) + fs * 0.6} y={fs * 1.25} className="gr-encre-accent gr-masque">
                           {degres(MESURE.lon, "lon")}
                         </text>
                       )}
@@ -206,7 +208,7 @@ export function Exp1({ fs }: { fs: number }) {
                         {distanceLisible(AMBIGUITE_GEO.ecart)}
                       </text>
                       <circle cx={reperes.b.pt[0]} cy={reperes.b.pt[1]} r={fs * 0.42} className="gr-creux gr-creux--accent" />
-                      <text x={reperes.b.pt[0] + fs * 0.9} y={reperes.b.pt[1] + fs * 1.5} className="gr-encre-accent gr-fort">
+                      <text x={reperes.b.pt[0] + fs * 0.9} y={reperes.b.pt[1] + fs * 1.5} className="gr-encre-accent gr-fort gr-masque">
                         lu en NAD27 ?
                       </text>
                     </g>
@@ -214,12 +216,12 @@ export function Exp1({ fs }: { fs: number }) {
                     {reperes.a.par && <line x1={reperes.a.par[0]} y1={reperes.a.par[1]} x2={reperes.a.par[2]} y2={reperes.a.par[3]} className="gr-axe" />}
                     {reperes.a.mer && <line x1={reperes.a.mer[0]} y1={reperes.a.mer[1]} x2={reperes.a.mer[2]} y2={reperes.a.mer[3]} className="gr-axe" />}
                     {reperes.a.par && (
-                      <text x={fs * 0.6} y={reperes.a.par[1] + fs * 1.25}>
+                      <text x={fs * 0.6} y={reperes.a.par[1] + fs * 1.25} className="gr-masque">
                         {degres(MESURE.lat, "lat")}
                       </text>
                     )}
                     {reperes.a.mer && (
-                      <text x={reperes.a.mer[2] > reperes.a.mer[0] ? reperes.a.mer[0] - fs * 0.55 : reperes.a.mer[2] - fs * 0.55} y={h - fs * 0.7} textAnchor="end">
+                      <text x={reperes.a.mer[2] > reperes.a.mer[0] ? reperes.a.mer[0] - fs * 0.55 : reperes.a.mer[2] - fs * 0.55} y={h - fs * 0.7} textAnchor="end" className="gr-masque">
                         {degres(MESURE.lon, "lon")}
                       </text>
                     )}
@@ -232,10 +234,10 @@ export function Exp1({ fs }: { fs: number }) {
                       </>
                     )}
                     <circle cx={reperes.a.pt[0]} cy={reperes.a.pt[1]} r={fs * 0.42} className={etape === 6 ? "gr-plein gr-detoure" : "gr-creux"} />
-                    <text x={reperes.a.pt[0] - fs * 0.9} y={reperes.a.pt[1] + fs * 1.5 + (etape === 6 ? 0 : 0)} textAnchor="end" className="gr-fort">
+                    <text x={reperes.a.pt[0] - fs * 0.9} y={reperes.a.pt[1] + fs * 1.5 + (etape === 6 ? 0 : 0)} textAnchor="end" className="gr-fort gr-masque">
                       {etape === 6 ? "NAD83 (SCRS) · EPSG:4617" : "lu en NAD83 ?"}
                     </text>
-                    <text x={w - fs * 0.6} y={h - fs * 0.7} textAnchor="end" className="gr-capitales gr-gris">
+                    <text x={w - fs * 0.6} y={h - fs * 0.7} textAnchor="end" className="gr-capitales gr-masque gr-masque--large">
                       fleuve Saint-Laurent
                     </text>
                   </g>
@@ -315,11 +317,17 @@ export function Exp1({ fs }: { fs: number }) {
                     m
                   </text>
                   <line x1={x0} y1={yB - L} x2={xBarre + tb / 2} y2={yB - L} className="gr-rappel" />
-                  <text x={xBarre + tb / 2 + fs * 0.55} y={yB - L + fsP * 0.35} className="gr-fort gr-masque" fontSize={fs * 1.15}>
-                    {etape === 2 ? `niveau d’eau · ${MESURE.valeurTexte} m` : `${MESURE.valeurTexte} m`}
-                  </text>
-                  <text x={x0 + w} y={yB - fs * 0.55} textAnchor="end" className="gr-capitales">
-                    zéro des cartes
+                  {etape === 2 ? (
+                    <text x={xBarre + tb / 2 + fs * 0.55} y={yB - L + fsP * 0.35} className="gr-fort gr-masque" fontSize={fs * 1.15}>
+                      niveau d’eau · {MESURE.valeurTexte} m
+                    </text>
+                  ) : (
+                    <text x={x0 + fs * 0.5} y={yB - L - fs * 0.5} className="gr-fort" fontSize={fs * 1.15}>
+                      niveau d’eau · {MESURE.valeurTexte} m
+                    </text>
+                  )}
+                  <text x={x0 + w} y={etape === 2 ? yB - fs * 0.55 : yB + fs * 2.85} textAnchor="end" className="gr-capitales">
+                    ligne de base : zéro des cartes
                   </text>
                 </g>
                 {/* étape 3 : vingt-quatre heures */}

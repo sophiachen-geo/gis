@@ -33,9 +33,9 @@ const fondA = (m: number) => {
 // ── la coupe du territoire
 const LARG = 9000; // longueur du trait de coupe (m)
 const LARG_COMPACT = 5200;
-const FRAC = 0.36; // abscisse de la station, en fraction de la longueur du trait
+const FRAC = 0.27; // abscisse de la station, en fraction de la longueur du trait
 const FRAC_COMPACT = 0.42;
-const Z_HAUT = 125; // altitude du haut de la coupe (m)
+const Z_HAUT = 120; // altitude du haut de la coupe (m)
 const COURSE = 700; // course du trait de part et d’autre de la station (m)
 
 const INSEC = " ";
@@ -72,7 +72,7 @@ export function Exp1({ t }: { t: Tailles }) {
   const Wd = Math.max(280, dim.largeur || 900);
   const hTitre = t.cote + t.min * 1.3 + 22;
   const margeG = t.min * 4.4, margeH = t.min * 1.7;
-  const sous = 26 * t.ep; // sous le zéro : la place du fond du fleuve
+  const sous = 22 * t.ep; // sous le zéro : la place du fond du fleuve
 
   // ── disposition des vues sur la feuille
   const L = useMemo(() => {
@@ -80,12 +80,12 @@ export function Exp1({ t }: { t: Tailles }) {
     if (!t.compact) {
       const Hd = Math.max(480, dim.hauteur || 700);
       const k = wL / LARG, xSt = xL + FRAC * wL;
-      const gap = t.min * 0.8;
-      const hTop = Hd * 0.385;
+      const gap = 6;
+      const hTop = Hd * 0.43;
       const det = { x0: 0, x1: Wd * 0.6, y0: 0, y1: hTop - hTitre };
       const s = (det.y1 - det.y0) / (ZMAX - ZMIN);
       const utile = Hd - hTop - 2 * gap - 2 * hTitre - margeH;
-      const exag = [15, 12, 10, 8, 6, 5, 4, 3].find((e) => Z_HAUT * k * e + sous <= utile * 0.5) ?? 3;
+      const exag = [15, 12, 10, 8, 6, 5, 4, 3].find((e) => Z_HAUT * k * e + sous <= utile * 0.52) ?? 3;
       const hProf = Z_HAUT * k * exag + sous;
       const plan = { x: xL, y: hTop + gap + margeH, w: wL, h: utile - hProf };
       const y0 = plan.y + plan.h + hTitre + gap;
@@ -111,7 +111,8 @@ export function Exp1({ t }: { t: Tailles }) {
   const xStD = sx(0.22); // axe de la station dans le détail
   const niveau = etape >= 3 ? maree(heure) : VALEUR;
   const mDroite = (det.x1 - xG) / s;
-  const xCote = sx(t.compact ? 3.4 : 2.4);
+  const xCote = sx(t.compact ? 3.4 : 1.5);
+  const hero = t.compact ? t.hero : t.hero * 0.86; // la cote du détail
   const surEau = etape >= 2;
 
   // ── le détail
@@ -265,7 +266,7 @@ export function Exp1({ t }: { t: Tailles }) {
           {territoire && (
             <g>
               <g clipPath={`url(#cp${uid})`}>
-                <path d={planD.courbes} fill="none" stroke="#111110" strokeWidth={0.55 * t.ep} opacity={0.62} />
+                <path d={planD.courbes} fill="none" stroke="#111110" strokeWidth={0.75 * t.ep} opacity={0.8} />
                 <path d={planD.routes} fill="none" stroke="#111110" strokeWidth={0.55 * t.ep} opacity={0.5} />
                 <path d={planD.autoroutes} fill="none" stroke="#111110" strokeWidth={1.1 * t.ep} opacity={0.75} />
                 <path d={planD.rivieres} fill="none" stroke="#111110" strokeWidth={0.8 * t.ep} />
@@ -280,7 +281,7 @@ export function Exp1({ t }: { t: Tailles }) {
                 {etape >= 5 && (
                   <g>
                     <line x1={L.plan.x} y1={grad.yParallele} x2={xSt - 7} y2={pyS} stroke="#111110" strokeWidth={0.7 * t.ep} strokeDasharray="5 4" />
-                    <Txt x={L.plan.x + 8} y={grad.yParallele + (grad.yParallele < yC ? -7 : t.lab + 5)} taille={t.lab} gras={600} fond chiffres>
+                    <Txt x={L.plan.x + t.min * 5.4} y={grad.yParallele + (grad.yParallele < yC ? -7 : t.lab + 5)} taille={t.lab} gras={600} fond chiffres>
                       {degres(stationVQ.lat, "lat")}
                     </Txt>
                     <Txt x={xSt + 9} y={L.plan.y + t.lab + 6} taille={t.lab} gras={600} fond="eau" chiffres>
@@ -317,7 +318,7 @@ export function Exp1({ t }: { t: Tailles }) {
                   ))}
                 </g>
               )}
-              {etape >= 6 && <Note x={L.plan.x + L.plan.w * (t.compact ? 0.02 : 0.3) } y={L.plan.y + L.plan.h - t.min * 2.6 - 18} lignes={["Référence horizontale", "NAD83 (SCRS) · EPSG:4617"]} t={t} n={B ? 7 : undefined} actif={etape === 6} />}
+              {etape >= 6 && <Note x={L.plan.x + L.plan.w * (t.compact ? 0.02 : 0.47)} y={t.compact ? L.plan.y + L.plan.h - t.min * 2.6 - 18 : L.plan.y + 7} lignes={["Référence horizontale", "NAD83 (SCRS) · EPSG:4617"]} t={t} n={B ? 7 : undefined} actif={etape === 6} />}
 
               {/* le trait de coupe : un objet que l’on déplace */}
               <g
@@ -344,7 +345,7 @@ export function Exp1({ t }: { t: Tailles }) {
               <TitreVue x={L.plan.x} y={L.plan.y + L.plan.h + t.cote + 12} titre="Plan" sous={t.compact ? "Québec – Lévis · courbes de 50 m" : "Québec – Lévis · courbes de niveau de 50 m · le trait A–A′ se déplace : glissez-le, ou ↑ ↓"} t={t} />
               <EchelleGraphique x={L.plan.x + L.plan.w} y={L.plan.y + L.plan.h + t.min + 16} pxParUnite={k * 1000} pas={1} n={2} unite="km" t={t} droite />
               {B && <Bulle x={L.plan.x + 4 * t.cote * 0.78 + t.min * 1.9} y={L.plan.y + L.plan.h + t.cote + 6} n={5} t={t} actif={etape === 4} />}
-              {B && etape >= 5 && <Bulle x={L.plan.x + 8 + t.lab * 7.9} y={grad.yParallele + (grad.yParallele < yC ? -7 : t.lab + 5) - t.lab * 0.36} n={6} t={t} actif={etape === 5} />}
+              {B && etape >= 5 && <Bulle x={L.plan.x + t.min * 5.4 + t.lab * 7.9} y={grad.yParallele + (grad.yParallele < yC ? -7 : t.lab + 5) - t.lab * 0.36} n={6} t={t} actif={etape === 5} />}
             </g>
           )}
 
@@ -375,12 +376,12 @@ export function Exp1({ t }: { t: Tailles }) {
               <Cap x={L.plan.x + L.plan.w - 5} y={prof.y0 + t.cote * 0.9} taille={t.cote} gras={600} ancre="end" fond>A′</Cap>
               {/* ce que la coupe rencontre : valeurs lues sur le modèle */}
               {P.hautOuest && P.hautOuest.z > niveau + 8 && (
-                <Txt x={borne(L.plan.x + t.min * 8, vP.x(P.hautOuest.E), xSt - t.min * 5)} y={Math.max(prof.y0 + t.min * 1.05, zp(P.hautOuest.z) - 8)} taille={t.min} ancre="middle" gras={500} fond chiffres>
+                <Txt x={borne(L.plan.x + t.min * 8, vP.x(P.hautOuest.E), xSt - t.min * 5)} y={zp(P.hautOuest.z) - 8 - t.min > prof.y0 ? zp(P.hautOuest.z) - 8 : zp(P.hautOuest.z) + t.min * 1.7} taille={t.min} ancre="middle" gras={500} fond chiffres>
                   Québec · point haut {nb(P.hautOuest.z)}{INSEC}m
                 </Txt>
               )}
               {P.hautEst && P.hautEst.z > niveau + 8 && (
-                <Txt x={borne(xSt + t.min * 14, vP.x(P.hautEst.E), L.plan.x + L.plan.w - t.min * 8)} y={Math.max(prof.y0 + t.min * 1.05, zp(P.hautEst.z) - 8)} taille={t.min} ancre="middle" gras={500} fond chiffres>
+                <Txt x={borne(xSt + t.min * 14, vP.x(P.hautEst.E), L.plan.x + L.plan.w - t.min * 8)} y={zp(P.hautEst.z) - 8 - t.min > prof.y0 ? zp(P.hautEst.z) - 8 : zp(P.hautEst.z) + t.min * 1.7} taille={t.min} ancre="middle" gras={500} fond chiffres>
                   Lévis · point haut {nb(P.hautEst.z)}{INSEC}m
                 </Txt>
               )}
@@ -465,10 +466,10 @@ export function Exp1({ t }: { t: Tailles }) {
                 <line x1={sx(0.6)} y1={zy(MAREE.pleineMer)} x2={det.x1} y2={zy(MAREE.pleineMer)} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="7 4" />
                 <line x1={sx(0.6)} y1={zy(MAREE.basseMer)} x2={det.x1} y2={zy(MAREE.basseMer)} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="7 4" />
                 <Txt x={det.x1 - 8} y={zy(MAREE.pleineMer) - 8} taille={t.min} ancre="end" fond chiffres>
-                  {t.compact ? "PM" : "pleine mer"} {nb(MAREE.pleineMer, 2)}{INSEC}m{t.compact ? "" : ` · ${heureTexte(MAREE.heurePleineMer)}`}
+                  {t.compact ? "PM" : "pleine mer"} {nb(MAREE.pleineMer, 2)}{INSEC}m
                 </Txt>
                 <Txt x={det.x1 - 8} y={zy(MAREE.basseMer) - 8} taille={t.min} ancre="end" fond="eau" chiffres>
-                  {t.compact ? "BM" : "basse mer"} {nb(MAREE.basseMer, 2)}{INSEC}m{t.compact ? "" : ` · ${heureTexte(MAREE.heurePleineMer + 6.21)}`}
+                  {t.compact ? "BM" : "basse mer"} {nb(MAREE.basseMer, 2)}{INSEC}m
                 </Txt>
                 <Txt x={xSymbole + 13} y={zy(niveau) + t.lab * 1.25} taille={t.lab} gras={600} fond="eau" chiffres>
                   {heureTexte(heure)}
@@ -494,13 +495,13 @@ export function Exp1({ t }: { t: Tailles }) {
               <line x1={xCote} y1={det.y0 + (det.y1 - det.y0) * 0.14} x2={xCote} y2={det.y1 - (det.y1 - det.y0) * 0.14} stroke="#111110" strokeWidth={1.5 * t.ep} />
               <line x1={xCote} y1={det.y0 - 6} x2={xCote} y2={det.y0 + (det.y1 - det.y0) * 0.14} stroke="#111110" strokeWidth={1.5 * t.ep} strokeDasharray="2 6" />
               <line x1={xCote} y1={det.y1 - (det.y1 - det.y0) * 0.14} x2={xCote} y2={det.y1 + 10} stroke="#111110" strokeWidth={1.5 * t.ep} strokeDasharray="2 6" />
-              <text x={xCote - t.hero * 0.5} y={yMilieu + t.hero * 0.56} fontSize={t.hero * 1.6} fontWeight={400} textAnchor="end" className="geo-chiffres">{cotePrincipale}</text>
+              <text x={xCote - hero * 0.5} y={yMilieu + hero * 0.56} fontSize={hero * 1.6} fontWeight={400} textAnchor="end" className="geo-chiffres">{cotePrincipale}</text>
             </g>
           ) : (
-            <Cote x1={xCote} y1={zy(0)} x2={xCote} y2={zy(niveau)} texte={cotePrincipale} t={t} taille={etape === 1 ? t.hero * 1.6 : t.hero} gras={etape === 1 ? 400 : 500} cote={etape === 1 ? -1 : 1} ecartTexte={t.hero * (etape === 1 ? 0.5 : 0.3)} lourd halo={surEau ? "eau" : "carton"} />
+            <Cote x1={xCote} y1={zy(0)} x2={xCote} y2={zy(niveau)} texte={cotePrincipale} t={t} taille={etape === 1 ? hero * 1.6 : hero} gras={etape === 1 ? 400 : 500} cote={etape === 1 ? -1 : 1} ecartTexte={hero * (etape === 1 ? 0.5 : 0.3)} lourd halo={surEau ? "eau" : "carton"} />
           )}
-          {B && <Bulle x={xCote + t.min * (etape < 2 ? 1.6 : -1.5)} y={yMilieu} n={1} t={t} actif={etape === 0} />}
-          {B && etape >= 1 && <Bulle x={xCote + t.min * (etape < 2 ? 1.6 : -1.5)} y={zy(niveau) + t.min * 1.6} n={2} t={t} actif={etape === 1} />}
+          {B && <Bulle x={etape < 2 ? xCote + t.min * 1.6 : xCote + hero * 0.3 + hero * 0.62} y={etape < 2 ? yMilieu - t.min * 1.2 : yMilieu - hero * 0.5 - t.min * 0.95} n={1} t={t} actif={etape === 0} />}
+          {B && etape >= 1 && <Bulle x={etape < 2 ? xCote + t.min * 1.6 : xCote + hero * 0.3 + hero * 2.75} y={etape < 2 ? yMilieu + t.min * 1.2 : yMilieu - hero * 0.5 - t.min * 0.95} n={2} t={t} actif={etape === 1} />}
           {B && etape >= 2 && <Bulle x={sx(0.44) + t.min * 1.3} y={zy(6.35)} n={3} t={t} actif={etape === 2} />}
           {B && etape >= 3 && <Bulle x={xSymbole - t.min * 1.6} y={zy(niveau) + t.lab * 0.95} n={4} t={t} actif={etape === 3} />}
 

@@ -2,12 +2,13 @@
 import { useMemo, useState } from "react";
 import { COUCHE, COUCHES, GENRE_LIEU, NOTIONS_COUCHES, degres, dms, ligneStation, nb, type CoucheId } from "../../core/content";
 import {
-  ATTRIBUTION, REGION, altitude, cellule, chemin, cheminEau, grilleRelief, ombrage, planEau, region, relief, riviereProche, routeProche, stations,
+  ATTRIBUTION, REGION, altitude, cellule, chemin, grilleRelief, ombrage, planEau, region, relief, riviereProche, routeProche, stations,
   type Lieu, type PlanEau, type Riviere, type Route, type Station, type Vue,
 } from "../../core/geo";
 import { depuisPlan, SCR } from "../../core/geodesy";
 import { useCouches } from "../../core/hooks";
 import { Cadre, EchelleGraphique, Planche, typo, amorcesGeo, carroyagePlan, echelleNominale, fenetre, pasRond, surTrace, useAtlas, useCadre, type ReticuleLecture } from "./commun";
+import { BOITE_REGION, Plan, TRACES } from "./fond";
 import { AXE_AMONT, AXE_AVAL, courbe, tient } from "./hydro";
 
 // ───────────────────────────────────────────── teintes hypsométriques
@@ -47,13 +48,11 @@ function imageHypso(): string {
 }
 
 // ───────────────────────────────────────────── écritures
-/**
- * Lieux portés sur la planche : rang ≤ 3, plus les repères dont le nom contient une apostrophe
- * (le classement commun les manque : apostrophe droite dans les données, typographique dans la liste).
- */
-const REPERES_APOSTROPHE = new Set(["L'Ancienne-Lorette", "Saint-Laurent-de-l'Île-d'Orléans", "Saint-Jean-de-l'Île-d'Orléans", "Sainte-Famille-de-l'Île-d'Orléans", "Saint-François-de-l'Île-d'Orléans"]);
-const LIEUX_CARTE = region.lieux.filter((l) => l.rang <= 3 || REPERES_APOSTROPHE.has(l.nom.replace(/’/g, "'")));
+/** Lieux portés sur la planche : la capitale, la ville et les repères régionaux. */
+const LIEUX_CARTE = region.lieux.filter((l) => l.rang <= 3);
 const apostrophe = (s: string) => s.replace(/'/g, "’");
+/** Écus portés à cette échelle : les grands axes seulement (généralisation ; les antennes urbaines encombreraient la ville). */
+const ECUS = new Set(["20", "40", "73", "175", "138"]);
 
 const abrege = (nom: string) =>
   apostrophe(nom).replace(/-de-l[’']Île-d[’']Orléans$/, "").replace(/^Sainte-/, "Ste-").replace(/^Saint-/, "St-").replace("-de-Desmaures", "").replace("-de-Bellechasse", "").replace("-de-Beaupré", "");
@@ -153,10 +152,14 @@ export function Exp3() {
   const v = c.v;
   const on = (id: CoucheId) => couches.etat[id].visible;
 
-  // ── encres (chemins mémorisés par vue)
+  const fixe = !c.mouvement;
+  // ── amorces et carroyage : recalculés à chaque image, ils restent justes pendant le mouvement
+  const cadreGradue = useMemo(() => (v ? { grille: carroyagePlan(v, pasRond(v.k, u * 9), pasRond(v.k, u * 9)), geo: amorcesGeo(v, u * 8) } : null), [v, u]);
+  // ── écritures de l’hydrographie : posées une fois la caméra arrivée
+  const vs = fixe ? v : null;
   const E = useMemo(() => {
-    if (!v) return null;
-    const r = (cl: string, avecRef?: boolean) => chemin(region.routes.filter((x) => x.classe === cl && (avecRef === undefined || !!x.ref === avecRef)).flatMap((x) => x.lignes), v);
+    if (!vs) return null;
+    const v = vs;
     const lacs = region.eau.slice(1).filter((e) => e.nom && e.km2 > 0.9).map((e) => {
       const a = e.anneaux[0];
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -170,27 +173,17 @@ export function Exp3() {
         return { nom: x.nom.replace("Rivière ", "R. "), ...surTrace(l, 0.5, v) };
       });
     return {
-      courbes: chemin(relief.courbes.filter((k) => k.h % 200 !== 0).flatMap((k) => k.lignes), v),
-      maitresses: chemin(relief.courbes.filter((k) => k.h % 200 === 0).flatMap((k) => k.lignes), v),
-      eau: cheminEau(v),
-      rivieres: chemin(region.rivieres.filter((x) => x.nom).flatMap((x) => x.lignes), v),
-      ruisseaux: chemin(region.rivieres.filter((x) => !x.nom).flatMap((x) => x.lignes), v),
-      autoroutes: r("autoroute", true),
-      bretelles: r("autoroute", false),
-      principales: r("principale"),
-      secondaires: r("secondaire"),
       axes: [{ id: "at-axe3-amont", pts: AXE_AMONT() }, { id: "at-axe3-aval", pts: AXE_AVAL() }].filter((a) => tient(a.pts, v, 20, u * 1.5, 0.26)).map((a) => ({ id: a.id, d: courbe(a.pts, v) })),
       lacs,
       nomsRivieres,
-      image: { href: imageHypso(), x: v.x(REGION.xmin), y: v.y(REGION.ymax), w: (REGION.xmax - REGION.xmin) * v.k, h: (REGION.ymax - REGION.ymin) * v.k },
-      grille: carroyagePlan(v, pasRond(v.k, u * 9), pasRond(v.k, u * 9)),
-      geo: amorcesGeo(v, u * 8),
     };
-  }, [v, u]);
+  }, [vs, u]);
+  const image = useMemo(() => imageHypso(), []);
 
   // ── écritures : stations d’abord, puis lieux par rang (placement glouton)
   const ecritures = useMemo(() => {
-    if (!v) return null;
+    if (!vs) return null;
+    const v = vs;
     const occupe: Boite[] = [];
     const sts = stations.map((s) => {
       const [x, y] = v.pt(s.x, s.y);
@@ -224,7 +217,7 @@ export function Exp3() {
     const lieux = [...grands, ...placer(candidats.filter((l) => l.l.rang > 2), occupe, v)];
     const ecus: { ref: string; x: number; y: number; lw: number }[] = [];
     if (on("routes") && !petit)
-      for (const r of region.routes.filter((x) => x.classe === "autoroute" && x.ref)) {
+      for (const r of region.routes.filter((x) => x.classe === "autoroute" && ECUS.has(x.ref))) {
         const lw = r.ref.length * u * 0.62 + u * 0.5;
         const ls = r.lignes.slice().sort((a, b) => b.length - a.length).slice(0, 3);
         let pose: { x: number; y: number } | null = null;
@@ -243,7 +236,7 @@ export function Exp3() {
       }
     return { sts, lieux, ecus };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v, u, E, couches.etat.stations.visible, couches.etat.routes.visible, couches.etat.eau.visible, couches.etat.lieux.visible]);
+  }, [vs, u, E, couches.etat.stations.visible, couches.etat.routes.visible, couches.etat.eau.visible, couches.etat.lieux.visible]);
 
   // ── ce que désigne le réticule
   const lu = useMemo(() => {
@@ -295,109 +288,123 @@ export function Exp3() {
     ? { bas: nb(Math.round(lu.p.E)), gauche: nb(Math.round(lu.p.N)), haut: dms(lu.g.lon, "lon"), droite: dms(lu.g.lat, "lat") }
     : undefined;
 
-  const dessin: Record<CoucheId, React.ReactNode> | null =
-    v && E && ecritures
-      ? {
-          relief: (
-            <g key="relief">
-              <image href={E.image.href} x={E.image.x} y={E.image.y} width={E.image.w} height={E.image.h} preserveAspectRatio="none" className="at-raster" />
-              <path d={E.courbes} className="at-courbe" />
-              <path d={E.maitresses} className="at-courbe at-courbe--maitresse" />
-            </g>
-          ),
-          eau: (
-            <g key="eau">
-              <path d={E.ruisseaux} className="at-riviere at-riviere--fin" />
-              <path d={E.rivieres} className="at-riviere" />
-              <path d={E.eau} className="at-eau" fillRule="evenodd" />
-              {E.axes.map((ax) => (
-                <g key={ax.id}>
-                  <path id={ax.id} d={ax.d} fill="none" />
-                  <text className="at-hydronyme at-hydronyme--serre" fontSize={u * 1.5} dy={u * 0.45}>
-                    <textPath href={`#${ax.id}`} startOffset="50%" textAnchor="middle">
-                      Fleuve Saint-Laurent
-                    </textPath>
+  const dessin: Record<CoucheId, React.ReactNode> | null = v
+    ? {
+        relief: (
+          <Plan key="relief" v={v}>
+            <image href={image} {...BOITE_REGION} preserveAspectRatio="none" className="at-raster" />
+            <path d={TRACES.courbes} className="at-courbe" />
+            <path d={TRACES.maitresses} className="at-courbe at-courbe--maitresse" />
+          </Plan>
+        ),
+        eau: (
+          <g key="eau">
+            <Plan v={v}>
+              <path d={TRACES.ruisseaux} className="at-riviere at-riviere--fin" />
+              <path d={TRACES.rivieres} className="at-riviere" />
+              <path d={TRACES.eau} className="at-eau" fillRule="evenodd" />
+            </Plan>
+            {E && (
+              <g className="at-ecrit">
+                {E.axes.map((ax) => (
+                  <g key={ax.id}>
+                    <path id={ax.id} d={ax.d} fill="none" />
+                    <text className="at-hydronyme at-hydronyme--serre" fontSize={u * 1.5} dy={u * 0.45}>
+                      <textPath href={`#${ax.id}`} startOffset="50%" textAnchor="middle">
+                        Fleuve Saint-Laurent
+                      </textPath>
+                    </text>
+                  </g>
+                ))}
+                {E.lacs.map((l) => (
+                  <text key={l.nom + l.x} x={l.x} y={l.y} dy={u * 0.35} className="at-hydronyme at-hydronyme--petit" fontSize={u * 1.08}>
+                    {l.nom}
                   </text>
-                </g>
-              ))}
-              {E.lacs.map((l) => (
-                <text key={l.nom + l.x} x={l.x} y={l.y} dy={u * 0.35} className="at-hydronyme at-hydronyme--petit" fontSize={u * 1.08}>
-                  {l.nom}
-                </text>
-              ))}
-              {v.largeur >= 480 && E.nomsRivieres.map((r) => (
-                <text key={r.nom} x={r.x} y={r.y} dy={-u * 0.4} textAnchor="middle" transform={`rotate(${r.angle} ${r.x} ${r.y})`} className="at-hydronyme at-hydronyme--petit" fontSize={u * 1.08}>
-                  {r.nom}
-                </text>
-              ))}
-            </g>
-          ),
-          routes: (
-            <g key="routes">
-              <path d={E.secondaires} className="at-route at-route--secondaire" />
-              <path d={E.principales} className="at-route at-route--principale" />
-              <path d={E.bretelles} className="at-route at-route--bretelle" />
-              <path d={E.autoroutes} className="at-route at-route--auto" />
-              <path d={E.autoroutes} className="at-route at-route--autoame" />
-              {ecritures.ecus.map((e) => {
-                const lw = e.lw;
-                return (
+                ))}
+                {v.largeur >= 480 && E.nomsRivieres.map((r) => (
+                  <text key={r.nom} x={r.x} y={r.y} dy={-u * 0.4} textAnchor="middle" transform={`rotate(${r.angle} ${r.x} ${r.y})`} className="at-hydronyme at-hydronyme--petit" fontSize={u * 1.08}>
+                    {r.nom}
+                  </text>
+                ))}
+              </g>
+            )}
+          </g>
+        ),
+        routes: (
+          <g key="routes">
+            <Plan v={v}>
+              <path d={TRACES.secondaires} className="at-route at-route--secondaire" />
+              <path d={TRACES.principales} className="at-route at-route--principale" />
+              <path d={TRACES.bretelles} className="at-route at-route--bretelle" />
+              <path d={TRACES.autoroutes} className="at-route at-route--auto" />
+              <path d={TRACES.autoroutes} className="at-route at-route--autoame" />
+            </Plan>
+            {ecritures && (
+              <g className="at-ecrit">
+                {ecritures.ecus.map((e) => (
                   <g key={e.ref} className="at-ecu" transform={`translate(${e.x} ${e.y})`}>
-                    <rect x={-lw / 2} y={-u * 0.72} width={lw} height={u * 1.44} />
+                    <rect x={-e.lw / 2} y={-u * 0.72} width={e.lw} height={u * 1.44} />
                     <text textAnchor="middle" dy={u * 0.36} fontSize={u}>
                       {e.ref}
                     </text>
                   </g>
-                );
-              })}
-            </g>
-          ),
-          lieux: (
-            <g key="lieux">
-              {v.largeur >= 480 && (
-                <text className="at-oronyme" fontSize={u * 1.25} textAnchor="middle" transform={`translate(${v.x(350600)} ${v.y(5200300)}) rotate(-34)`}>
-                  Île d’Orléans
-                </text>
-              )}
-              {ecritures.lieux.map((l) => (
-                <g key={l.l.nom} className={`at-lieu at-lieu--r${Math.min(3, l.l.rang)}`}>
-                  <circle cx={l.x} cy={l.y} r={l.r} />
-                  {l.l.rang <= 2 && <circle cx={l.x} cy={l.y} r={1.5} className="at-lieu__centre" />}
-                  {l.ecrit && (
-                    <text x={l.tx} y={l.ty} textAnchor={l.ancre} fontSize={l.corps}>
-                      {abrege(l.l.nom)}
+                ))}
+              </g>
+            )}
+          </g>
+        ),
+        lieux: ecritures ? (
+          <g key="lieux" className="at-ecrit">
+            {v.largeur >= 480 && (
+              <text className="at-oronyme" fontSize={u * 1.25} textAnchor="middle" transform={`translate(${v.x(350600)} ${v.y(5200300)}) rotate(-34)`}>
+                Île d’Orléans
+              </text>
+            )}
+            {ecritures.lieux.map((l) => (
+              <g key={l.l.nom} className={`at-lieu at-lieu--r${Math.min(3, l.l.rang)}`}>
+                <circle cx={l.x} cy={l.y} r={l.r} />
+                {l.l.rang <= 2 && <circle cx={l.x} cy={l.y} r={1.5} className="at-lieu__centre" />}
+                {l.ecrit && (
+                  <text x={l.tx} y={l.ty} textAnchor={l.ancre} fontSize={l.corps}>
+                    {abrege(l.l.nom)}
+                  </text>
+                )}
+              </g>
+            ))}
+          </g>
+        ) : null,
+        stations: (
+          <g key="stations">
+            {stations.map((s) => {
+              const [x, y] = v.pt(s.x, s.y);
+              const e = ecritures?.sts.find((q) => q.s.id === s.id);
+              return (
+                <g key={s.id} className="at-station">
+                  <path d="M0 -5 L5 4 L-5 4 Z" transform={`translate(${x} ${y}) scale(${u / 10})`} />
+                  {e && (
+                    <text x={e.tx} y={e.ty} textAnchor={e.ancre} className="at-station__val at-ecrit" fontSize={u * 1.6}>
+                      {nb(s.niveau, 2)}
                     </text>
                   )}
                 </g>
-              ))}
-            </g>
-          ),
-          stations: (
-            <g key="stations">
-              {ecritures.sts.map((s) => (
-                <g key={s.s.id} className="at-station">
-                  <path d="M0 -5 L5 4 L-5 4 Z" transform={`translate(${s.x} ${s.y}) scale(${u / 10})`} />
-                  <text x={s.tx} y={s.ty} textAnchor={s.ancre} className="at-station__val" fontSize={u * 1.6}>
-                    {nb(s.s.niveau, 2)}
-                  </text>
-                </g>
-              ))}
-            </g>
-          ),
-        }
-      : null;
+              );
+            })}
+          </g>
+        ),
+      }
+    : null;
 
   const carte = (
     <Cadre
       c={c}
       etiquette={`Carte de la région de Québec. Couches imprimées : ${COUCHES.filter((k) => on(k.id)).map((k) => k.nom).join(", ") || "aucune"}.`}
-      graduations={E ? { bas: { amorces: E.grille.bas }, gauche: { amorces: E.grille.gauche }, haut: { amorces: E.geo.haut }, droite: { amorces: E.geo.droite } } : {}}
+      graduations={cadreGradue ? { bas: { amorces: cadreGradue.grille.bas }, gauche: { amorces: cadreGradue.grille.gauche }, haut: { amorces: cadreGradue.geo.haut }, droite: { amorces: cadreGradue.geo.droite } } : {}}
       reticule={ret}
       lecture={lecture}
       surReticule={setRet}
     >
       {dessin && couches.ordre.filter(on).map((id) => dessin[id])}
-      {E && <path className="at-grille at-grille--leger" d={E.grille.lignes.map((l) => `M${l[0].toFixed(1)} ${l[1].toFixed(1)}L${l[2].toFixed(1)} ${l[3].toFixed(1)}`).join("")} />}
+      {cadreGradue && <path className="at-grille at-grille--leger" d={cadreGradue.grille.lignes.map((l) => `M${l[0].toFixed(1)} ${l[1].toFixed(1)}L${l[2].toFixed(1)} ${l[3].toFixed(1)}`).join("")} />}
       {surbrillance && (
         <g className="at-designe">
           {"cercle" in surbrillance && surbrillance.cercle && <circle cx={surbrillance.cercle[0]} cy={surbrillance.cercle[1]} r={u * 0.85} />}

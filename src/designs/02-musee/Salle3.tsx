@@ -1,15 +1,15 @@
 /**
- * Salle 3 — « De quoi est faite une carte ? »
+ * Salle 3 — vitrine « Représentations » : « De quoi est faite une carte ? »
  * Cinq plaques empilées en projection oblique. Chaque poignée retire ou repose une plaque ;
  * un grand interrupteur écrase la pile en carte vue de dessus ; une sonde traverse toutes
  * les plaques au même endroit.
  */
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { COUCHES, distanceLisible, metres, nb, type CoucheId } from "../../core/content";
+import { COUCHES, NOTIONS_COUCHES, distanceLisible, metres, nb, type CoucheId } from "../../core/content";
 import { REGION, altitude, cellule, chemin, cheminEau, grilleRelief, lieuProche, planEau, region, routeProche, stationProche, stationVQ, stations, vue } from "../../core/geo";
 import { pasClavier, useAnime, useCouches, useGlisser } from "../../core/hooks";
 import { Cartel } from "./commun";
-import { lerp } from "./plan";
+import { TEINTES_RELIEF, classeRelief, lerp, typo } from "./plan";
 
 // Géométrie de la pile (unités du viewBox).
 const PW = 300, PH = 200; // une plaque = la carte de la région
@@ -33,8 +33,6 @@ const inverse = (m: Mat, X: number, Y: number): [number, number] => {
 const svgMat = (m: Mat) => `matrix(${m.a} 0 ${m.c} ${m.d} ${m.e} ${m.f})`;
 
 const GEOMETRIE: Record<string, string> = { cellules: "cellules", polygones: "polygones et lignes", lignes: "lignes", points: "points" };
-const GRIS = ["#ffffff", "#ededed", "#d9d9d9", "#bdbdbd", "#9c9c9c", "#7a7a7a"];
-const classe = (h: number) => (h < 10 ? 0 : h < 75 ? 1 : h < 150 ? 2 : h < 300 ? 3 : h < 450 ? 4 : 5);
 
 /** Une plaque : glisse hors de la pile quand elle est retirée. */
 function Plaque({ rang, t, visible, children, fond }: { rang: number; t: number; visible: boolean; fond: boolean; children: ReactNode }) {
@@ -68,7 +66,7 @@ export function Salle3() {
     const ctx = c.getContext("2d")!;
     for (let j = 0; j < g.ny; j++)
       for (let i = 0; i < g.nx; i++) {
-        ctx.fillStyle = GRIS[classe(g.v[j * g.nx + i])];
+        ctx.fillStyle = TEINTES_RELIEF[classeRelief(g.v[j * g.nx + i])];
         ctx.fillRect(i, j, 1, 1);
       }
     return {
@@ -177,18 +175,14 @@ export function Salle3() {
   return (
     <>
       <div className="d-musee__gauche">
-        <h2 className="d-musee__question d-musee__question--3">
-          <span>De quoi</span>
-          <span>est faite</span>
-          <span>une carte ?</span>
-        </h2>
+        <h2 className="d-musee__question">De quoi est faite une carte&nbsp;?</h2>
         <Cartel numero={`3.${rangFiche + 1}`} titre={fiche.nom} note={`Mode ${fiche.modele} · ${GEOMETRIE[fiche.geometrie]} · ${nb(fiche.nb)} ${fiche.unite}`}>
           {fiche.description}
         </Cartel>
       </div>
 
-      <div className="d-musee__mur d-musee__mur--3">
-        <div className={"d-musee__pile" + (dessus ? " d-musee__pile--plat" : "")}>
+      <div className="d-musee__mur">
+        <div className={"d-musee__vitrine d-musee__vitrine--3 d-musee__pile" + (dessus ? " d-musee__pile--plat" : "")}>
           <div className="d-musee__pile-dessin">
             <svg
               ref={svg}
@@ -263,9 +257,10 @@ export function Salle3() {
             })}
           </ol>
         </div>
+        <p className="d-musee__annonce">{typo(NOTIONS_COUCHES.superposition)}</p>
       </div>
 
-      <div className="d-musee__pupitre d-musee__pupitre--3">
+      <div className="d-musee__pupitre">
         <div className="d-musee__bascule-bloc">
           <button className="d-musee__bascule" role="switch" aria-checked={dessus} onClick={() => setDessus((d) => !d)} aria-label="Vue de dessus">
             <i aria-hidden="true" />

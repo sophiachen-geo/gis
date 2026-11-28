@@ -1,16 +1,27 @@
-/* Direction 3 — « Coordinatographe » : plaque noire mate, gravure blanche et jaune, index rouge.
-   Aplats seulement : ni dégradé, ni halo, ni ombre, ni arrondi. */
+/* Direction 3 — « Laboratoire spatial » : un coordinatographe.
+   Deux matières, parce que l’objet en a deux : le MÉTAL noir des règles, des chariots et des
+   plaques de lecture (gravure blanche et gravure jaune, une couleur par système de référence,
+   index rouge) ; le PAPIER de la feuille posée sur le lit, où la carte est tracée à l’encre.
+   Aplats seulement : ni dégradé, ni halo lumineux, ni ombre, ni arrondi. */
 .d-instrument {
+  /* métal */
   --noir: #131316;
-  --lit: #1a1a1e;
+  --rail: #1d1d21;
   --blanc: #f1ede4;
   --gris: #bcb7ad;
   --sourd: #8f8b83;
   --jaune: #f0c02c;
   --rouge: #e23b2e;
   --rouge-t: #ff7a6b;
-  --eau: #2a2d35;
   --filet: rgba(241, 237, 228, 0.3);
+  /* papier */
+  --papier: #f2efe6;
+  --encre: #17171a;
+  --encre-2: #4f4c46;
+  --encre-3: #8a857b;
+  --eau: #cfdae0;
+  --rive: #5f7887;
+  --rouge-p: #b8261b;
   --e: 1;
   position: absolute;
   inset: 0;
@@ -29,16 +40,17 @@
 .d-instrument p, .d-instrument dl, .d-instrument dd, .d-instrument h1 { margin: 0; }
 .d-instrument .i-cap { font-size: calc(13px * var(--e)); line-height: 1.25; letter-spacing: 0.09em; text-transform: uppercase; color: var(--gris); }
 
-/* ───────────── la table */
+/* ───────────── la table : règles de métal, feuille de papier */
 .d-instrument .i-zone { grid-area: zone; position: relative; min-width: 0; min-height: 0; }
 .d-instrument .i-table { position: absolute; inset: calc(14px * var(--e)) calc(18px * var(--e)) calc(14px * var(--e)) calc(10px * var(--e)); }
-.d-instrument .i-lit { position: absolute; background: var(--lit); overflow: hidden; }
+.d-instrument .i-lit { position: absolute; background: var(--papier); overflow: hidden; }
 .d-instrument .i-teintes { display: block; }
 .d-instrument .i-svg { position: absolute; left: 0; top: 0; display: block; font-family: "B612 Mono", monospace; user-select: none; -webkit-user-select: none; }
-.d-instrument .i-cadre { fill: none; stroke: var(--blanc); stroke-width: 1; pointer-events: none; }
+.d-instrument .i-cadre { fill: none; stroke: var(--noir); stroke-width: 1; pointer-events: none; }
 .d-instrument .i-prise { fill: transparent; cursor: grab; touch-action: none; }
 .d-instrument .i-prise--lit { cursor: crosshair; }
 
+.d-instrument .i-regle__corps { fill: var(--rail); }
 .d-instrument .i-regle__bord { stroke: var(--filet); }
 .d-instrument .i-regle__arete { stroke: var(--blanc); stroke-opacity: 0.75; }
 .d-instrument .i-ech--blanc { color: var(--blanc); }
@@ -65,149 +77,172 @@
 .d-instrument .i-fuite text { fill: var(--jaune); font-weight: 700; }
 .d-instrument .i-fuite path { fill: var(--jaune); }
 
-.d-instrument .i-fil { fill: none; stroke-width: 1; }
-.d-instrument .i-fil--blanc { stroke: var(--blanc); }
-.d-instrument .i-fil--jaune { stroke: var(--jaune); }
-.d-instrument .i-fil--pointille { stroke-dasharray: 7 6; }
-.d-instrument .i-aiguille circle:first-child { fill: var(--lit); stroke-width: 1.5; }
-.d-instrument .i-aiguille--blanc circle:first-child { stroke: var(--blanc); }
-.d-instrument .i-aiguille--blanc circle:last-child { fill: var(--blanc); }
-.d-instrument .i-aiguille--jaune circle:first-child { stroke: var(--jaune); }
-.d-instrument .i-aiguille--jaune circle:last-child { fill: var(--jaune); }
-.d-instrument .i-cote { stroke: var(--rouge); stroke-width: 2; }
-.d-instrument .i-fleche { fill: var(--jaune); }
+/* Sur la feuille, les fils sont noirs. Premier système : fil plein, aiguille ronde.
+   Second système : fil tireté, aiguille carrée (la couleur seule ne porte rien). */
+.d-instrument .i-fil { fill: none; stroke: var(--encre); stroke-width: 1.2; }
+.d-instrument .i-fil--jaune { stroke-dasharray: 10 5; }
+.d-instrument .i-fil--pointille { stroke-dasharray: 2.5 4; }
+.d-instrument .i-aiguille--blanc circle:first-child { fill: var(--papier); stroke: var(--encre); stroke-width: 2; }
+.d-instrument .i-aiguille--blanc circle:last-child { fill: var(--encre); }
+.d-instrument .i-aiguille--jaune rect { fill: var(--jaune); stroke: var(--encre); stroke-width: 2; }
+.d-instrument .i-aiguille--jaune circle { fill: var(--encre); }
+.d-instrument .i-cote { stroke: var(--rouge-p); stroke-width: 2.5; }
+.d-instrument .i-fleche { fill: var(--encre); }
+/* Les plaquettes de lecture sont du métal posé sur la feuille : noires, gravées. */
 .d-instrument .i-plaquette { font-family: "B612", sans-serif; }
-.d-instrument .i-plaquette rect { fill: var(--noir); stroke-width: 1; }
-.d-instrument .i-plaquette--blanc rect { stroke: var(--blanc); }
+.d-instrument .i-plaquette rect { fill: var(--noir); stroke: var(--noir); stroke-width: 1; }
 .d-instrument .i-plaquette--blanc text { fill: var(--blanc); }
-.d-instrument .i-plaquette--jaune rect { stroke: var(--jaune); }
 .d-instrument .i-plaquette--jaune text { fill: var(--jaune); }
-.d-instrument .i-plaquette--rouge rect { stroke: var(--rouge); stroke-width: 2; }
+.d-instrument .i-plaquette--rouge rect { stroke: var(--rouge); stroke-width: 2.5; }
 .d-instrument .i-plaquette--rouge text { fill: var(--blanc); font-weight: 700; }
 
-/* ───────────── fonds gravés */
-.d-instrument .i-eau { fill: var(--eau); stroke: var(--sourd); stroke-width: 0.9; }
-.d-instrument .i-riv { fill: none; stroke: #717987; stroke-width: 0.9; }
+/* ───────────── la feuille : dessin à l’encre, teintes plates et claires */
+.d-instrument .i-eau { fill: var(--eau); stroke: var(--rive); stroke-width: 0.9; }
+.d-instrument .i-riv { fill: none; stroke: var(--rive); stroke-width: 0.9; }
 .d-instrument .i-route { fill: none; stroke-linejoin: round; }
-.d-instrument .i-route--auto { stroke: #d2cdc2; stroke-width: 1.5; }
-.d-instrument .i-route--princ { stroke: #8f8b83; stroke-width: 0.9; }
-.d-instrument .i-route--sec { stroke: #5b5852; stroke-width: 0.8; }
-.d-instrument .i-traverse { fill: none; stroke: var(--sourd); stroke-width: 1; stroke-dasharray: 5 4; }
-.d-instrument .i-courbe { fill: none; stroke: #5d5a54; stroke-width: 0.6; }
-.d-instrument .i-courbe--maitresse { stroke: #77736b; stroke-width: 0.9; }
+.d-instrument .i-route--auto { stroke: var(--encre); stroke-width: 1.8; }
+.d-instrument .i-route--princ { stroke: var(--encre-2); stroke-width: 1; }
+.d-instrument .i-route--sec { stroke: var(--encre-3); stroke-width: 0.8; }
+.d-instrument .i-traverse { fill: none; stroke: var(--encre-2); stroke-width: 1; stroke-dasharray: 5 4; }
+.d-instrument .i-courbe { fill: none; stroke: var(--encre-3); stroke-width: 0.6; }
+.d-instrument .i-courbe--maitresse { stroke: #6a665e; stroke-width: 0.9; }
 .d-instrument .i-lieux { font-family: "B612", sans-serif; }
-.d-instrument .i-lieux rect { fill: var(--lit); stroke: var(--gris); stroke-width: 1; }
-.d-instrument .i-lieux text { fill: var(--gris); paint-order: stroke; stroke: var(--lit); stroke-width: 3px; stroke-linejoin: round; }
-.d-instrument .i-lieux text.i-lieux__grand { fill: var(--blanc); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.d-instrument .i-gomme { fill: var(--lit); }
-.d-instrument .i-bati { fill: #313138; }
+.d-instrument .i-lieux rect { fill: var(--papier); stroke: var(--encre); stroke-width: 1.2; }
+.d-instrument .i-lieux text { fill: var(--encre-2); paint-order: stroke; stroke: var(--papier); stroke-width: 3.5px; stroke-linejoin: round; }
+.d-instrument .i-lieux text.i-lieux__grand { fill: var(--encre); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.d-instrument .i-gomme { fill: var(--papier); }
+.d-instrument .i-bati { fill: #dad5c9; }
 .d-instrument .i-rue { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.d-instrument .i-rue--locale { stroke: #57544f; stroke-width: 0.9; }
-.d-instrument .i-rue--coll { stroke: #7d7971; stroke-width: 1.2; }
-.d-instrument .i-rue--princ { stroke: #aca79d; stroke-width: 1.7; }
-.d-instrument .i-hydronyme { font-family: "B612", sans-serif; font-style: italic; letter-spacing: 0.22em; text-transform: uppercase; fill: #a3abb7; }
+.d-instrument .i-rue--locale { stroke: #a8a398; stroke-width: 0.9; }
+.d-instrument .i-rue--coll { stroke: #6f6b63; stroke-width: 1.2; }
+.d-instrument .i-rue--princ { stroke: #2d2c2a; stroke-width: 1.7; }
+.d-instrument .i-hydronyme { font-family: "B612", sans-serif; font-style: italic; letter-spacing: 0.22em; text-transform: uppercase; fill: #46606f; }
 .d-instrument .i-station { font-family: "B612", sans-serif; }
-.d-instrument .i-station path { fill: var(--lit); stroke: var(--blanc); stroke-width: 1.5; }
-.d-instrument .i-station text { fill: var(--blanc); paint-order: stroke; stroke: var(--lit); stroke-width: 3.5px; stroke-linejoin: round; }
+.d-instrument .i-station path { fill: var(--papier); stroke: var(--encre); stroke-width: 1.8; }
+.d-instrument .i-station text { fill: var(--encre); paint-order: stroke; stroke: var(--papier); stroke-width: 4px; stroke-linejoin: round; }
 .d-instrument .i-station text.i-station__val { font-weight: 700; }
-.d-instrument .i-echelle-graphique rect { fill: var(--lit); }
-.d-instrument .i-echelle-graphique path { fill: none; stroke: var(--blanc); stroke-width: 1.5; }
-.d-instrument .i-echelle-graphique text { fill: var(--blanc); }
+.d-instrument .i-echelle-graphique rect { fill: var(--papier); }
+.d-instrument .i-echelle-graphique path { fill: none; stroke: var(--encre); stroke-width: 1.5; }
+.d-instrument .i-echelle-graphique text { fill: var(--encre); }
+/* plaque du référentiel : gravée, vissée sur la table */
 .d-instrument .i-plaque-sys { font-family: "B612", sans-serif; letter-spacing: 0.07em; text-transform: uppercase; }
-.d-instrument .i-plaque-sys rect { fill: var(--noir); stroke: var(--blanc); stroke-width: 1; }
+.d-instrument .i-plaque-sys rect { fill: var(--noir); stroke: var(--noir); stroke-width: 1; }
 .d-instrument .i-plaque-sys text { fill: var(--blanc); font-weight: 700; }
 .d-instrument .i-plaque-sys text.i-plaque-sys__2 { fill: var(--gris); font-weight: 400; }
-.d-instrument .i-plaque-sys--alerte rect { stroke: var(--rouge); stroke-width: 2; }
+.d-instrument .i-plaque-sys--alerte rect { stroke: var(--rouge); stroke-width: 2.5; }
 .d-instrument .i-plaque-sys--alerte text { fill: var(--rouge-t); }
 .d-instrument .i-plaque-sys--alerte text.i-plaque-sys__2 { fill: var(--gris); }
-.d-instrument .i-cellule { fill: none; stroke: var(--blanc); stroke-width: 1; }
-.d-instrument .i-cellule--voisines { stroke-dasharray: 3 2; }
+.d-instrument .i-cellule { fill: none; stroke: var(--encre); stroke-width: 1.5; }
+.d-instrument .i-cellule--voisines { stroke-width: 1; stroke-dasharray: 3 2; }
 
 /* ───────────── la coupe */
 .d-instrument .i-coupe { font-family: "B612", sans-serif; }
 .d-instrument .i-coupe__eau { fill: var(--eau); }
-.d-instrument .i-coupe__zero { fill: none; stroke: var(--gris); stroke-width: 1; stroke-dasharray: 9 6; }
-.d-instrument .i-coupe__note { fill: var(--gris); letter-spacing: 0.08em; }
-.d-instrument .i-coupe__note--sourd { fill: var(--sourd); }
-.d-instrument .i-coupe__courbe { fill: none; stroke: var(--blanc); stroke-width: 1.6; }
-.d-instrument .i-coupe__repere { fill: none; stroke: var(--gris); stroke-width: 1; }
-.d-instrument .i-coupe pattern line { stroke: #5f5c56; stroke-width: 1; }
+.d-instrument .i-coupe__zero { fill: none; stroke: var(--encre-2); stroke-width: 1; stroke-dasharray: 9 6; }
+.d-instrument .i-coupe__note { fill: var(--encre-2); letter-spacing: 0.08em; }
+.d-instrument .i-coupe__note--sourd { fill: var(--encre-2); font-style: italic; }
+.d-instrument .i-coupe__courbe { fill: none; stroke: var(--encre); stroke-width: 1.8; }
+.d-instrument .i-coupe__repere { fill: none; stroke: var(--encre-2); stroke-width: 1; }
+.d-instrument .i-coupe pattern line { stroke: var(--encre-3); stroke-width: 1; }
 .d-instrument .i-coupe__massif { stroke: none; }
-.d-instrument .i-coupe__parement { fill: none; stroke: var(--blanc); stroke-width: 2.5; }
-.d-instrument .i-coupe__mire { fill: var(--noir); stroke: var(--blanc); stroke-width: 1; }
-.d-instrument .i-coupe__traits { fill: none; stroke: var(--blanc); stroke-width: 1; }
+.d-instrument .i-coupe__parement { fill: none; stroke: var(--encre); stroke-width: 2.5; }
+.d-instrument .i-coupe__mire { fill: #fff; stroke: var(--encre); stroke-width: 1.2; }
+.d-instrument .i-coupe__traits { fill: none; stroke: var(--encre); stroke-width: 1; }
 .d-instrument .i-coupe__chiffres { font-family: "B612 Mono", monospace; }
-.d-instrument .i-coupe__chiffres text { fill: var(--blanc); }
+.d-instrument .i-coupe__chiffres text { fill: var(--encre); paint-order: stroke; stroke: var(--eau); stroke-width: 3px; stroke-linejoin: round; }
 .d-instrument .i-coupe__plaque { letter-spacing: 0.08em; text-transform: uppercase; }
-.d-instrument .i-coupe__plaque rect { fill: var(--noir); stroke: var(--blanc); stroke-width: 1; }
+.d-instrument .i-coupe__plaque rect { fill: var(--noir); stroke: var(--noir); stroke-width: 1; }
 .d-instrument .i-coupe__plaque text { fill: var(--gris); }
 .d-instrument .i-coupe__plaque text.i-coupe__plaque-nom { fill: var(--blanc); font-weight: 700; }
-.d-instrument .i-drapeau { font-family: "B612", sans-serif; font-weight: 700; fill: var(--blanc); paint-order: stroke; stroke: var(--lit); stroke-width: 6px; stroke-linejoin: round; }
+.d-instrument .i-drapeau { font-family: "B612", sans-serif; font-weight: 700; fill: var(--encre); paint-order: stroke; stroke: var(--papier); stroke-width: 6px; stroke-linejoin: round; }
 .d-instrument .i-drapeau--grand { stroke: none; }
 
-/* ───────────── colonne des lectures */
-.d-instrument .i-tete { grid-area: tete; padding: calc(12px * var(--e)) calc(20px * var(--e)) calc(12px * var(--e)); border-left: 1px solid var(--filet); }
+/* ───────────── colonne : la pile de lectures de l’instrument
+   Même ordre dans les trois montages : 1. ce que la main règle, 2. ce que l’instrument lit
+   (une plaque par grandeur), 3. la notice. */
+.d-instrument .i-tete { grid-area: tete; padding: calc(12px * var(--e)) calc(20px * var(--e)) calc(10px * var(--e)); border-left: 1px solid var(--filet); }
 .d-instrument .i-tete h1 { font-size: calc(20px * var(--e)); line-height: 1.18; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
-.d-instrument .i-tete__geste { margin-top: calc(5px * var(--e)); font-size: calc(15px * var(--e)); line-height: 1.25; color: var(--gris); }
-.d-instrument .i-lect { grid-area: lect; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--sourd) transparent; display: flex; flex-direction: column; gap: calc(12px * var(--e)); padding: 0 calc(20px * var(--e)) calc(16px * var(--e)); border-left: 1px solid var(--filet); }
+.d-instrument .i-tete__geste { margin-top: calc(4px * var(--e)); font-size: calc(15px * var(--e)); line-height: 1.25; color: var(--gris); }
+.d-instrument .i-lect { grid-area: lect; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--sourd) transparent; display: flex; flex-direction: column; gap: calc(10px * var(--e)); padding: 0 calc(20px * var(--e)) calc(14px * var(--e)); border-left: 1px solid var(--filet); }
 
-.d-instrument .i-afficheur { font-family: "B612 Mono", monospace; font-weight: 700; padding: calc(10px * var(--e)) 0; border-top: 1px solid var(--blanc); border-bottom: 1px solid var(--blanc); line-height: 1.18; overflow-wrap: break-word; }
-.d-instrument .i-afficheur--xl { font-family: "B612", sans-serif; font-size: calc(84px * var(--e)); line-height: 1; }
-.d-instrument .i-afficheur--l { font-family: "B612", sans-serif; font-size: calc(62px * var(--e)); line-height: 1; }
-.d-instrument .i-afficheur--m { font-family: "B612", sans-serif; font-size: calc(28px * var(--e)); }
-.d-instrument .i-afficheur--s { font-family: "B612", sans-serif; font-size: calc(21px * var(--e)); }
-.d-instrument .i-afficheur--xs { font-family: "B612", sans-serif; font-size: calc(18px * var(--e)); font-weight: 400; }
+/* 1. le réglage : la plaque maîtresse */
+.d-instrument .i-reglage { padding: calc(6px * var(--e)) calc(12px * var(--e)) calc(8px * var(--e)); border: 1px solid var(--blanc); }
+.d-instrument .i-reglage > .i-cap { display: block; margin-bottom: calc(2px * var(--e)); }
+.d-instrument .i-reglage__val { font-family: "B612 Mono", monospace; font-weight: 700; line-height: 1.12; white-space: nowrap; }
+.d-instrument .i-reglage__val--paire { font-size: calc(27px * var(--e)); }
+.d-instrument .i-reglage__val--paire span { display: inline-block; width: 1.2em; color: var(--gris); font-weight: 400; }
+.d-instrument .i-reglage small { display: block; margin-top: calc(3px * var(--e)); font-size: calc(15px * var(--e)); line-height: 1.25; color: var(--gris); }
+.d-instrument .i-reglage .i-reglage__alerte { color: var(--rouge-t); }
+.d-instrument .i-reglage__geo { display: grid; margin-top: calc(1px * var(--e)); font-family: "B612 Mono", monospace; font-weight: 700; font-size: calc(22px * var(--e)); line-height: 1.16; white-space: nowrap; }
+.d-instrument .i-reglage__sep { display: block; margin-top: calc(6px * var(--e)); padding-top: calc(5px * var(--e)); border-top: 1px solid var(--filet); }
+/* la valeur telle qu’elle s’écrit : immense quand elle est seule, puis phrase */
+.d-instrument .i-afficheur { font-family: "B612", sans-serif; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
+.d-instrument .i-afficheur--xl { font-size: calc(84px * var(--e)); line-height: 1; }
+.d-instrument .i-afficheur--l { font-size: calc(62px * var(--e)); line-height: 1; }
+.d-instrument .i-afficheur--m { font-size: calc(28px * var(--e)); }
+.d-instrument .i-afficheur--s { font-size: calc(22px * var(--e)); }
+.d-instrument .i-afficheur--xs { font-size: calc(18px * var(--e)); font-weight: 400; line-height: 1.26; }
 
-.d-instrument .i-composantes > div { position: relative; display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 13fr); gap: calc(10px * var(--e)); align-items: baseline; padding: calc(4px * var(--e)) 0 calc(4px * var(--e)) calc(14px * var(--e)); border-bottom: 1px solid var(--filet); }
-.d-instrument .i-composantes dd { font-size: calc(15.5px * var(--e)); line-height: 1.25; }
-.d-instrument .i-composantes > div[data-courant]::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); border: calc(5px * var(--e)) solid transparent; border-left: calc(8px * var(--e)) solid var(--rouge); border-right: 0; }
-.d-instrument .i-composantes > div[data-courant] dt { color: var(--blanc); }
-
-.d-instrument .i-notice { display: grid; gap: calc(6px * var(--e)); font-size: calc(18px * var(--e)); line-height: 1.28; }
-.d-instrument .i-notice__question { font-size: calc(21px * var(--e)); font-weight: 700; line-height: 1.2; }
-.d-instrument .i-notice__concept { color: var(--blanc); padding: calc(3px * var(--e)) 0 calc(3px * var(--e)) calc(10px * var(--e)); border-left: 2px solid var(--rouge); }
-.d-instrument .i-notice__lecon { font-weight: 700; }
-
-.d-instrument .i-reglage { padding: calc(6px * var(--e)) 0; border-top: 1px solid var(--blanc); border-bottom: 1px solid var(--blanc); }
-.d-instrument .i-reglage p { font-family: "B612 Mono", monospace; font-weight: 700; font-size: calc(27px * var(--e)); line-height: 1.12; white-space: nowrap; }
-.d-instrument .i-reglage p span { display: inline-block; width: 1.2em; color: var(--gris); font-weight: 400; }
-.d-instrument .i-reglage small { display: block; margin-top: calc(3px * var(--e)); font-size: calc(15px * var(--e)); color: var(--gris); }
-.d-instrument .i-lectures { display: grid; }
-.d-instrument .i-lecture { padding: calc(5px * var(--e)) 0 calc(5px * var(--e)) calc(12px * var(--e)); border-left: 3px solid var(--blanc); border-bottom: 1px solid var(--filet); }
-.d-instrument .i-lecture--jaune { border-left-color: var(--jaune); }
+/* 2. les lectures : des plaques empilées, repère carré à la couleur de la graduation */
+.d-instrument .i-lectures { display: grid; border: 1px solid var(--filet); border-bottom: 0; }
+.d-instrument .i-lecture { padding: calc(4px * var(--e)) calc(12px * var(--e)) calc(5px * var(--e)); border-bottom: 1px solid var(--filet); }
+.d-instrument .i-lecture dt { display: flex; align-items: baseline; gap: 0.6em; }
+.d-instrument .i-lecture dt::before { content: ""; flex: none; width: 0.62em; height: 0.62em; background: var(--blanc); }
+.d-instrument .i-lecture--jaune dt::before { background: var(--jaune); }
+.d-instrument .i-lecture--rouge dt::before { background: var(--rouge); }
 .d-instrument .i-lecture--jaune dt { color: var(--jaune); }
-.d-instrument .i-lecture--rouge { border-left-color: var(--rouge); }
 .d-instrument .i-lecture dt i { font-style: normal; color: var(--sourd); letter-spacing: 0.04em; text-transform: none; }
-.d-instrument .i-lecture__val { display: block; font-size: calc(18px * var(--e)); line-height: 1.22; }
-.d-instrument .i-lecture--mono .i-lecture__val { font-family: "B612 Mono", monospace; }
-.d-instrument .i-lectures--sonde .i-lecture__val { display: inline; font-weight: 700; }
-.d-instrument .i-lectures--sonde .i-lecture__note { display: inline; margin-left: 0.7em; }
+.d-instrument .i-lecture__val { display: block; font-size: calc(22px * var(--e)); line-height: 1.2; }
+.d-instrument .i-lecture--mono .i-lecture__val { font-family: "B612 Mono", monospace; font-weight: 700; white-space: nowrap; }
+.d-instrument .i-lecture--petit .i-lecture__val { font-size: calc(18px * var(--e)); line-height: 1.25; }
 .d-instrument .i-lecture--grand .i-lecture__val { font-size: calc(42px * var(--e)); font-weight: 700; line-height: 1.05; }
 .d-instrument .i-lecture__note { display: block; font-size: calc(15px * var(--e)); line-height: 1.25; color: var(--gris); }
+.d-instrument .i-lectures--sonde .i-lecture__val { display: inline; font-weight: 700; }
+.d-instrument .i-lectures--sonde .i-lecture__note { display: inline; margin-left: 0.7em; white-space: nowrap; }
 .d-instrument .i-retiree { color: var(--sourd); font-weight: 400; font-style: italic; }
-.d-instrument .i-loupe { display: grid; gap: calc(5px * var(--e)); }
+/* montage I : une plaque par échelle montée — nom à gauche, valeur à droite */
+.d-instrument .i-lectures--pile .i-lecture { display: grid; grid-template-columns: calc(112px * var(--e)) minmax(0, 1fr); column-gap: calc(10px * var(--e)); align-items: baseline; }
+.d-instrument .i-lectures--pile .i-lecture__val { font-size: calc(20px * var(--e)); line-height: 1.18; }
+.d-instrument .i-lectures--pile .i-lecture[data-courant] dt { color: var(--blanc); }
+.d-instrument .i-lectures--pile .i-lecture[data-courant] dt::before { background: var(--rouge); }
+.d-instrument .i-lectures--pile .i-lecture[data-courant] .i-lecture__val { font-weight: 700; }
+.d-instrument .i-loupe { display: grid; gap: calc(4px * var(--e)); }
 .d-instrument .i-loupe__grille { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--filet); border-left: 1px solid var(--filet); font-family: "B612 Mono", monospace; font-size: calc(14px * var(--e)); line-height: 1; }
-.d-instrument .i-reglage--sonde p { font-size: calc(24px * var(--e)); }
 .d-instrument .i-loupe__grille span { padding: calc(2px * var(--e)) calc(6px * var(--e)); text-align: right; border-right: 1px solid var(--filet); border-bottom: 1px solid var(--filet); color: var(--gris); }
 .d-instrument .i-loupe__grille span[data-centre] { color: var(--noir); background: var(--blanc); font-weight: 700; }
 
-/* ───────────── bagues et réglages */
+/* 3. la notice : secondaire, sous les plaques */
+.d-instrument .i-notice { display: grid; gap: calc(4px * var(--e)); padding-top: calc(2px * var(--e)); font-size: calc(18px * var(--e)); line-height: 1.28; color: var(--gris); }
+.d-instrument .i-notice > .i-cap { color: var(--sourd); }
+.d-instrument .i-notice__question { color: var(--blanc); font-weight: 700; line-height: 1.2; }
+.d-instrument .i-notice__lecon { color: var(--blanc); font-weight: 700; }
+
+/* ───────────── bagues : des crans sur une échelle graduée (navigation, étapes, réglages) */
 .d-instrument .i-nav { grid-area: nav; padding: calc(22px * var(--e)) calc(20px * var(--e)) 0; border-left: 1px solid var(--filet); }
 .d-instrument .i-regl { grid-area: regl; min-width: 0; display: flex; align-items: stretch; gap: calc(26px * var(--e)); padding: calc(9px * var(--e)) calc(18px * var(--e)) calc(8px * var(--e)); border-top: 1px solid var(--filet); }
-.d-instrument .i-crans { display: flex; flex-direction: column; gap: calc(11px * var(--e)); min-width: 0; }
+.d-instrument .i-crans { --tic: var(--blanc); display: flex; flex-direction: column; gap: calc(11px * var(--e)); min-width: 0; }
+.d-instrument .i-crans--jaune { --tic: var(--jaune); }
 .d-instrument .i-crans__titre { white-space: nowrap; }
 .d-instrument .i-crans--jaune .i-crans__titre { color: var(--jaune); }
-.d-instrument .i-crans__regle { display: flex; border-top: 1px solid var(--blanc); }
-.d-instrument .i-crans--jaune .i-crans__regle { border-top-color: var(--jaune); }
-.d-instrument .i-crans__regle button { position: relative; flex: 1 0 auto; min-width: calc(44px * var(--e)); min-height: 44px; padding: calc(13px * var(--e)) calc(13px * var(--e)) calc(4px * var(--e)); border: 0; background: none; color: var(--gris); font: inherit; font-size: calc(15px * var(--e)); line-height: 1.15; white-space: nowrap; cursor: pointer; }
+.d-instrument .i-crans__regle { display: flex; border-top: 1px solid var(--tic); }
+/* chaque cran : un grand trait au centre, des petits traits entre deux crans — une vraie graduation */
+.d-instrument .i-crans__regle button {
+  position: relative; flex: 1 0 auto; min-width: calc(44px * var(--e)); min-height: 44px;
+  padding: calc(14px * var(--e)) calc(13px * var(--e)) calc(4px * var(--e));
+  border: 0; color: var(--gris); font: inherit; font-size: calc(15px * var(--e)); line-height: 1.15; white-space: nowrap; cursor: pointer;
+  background-color: transparent;
+  background-image: linear-gradient(var(--tic), var(--tic)), linear-gradient(var(--tic), var(--tic)), linear-gradient(var(--tic), var(--tic));
+  background-repeat: no-repeat;
+  background-size: 1px calc(5px * var(--e));
+  background-position: 0 0, 25% 0, 75% 0;
+}
 .d-instrument .i-crans--large { flex: 1 1 auto; }
 .d-instrument .i-crans--large .i-crans__regle button { flex: 1 1 0; padding-left: 0; padding-right: 0; font-family: "B612 Mono", monospace; font-size: calc(18px * var(--e)); }
-.d-instrument .i-crans__regle button::before { content: ""; position: absolute; left: 50%; top: 0; width: 1px; height: calc(9px * var(--e)); background: var(--blanc); }
-.d-instrument .i-crans--jaune .i-crans__regle button::before { background: var(--jaune); }
+.d-instrument .i-crans__regle button::before { content: ""; position: absolute; left: 50%; top: 0; width: 1px; height: calc(11px * var(--e)); background: var(--tic); }
 .d-instrument .i-crans__regle button[aria-checked="true"], .d-instrument .i-crans__regle button[aria-current="true"] { color: var(--blanc); font-weight: 700; }
 .d-instrument .i-crans__regle button[aria-checked="true"]::after, .d-instrument .i-crans__regle button[aria-current="true"]::after { content: ""; position: absolute; left: 50%; top: calc(-10px * var(--e)); transform: translateX(-50%); border: calc(5.5px * var(--e)) solid transparent; border-top: calc(9px * var(--e)) solid var(--rouge); border-bottom: 0; }
 .d-instrument .i-crans__regle button:hover { color: var(--blanc); }
-.d-instrument .i-crans__regle button:focus-visible, .d-instrument .i-bouton:focus-visible, .d-instrument .i-inter:focus-visible { outline: 2px dashed var(--blanc); outline-offset: 2px; }
+.d-instrument .i-crans__regle button:focus-visible, .d-instrument .i-bouton:focus-visible, .d-instrument .i-lame:focus-visible { outline: 2px dashed var(--blanc); outline-offset: 2px; }
 .d-instrument .i-nav .i-crans__regle button { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: calc(2px * var(--e)); padding-left: 0; padding-right: 0; }
 .d-instrument .i-nav .i-crans__regle button b { font-family: "B612 Mono", monospace; font-size: calc(19px * var(--e)); }
 .d-instrument .i-nav .i-crans__regle button span { font-size: calc(13px * var(--e)); letter-spacing: 0.09em; text-transform: uppercase; }
@@ -219,30 +254,47 @@
 .d-instrument .i-bouton--plein:hover:not(:disabled) { background: var(--noir); color: var(--blanc); }
 .d-instrument .i-bouton:disabled { opacity: 0.35; cursor: default; }
 
-/* les cinq plaques */
-.d-instrument .i-regl--plaques { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding-left: 0; padding-right: 0; }
-.d-instrument .i-plaque { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "nom nom val" "inter dens dens"; align-items: center; gap: calc(5px * var(--e)) calc(9px * var(--e)); padding: 0 calc(12px * var(--e)); border-left: 1px solid var(--filet); }
-.d-instrument .i-plaque:first-child { border-left: 0; }
-.d-instrument .i-plaque__nom { grid-area: nom; min-width: 0; letter-spacing: 0.04em; color: var(--sourd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.d-instrument .i-plaque__nom span { font-family: "B612 Mono", monospace; margin-right: 0.3em; }
-.d-instrument .i-plaque[data-montee] .i-plaque__nom { color: var(--blanc); font-weight: 700; }
-.d-instrument .i-inter { grid-area: inter; position: relative; width: calc(48px * var(--e)); height: calc(26px * var(--e)); min-height: 26px; padding: 0; border: 1px solid var(--blanc); background: none; cursor: pointer; }
-.d-instrument .i-inter span { position: absolute; top: 3px; bottom: 3px; left: 3px; width: 42%; border: 1px solid var(--blanc); }
-.d-instrument .i-inter[aria-checked="true"] span { left: auto; right: 3px; background: var(--blanc); }
-.d-instrument .i-plaque output { grid-area: val; font-family: "B612 Mono", monospace; font-size: calc(13px * var(--e)); color: var(--gris); text-align: right; white-space: nowrap; }
-.d-instrument .i-plaque input[type="range"] { grid-area: dens; -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; background: linear-gradient(var(--blanc), var(--blanc)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--blanc), var(--blanc)) 0 50% / 1px 11px no-repeat, linear-gradient(var(--blanc), var(--blanc)) 50% 50% / 1px 7px no-repeat, linear-gradient(var(--blanc), var(--blanc)) 100% 50% / 1px 11px no-repeat; cursor: pointer; touch-action: pan-y; }
-.d-instrument .i-plaque input[type="range"]:disabled { opacity: 0.35; cursor: default; }
-.d-instrument .i-plaque input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: calc(11px * var(--e)); height: 22px; border: 0; border-radius: 0; background: var(--blanc); box-shadow: 0 0 0 2px var(--noir); }
-.d-instrument .i-plaque input[type="range"]::-moz-range-thumb { width: calc(11px * var(--e)); height: 22px; border: 0; border-radius: 0; background: var(--blanc); box-shadow: 0 0 0 2px var(--noir); }
-.d-instrument .i-plaque input[type="range"]::-moz-range-track { background: none; }
-.d-instrument .i-plaque input[type="range"]:focus-visible { outline: 2px dashed var(--blanc); outline-offset: 2px; }
+/* ───────────── le râtelier : cinq plaques sous la table
+   Une plaque montée est une lame pleine, poussée contre la table ; une plaque retirée pend
+   plus bas, vide, en tireté. La densité se règle sur une réglette graduée de 0 à 100. */
+.d-instrument .i-regl--ratelier { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 calc(10px * var(--e)); align-items: start; padding: 0 calc(18px * var(--e)) calc(4px * var(--e)) calc(10px * var(--e)); border-top: 2px solid var(--blanc); }
+.d-instrument .i-plaque { display: grid; min-width: 0; }
+.d-instrument .i-lame {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: calc(9px * var(--e));
+  min-height: max(44px, calc(40px * var(--e))); padding: 0 calc(11px * var(--e));
+  border: 1px solid var(--blanc); border-top: 0; background: var(--blanc); color: var(--noir);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.d-instrument .i-lame[aria-checked="false"] { border: 1px dashed var(--gris); background: none; color: var(--gris); transform: translateY(calc(7px * var(--e))); }
+.d-instrument .i-lame__n { font-family: "B612 Mono", monospace; font-weight: 700; font-size: calc(18px * var(--e)); }
+.d-instrument .i-lame__nom { min-width: 0; font-size: calc(14px * var(--e)); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-instrument .i-lame__etat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.d-instrument .i-densite { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(8px * var(--e)); margin-top: calc(7px * var(--e)); }
+.d-instrument .i-densite output { min-width: 4.2em; font-family: "B612 Mono", monospace; font-size: calc(13px * var(--e)); letter-spacing: 0.04em; color: var(--gris); text-align: right; white-space: nowrap; }
+.d-instrument .i-plaque[data-montee] .i-densite output { color: var(--blanc); }
+.d-instrument .i-densite input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; cursor: pointer; touch-action: pan-y;
+  /* réglette : un fil, des traits à 0, 25, 50, 75 et 100 (aplats, pas de dégradé visible) */
+  background:
+    linear-gradient(var(--blanc), var(--blanc)) 0 50% / 100% 1px no-repeat,
+    linear-gradient(var(--blanc), var(--blanc)) 0 50% / 1px 15px no-repeat,
+    linear-gradient(var(--blanc), var(--blanc)) 25% 50% / 1px 7px no-repeat,
+    linear-gradient(var(--blanc), var(--blanc)) 50% 50% / 1px 11px no-repeat,
+    linear-gradient(var(--blanc), var(--blanc)) 75% 50% / 1px 7px no-repeat,
+    linear-gradient(var(--blanc), var(--blanc)) 100% 50% / 1px 15px no-repeat;
+}
+.d-instrument .i-densite input[type="range"]:disabled { opacity: 0.35; cursor: default; }
+.d-instrument .i-densite input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: calc(12px * var(--e)); height: 26px; border: 0; border-radius: 0; background: var(--blanc); box-shadow: 0 0 0 2px var(--noir); }
+.d-instrument .i-densite input[type="range"]::-moz-range-thumb { width: calc(12px * var(--e)); height: 26px; border: 0; border-radius: 0; background: var(--blanc); box-shadow: 0 0 0 2px var(--noir); }
+.d-instrument .i-densite input[type="range"]::-moz-range-track { background: none; }
+.d-instrument .i-densite input[type="range"]:focus-visible { outline: 2px dashed var(--blanc); outline-offset: 0; }
 
 /* ───────────── écrans moyens */
 @container scene (max-width: 1240px) {
   .d-instrument .i-regl { gap: calc(8px * var(--e)) calc(18px * var(--e)); flex-wrap: wrap; }
-  .d-instrument .i-plaque { padding: 0 10px; gap: 5px 8px; }
-  .d-instrument .i-plaque output { display: none; }
-  .d-instrument .i-plaque { grid-template-areas: "nom nom nom" "inter dens dens"; }
+  .d-instrument .i-regl--ratelier { gap: 0 8px; }
+  .d-instrument .i-lame { padding: 0 8px; gap: 7px; }
+  .d-instrument .i-densite output { min-width: 0; }
 }
 /* ───────────── écrans étroits : une colonne, défilement interne */
 @container scene (max-width: 860px) {
@@ -252,18 +304,15 @@
   .d-instrument .i-zone { height: min(70cqh, 118cqw); }
   .d-instrument .i-table { inset: 8px 10px 8px 4px; }
   .d-instrument .i-regl { padding: 20px 14px 10px; flex-wrap: wrap; border-bottom: 1px solid var(--filet); }
-  .d-instrument .i-regl--plaques { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; padding: 16px 0 14px; }
-  .d-instrument .i-plaque:nth-child(odd) { border-left: 0; }
-  .d-instrument .i-plaque output { display: block; }
-  .d-instrument .i-plaque { grid-template-areas: "nom nom val" "inter dens dens"; }
+  .d-instrument .i-regl--ratelier { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 0 14px 14px; }
   .d-instrument .i-regl__boutons { margin-left: 0; flex-wrap: wrap; }
   .d-instrument .i-lect { border-left: 0; overflow: visible; padding: 16px; }
 }
 @container scene (max-width: 520px) {
-  .d-instrument .i-plaque output { display: none; }
   .d-instrument .i-crans__regle button { padding-left: 8px; padding-right: 8px; }
   .d-instrument .i-afficheur--xl { font-size: 68px; }
+  .d-instrument .i-afficheur--l { font-size: 52px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .d-instrument .i-inter span { transition: left 0.12s linear, right 0.12s linear; }
+  .d-instrument .i-lame { transition: transform 0.12s linear; }
 }

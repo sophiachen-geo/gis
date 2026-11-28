@@ -1,14 +1,16 @@
 /**
  * II. Mêmes coordonnées, deux endroits.
- * À gauche, des lignes qui portent les MÊMES chiffres et un système différent ;
+ * À gauche, des lignes au crayon qui portent les MÊMES chiffres et un système différent ;
  * à droite, le croquis du Vieux-Port où chaque ligne devient une croix.
+ * « Convertir » est l’étape d’analyse : son résultat n’est pas une lecture mais un CALCUL,
+ * et il s’écrit comme tel — en frappe sur papier blanc, comme toute donnée saisie.
  */
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { COORD, EXPERIENCES, NOTIONS_SCR, distanceLisible, lectures, nb, type Lecture } from "../../core/content";
 import { port, stationVQ, vue, cadre, chemin } from "../../core/geo";
-import { distance, exprimer, lire, type EN } from "../../core/geodesy";
+import { SCR, distance, exprimer, lire, type EN } from "../../core/geodesy";
 import { useGlisser, pasClavier } from "../../core/hooks";
-import { Double, Ecrit, Tampon, case_, marge, gx, gy } from "./commun";
+import { Double, Ecrit, Frappe, Tampon, case_, gx, gy } from "./commun";
 import { aire, cadreMain, cercle, cote, croix, croquis, fleche, hachures, touche, trait, type P } from "./crayon";
 
 // cadre du croquis : 1 000 m de large
@@ -98,19 +100,20 @@ export function Exp2() {
   const remarque = dernier === "sig" ? NOTIONS_SCR.sig : dernier === "proj" ? NOTIONS_SCR.projection : NOTIONS_SCR.referentiel;
   const notion = dernier === "sig" ? "Reprojeter n’est pas assigner" : dernier === "proj" ? "Projection cartographique" : "Référentiel géodésique (datum)";
 
-  const lignes: { n: string; c: "graphite" | "rouge" | "bleu"; coord: EN; scr: string; ecart: string; tombe: string }[] = [
+  const lignes: { n: string; c: "graphite" | "rouge" | "bleu"; coord: EN; scr: string; ecart: string; tombe: string; calcul?: boolean }[] = [
     { n: "1", c: "graphite", coord, scr: "UTM 19N · NAD83", ecart: "—", tombe: L.A.milieu ? MILIEU[L.A.milieu] : "—" },
     { n: "2", c: "rouge", coord, scr: "UTM 19N · NAD27", ecart: distanceLisible(L.B.ecart), tombe: L.B.milieu ? MILIEU[L.B.milieu] : "hors page" },
   ];
   if (mtm) lignes.push({ n: "3", c: "bleu", coord, scr: "MTM 7 · NAD83", ecart: distanceLisible(L.C.ecart), tombe: "hors page" });
-  if (converti) lignes.push({ n: "1 bis", c: "rouge", coord: vrai.coord, scr: "UTM 19N · NAD27", ecart: distanceLisible(vrai.ecart), tombe: "= n° 1" });
+  // le résultat du calcul : frappé, sans séparateur de milliers, système désigné par son code
+  if (converti) lignes.push({ n: "1 bis", c: "graphite", coord: vrai.coord, scr: `EPSG:${SCR.UTM19_NAD27.epsg} · NAD27`, ecart: distanceLisible(vrai.ecart), tombe: "= n° 1", calcul: true });
 
   const notes: { n: string; c: "graphite" | "rouge" | "bleu"; t: string }[] = [
     { n: "1", c: "graphite", t: ou(L.A) },
     { n: "2", c: "rouge", t: ou(L.B) },
   ];
   if (mtm) notes.push({ n: "3", c: "bleu", t: ou(L.C) });
-  if (converti) notes.push({ n: "1 bis", c: "rouge", t: "Même lieu que le n° 1, autres chiffres : la conversion est faite." });
+  if (converti) notes.push({ n: "1 bis", c: "graphite", t: `Calculé (grille NTv2) : même lieu que le n° 1, autres chiffres — ${nb(vrai.coord.E - coord.E)} m en E, ${nb(vrai.coord.N - coord.N)} m en N.` });
 
   const gauche = (
     <div className="d-carnet__corps">
@@ -127,16 +130,27 @@ export function Exp2() {
           <span role="columnheader"><Ecrit>Écart</Ecrit></span>
           <span role="columnheader"><Ecrit>Tombe</Ecrit></span>
         </div>
-        {lignes.map((l) => (
-          <div role="row" key={l.n} className="d-carnet__rang">
-            <span role="rowheader" className="d-carnet__marge"><Ecrit couleur={l.c}>{l.n}</Ecrit></span>
-            <span role="cell" className="d-carnet__num"><Ecrit couleur={l.c}>{nb(l.coord.E)}</Ecrit></span>
-            <span role="cell" className="d-carnet__num"><Ecrit couleur={l.c}>{nb(l.coord.N)}</Ecrit></span>
-            <span role="cell" style={{ gridColumn: "span 2" }}><Ecrit couleur={l.c}>{l.scr}</Ecrit></span>
-            <span role="cell" className="d-carnet__fort"><Ecrit couleur={l.c}>{l.ecart}</Ecrit></span>
-            <span role="cell"><Ecrit couleur={l.c}>{l.tombe}</Ecrit></span>
-          </div>
-        ))}
+        {lignes.map((l) =>
+          l.calcul ? (
+            <div role="row" key={l.n} className="d-carnet__rang d-carnet__rang--saisi">
+              <span role="rowheader" className="d-carnet__marge"><Frappe>{l.n}</Frappe></span>
+              <span role="cell" className="d-carnet__fort"><Frappe key={l.coord.E}>{l.coord.E}</Frappe></span>
+              <span role="cell" className="d-carnet__fort"><Frappe key={l.coord.N}>{l.coord.N}</Frappe></span>
+              <span role="cell" style={{ gridColumn: "span 2" }}><Frappe>{l.scr}</Frappe></span>
+              <span role="cell" className="d-carnet__fort"><Frappe key={l.ecart}>{l.ecart}</Frappe></span>
+              <span role="cell"><Frappe>{l.tombe}</Frappe></span>
+            </div>
+          ) : (
+            <div role="row" key={l.n} className="d-carnet__rang">
+              <span role="rowheader" className="d-carnet__marge"><Ecrit couleur={l.c}>{l.n}</Ecrit></span>
+              <span role="cell" className="d-carnet__num"><Ecrit couleur={l.c}>{nb(l.coord.E)}</Ecrit></span>
+              <span role="cell" className="d-carnet__num"><Ecrit couleur={l.c}>{nb(l.coord.N)}</Ecrit></span>
+              <span role="cell" style={{ gridColumn: "span 2" }}><Ecrit couleur={l.c}>{l.scr}</Ecrit></span>
+              <span role="cell" className="d-carnet__fort"><Ecrit couleur={l.c}>{l.ecart}</Ecrit></span>
+              <span role="cell"><Ecrit couleur={l.c}>{l.tombe}</Ecrit></span>
+            </div>
+          ),
+        )}
       </div>
 
       <div className="d-carnet__notes" style={case_(7, 1, 6, 6)} aria-live="polite">
@@ -157,8 +171,8 @@ export function Exp2() {
         <Ecrit bloc>{NOTIONS_SCR.lecon}</Ecrit>
       </p>
 
-      <div className="d-carnet__actions" style={case_(20, 1, 6, 3)}>
-        <span className="d-carnet__aide d-carnet__aide--ligne">Glissez la croix n° 1 · clavier : flèches (Maj × 10)</span>
+      <p className="d-carnet__consigne" style={case_(21, 1, 6)}>Glissez la croix n° 1 · clavier : flèches (Maj × 10)</p>
+      <div className="d-carnet__actions" style={case_(22, 1, 6)}>
         <button className="d-carnet__bouton" aria-pressed={mtm} onClick={() => { setMtm(!mtm); setDernier(!mtm ? "proj" : "ref"); }}>
           Lire en MTM 7
         </button>
@@ -221,11 +235,11 @@ export function Exp2() {
           <text x={B[0] + 12} y={B[1] - 8} className="d-carnet__lettre d-carnet__lettre--rouge d-carnet__lettre--halo" style={{ fontSize: 18 }}>2</text>
           <Tr d={croix(A, 8, 620)} e={2.4} />
           <text x={A[0] + 13} y={A[1] + 22} className="d-carnet__lettre d-carnet__lettre--fort d-carnet__lettre--halo" style={{ fontSize: 18 }}>
-            1{converti && <tspan className="d-carnet__lettre--rouge"> = 1 bis</tspan>}
+            1{converti && <tspan className="d-carnet__lettre--frappe d-carnet__lettre--fort" dx="5"> = 1 bis</tspan>}
           </text>
           {converti && (
             <g className="d-carnet__dessin" key="conv">
-              <Tr d={cercle(A, 14, 630)} c="rouge" e={1.7} />
+              <Tr d={cercle(A, 14, 630)} e={1.5} />
             </g>
           )}
         </g>

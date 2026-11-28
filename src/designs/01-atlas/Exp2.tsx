@@ -1,21 +1,19 @@
-/** Planche II — double carroyage : les mêmes coordonnées dans deux systèmes, en deux encres. */
+/**
+ * Planche II — double carroyage : les mêmes coordonnées dans deux systèmes, en deux encres.
+ * L’échelle se choisit sur des cartons de situation emboîtés ; la caméra glisse de l’un à l’autre.
+ */
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { COORD, LECTURES, NOTIONS_SCR, distanceLisible, lectures, nb, type LectureId } from "../../core/content";
-import { ATTRIBUTION, PORT, REGION, chemin, cheminEau, cheminPolygones, port, region, vue, type Vue } from "../../core/geo";
+import { ATTRIBUTION, REGION, chemin, region, vue, type Vue } from "../../core/geo";
 import { SCR, depuisPlan, exprimer, versPlan, type EN, type ScrId } from "../../core/geodesy";
 import { pasClavier, useGlisser } from "../../core/hooks";
 import {
-  Cadre, EchelleGraphique, Planche, typo, carroyagePlan, carroyageScr, droiteScr, echelleNominale, fenetre, pasRond, useAtlas, useCadre,
-  type Epingle, type ReticuleLecture,
+  CENTRE_PORT as CENTRE, Cadre, Cartons, ECHELLES, EchelleGraphique, Planche, typo, carroyagePlan, carroyageScr, droiteScr, echelleNominale, fenetre, pasRond, useAtlas, useCadre,
+  type Epingle, type NiveauCarton, type ReticuleLecture,
 } from "./commun";
+import { Plan, PortDetail, TRACES, largeurTerrain, rampe } from "./fond";
 import { courbe, tient } from "./hydro";
 
-const CENTRE = { x: 332150, y: 5186650 };
-const ECHELLES = [
-  { largeur: 1350, limites: PORT, nom: "le quai" },
-  { largeur: 9000, limites: REGION, nom: "la ville" },
-  { largeur: 72000, limites: REGION, nom: "la région" },
-];
 /** Repères du Vieux-Port (© OpenStreetMap), pour situer les deux lectures. */
 const REPERES: { nom: string; x: number; y: number; ancre: "start" | "end" }[] = [
   { nom: "Château Frontenac", x: 331773, y: 5186557, ancre: "end" },
@@ -34,14 +32,15 @@ const Symbole = ({ x, y, r, encre }: { x: number; y: number; r: number; encre: s
 );
 
 export function Exp2() {
-  const { u } = useAtlas();
-  const [coord, setCoord] = useState<EN>(COORD);
-  const [second, setSecond] = useState<"B" | "C">("B");
-  const [ech, setEch] = useState(0);
+  const { u, coord, setCoord, second, setSecond, ech, setEch } = useAtlas();
   const [ret, setRet] = useState<{ x: number; y: number } | null>(null);
   const c = useCadre((ratio) => fenetre(CENTRE, ECHELLES[ech].largeur, ratio, ECHELLES[ech].limites), [ech]);
   const v = c.v;
   const ratio = c.w / c.h;
+  const fixe = !c.mouvement;
+  // Le détail du levé du port n’existe qu’autour du quai : il s’efface quand la caméra recule.
+  const pres = v ? rampe(v, 4600, 2600) : 1;
+  const largeur = v ? largeurTerrain(v) : 1350;
 
   const L = useMemo(() => lectures(coord), [coord]);
   const scr2: ScrId = second === "B" ? "UTM19_NAD27" : "MTM7_NAD83";
@@ -49,28 +48,8 @@ export function Exp2() {
   const deplace = coord.E !== COORD.E || coord.N !== COORD.N;
   const ou = (id: LectureId) => (!deplace ? typo(L[id].ou) : L[id].milieu === "eau" ? "Dans le fleuve." : L[id].milieu === "terre" ? "Sur la terre ferme." : id === "C" ? "Loin vers l’est, hors de la planche." : "Hors du plan du port.");
 
-  // ── fond de carte, par échelle
-  const fond = useMemo(() => {
-    if (!v) return null;
-    if (ech === 0)
-      return {
-        eau: cheminPolygones(port.eau, v),
-        bati: chemin(port.batiments, v, true),
-        locales: chemin(port.rues.locale ?? [], v),
-        collectrices: chemin(port.rues.collectrice ?? [], v),
-        principales: chemin(port.rues.principale ?? [], v),
-        axe: tient(AXE_PORT, v, 20, u * 1.55, 0.34) ? courbe(AXE_PORT, v) : "",
-      };
-    const r = (cl: string, avecRef?: boolean) => chemin(region.routes.filter((x) => x.classe === cl && (avecRef === undefined || !!x.ref === avecRef)).flatMap((x) => x.lignes), v);
-    return {
-      eau: cheminEau(v),
-      rivieres: chemin(region.rivieres.filter((x) => ech === 1 || x.nom).flatMap((x) => x.lignes), v),
-      autoroutes: r("autoroute", true),
-      bretelles: r("autoroute", false),
-      principales: r("principale"),
-      secondaires: ech === 1 ? r("secondaire") : "",
-    };
-  }, [v, ech, u]);
+  // ── écritures de fond (seulement à l’arrêt : pendant le mouvement, la géométrie suffit)
+  const axe = useMemo(() => (v && fixe && ech === 0 && tient(AXE_PORT, v, 20, u * 1.55, 0.34) ? courbe(AXE_PORT, v) : ""), [v, fixe, ech, u]);
 
   // ── les deux carroyages
   const pas = v ? pasRond(v.k, u * 4.7) : 100;
@@ -175,19 +154,27 @@ export function Exp2() {
         )
       }
     >
-      {v && fond && geom && grilles && (
+      {v && geom && grilles && (
         <>
-          {/* fond */}
-          {ech > 0 && <path d={fond.rivieres} className="at-riviere" />}
-          <path d={fond.eau} className="at-eau" fillRule="evenodd" />
-          {ech === 0 ? (
-            <>
-              <path d={fond.bati} className="at-bati" />
-              <path d={fond.locales} className="at-rue at-rue--locale" />
-              <path d={fond.collectrices} className="at-rue at-rue--collectrice" />
-              <path d={fond.principales} className="at-rue at-rue--principale" />
-              <path id="at-axe2" d={fond.axe} fill="none" />
-              {second === "B" && fond.axe && (
+          {/* fond « en grisé » : le même territoire à toutes les échelles */}
+          <Plan v={v}>
+            {largeur > 3000 && <path d={largeur < 30000 ? TRACES.ruisseaux + TRACES.rivieres : TRACES.rivieres} className="at-riviere" />}
+            <path d={TRACES.eau} className="at-eau" fillRule="evenodd" />
+            {pres < 1 && (
+              <g opacity={1 - pres}>
+                {largeur < 30000 && <path d={TRACES.secondaires} className="at-route at-route--secondaire" />}
+                <path d={TRACES.principales} className="at-route at-route--principale" />
+                <path d={TRACES.bretelles} className="at-route at-route--bretelle" />
+                <path d={TRACES.autoroutes} className="at-route at-route--auto" />
+                <path d={TRACES.autoroutes} className="at-route at-route--autoame" />
+              </g>
+            )}
+          </Plan>
+          <PortDetail v={v} opacite={pres} />
+          {fixe && ech === 0 && (
+            <g className="at-ecrit">
+              <path id="at-axe2" d={axe} fill="none" />
+              {second === "B" && axe && (
                 <text className="at-hydronyme" fontSize={u * 1.55} dy={u * 0.5}>
                   <textPath href="#at-axe2" startOffset="50%" textAnchor="middle">
                     Fleuve Saint-Laurent
@@ -205,14 +192,10 @@ export function Exp2() {
                   </g>
                 );
               })}
-            </>
-          ) : (
-            <>
-              <path d={fond.secondaires} className="at-route at-route--secondaire" />
-              <path d={fond.principales} className="at-route at-route--principale" />
-              <path d={fond.bretelles} className="at-route at-route--bretelle" />
-              <path d={fond.autoroutes} className="at-route at-route--auto" />
-              <path d={fond.autoroutes} className="at-route at-route--autoame" />
+            </g>
+          )}
+          {fixe && ech > 0 && (
+            <g className="at-ecrit">
               {region.lieux
                 .filter((l) => (ech === 1 ? ["Québec", "Lévis", "Limoilou", "Sillery", "Lauzon", "Beauport"].includes(l.nom) : l.rang <= 2 || ["Beauport", "Sainte-Foy", "Neuville", "Charlesbourg"].includes(l.nom)))
                 .map((l) => {
@@ -229,7 +212,7 @@ export function Exp2() {
                     </g>
                   );
                 })}
-            </>
+            </g>
           )}
 
           {/* carroyages : NAD83 au noir, second système en surimpression magenta */}
@@ -251,7 +234,7 @@ export function Exp2() {
                 <g className="at-cote">
                   <line x1={geom.A[0]} y1={geom.A[1]} x2={geom.B[0]} y2={geom.B[1]} className="at-cote__fond" />
                   <line x1={geom.A[0]} y1={geom.A[1]} x2={geom.B[0]} y2={geom.B[1]} />
-                  {ech === 0 && (
+                  {ech === 0 && fixe && (
                     <text x={(geom.A[0] + geom.B[0]) / 2 - u * 0.7} y={(geom.A[1] + geom.B[1]) / 2} dy={u * 0.6} textAnchor="end" fontSize={u * 1.9}>
                       {distanceLisible(S.ecart)}
                     </text>
@@ -310,7 +293,7 @@ export function Exp2() {
                 <text x={carton.C[0] + u * 0.55} y={carton.C[1] - u * 0.5} fontSize={u * 1.05} className="at-carton__nom at-carton__nom--magenta">C</text>
                 <text x={carton.x69 - u * 0.45} y={u * 1.45} textAnchor="end" fontSize={u} className="at-carton__lab">{"69°\u00a0O"}</text>
                 <text x={carton.x705 + u * 0.45} y={u * 1.45} fontSize={u} className="at-carton__lab at-carton__lab--magenta">{"70°\u00a030′\u00a0O"}</text>
-                <text x={u * 0.7} y={u * 1.45} fontSize={u} className="at-carton__titre">Carton de situation</text>
+                <text x={u * 0.7} y={u * 1.45} fontSize={u} className="at-carton__titre">Carton : les deux méridiens centraux</text>
                 <text x={carton.cw / 2} y={carton.ch - u * 0.75} textAnchor="middle" fontSize={u} className="at-carton__lab">
                   {nb(500000)} − {nb(500000 - coord.E)} = <tspan className="at-carton__lab--magenta">{nb(304800)} + {nb(coord.E - 304800)}</tspan> = {nb(coord.E)}
                 </text>
@@ -323,16 +306,22 @@ export function Exp2() {
     </Cadre>
   );
 
+  const cartons = useMemo<NiveauCarton[]>(() => {
+    const r = ratio || 1.42;
+    // du plus petit au plus grand agrandissement : la région, la ville, le quai
+    return [2, 1, 0].map((i) => ({
+      cle: String(i),
+      emprise: fenetre(CENTRE, ECHELLES[i].largeur, r, ECHELLES[i].limites),
+      aria: `Cadrer sur ${ECHELLES[i].nom}, à l’échelle de 1 : ${nb(nominaux[i])}`,
+      legende: <>1&nbsp;:&nbsp;{nb(nominaux[i])}</>,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Math.round(ratio * 50), nominaux.join()]);
+
   const pied = v && (
     <div className="at-pied2">
-      <div>
-        <div className="at-choix at-choix--ligne" role="group" aria-label="Échelle nominale de la planche">
-          {ECHELLES.map((e, i) => (
-            <button key={i} type="button" aria-pressed={ech === i} onClick={() => setEch(i)} title={`À l’échelle de ${e.nom}`}>
-              1 : {nb(nominaux[i])}
-            </button>
-          ))}
-        </div>
+      <div className="at-pied2__echelle">
+        <Cartons mode="choix" etiquette="Cartons de situation : choisir le cadrage de la planche" niveaux={cartons} largeurs={[5.7, 5.7, 5.7]} actif={2 - ech} surChoix={(i) => setEch(2 - i)} />
         <EchelleGraphique v={v} />
       </div>
       <ul className="at-legligne">
@@ -349,8 +338,8 @@ export function Exp2() {
       <p className="at-note">
         <span className="at-note__titre">{second === "B" ? "Note de conversion" : "Note de projection"}</span>
         {second === "B"
-          ? `Pour passer du NAD27 au NAD83 sur cette feuille\u00a0: ajouter ${nb(Math.round(L.B.dE))} m à l’abscisse et ${nb(Math.round(L.B.dN))} m à l’ordonnée.`
-          : `UTM 19 compte ses abscisses depuis le méridien 69° O (faux est 500 000 m) ; MTM 7, depuis 70° 30′ O (faux est 304 800 m).`}
+          ? `Pour passer du NAD27 au NAD83 sur cette feuille\u00a0: ajouter ${nb(Math.round(L.B.dE))} m à l’abscisse et ${nb(Math.round(L.B.dN))} m à l’ordonnée.`
+          : `UTM 19 compte ses abscisses depuis le méridien 69° O (faux est 500 000 m) ; MTM 7, depuis 70° 30′ O (faux est 304 800 m).`}
       </p>
     </div>
   );
@@ -383,19 +372,23 @@ export function Exp2() {
             <span className="at-lec__ou">{ou("A")}</span>
           </p>
         </div>
-        <div className="at-lec at-lec--magenta">
-          <svg width={u * 1.9} height={u * 1.9} viewBox={`${-u * 0.95} ${-u * 0.95} ${u * 1.9} ${u * 1.9}`} aria-hidden="true"><Symbole x={0} y={0} r={u * 0.42} encre="var(--magenta)" /></svg>
-          <div>
-            <div className="at-choix" role="group" aria-label="Second système de lecture">
-              {(["B", "C"] as const).map((id) => (
-                <button key={id} type="button" aria-pressed={second === id} onClick={() => setSecond(id)}>
-                  <b>{id}</b> — {SCR[LECTURES.find((l) => l.id === id)!.scr].court.replace(" · ", ", ")}
-                </button>
-              ))}
-            </div>
-            <p className="at-lec__titre">{typo(S.titre)}.</p>
-            <span className="at-lec__ou">{ou(second)}</span>
-          </div>
+        <div className="at-surimp" role="group" aria-label="Seconde lecture, en surimpression magenta">
+          {(["B", "C"] as const).map((id) => {
+            const def = LECTURES.find((l) => l.id === id)!;
+            const tire = second === id;
+            return (
+              <button key={id} type="button" aria-pressed={tire} onClick={() => setSecond(id)}>
+                <span className="at-legende__case" aria-hidden="true" />
+                <svg width={u * 1.9} height={u * 1.9} viewBox={`${-u * 0.95} ${-u * 0.95} ${u * 1.9} ${u * 1.9}`} aria-hidden="true"><Symbole x={0} y={0} r={u * 0.42} encre="var(--magenta)" /></svg>
+                <span className="at-surimp__nom">
+                  <b>{id}</b> — {SCR[def.scr].nom}
+                </span>
+                <span className="at-legende__etat">{tire ? "surimprimée" : "retirée"}</span>
+              </button>
+            );
+          })}
+          <p className="at-lec__titre">{typo(S.titre)}.</p>
+          <span className="at-lec__ou">{ou(second)}</span>
         </div>
         <p className="at-ecart" aria-live="polite">
           <span>{distanceLisible(S.ecart)}</span> d’écart, vers {S.direction === "est" || S.direction === "ouest" ? "l’" : "le "}
