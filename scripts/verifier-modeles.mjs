@@ -57,7 +57,7 @@ for (const m of MODELES.filter((x) => !SEUL || SEUL.split(",").includes(x.dossie
     for (const avecPose of [false, true]) {
       const pose = avecPose ? POSES[m.galerie]?.[exp] : null;
       if (avecPose && !pose) continue;
-      const g = await capturer(nav, `${GAL}/?nu#/d/${m.galerie}/${exp}`, pose);
+      const g = await capturer(nav, `${GAL}/galerie.html?nu#/d/${m.galerie}/${exp}`, pose);
       const t = await capturer(nav, `${MOD}/${m.dossier}/index.html#${exp}`, pose);
       const e = ecart(g.png, t.png);
       const ok = e.px === 0 && !t.erreurs.length;

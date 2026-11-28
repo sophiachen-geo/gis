@@ -1,0 +1,191 @@
+/* Plateforme — identité « Grammaire de l’espace ».
+   Plan blanc, encre noire, valeurs de gris, UNE encre d’accent ; le grain remplace l’aplat.
+   L’encre d’accent a un seul sens dans tout le module : l’INFORMATION — ce qui est produit
+   par l’interprétation ou l’analyse (résultat calculé, conclusion dérivée). Les données
+   (observations, mesures enregistrées) sont à l’encre noire ; le contexte et les repères
+   secondaires en gris. L’accent n’est jamais le seul indice : forme, trait ou texte le doublent. */
+:root {
+  --encre: #0c0c0c;
+  --gris: #5b5b5b;            /* 6,8:1 sur blanc */
+  --pale: #c9c9c9;            /* filets et états inactifs, jamais d’information active */
+  --info: #c9321d;            /* 5,3:1 sur blanc — l’information produite */
+  --fond: #fff;
+  --police: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  /* lecture : 17,6 px à 1440, 19,7 px à 1920 */
+  --fs: clamp(16px, 0.42vw + 11.6px, 20.5px);
+  --fs-p: clamp(13.5px, 0.3vw + 9.6px, 16.5px);
+  --filet: 1.5px solid var(--encre);
+  --gouttiere: clamp(16px, 2.6vw, 48px);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--police); font-size: var(--fs); line-height: 1.5; font-stretch: 100%; font-variant-numeric: tabular-nums lining-nums; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+ol, ul { padding: 0; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+svg :focus-visible { outline: none; }
+::selection { background: #e6e6e6; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* ── typographie */
+.pl-capitales { font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.11em; font-weight: 560; line-height: 1.25; }
+.pl-fig { display: block; font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.11em; font-weight: 560; line-height: 1.3; }
+.pl-gris { color: var(--gris); }
+.pl-info { color: var(--info); }
+strong { font-weight: 700; }
+em { font-style: italic; }
+dfn { font-style: normal; font-weight: 760; }
+.pl-terme { text-decoration: underline dotted 1.5px; text-underline-offset: 0.2em; }
+.pl-terme:hover { text-decoration-style: solid; }
+.pl-ref { font-size: 0.72em; vertical-align: 0.42em; margin-left: 0.12em; text-decoration: none; font-weight: 560; }
+
+/* ── primitives SVG (partagées par toutes les figures) */
+svg text { fill: var(--encre); font-family: var(--police); font-stretch: 88%; font-weight: 430; }
+svg .pl-fort, svg text.pl-fort { font-weight: 720; }
+svg .pl-gris, svg text.pl-gris { fill: var(--gris); }
+svg .pl-capitales-svg { text-transform: uppercase; letter-spacing: 0.11em; font-stretch: 100%; font-weight: 560; }
+svg .pl-masque { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.pl-plein { fill: var(--encre); stroke: none; }
+.pl-creux { fill: #fff; stroke: var(--encre); stroke-width: 2px; }
+.pl-trait { fill: none; stroke: var(--encre); stroke-width: 1.25px; }
+.pl-trait--fin { stroke-width: 0.8px; }
+.pl-trait--fort { stroke-width: 2.6px; }
+.pl-tirete { stroke-dasharray: 7 5; }
+.pl-pointille { stroke-dasharray: 1.5 5; stroke-linecap: round; }
+.pl-axe { fill: none; stroke: var(--encre); stroke-width: 1.5px; }
+.pl-axes--tirete .pl-axe:not(.pl-axe--fleche) { stroke-dasharray: 9 5; }
+.pl-quadrillage { fill: none; stroke: var(--encre); stroke-width: 0.6px; opacity: 0.28; }
+.pl-grain { fill: none; stroke: var(--encre); stroke-width: 0.9px; opacity: 0.5; }
+.pl-grain--fort { stroke-width: 1.1px; opacity: 0.55; }
+.pl-rappel { fill: none; stroke: var(--encre); stroke-width: 1px; stroke-dasharray: 3 4; }
+.pl-contexte { fill: none; stroke: var(--gris); stroke-width: 1px; }
+.pl-cote__trait { fill: none; stroke: var(--encre); stroke-width: 1px; }
+/* l’information produite : encre d’accent, toujours doublée d’un autre indice */
+.pl-derive .pl-cote__trait, .pl-derive-trait { fill: none; stroke: var(--info); stroke-width: 1.6px; }
+.pl-derive text, svg text.pl-derive-texte { fill: var(--info); }
+.pl-derive-plein { fill: var(--info); stroke: none; }
+.pl-derive-zone { fill: none; stroke: var(--info); stroke-width: 1.8px; stroke-dasharray: 8 5; }
+
+/* ── figure */
+.pl-figure { display: grid; gap: 0.6em; }
+.pl-figure__corps { min-width: 0; }
+.pl-figure figcaption { display: grid; gap: 0.25em; border-top: var(--filet); padding-top: 0.55em; }
+.pl-fig--nature { color: var(--gris); letter-spacing: 0.09em; }
+.pl-figure__legende { font-size: var(--fs-p); line-height: 1.4; max-width: 70ch; }
+.pl-manquant { padding: 3em 1em; border: 1px dashed var(--pale); color: var(--gris); text-align: center; }
+
+/* ── boutons */
+.pl-bouton { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; min-height: 44px; padding: 0.35em 1em; border: var(--filet); background: #fff; font-size: var(--fs-p); font-weight: 600; letter-spacing: 0.02em; line-height: 1.15; text-align: center; }
+.pl-bouton:hover:not(:disabled) { background: var(--encre); color: #fff; }
+.pl-bouton:disabled { border-color: var(--pale); color: var(--gris); cursor: default; }
+.pl-bouton[aria-pressed="true"] { background: var(--encre); color: #fff; }
+.pl-bouton--discret { border: 0; padding-inline: 0.2em; text-decoration: underline; text-underline-offset: 0.2em; font-weight: 560; }
+.pl-bouton--discret:hover:not(:disabled) { background: none; color: inherit; text-decoration-thickness: 2px; }
+
+/* ── bascule (case barrée) */
+.pl-bascule { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 0 0.65em; width: 100%; min-height: 44px; padding: 0.3em 0; border: 0; border-top: 1px solid var(--encre); background: none; text-align: left; line-height: 1.2; }
+.pl-bascule__case { width: 1.15em; height: 1.15em; }
+.pl-bascule__case rect, .pl-bascule__case path { fill: none; stroke: var(--encre); stroke-width: 1.6px; }
+.pl-bascule__echantillon { display: inline-flex; width: 2.6em; height: 1.5em; }
+.pl-bascule__echantillon svg { width: 100%; height: 100%; }
+.pl-bascule__texte b { display: block; font-weight: 700; }
+.pl-bascule__texte small { display: block; font-size: var(--fs-p); color: var(--encre); }
+.pl-bascule[aria-pressed="false"] .pl-bascule__texte b { text-decoration: line-through; text-decoration-thickness: 2px; font-weight: 430; }
+.pl-bascule[aria-pressed="false"] .pl-bascule__texte small { color: var(--gris); }
+.pl-bascule[aria-pressed="false"] .pl-bascule__echantillon { opacity: 0.28; }
+.pl-bascule:hover .pl-bascule__texte b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+
+/* ── choix exclusif */
+.pl-choix { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pl-choix legend { padding: 0; margin-bottom: 0.35em; }
+.pl-choix__options { display: grid; }
+.pl-choix--horizontal .pl-choix__options { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 1em; }
+.pl-choix__option { position: relative; display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 0 0.55em; align-items: start; min-height: 44px; padding: 0.4em 0; border-top: 1px solid var(--encre); cursor: pointer; line-height: 1.25; }
+.pl-choix__option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pl-choix__option svg { width: 1.2em; height: 1.2em; margin-top: 0.05em; }
+.pl-choix__option svg circle { fill: none; stroke: var(--encre); stroke-width: 1.6px; }
+.pl-choix__option svg circle.pl-plein { fill: var(--encre); stroke: none; }
+.pl-choix__option b { display: block; font-weight: 560; }
+.pl-choix__option[data-choisi] b { font-weight: 760; }
+.pl-choix__option small { display: block; font-size: var(--fs-p); color: var(--gris); }
+.pl-choix__option[data-inactif] { cursor: default; color: var(--gris); }
+.pl-choix__option:has(input:focus-visible) { outline: 3px solid var(--encre); outline-offset: 2px; }
+
+/* ── curseur */
+.pl-curseur { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.2em 1em; }
+.pl-curseur output { font-weight: 720; font-stretch: 88%; }
+.pl-curseur input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; background: none; accent-color: var(--encre); }
+.pl-curseur input::-webkit-slider-runnable-track { height: 1.5px; background: var(--encre); }
+.pl-curseur input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 26px; margin-top: -12px; background: var(--encre); border: 2px solid #fff; outline: 1.5px solid var(--encre); }
+.pl-curseur input::-moz-range-track { height: 1.5px; background: var(--encre); }
+.pl-curseur input::-moz-range-thumb { width: 12px; height: 24px; border-radius: 0; background: var(--encre); border: 2px solid #fff; }
+.pl-curseur input { -webkit-appearance: none; appearance: none; }
+
+/* ── lecture (libellé / valeur) */
+.pl-lecture { display: grid; }
+.pl-lecture div { display: grid; grid-template-columns: minmax(8em, 40%) minmax(0, 1fr); gap: 0 1em; padding: 0.3em 0; border-top: 1px solid var(--encre); align-items: baseline; }
+.pl-lecture dt { font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; }
+.pl-lecture dd { font-weight: 600; }
+
+/* ── pas à pas */
+.pl-etapes { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0 0.6em; }
+.pl-etapes ol { list-style: none; display: grid; border-top: var(--filet); }
+.pl-etapes li button { position: relative; display: grid; gap: 0.1em; width: 100%; min-height: 44px; padding: 0.65em 0.4em 0.2em 0; border: 0; background: none; text-align: left; font-size: var(--fs-p); line-height: 1.15; color: var(--gris); align-content: start; }
+.pl-etapes li button::before { content: ""; position: absolute; left: 0; top: -1.5px; width: 1.5px; height: 0.5em; background: var(--encre); }
+.pl-etapes li button i { font-style: normal; font-weight: 560; color: var(--encre); }
+.pl-etapes li button[data-fait] { color: var(--encre); }
+.pl-etapes li button[aria-current] { color: var(--encre); font-weight: 760; }
+.pl-etapes li button[aria-current]::before { width: 100%; height: 5px; top: -5px; }
+.pl-etapes li button:hover { color: var(--encre); }
+.pl-etapes__sens { width: 2.4em; min-height: 44px; border: var(--filet); background: #fff; font-size: 1.3em; font-weight: 300; line-height: 1; }
+.pl-etapes__sens:disabled { border-color: var(--pale); color: var(--pale); cursor: default; }
+.pl-etapes__sens:not(:disabled):hover { background: var(--encre); color: #fff; }
+
+/* ── prédiction */
+.pl-prediction { display: grid; gap: 1em; }
+.pl-prediction__question { display: grid; gap: 0.5em; border-left: var(--filet); padding-left: 1em; }
+.pl-prediction__texte { font-weight: 700; font-size: 1.08em; line-height: 1.3; }
+.pl-prediction__options--orales { list-style: none; display: grid; gap: 0.2em; }
+.pl-prediction__options--orales li { border-top: 1px solid var(--encre); padding: 0.3em 0; font-weight: 560; }
+.pl-prediction__actions { display: flex; gap: 1em; align-items: center; }
+.pl-retroaction { font-weight: 600; }
+
+/* ── exercice */
+.pl-exercice { display: grid; gap: 0.6em; padding: 1em 0 1.2em; border-top: var(--filet); border-bottom: var(--filet); }
+.pl-exercice__question { font-weight: 700; line-height: 1.35; }
+.pl-exercice__consigne { font-weight: 400; color: var(--gris); }
+.pl-exercice__options { list-style: none; display: grid; }
+.pl-exercice__options li { border-top: 1px solid var(--encre); }
+.pl-exercice__options button { display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 0 0.6em; align-items: start; width: 100%; min-height: 44px; padding: 0.45em 0; border: 0; background: none; text-align: left; line-height: 1.35; }
+.pl-exercice__options button:disabled { cursor: default; color: var(--encre); }
+.pl-exercice__options svg { width: 1.2em; height: 1.2em; margin-top: 0.1em; }
+.pl-exercice__options svg rect, .pl-exercice__options svg circle, .pl-exercice__options svg path { fill: none; stroke: var(--encre); stroke-width: 1.6px; }
+.pl-exercice__options svg circle.pl-plein { fill: var(--encre); stroke: none; }
+.pl-exercice__options li[data-pris] button { font-weight: 700; }
+.pl-exercice__retro { margin: 0 0 0.6em 1.8em; padding-left: 0.8em; border-left: 3px solid var(--encre); font-size: var(--fs-p); line-height: 1.45; }
+.pl-exercice__options li[data-juste="non"] .pl-exercice__retro { border-left-style: dotted; }
+.pl-exercice__actions { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; }
+.pl-exercice__bilan { font-weight: 700; }
+.pl-exercice__explication { font-size: var(--fs-p); line-height: 1.45; }
+
+/* ── composantes d’une donnée (outil d’inspection) */
+.pl-glyphe { flex: none; vertical-align: -0.22em; }
+.pl-composante { display: inline-flex; align-items: center; gap: 0.3em; white-space: nowrap; }
+.pl-composante b { font-weight: 800; font-stretch: 88%; min-width: 0.8em; }
+.pl-composante span { font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; }
+
+/* ── tableau (table d’attributs) */
+.pl-tableau-cadre { overflow-x: auto; }
+.pl-tableau { border-collapse: collapse; width: 100%; font-size: var(--fs-p); line-height: 1.35; }
+.pl-tableau caption { text-align: left; caption-side: bottom; padding-top: 0.5em; color: var(--gris); }
+.pl-tableau th, .pl-tableau td { text-align: left; vertical-align: top; padding: 0.4em 0.9em 0.4em 0; border-top: 1px solid var(--encre); }
+.pl-tableau thead th { border-top: var(--filet); font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; white-space: nowrap; }
+.pl-tableau tbody th { font-weight: 700; }
+.pl-tableau tr[aria-selected="true"] td, .pl-tableau tr[aria-selected="true"] th { box-shadow: inset 0 -3px 0 var(--encre); font-weight: 760; }
+.pl-tableau td.pl-num, .pl-tableau th.pl-num { text-align: right; }
+.pl-tableau .pl-derive-cellule { color: var(--info); font-weight: 700; }

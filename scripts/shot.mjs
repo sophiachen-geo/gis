@@ -8,7 +8,7 @@ const p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFact
 const erreurs = [];
 p.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
 p.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
-await p.goto(`http://localhost:5173/?nu#/${route}`, { waitUntil: "networkidle" });
+await p.goto(`http://localhost:5173/galerie.html?nu#/${route}`, { waitUntil: "networkidle" });
 await p.evaluate(() => document.fonts.ready);
 await p.waitForTimeout(+wait);
 await p.screenshot({ path: out });

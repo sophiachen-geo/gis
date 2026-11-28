@@ -13,7 +13,7 @@ const nav = await chromium.launch();
 const lignes = [];
 for (const id of IDS) for (const exp of [1, 2, 3]) {
   const page = await nav.newPage({ viewport: { width: 1920, height: 1080 } });
-  await page.goto(`${BASE}/?nu#/d/${id}/${exp}`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/galerie.html?nu#/d/${id}/${exp}`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(600);
   if (POSES[id]?.[exp]) await POSES[id][exp](page).catch(() => {});

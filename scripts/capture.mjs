@@ -52,7 +52,7 @@ for (const id of IDS) {
       const page = await nav.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
       const erreurs = [];
       page.on("pageerror", (e) => erreurs.push(e.message));
-      await page.goto(`${BASE}/?nu#/d/${id}/${exp}`, { waitUntil: "networkidle" });
+      await page.goto(`${BASE}/galerie.html?nu#/d/${id}/${exp}`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(700);
       const pose = POSES[id]?.[exp];
