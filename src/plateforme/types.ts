@@ -74,6 +74,18 @@ export interface EtapePresentation {
   duree: number;
 }
 
+/** Une étape de l’échelle du cours, de la donnée à l’information. Le ton fixe la couleur (code du cours). */
+export interface Etape {
+  id: string;
+  /** Libellé affiché sur l’échelle (ex. « Référence spatiale »). */
+  nom: string;
+  ton: "donnee" | "reference" | "sig" | "information";
+  /** Numéros des chapitres de l’étape, dans l’ordre. */
+  chapitres: number[];
+  /** Une phrase : ce que l’étape ajoute à la donnée. */
+  role: string;
+}
+
 export interface Chapitre {
   numero: number;
   id: string;
@@ -208,6 +220,8 @@ export interface ModuleDef {
   /** Phrase qui précède les objectifs. */
   introObjectifs: string;
   chapitres: Chapitre[];
+  /** L’échelle du cours : étapes de la donnée à l’information, chacune regroupant des chapitres. */
+  etapes?: Etape[];
   glossaire: Terme[];
   references: Reference[];
   figures: Record<string, FigureComposant>;

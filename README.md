@@ -1,4 +1,4 @@
-# Les données à référence spatiale et leur exploitation dans un contexte de SIG
+# Cours 1 : Les données à référence spatiale dans un contexte de SIG
 
 Module interactif de géomatique pour le collégial (Québec), en français. Il suit une seule
 progression, de la **donnée** à l’**information** : un nombre isolé (12) devient une donnée

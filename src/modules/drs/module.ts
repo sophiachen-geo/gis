@@ -1,5 +1,5 @@
 /**
- * Module « Les données à référence spatiale et leur exploitation dans un contexte de SIG ».
+ * Module « Cours 1 : Les données à référence spatiale dans un contexte de SIG ».
  * Assemble le contenu (contenu/), les figures (figures/) et les ressources, pour la plateforme.
  */
 import type { ModuleDef, Terme, Chapitre, ImageModule } from "../../plateforme/types";
@@ -48,12 +48,18 @@ function glossaire(): Terme[] {
 
 export const MODULE_DRS: ModuleDef = {
   id: "donnees-reference-spatiale",
-  titre: "Les données à référence spatiale et leur exploitation dans un contexte de SIG",
+  titre: "Cours 1 : Les données à référence spatiale dans un contexte de SIG",
   sousTitre: "De la donnée à l’information géographique : référencer, représenter, relier, analyser, juger.",
   public: "Technologie de la géomatique · niveau collégial",
   introObjectifs: c01.INTRO_OBJECTIFS,
   objectifs: c01.OBJECTIFS,
   chapitres: CHAPITRES.map((c) => ({ ...c.chapitre, image: IMAGES_CHAPITRES[c.chapitre.numero] })),
+  etapes: [
+    { id: "donnee", nom: "Donnée", ton: "donnee", chapitres: [1, 2], role: "Une valeur enregistrée, encore sans lieu ni sens." },
+    { id: "reference", nom: "Référence spatiale", ton: "reference", chapitres: [3, 4, 5, 6], role: "On rattache la donnée à un lieu : coordonnées ou identifiant." },
+    { id: "sig", nom: "SIG", ton: "sig", chapitres: [7, 8], role: "Le lieu commun relie les données entre elles et permet l’analyse." },
+    { id: "information", nom: "Information", ton: "information", chapitres: [9, 10], role: "Le résultat, jugé, devient une information fiable." },
+  ],
   glossaire: glossaire(),
   references: REFERENCES,
   figures: FIGURES,

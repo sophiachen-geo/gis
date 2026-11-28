@@ -16,6 +16,29 @@
   --fs-p: clamp(13.5px, 0.3vw + 9.6px, 16.5px);
   --filet: 1.5px solid var(--encre);
   --gouttiere: clamp(16px, 2.6vw, 48px);
+  /* ── code de couleur du cours (une couleur = un sens, partout : échelle, encadrés, figures)
+     noir = DONNÉE · bleu = RÉFÉRENCE SPATIALE · violet = SIG (la donnée située mise en relation)
+     · rouge = INFORMATION produite. Chaque couleur a sa teinte pâle pour les fonds d’encadré. */
+  --donnee: var(--encre);
+  --donnee-pale: #f1f0ed;
+  --reference: #2251c9;       /* 6,4:1 sur blanc */
+  --reference-pale: #eef2fc;
+  --ou: var(--reference);
+  --sig: #6a3d9a;             /* 7,9:1 sur blanc */
+  --sig-pale: #f3effa;
+  --info-pale: #fcefec;
+  /* surfaces neutres (sources officielles, exercices) : beige, jamais une couleur de sens */
+  --surface: #f6f4ef;
+  --surface-forte: #ece8df;
+  --rayon: 14px;
+  --rayon-petit: 8px;
+  /* échelle typographique */
+  --fs-h1: clamp(32px, 3.2vw, 64px);
+  --fs-h2: clamp(23px, 1.75vw, 34px);
+  --fs-h3: clamp(18px, 1.25vw, 24px);
+  --fs-chapeau: clamp(19px, 1.45vw, 28px);
+  /* largeur utile du document (centré) */
+  --largeur: 1560px;
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
