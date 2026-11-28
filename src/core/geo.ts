@@ -71,17 +71,20 @@ const RANG3 = new Set([
   "Lac-Beauport", "Sainte-Anne-de-Beaupré", "Shannon", "Saint-Jean-Chrysostome", "Cap-Rouge", "Charny", "Saint-Romuald", "Val-Bélair",
 ]);
 const DEFAUTS_OSM = new Set([100, 1000, 5000]); // valeurs par défaut des tuiles, pas des populations réelles
+/** Apostrophe typographique pour tous les noms issus des données. */
+const typo = <T extends { nom: string | null }>(o: T): T => (o.nom ? { ...o, nom: o.nom.replace(/'/g, "’") } : o);
 
 export const REGION: Emprise = regionBrut.emprise;
 export const PORT: Emprise = portBrut.emprise;
 
 export const region = {
-  eau: regionBrut.eau as PlanEau[],
-  rivieres: regionBrut.rivieres as Riviere[],
-  routes: regionBrut.routes as Route[],
+  eau: (regionBrut.eau as PlanEau[]).map(typo),
+  rivieres: (regionBrut.rivieres as Riviere[]).map(typo),
+  routes: (regionBrut.routes as Route[]).map(typo),
   boises: regionBrut.boises as Trace[][],
   traverse: regionBrut.traverse as { nom: string; lignes: Trace[] }[],
   lieux: (regionBrut.lieux as Omit<Lieu, "rang">[])
+    .map(typo)
     .map((l): Lieu => ({
       ...l,
       population: l.population != null && !DEFAUTS_OSM.has(l.population) ? l.population : null,
@@ -110,7 +113,7 @@ export const relief = {
   courbes: reliefBrut.courbes as { h: number; lignes: Trace[] }[],
 };
 
-export const stations = stationsBrut as Station[];
+export const stations = (stationsBrut as Station[]).map(typo);
 export const stationVQ = stations.find((s) => s.id === "vieux-quebec")!;
 
 // ───────────────────────────────────────────── vues (plan → écran)

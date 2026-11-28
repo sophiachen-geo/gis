@@ -51,7 +51,7 @@ function Bague({ exp, surExp }: DesignProps) {
       <div className="i-crans">
         <div className="i-crans__regle" onKeyDown={touche}>
           {CRANS.map((c) => (
-            <button key={c.n} ref={(el) => { refs.current[c.n - 1] = el; }} type="button" aria-current={exp === c.n ? "true" : undefined} aria-label={`Expérience ${c.chiffre} : ${EXPERIENCES[c.n].titre}`} onClick={() => surExp(c.n)}>
+            <button key={c.n} ref={(el) => { refs.current[c.n - 1] = el; }} type="button" aria-current={exp === c.n ? "true" : undefined} aria-label={`${c.chiffre} ${c.nom} — ${EXPERIENCES[c.n].titre}`} onClick={() => surExp(c.n)}>
               <b>{c.chiffre}</b>
               <span>{c.nom}</span>
             </button>

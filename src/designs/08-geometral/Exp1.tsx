@@ -157,9 +157,12 @@ export function Exp1({ t }: { t: Tailles }) {
                     <Txt x={L.plan.x + 8} y={t.compact ? pyS + t.lab + 5 : pyS - 7} taille={t.lab} gras={600} fond chiffres>
                       {degres(stationVQ.lat, "lat")}
                     </Txt>
-                    <Txt x={xSt + 8} y={L.plan.y + t.lab + 6} taille={t.lab} gras={600} fond chiffres>
-                      {degres(stationVQ.lon, "lon")}
-                    </Txt>
+                    {/* masquée si la note de référence horizontale occupe la place */}
+                    {!(etape >= 6 && L.plan.x + 28 + 21 * t.min * 0.76 > xSt - 6) && (
+                      <Txt x={xSt + 8} y={L.plan.y + t.lab + 6} taille={t.lab} gras={600} fond chiffres>
+                        {degres(stationVQ.lon, "lon")}
+                      </Txt>
+                    )}
                   </g>
                 )}
                 {/* trait de coupe : il a la longueur réelle de la coupe dessinée dessous */}
@@ -167,14 +170,28 @@ export function Exp1({ t }: { t: Tailles }) {
                 <RepereCoupe x={xPlanCoupe(mGauche)} y={pyS} lettre="A" t={t} />
                 <RepereCoupe x={xPlanCoupe(mDroite)} y={pyS} lettre="A′" t={t} />
                 <circle cx={xSt} cy={pyS} r={4.6 * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={1.8 * t.ep} />
-                <path d={`M${xSt + 4} ${pyS + 4}L${xSt + 30} ${pyS + 30 + t.min * 0.2}H${xSt + 42}`} fill="none" stroke="#111110" strokeWidth={0.8 * t.ep} />
-                <Cap x={xSt + 47} y={pyS + 30 + t.min * 0.55} taille={t.lab} gras={600} fond="eau">
-                  Station
-                </Cap>
-                <Cap x={xSt + 47} y={pyS + 30 + t.min * 0.55 + t.lab * 1.25} taille={t.lab} gras={600} fond="eau">
-                  Vieux-Québec
-                </Cap>
-                {!t.compact && (
+                {L.plan.x + L.plan.w - xSt > t.lab * 13 ? (
+                  <g>
+                    <path d={`M${xSt + 4} ${pyS + 4}L${xSt + 30} ${pyS + 30 + t.min * 0.2}H${xSt + 42}`} fill="none" stroke="#111110" strokeWidth={0.8 * t.ep} />
+                    <Cap x={xSt + 47} y={pyS + 30 + t.min * 0.55} taille={t.lab} gras={600} fond="eau">
+                      Station
+                    </Cap>
+                    <Cap x={xSt + 47} y={pyS + 30 + t.min * 0.55 + t.lab * 1.25} taille={t.lab} gras={600} fond="eau">
+                      Vieux-Québec
+                    </Cap>
+                  </g>
+                ) : (
+                  <g>
+                    <path d={`M${xSt - 4} ${pyS + 4}L${xSt - 22} ${pyS + 30 + t.min * 0.2}H${xSt - 30}`} fill="none" stroke="#111110" strokeWidth={0.8 * t.ep} />
+                    <Cap x={xSt - 34} y={pyS + 30 + t.min * 0.55} taille={t.lab} gras={600} ancre="end" fond>
+                      Station
+                    </Cap>
+                    <Cap x={xSt - 34} y={pyS + 30 + t.min * 0.55 + t.lab * 1.25} taille={t.lab} gras={600} ancre="end" fond>
+                      Vieux-Québec
+                    </Cap>
+                  </g>
+                )}
+                {!t.compact && L.plan.x + L.plan.w - xSt > t.lab * 15 && (
                   <Cap x={L.plan.x + L.plan.w - 14} y={L.plan.y + L.plan.h - 14} taille={t.min} ancre="end" gras={400} fond="eau">
                     Fleuve Saint-Laurent
                   </Cap>

@@ -16,12 +16,10 @@ import { ATTRIBUTION, REGION, chemin, grilleRelief, lieuProche, planEau, region,
 import { depuisPlan } from "../../core/geodesy";
 import { pasClavier, useCouches, useTaille } from "../../core/hooks";
 import { adoucir, cheminDoux, corps, distanceTrace, longueur, sensLecture, type PageProps } from "./util";
+import { TrameFleuve } from "./Fleuve";
 
 const borne = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 const minuscule = (nom: string) => nom.replace(/^(Lac|Rivière|Fleuve|Bassin|Étang)\b/, (m) => m.toLocaleLowerCase("fr"));
-/** Axe du fleuve, de Neuville à Saint-François : l’angle des lignes de texte qui le remplissent. */
-const AXE = (() => { const a = stations[0], b = stations[stations.length - 1]; return (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI; })();
-
 interface CoucheProps { v: Vue; petit: number; uid: string }
 
 // ───────────────────────────────────────────── relief : une matrice de nombres
@@ -53,15 +51,7 @@ const Relief = memo(function Relief({ v, petit }: CoucheProps) {
 
 // ───────────────────────────────────────────── eau : des noms découpés par les rives
 const Eau = memo(function Eau({ v, petit, uid }: CoucheProps) {
-  const c = petit * 1.02, interligne = c * 1.16;
-  const fleuve = region.eau[0];
-  const dFleuve = useMemo(() => chemin(fleuve.anneaux, v, true), [v, fleuve]);
-  const cx = v.largeur / 2, cy = v.hauteur / 2, diag = Math.hypot(v.largeur, v.hauteur);
-  const motif = "fleuve Saint-Laurent    ";
-  const rep = Math.ceil(diag / (c * 10.2)) + 2;
-  const lignesFleuve = [];
-  for (let k = 0; k * interligne < diag; k++) lignesFleuve.push(k);
-
+  const c = petit * 1.02;
   const lacs = useMemo(() => region.eau.slice(1).map((p, n) => {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const a = p.anneaux[0];
@@ -75,14 +65,14 @@ const Eau = memo(function Eau({ v, petit, uid }: CoucheProps) {
       if (!r.nom) continue;
       const gardes: Trace[] = [];
       for (const l of r.lignes.slice().sort((a, b) => longueur(b) - longueur(a))) {
-        if (longueur(l) < 3800 || gardes.length >= 2) break;
+        if (longueur(l) < 4500 || gardes.length >= 2) break;
         const m = Math.floor(l.length / 4) * 2;
-        if (gardes.some((gd) => distanceTrace(l[m], l[m + 1], gd) < 900)) continue;
+        if (gardes.some((gd) => distanceTrace(l[m], l[m + 1], gd) < 6000)) continue;
         gardes.push(l);
       }
       gardes.forEach((l, k) => {
         const px = longueur(l) * v.k, nom = minuscule(r.nom) + "      ";
-        out.push({ cle: r.nom + k, d: cheminDoux(sensLecture(adoucir(l, 1300, 3)), v), txt: nom.repeat(Math.max(1, Math.round(px / (c * 0.5 * nom.length)))) });
+        out.push({ cle: r.nom + k, d: cheminDoux(sensLecture(adoucir(l, 2200, 3)), v), txt: nom.repeat(Math.max(1, Math.round(px / (c * 0.5 * nom.length)))) });
       });
     }
     return out;
@@ -91,18 +81,11 @@ const Eau = memo(function Eau({ v, petit, uid }: CoucheProps) {
   return (
     <g fontSize={c} style={{ fontStyle: "italic", whiteSpace: "pre" }}>
       <defs>
-        <clipPath id={uid + "fl"}><path d={dFleuve} clipRule="evenodd" /></clipPath>
         {lacs.map((l) => <clipPath key={l.n} id={uid + "lac" + l.n}><path d={l.d} clipRule="evenodd" /></clipPath>)}
         {cours.map((r, k) => <path key={k} id={uid + "riv" + k} d={r.d} />)}
       </defs>
+      <TrameFleuve v={v} corps={c} id={uid + "fl"} />
       <g className="d-registre__bleu">
-        <g clipPath={`url(#${uid}fl)`}>
-          <g transform={`rotate(${-AXE} ${cx} ${cy})`} style={{ fontWeight: 600 }}>
-            {lignesFleuve.map((k) => (
-              <text key={k} x={cx - diag / 2 - ((k * 4.3) % 10.2) * c} y={cy - diag / 2 + k * interligne} xmlSpace="preserve">{motif.repeat(rep)}</text>
-            ))}
-          </g>
-        </g>
         {lacs.map((l) => {
           const n = Math.max(1, Math.ceil((l.y1 - l.y0) / (c * 1.15)));
           const motifLac = l.nom + "  ";

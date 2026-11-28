@@ -329,8 +329,8 @@ export function Exp2({ u, reduit }: PageProps) {
             {!bDedans && (
               <g className="d-registre__rouge-net">
                 <text className="d-registre__rouge" transform={`translate(${bord.x} ${bord.y}) rotate(${angFleche})`} textAnchor="middle" y={petit * 1.6} fontSize={petit * 4.6} style={{ fontWeight: 800 }}>↑</text>
-                <text className="d-registre__halo" x={bord.x - petit * 2.4} y={bord.y - petit * 1.1} textAnchor="end" fontSize={petit * 3} style={{ fontWeight: 900, fontStretch: "80%" }}>{distanceLisible(dReste)}</text>
-                <text className="d-registre__halo" x={bord.x - petit * 2.4} y={bord.y + petit * 1.9} textAnchor="end" fontSize={petit * 1.3} style={{ fontWeight: 900, letterSpacing: "0.06em" }}>
+                <text className="d-registre__halo" x={bord.x - petit * 2.6} y={bord.y - petit * 1.3} textAnchor="end" fontSize={petit * 3} style={{ fontWeight: 900, fontStretch: "80%", strokeWidth: petit * 1.1 }}>{distanceLisible(dReste)}</text>
+                <text className="d-registre__halo" x={bord.x - petit * 2.6} y={bord.y + petit * 2.2} textAnchor="end" fontSize={petit * 1.3} style={{ fontWeight: 900, letterSpacing: "0.06em", strokeWidth: petit * 0.7 }}>
                   {sys === "UTM19_NAD27" ? "NAD27" : "MTM 7"}
                 </text>
               </g>
@@ -344,7 +344,7 @@ export function Exp2({ u, reduit }: PageProps) {
         <p>
           {cale && sys === "UTM19_NAD27" && (
             <>
-              Pour mettre les deux encres en registre, il a fallu déplacer la plaque de {distanceLisible(B.ecart)}. C’est la correction qu’un logiciel applique en passant du NAD27 au NAD83 : ici, {metres(Math.round(ecart.x))} en abscisse et {metres(Math.round(ecart.y))} en ordonnée.
+              Pour mettre les deux encres en registre, il a fallu déplacer la plaque de {distanceLisible(B.ecart)}. C’est la correction qu’un logiciel applique en passant du NAD27 au NAD83 : ici, +{"\u202f"}{metres(Math.round(ecart.x))} en abscisse et +{"\u202f"}{metres(Math.round(ecart.y))} en ordonnée.
             </>
           )}
           {cale && sys === "MTM7_NAD83" && (

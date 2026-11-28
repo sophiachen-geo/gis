@@ -135,7 +135,9 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H }: PropsChapitre) {
       <div className="d-essai__scene">
         <svg ref={refSvg} className="d-essai__svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Carte de la région de Québec, en cinq couches" onPointerMove={surCarte}>
           <g transform={transfoMonde(v)}>
-            {oRelief > 0 && <image href={images[resolution]} x={0} y={0} width={T.regionCadre.l} height={T.regionCadre.h} preserveAspectRatio="none" className="d-essai__relief" opacity={oRelief} />}
+            {RESOLUTIONS.map((f) => (
+              <image key={f} href={images[f]} x={0} y={0} width={T.regionCadre.l} height={T.regionCadre.h} preserveAspectRatio="none" className="d-essai__relief" visibility={f === resolution && oRelief > 0 ? "visible" : "hidden"} opacity={oRelief} />
+            ))}
             {oEauTrait > 0 && oEau < 1 && vu("eau") > 0 && <path d={T.eau} className="d-essai__eau-trait" opacity={oEauTrait * (1 - oEau)} fillRule="evenodd" />}
             {oEau > 0 && (
               <g opacity={oEau}>
@@ -144,10 +146,16 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H }: PropsChapitre) {
               </g>
             )}
             {cRoutes > 0 && oRoutes > 0 && (
-              <g>
-                <path d={T.principales} className="d-essai__route d-essai__route--2" opacity={pl(cRoutes, 0.5, 1)} />
-                <path d={T.autoroutes} className="d-essai__route" strokeWidth={(portrait ? 1.6 : 2.2) / v.k} pathLength={1} strokeDasharray="1 1" strokeDashoffset={cRoutes >= 1 ? 0 : 1 - cRoutes} />
+              // Les routes se tracent d’ouest en est : un simple rectangle de découpe qui s’élargit.
+              <g clipPath={cRoutes < 1 ? "url(#essai-balai)" : undefined}>
+                <path d={T.principales} className="d-essai__route d-essai__route--2" />
+                <path d={T.autoroutes} className="d-essai__route d-essai__route--1" />
               </g>
+            )}
+            {cRoutes > 0 && cRoutes < 1 && (
+              <clipPath id="essai-balai">
+                <rect x={0} y={0} width={cRoutes * T.regionCadre.l} height={T.regionCadre.h} />
+              </clipPath>
             )}
             <g opacity={oGrille} className="d-essai__carroyage">
               {grille.E.map((E) => (

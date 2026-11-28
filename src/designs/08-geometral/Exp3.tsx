@@ -100,12 +100,15 @@ export function Exp3({ t }: { t: Tailles }) {
   }, [t.compact, Wd, dim.hauteur, haut, hTitre]);
   const dz = G.dzMax * ecl;
   const pasCell = grilleRelief(FACTEUR).pas;
+  // voile de chaque plan : opaque quand la pile est ouverte, nul quand les plans se superposent
+  const voile = 0.9 * borne(0, (dz - 5) / (G.hp * 0.34), 1);
 
   const vA = useMemo(() => vue(REGION, Math.round(G.w0), Math.round(G.h0), "contain"), [G.w0, G.h0]);
   const contenus = useMemo(() => Object.fromEntries(COUCHES.map((c) => [c.id, dessinCouche(c.id, vA, t.ep, false, t.min)])) as Record<CoucheId, ReactNode>, [vA, t.ep, t.min]);
 
   const plans = couches.ordre.map((id, i) => {
-    const M = matriceAxo(TH, Q, G.cx, G.cyBase, G.w0 / 2, G.h0 / 2, i * dz);
+    // la pile se referme autour de son plan médian
+    const M = matriceAxo(TH, Q, G.cx, G.cyBase - 2 * G.dzMax, G.w0 / 2, G.h0 / 2, (i - 2) * dz);
     const coins = [M.pt(0, 0), M.pt(G.w0, 0), M.pt(G.w0, G.h0), M.pt(0, G.h0)];
     return { id, i, M, coins, visible: couches.etat[id].visible };
   });
@@ -118,7 +121,7 @@ export function Exp3({ t }: { t: Tailles }) {
   // parties du fil cachées sous un plan visible : dessinées en tirets (convention des arêtes cachées)
   const caches: [number, number][] = [];
   plans.forEach((p, i) => {
-    if (!p.visible || i === 0) return;
+    if (!p.visible || i === 0 || voile < 0.4) return;
     let yBas = -Infinity;
     for (let e = 0; e < 4; e++) {
       const a = p.coins[e], b = p.coins[(e + 1) % 4];
@@ -217,7 +220,7 @@ export function Exp3({ t }: { t: Tailles }) {
           </defs>
           {plans.map((p) => (
             <g key={p.id}>
-              <polygon points={p.coins.map((c) => c.join(",")).join(" ")} fill="#b9b7af" fillOpacity={p.visible ? 0.9 : 0} stroke="#111110" strokeWidth={(p.visible ? 1.2 : 0.8) * t.ep} strokeDasharray={p.visible ? undefined : "5 5"} />
+              <polygon points={p.coins.map((c) => c.join(",")).join(" ")} fill="#b9b7af" fillOpacity={p.visible ? voile : 0} stroke="#111110" strokeWidth={(p.visible ? 1.2 : 0.8) * t.ep} strokeDasharray={p.visible ? undefined : "5 5"} />
               {p.visible && (
                 <g transform={p.M.css} clipPath={`url(#c${uid}${p.id})`} opacity={couches.etat[p.id].opacite}>
                   {contenus[p.id]}
@@ -234,7 +237,7 @@ export function Exp3({ t }: { t: Tailles }) {
                 const g = st.id === "vieux-quebec";
                 return <text key={st.id} x={x + (g ? -9 : 9)} y={yy - 7} fontSize={t.min} fontWeight={g ? 600 : 400} textAnchor={g ? "end" : "start"} className="geo-chiffres geo-halo">{nb(st.niveau, 2)}</text>;
               })}
-              {p.visible && p.id === "lieux" && region.lieux.filter((l) => l.rang <= 2).map((l) => {
+              {p.visible && voile > 0.4 && p.id === "lieux" && region.lieux.filter((l) => l.rang <= 2).map((l) => {
                 const [x, yy] = p.M.pt(vA.x(l.x), vA.y(l.y));
                 return <text key={l.nom} x={x + (l.rang === 1 ? -9 : 9)} y={yy - 7} fontSize={t.min} fontWeight={500} textAnchor={l.rang === 1 ? "end" : "start"} className="geo-halo">{l.nom}</text>;
               })}

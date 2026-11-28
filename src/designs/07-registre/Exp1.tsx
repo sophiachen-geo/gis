@@ -13,10 +13,11 @@
  */
 import { useId, useMemo, useState, type CSSProperties } from "react";
 import { ETAPES, EXPERIENCES, MESURE, MAREE, maree, nb, degres, MODULE } from "../../core/content";
-import { REGION, region, stations, stationVQ, vue } from "../../core/geo";
+import { REGION, stations, stationVQ, vue } from "../../core/geo";
 import { versPlan } from "../../core/geodesy";
 import { useTaille } from "../../core/hooks";
-import { adoucir, CHASSE, cheminDoux, corps, rives, sensLecture, type PageProps } from "./util";
+import { CHASSE, corps, type PageProps } from "./util";
+import { TrameFleuve } from "./Fleuve";
 
 const borne = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const t = (x: number, y: number): CSSProperties => ({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` });
@@ -26,7 +27,7 @@ export function Exp1({ u }: PageProps) {
   const e = ETAPES[i];
   const [ref, { largeur: W, hauteur: H }] = useTaille<HTMLDivElement>();
   const { petit } = corps(u);
-  const uid = useId();
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
 
   // ── géométrie fixe de la scène : trois bandes de chiffres autour d’un intérieur
   const g = useMemo(() => {
@@ -57,30 +58,29 @@ export function Exp1({ u }: PageProps) {
     }
     const heures = Array.from({ length: 24 }, (_, h) => ({ h, x: mL + ((h + 0.5) / 24) * Iw, niveau: maree(h + 0.5) }));
     const xHeure = (h: number) => mL + (h / 24) * Iw;
-    const rive = cheminDoux(sensLecture(adoucir(rives().sud, 1500, 3)), v, mL, mT);
-    return { mL, mT, mB, Iw, Ih, X, Y, xS, yS, longitudes, latitudes, heures, xHeure, rive, P: { x: X(stationVQ.x), y: Y(stationVQ.y) } };
+    return { mL, mT, mB, Iw, Ih, v, X, Y, xS, yS, longitudes, latitudes, heures, xHeure, P: { x: X(stationVQ.x), y: Y(stationVQ.y) } };
   }, [W, H, petit]);
 
   // ── mise en page des pièces mobiles selon l’étape
   const grand = i <= 4;
   const f0 = Math.min(W / 2.2, (H - petit * 2) / 0.78);
-  const fG = Math.min(W / 3.32, g.Ih / 1.2);
+  const fG = Math.min(W / 3.32, g.Ih / 1.36);
   const f5 = borne(g.Iw / 9.5, 44, 124);
   const f = i === 0 ? f0 : grand ? fG : f5;
-  const hautBloc = g.mT + (g.Ih - 1.144 * fG) / 2;
+  const hautBloc = g.mT + (g.Ih - 1.28 * fG) / 2;
 
   let xN: number, yN: number, yTete: number, cTete: number, ilTete: number, yTopo: number, cTopo: number;
   if (i === 0) {
     xN = -0.075 * W;
     yN = H / 2 + 0.35 * f0;
     cTete = 0.12 * f0; ilTete = 0.106 * f0; yTete = yN - 0.78 * f0;
-    cTopo = 0.105 * f0; yTopo = yN + 0.165 * f0;
+    cTopo = 0.105 * f0; yTopo = yN + 0.3 * f0;
   } else if (grand) {
     xN = 0;
     yN = hautBloc + 0.854 * fG;
     cTete = 0.12 * fG; ilTete = ((CHASSE.nombre * fG - CHASSE.tete * cTete) / 11.6);
     yTete = hautBloc + 0.084 * fG;
-    cTopo = 0.105 * fG; yTopo = yN + 0.17 * fG;
+    cTopo = 0.105 * fG; yTopo = yN + 0.3 * fG;
   } else {
     xN = g.P.x + 0.16 * f5;
     cTete = Math.max(petit, 0.17 * f5); ilTete = 0.12 * cTete;
@@ -117,9 +117,6 @@ export function Exp1({ u }: PageProps) {
       <div className="d-registre__scene" ref={ref}>
         {W > 0 && (
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ pointerEvents: "none" }} role="img" aria-label={`${e.lecture} — ${e.concept}`}>
-            <defs>
-              <path id={uid + "rive"} d={g.rive} />
-            </defs>
 
             {/* le système de référence : la ligne qui nomme les deux axes */}
             <g className="d-registre__t" style={vis(i >= 5)} fontSize={petit}>
@@ -182,37 +179,36 @@ export function Exp1({ u }: PageProps) {
               </text>
             </g>
 
-            {/* le voisinage : quatre autres valeurs à leur place, et le nom du fleuve le long de sa rive */}
+            {/* le voisinage : le fleuve, fait de son nom, et quatre autres valeurs à leur place */}
             <g className="d-registre__t" style={vis(i >= 7)}>
-              <text fontSize={petit * 1.05} dy={-petit * 0.55} className="d-registre__bleu" style={{ fontStyle: "italic", fontWeight: 500, letterSpacing: "0.32em" }}>
-                <textPath href={"#" + uid + "rive"} startOffset="3%">
-                  {"fleuve Saint-Laurent".repeat(1)}
-                  {"      fleuve Saint-Laurent".repeat(3)}
-                </textPath>
-              </text>
-              {autres.map((s) => {
-                const x = g.X(s.x), y = g.Y(s.y), aDroite = x > g.mL + g.Iw * 0.8;
-                const c = f5 * 0.36;
-                return (
-                  <g key={s.id} textAnchor={aDroite ? "end" : "start"}>
-                    <text x={x} y={y - petit * 0.25} fontSize={c} style={{ fontWeight: niv(s.niveau), fontVariantNumeric: "tabular-nums" }}>
-                      {nb(s.niveau, 2)}
-                    </text>
-                    <text x={x} y={y + petit * 1.0} fontSize={petit} style={{ fontWeight: 700, letterSpacing: "0.1em" }}>
-                      {s.nom.replace(/ \(.*/, "").toLocaleUpperCase("fr")}
-                    </text>
-                  </g>
-                );
-              })}
+              <g transform={`translate(${g.mL} ${g.mT})`}>
+                <TrameFleuve v={g.v} corps={petit} id={uid + "fl"} graisse={500} interligne={1.05} />
+              </g>
+              <g className="d-registre__halo">
+                {autres.map((s) => {
+                  const x = g.X(s.x), y = g.Y(s.y), aDroite = x > g.mL + g.Iw * 0.8;
+                  const c = f5 * 0.36;
+                  return (
+                    <g key={s.id} textAnchor={aDroite ? "end" : "start"}>
+                      <text x={x} y={y - petit * 0.25} fontSize={c} style={{ fontWeight: niv(s.niveau), fontVariantNumeric: "tabular-nums" }}>
+                        {nb(s.niveau, 2)}
+                      </text>
+                      <text x={x} y={y + petit * 1.0} fontSize={petit} style={{ fontWeight: 700, letterSpacing: "0.1em" }}>
+                        {s.nom.replace(/ \(.*/, "").toLocaleUpperCase("fr")}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
             </g>
 
             {/* la grandeur : une tête courante, interlettrée à la mesure du nombre */}
-            <text className="d-registre__t" fontSize={cTete} style={{ ...t(i >= 5 ? xN : Math.max(0, xN), yTete), ...vis(i >= 2), letterSpacing: ilTete, fontWeight: 700, fontStretch: "125%" }}>
+            <text className={"d-registre__t" + (grand ? "" : " d-registre__halo")} fontSize={cTete} style={{ ...t(i >= 5 ? xN : Math.max(0, xN), yTete), ...vis(i >= 2), letterSpacing: ilTete, fontWeight: 700, fontStretch: "125%" }}>
               {MESURE.grandeur.toLocaleUpperCase("fr")}
             </text>
 
             {/* le lieu : un toponyme en capitales espacées */}
-            <text className="d-registre__t" fontSize={cTopo} style={{ ...t(Math.max(0, xN), yTopo), ...vis(i >= 4), letterSpacing: grand ? cTopo * 0.16 : cTopo * 0.08, fontWeight: 800, fontStretch: "125%" }}>
+            <text className={"d-registre__t" + (grand ? "" : " d-registre__halo")} fontSize={cTopo} style={{ ...t(Math.max(0, xN), yTopo), ...vis(i >= 4), letterSpacing: grand ? cTopo * 0.16 : cTopo * 0.08, fontWeight: 800, fontStretch: "125%" }}>
               {e.id === "valeur" ? "" : ETAPES[4].fragment.toLocaleUpperCase("fr")}
             </text>
             <text className="d-registre__t" fontSize={grand ? 0.085 * fG : petit} style={{ ...t(Math.max(0, xN), yTopo + (grand ? 0.115 * fG : petit * 1.3)), ...vis(i === 4), fontStyle: "italic", fontWeight: 300 }}>

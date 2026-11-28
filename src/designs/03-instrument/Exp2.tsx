@@ -93,6 +93,7 @@ export function Exp2({ e }: { e: number }) {
     <>
       <header className="i-tete">
         <h1>{EXPERIENCES[2].titre}</h1>
+        <p className="i-tete__geste">Tirez un chariot blanc ou l’aiguille.</p>
       </header>
 
       <div className="i-zone">

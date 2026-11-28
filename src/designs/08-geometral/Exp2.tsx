@@ -66,13 +66,13 @@ export function Exp2({ t }: { t: Tailles }) {
     if (!t.compact) {
       const Hd = Math.max(420, dim.hauteur || 700);
       const hHaut = Hd * 0.535;
-      const R = Math.min((Wd * 0.62) / 2, hHaut - t.min * 5.2);
-      return { H: Hd, hHaut, R, ox: Wd - R - t.min * 3.2, oy: hHaut - t.min * 1.6, plan: { x: 1, y: Hd * 0.59, w: Wd - 2, h: Hd * 0.41 - hTitre }, sur: { w: Wd * 0.345 } };
+      const R = Math.min((Wd * 0.6) / 2.2, hHaut - t.min * 5.2);
+      return { H: Hd, hHaut, R, ox: Wd - R * 1.2, oy: hHaut - t.min * 1.6, plan: { x: 1, y: Hd * 0.59, w: Wd - 2, h: Hd * 0.41 - hTitre }, sur: { w: Wd * 0.345 } };
     }
-    const R = (Wd - 30) / 2;
+    const R = (Wd - 8) / 2.4;
     const hHaut = R + t.min * 5.4;
     const plan = { x: 1, y: hHaut + hTitre + t.cote * 1.4 + 22, w: Wd - 2, h: Wd * 0.7 };
-    return { H: plan.y + plan.h + hTitre + 8, hHaut, R, ox: Wd / 2, oy: hHaut - t.min * 1.6, plan, sur: { w: Wd } };
+    return { H: plan.y + plan.h + hTitre + 8, hHaut, R, ox: R + 4, oy: hHaut - t.min * 1.6, plan, sur: { w: Wd } };
   }, [t.compact, t.min, dim.hauteur, Wd, hTitre]);
   const { R, ox, oy } = L;
 
@@ -316,11 +316,11 @@ export function Exp2({ t }: { t: Tailles }) {
               {k > 1 && <Txt x={P27.x + 11} y={P27.y - 9} taille={t.lab} gras={600} fond>Clarke 1866</Txt>}
               {k > 1 && !t.compact && (
                 <g>
-                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36)} taille={t.min}>ici, les deux surfaces</Txt>
-                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36) + t.min * 1.25} taille={t.min}>se suivent : NAD27 est</Txt>
-                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36) + t.min * 2.5} taille={t.min}>ajusté à l’Amérique du Nord</Txt>
-                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.36)} taille={t.min} ancre="end">à l’opposé du globe,</Txt>
-                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.36) + t.min * 1.25} taille={t.min} ancre="end">elles s’écartent</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36)} taille={t.min} fond>ici, les deux surfaces</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36) + t.min * 1.25} taille={t.min} fond>se suivent : NAD27 est</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36) + t.min * 2.5} taille={t.min} fond>ajusté à l’Amérique du Nord</Txt>
+                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.36)} taille={t.min} ancre="end" fond>à l’opposé du globe,</Txt>
+                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.36) + t.min * 1.25} taille={t.min} ancre="end" fond>elles s’écartent</Txt>
                 </g>
               )}
               {/* titre de la vue et annonce de l’exagération */}

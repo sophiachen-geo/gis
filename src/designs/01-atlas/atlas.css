@@ -300,7 +300,7 @@
 .d-atlas--etroit .at-assemblage { max-width: 44em; }
 .d-atlas--etroit .at-index { min-height: 0; }
 @container scene (min-width: 760px) {
-  .d-atlas--etroit .at-pied2, .d-atlas--etroit .at-pied3 { grid-template-columns: calc(var(--u) * 20.5) minmax(0, 1fr) minmax(0, 1.2fr) !important; }
+  .d-atlas--etroit .at-pied2, .d-atlas--etroit .at-pied3 { grid-template-columns: calc(var(--u) * 20.5) minmax(0, 1fr) minmax(0, 1.2fr) !important; }  .d-atlas--etroit .at-cartouche { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .d-atlas--etroit .at-cartouche { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .d-atlas--etroit .at-texte--fin { margin-top: 0; }

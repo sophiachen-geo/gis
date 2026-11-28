@@ -47,9 +47,9 @@
     --col-l: 80cqw;
     --col-l-fin: 82cqw;
     --y-pas: 7cqh;
-    --t-dit: clamp(20px, 5.4cqw, 42px);
-    --t-expl: clamp(16px, 4.1cqw, 28px);
-    --t-notion: clamp(13px, 3.5cqw, 22px);
+    --t-dit: clamp(20px, 5.4cqw, 31px);
+    --t-expl: clamp(16px, 4.1cqw, 21px);
+    --t-notion: clamp(13px, 3.5cqw, 17px);
   }
 }
 
@@ -187,8 +187,9 @@
 .d-essai .d-essai__riviere { fill: none; stroke: var(--eau); stroke-width: 1.3px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .d-essai .d-essai__eau-trait { fill: none; stroke: var(--eau); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .d-essai .d-essai__relief { image-rendering: pixelated; }
-.d-essai .d-essai__route { fill: none; stroke: var(--pierre); stroke-linejoin: round; }
-.d-essai .d-essai__route--2 { stroke: #646b69; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.d-essai .d-essai__route { fill: none; stroke: var(--pierre); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.d-essai .d-essai__route--1 { stroke-width: 2.2px; }
+.d-essai .d-essai__route--2 { stroke: #646b69; stroke-width: 1px; }
 .d-essai .d-essai__carroyage line { stroke: var(--encre); stroke-opacity: 0.55; stroke-width: 0.7px; vector-effect: non-scaling-stroke; }
 .d-essai .d-essai__feuille { fill: none; stroke: var(--encre); stroke-width: 1px; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
 

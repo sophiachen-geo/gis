@@ -58,7 +58,8 @@
 .d-geometral .geo-etapes button[aria-current="step"] .geo-bulle { box-shadow: 0 0 0 2.5px var(--carton), 0 0 0 4px var(--encre); }
 .d-geometral .geo-etapes button:hover span:last-child { text-decoration: underline; text-underline-offset: 0.15em; }
 
-.d-geometral .geo-pas { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(6px, 0.6cqw, 12px); }
+.d-geometral .geo-pas { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(6px, 0.6cqw, 12px); position: sticky; bottom: calc(-1 * clamp(12px, 1.25cqw, 26px)); padding: 6px 0 clamp(12px, 1.25cqw, 26px); margin-bottom: calc(-1 * clamp(12px, 1.25cqw, 26px)); background: var(--carton); }
+.d-geometral--compact .geo-pas { position: static; padding: 0; margin: 0; }
 .d-geometral .geo-bouton { min-height: clamp(42px, 3.2cqw, 60px); padding: 0 0.9em; background: none; border: calc(1.4px * var(--ep, 1)) solid var(--encre); color: var(--encre); font: inherit; font-size: var(--t-lab); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; cursor: pointer; }
 .d-geometral .geo-bouton--plein { background: var(--encre); color: var(--gouache); }
 .d-geometral .geo-bouton:disabled { opacity: 0.38; cursor: default; }
@@ -98,7 +99,8 @@
 
 /* focus : le cadre d’un détail agrandi — double trait rouge et noir */
 .d-geometral :focus { outline: none; }
-.d-geometral button:focus-visible, .d-geometral input:focus-visible, .d-geometral [tabindex]:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; box-shadow: 0 0 0 3px var(--gouache); }
+.d-geometral button:focus-visible, .d-geometral input:focus-visible, .d-geometral [tabindex]:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 3px; }
+.d-geometral input[type="range"]:focus-visible { outline-offset: 5px; }
 .d-geometral svg [tabindex]:focus-visible { outline: none; }
 .d-geometral svg [tabindex]:focus-visible .geo-poignee-focus { stroke: var(--encre); stroke-width: 3px; stroke-dasharray: none; opacity: 1; }
 .d-geometral .geo-poignee-focus { opacity: 0; fill: none; }

@@ -296,7 +296,7 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
                 </dd>
               </div>
             </dl>
-            <p className="d-essai__expl">Où que vous alliez, l’écart vous suit{" "}: c’est une erreur systématique, pas une imprécision.</p>
+            <p className="d-essai__expl d-essai__plus">Où que vous alliez, l’écart vous suit{" "}: c’est une erreur systématique, pas une imprécision.</p>
             {coord !== COORD && (
               <button type="button" className="d-essai__bouton" onClick={() => setCoord(COORD)}>
                 Revenir à la station

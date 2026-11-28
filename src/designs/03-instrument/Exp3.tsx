@@ -56,6 +56,7 @@ export function Exp3({ e }: { e: number }) {
     <>
       <header className="i-tete">
         <h1>{EXPERIENCES[3].titre}</h1>
+        <p className="i-tete__geste">Tirez la sonde ; dosez chaque plaque.</p>
       </header>
 
       <div className="i-zone">
@@ -74,7 +75,13 @@ export function Exp3({ e }: { e: number }) {
           {() => (
             <>
               <Plaques v={v} e={e} relief={o("relief")} eau={o("eau")} routes={o("routes")} lieux={o("lieux")} stations={o("stations")} />
-              {cel && etat.relief.visible && <rect className="i-cellule" x={cel.x} y={cel.y} width={cel.t} height={cel.t} />}
+              {cel && etat.relief.visible && (
+                <>
+                  {/* l’emprise des 25 cellules listées dans la colonne, et la cellule sondée */}
+                  <rect className="i-cellule i-cellule--voisines" x={cel.x - 2 * cel.t} y={cel.y - 2 * cel.t} width={cel.t * 5} height={cel.t * 5} />
+                  <rect className="i-cellule" x={cel.x} y={cel.y} width={cel.t} height={cel.t} />
+                </>
+              )}
               <EchelleGraphique v={v} e={e} />
             </>
           )}
