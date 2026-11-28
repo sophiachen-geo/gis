@@ -17,6 +17,14 @@ export function Ecrit({ children, couleur = "graphite", bloc = false, className 
   );
 }
 
+/**
+ * Texte « frappé » : ce qui a été saisi au clavier. Dans tout le carnet, le crayon sur papier
+ * vert est l’observation de terrain ; la frappe sur papier blanc est la donnée numérique.
+ */
+export function Frappe({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <span className={`d-carnet__frappe ${className}`}>{children}</span>;
+}
+
 /** Tampon encreur : ce qui relève de la notion, pas de la mesure. */
 export function Tampon({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (

@@ -5,11 +5,11 @@
  * (les chiffres changent, l'endroit reste). Le journal garde la trace.
  */
 import { useEffect, useMemo, useState } from "react";
-import { COORD, EXPERIENCES, NOTIONS_SCR, distanceLisible, lectures, nb } from "../../core/content";
+import { COORD, EXPERIENCES, NOTIONS_SCR, degres, distanceLisible, lectures, nb } from "../../core/content";
 import { PORT, REGION, cadre, chemin, cheminPolygones, dansEauPort, graduations, port, region, vue, type Emprise, type Vue } from "../../core/geo";
 import { SCR, distance, exprimer, lire, versPlan, type EN, type ScrId } from "../../core/geodesy";
 import { useTaille } from "../../core/hooks";
-import { BarreEchelle, Carre, Col, Enonce, Etat, Hachure, Marque, useIdSvg, usePolice } from "./commun";
+import { BarreEchelle, BarreEtat, Carre, Chaine, Enonce, Hachure, Marque, PROJET, Partie, curseur, etagesEcran, useIdSvg, usePolice, type Etage } from "./commun";
 import { useFil } from "./fil";
 
 type Projete = "UTM19_NAD83" | "UTM19_NAD27" | "MTM7_NAD83";
@@ -29,6 +29,9 @@ interface Op {
 interface OpCalc extends Op {
   x: number;
   y: number;
+  /** Position sur l'ellipsoïde du NAD83, telle que le système déclaré la donne. */
+  lon: number;
+  lat: number;
   ecart: number;
   horsPort: boolean;
 }
@@ -67,7 +70,7 @@ const WKT_ORIGINE = wkt(ORIGINE);
 const calculer = (o: Op): OpCalc => {
   const pos = lire(o.coord, o.scr);
   const p = versPlan(pos);
-  return { ...o, x: p.E, y: p.N, ecart: distance(STATION, pos), horsPort: p.E < PORT.xmin || p.E > PORT.xmax || p.N < PORT.ymin || p.N > PORT.ymax };
+  return { ...o, x: p.E, y: p.N, lon: pos.lon, lat: pos.lat, ecart: distance(STATION, pos), horsPort: p.E < PORT.xmin || p.E > PORT.xmax || p.N < PORT.ymin || p.N > PORT.ymax };
 };
 
 /** Les trois lectures canoniques de la paire COORD (contenu commun) : on leur emprunte la phrase « où ça tombe ». */
@@ -76,12 +79,16 @@ const CANON = Object.values(lectures(COORD));
 const INITIAL: Op[] = [{ n: 0, type: "initial", coord: COORD, scr: ORIGINE }];
 const MAX = 9;
 
+const chiffres = (o: Op) => `[${o.coord.E.toFixed(o.type === "reprojeter" ? 2 : 0)}, ${o.coord.N.toFixed(o.type === "reprojeter" ? 2 : 0)}]`.replace(/\.00/g, "");
+
 export function Exp2() {
-  const { lier, epingler } = useFil();
+  const { lier, epingler, actif } = useFil();
   const [ops, setOps] = useState<Op[]>(INITIAL);
   const [compteur, setCompteur] = useState(1);
+  const [v, setV] = useState<Vue | null>(null);
   useEffect(() => {
     epingler("op-0");
+    return () => curseur.poser(null);
   }, [epingler]);
   const calc = useMemo(() => ops.map(calculer), [ops]);
   const cur = calc[calc.length - 1];
@@ -113,10 +120,58 @@ export function Exp2() {
 
   const verdict =
     cur.type === "initial"
-      ? "état initial : les coordonnées sont lues dans le système où la station a été levée"
+      ? "état initial : les chiffres sont lus dans le système du levé"
       : cur.type === "assigner"
-        ? `assigner : mêmes chiffres, autre système → le point s’est déplacé (${distanceLisible(Math.hypot(cur.x - prec!.x, cur.y - prec!.y))})`
-        : `reprojeter : autres chiffres, même endroit → l’écart à la station reste de ${distanceLisible(cur.ecart)}`;
+        ? `assigner : mêmes chiffres, autre système → le point s’est déplacé de ${distanceLisible(Math.hypot(cur.x - prec!.x, cur.y - prec!.y))}`
+        : `reprojeter : autres chiffres, même endroit → écart à la station : ${distanceLisible(cur.ecart)}`;
+
+  // ── la chaîne de rendu suit l'état désigné (une ligne du journal survolée), sinon l'état courant
+  const iSuivi = actif?.startsWith("op-") ? calc.findIndex((o) => `op-${o.n}` === actif) : -1;
+  const o = iSuivi >= 0 ? calc[iSuivi] : cur;
+  const avant = (iSuivi >= 0 ? iSuivi : calc.length - 1) > 0 ? calc[(iSuivi >= 0 ? iSuivi : calc.length - 1) - 1] : null;
+  const so = SCR[o.scr as ScrId];
+  const eff = (change: boolean): Etage["effet"] => (avant ? (change ? "change" : "egal") : undefined);
+  const chgChiffres = !!avant && (Math.abs(o.coord.E - avant.coord.E) > 0.005 || Math.abs(o.coord.N - avant.coord.N) > 0.005);
+  const chgPos = !!avant && Math.hypot(o.x - avant.x, o.y - avant.y) > 0.5;
+  const cle = `op-${o.n}`;
+  const [eCanevas, ePixel] = etagesEcran(v, { E: o.x, N: o.y }, { cle, symbole: "symbole : un carré" });
+  const etages: Etage[] = [
+    {
+      nom: "données",
+      etat: "passe",
+      lignes: [<b data-n="G">{chiffres(o)}</b>, "abscisse, ordonnée (m)"],
+      note: "les chiffres stockés · reprojeter les recalcule",
+      cle,
+      nature: "G",
+      vers: "gauche",
+      effet: eff(chgChiffres),
+      dit: `Chiffres stockés : ${chiffres(o)}.`,
+    },
+    {
+      nom: "SCR de la couche",
+      etat: "passe",
+      lignes: [<b data-n="S">{COURT[o.scr]} · EPSG:{so.epsg}</b>, so.datum === "NAD27" ? `${so.ellipsoide.nom} + grille NTv2` : `ellipsoïde ${so.ellipsoide.nom}`, `→ ${degres(o.lat, "lat")} ; ${degres(o.lon, "lon")}`],
+      note: "le système déclaré · assigner ne change que lui",
+      cle: "scr-declare",
+      nature: "S",
+      vers: "gauche",
+      effet: eff(!!avant && o.scr !== avant.scr),
+      dit: `Système déclaré : ${so.nom}. Il place ces chiffres à ${degres(o.lat, "lat")}, ${degres(o.lon, "lon")}.`,
+    },
+    {
+      nom: "projection",
+      etat: "passe",
+      lignes: [<>E <b data-n="G">{nb(o.x, 2)}</b>{" "}m</>, <>N <b data-n="G">{nb(o.y, 2)}</b>{" "}m</>],
+      note: `la position dans EPSG:${PROJET.epsg} · reprojeter la conserve`,
+      cle: "projet",
+      nature: "S",
+      vers: "bas",
+      effet: eff(chgPos),
+      dit: `Position dans le système du projet : E ${Math.round(o.x)}, N ${Math.round(o.y)}.`,
+    },
+    eCanevas,
+    { ...ePixel, effet: eff(chgPos) },
+  ];
 
   return (
     <>
@@ -126,32 +181,41 @@ export function Exp2() {
       </Enonce>
 
       <div className="an-cols an-cols--2">
-        <Col i={0} titre="source" sous="des chiffres, et le système qui leur donne un sens">
+        <Partie i={0} titre="liste des couches" sous="1 couche, et sa source">
+          <ol className="an-couches" aria-label="Couches du projet">
+            <li className="an-couche" data-sel="">
+              <div className="an-couche__l1">
+                <span className="an-couche__nom">position</span>
+                <span className="an-couche__scr" data-n="S">
+                  <Marque n="S" /> {COURT[cur.scr]}
+                </span>
+              </div>
+              <div className="an-couche__l2">
+                <span>points · 1 entité</span>
+                <span>source : des chiffres + systeme.prj</span>
+              </div>
+            </li>
+          </ol>
           <div className="an-code" aria-label="Coordonnées">
-            <div className="an-ligne an-ligne--titre">
+            <div className="an-ligne" tabIndex={0} {...lier(`op-${cur.n}`, { nature: "G" })}>
               <span />
               <span className="an-ligne__marque">
                 <Marque n="G" />
               </span>
-              <code className="an-com">coordonnées E, N (m)</code>
-            </div>
-            <div className="an-ligne" tabIndex={0} {...lier(`op-${cur.n}`, { nature: "G" })}>
-              <span />
-              <span />
               <code>
-                [ <span className="an-v">{cur.coord.E.toFixed(cur.type === "initial" ? 0 : 2).replace(/\.00$/, "")}</span>, <span className="an-v">{cur.coord.N.toFixed(cur.type === "initial" ? 0 : 2).replace(/\.00$/, "")}</span> ]
+                <span className="an-k">coordonnées</span>: <span className="an-v">{chiffres(cur)}</span> <span className="an-com">E, N en m</span>
               </code>
             </div>
           </div>
 
-          <div className="an-code an-code--wkt" data-fil-nature="S" aria-label={`Définition du système déclaré : ${s.nom}`}>
+          <div className="an-code an-code--wkt" tabIndex={0} {...lier("scr-declare", { nature: "S" })} aria-label={`Définition du système déclaré : ${s.nom}`}>
             <div className="an-ligne an-ligne--titre">
               <span />
               <span className="an-ligne__marque">
                 <Marque n="S" />
               </span>
               <code className="an-com">
-                système déclaré{nDiff > 0 ? ` · ${nDiff} ligne${nDiff > 1 ? "s" : ""} ≠ levé` : " · celui du levé"}
+                systeme.prj{nDiff > 0 ? ` · ${nDiff} ligne${nDiff > 1 ? "s" : ""} ≠ levé` : " · celui du levé"}
               </code>
             </div>
             {lignes.map((l, i) => {
@@ -176,7 +240,7 @@ export function Exp2() {
           <div className="an-ops">
             <div className="an-ops__groupe" role="group" aria-label="Assigner un système de référence">
               <p>
-                <b>assigner un SCR</b> <span>chiffres inchangés</span>
+                <b>assigner un SCR</b> <span>agit sur l’étage 4.2 · chiffres inchangés</span>
               </p>
               <div>
                 {CIBLES.map((c) => (
@@ -188,7 +252,7 @@ export function Exp2() {
             </div>
             <div className="an-ops__groupe" role="group" aria-label="Reprojeter vers un autre système">
               <p>
-                <b>reprojeter vers</b> <span>chiffres recalculés</span>
+                <b>reprojeter vers</b> <span>recalcule 4.1 pour conserver 4.3</span>
               </p>
               <div>
                 {CIBLES.map((c) => (
@@ -196,15 +260,15 @@ export function Exp2() {
                     {COURT[c]}
                   </button>
                 ))}
+                <button className="an-btn an-btn--discret" onClick={reinitialiser} disabled={ops.length === 1}>
+                  réinitialiser
+                </button>
               </div>
             </div>
-            <button className="an-btn an-btn--discret" onClick={reinitialiser} disabled={ops.length === 1}>
-              réinitialiser
-            </button>
           </div>
-        </Col>
+        </Partie>
 
-        <Col i={1} titre="table" sous={`journal · ${calc.length} état${calc.length > 1 ? "s" : ""}`}>
+        <Partie i={1} titre="table d’attributs" sous={`position · journal de ${calc.length} état${calc.length > 1 ? "s" : ""}`}>
           <div className="an-defile">
             <table className="an-table an-table--journal">
               <thead>
@@ -224,26 +288,26 @@ export function Exp2() {
                 </tr>
               </thead>
               <tbody>
-                {calc.map((o, i) => {
+                {calc.map((op, i) => {
                   const p = i > 0 ? calc[i - 1] : null;
-                  const chiffres = !p || Math.abs(o.coord.E - p.coord.E) > 0.005 || Math.abs(o.coord.N - p.coord.N) > 0.005;
-                  const sys = !p || o.scr !== p.scr;
-                  const ec = !p || Math.abs(o.ecart - p.ecart) > 0.5;
+                  const chf = !p || Math.abs(op.coord.E - p.coord.E) > 0.005 || Math.abs(op.coord.N - p.coord.N) > 0.005;
+                  const sys = !p || op.scr !== p.scr;
+                  const ec = !p || Math.abs(op.ecart - p.ecart) > 0.5;
                   return (
-                    <tr key={o.n} tabIndex={0} aria-current={i === calc.length - 1 ? "true" : undefined} {...lier(`op-${o.n}`, { nature: "G" })}>
-                      <td>{o.n}</td>
-                      <td>{o.type}</td>
-                      <td className="an-num" data-change={chiffres ? "" : undefined} data-n="G">
-                        {nb(Math.round(o.coord.E))}
+                    <tr key={op.n} tabIndex={0} aria-current={i === calc.length - 1 ? "true" : undefined} data-suivie={op.n === o.n ? "" : undefined} {...lier(`op-${op.n}`, { nature: "G" })}>
+                      <td>{op.n}</td>
+                      <td>{op.type}</td>
+                      <td className="an-num" data-change={chf ? "" : undefined} data-n="G">
+                        {nb(Math.round(op.coord.E))}
                       </td>
-                      <td className="an-num" data-change={chiffres ? "" : undefined} data-n="G">
-                        {nb(Math.round(o.coord.N))}
+                      <td className="an-num" data-change={chf ? "" : undefined} data-n="G">
+                        {nb(Math.round(op.coord.N))}
                       </td>
                       <td data-change={sys ? "" : undefined} data-n="S">
-                        {COURT[o.scr]}
+                        {COURT[op.scr]}
                       </td>
                       <td className="an-num" data-change={ec ? "" : undefined}>
-                        {distanceLisible(o.ecart)}
+                        {distanceLisible(op.ecart)}
                       </td>
                     </tr>
                   );
@@ -258,23 +322,25 @@ export function Exp2() {
             <p>{NOTIONS_SCR.sig}</p>
             <p className="an-notes__suite">{s.datum !== SCR[ORIGINE as ScrId].datum ? NOTIONS_SCR.referentiel : cur.scr === "MTM7_NAD83" ? NOTIONS_SCR.projection : NOTIONS_SCR.lecon}</p>
           </div>
-        </Col>
+        </Partie>
 
-        <Col i={2} titre="rendu" sous={cur.horsPort ? "vue régionale — le point a quitté le port" : "le port de Québec"}>
-          <Rendu2 calc={calc} />
-        </Col>
+        <Partie i={2} titre="canevas" sous={cur.horsPort ? "vue régionale : le point a quitté le port" : "le port de Québec"}>
+          <Rendu2 calc={calc} surVue={setV} />
+        </Partie>
       </div>
 
-      <Etat maillons={[0, 1, 2]} niveau={zero ? "ok" : "alerte"}>
+      <Chaine entite={<><b>état n° {o.n}</b> · {o.type}</>} etages={etages} legende={avant ? "≠ changé par l’opération · = inchangé" : undefined} />
+
+      <BarreEtat v={v} repli={{ E: cur.x, N: cur.y }} niveau={zero ? "ok" : "alerte"}>
         <b>{verdict}</b>
-      </Etat>
+      </BarreEtat>
     </>
   );
 }
 
 // ───────────────────────────────────────────── rendu
 
-function Rendu2({ calc }: { calc: OpCalc[] }) {
+function Rendu2({ calc, surVue }: { calc: OpCalc[]; surVue: (v: Vue | null) => void }) {
   const [ref, t] = useTaille<HTMLDivElement>();
   const { lier, actif } = useFil();
   const hid = useIdSvg("an-h2");
@@ -305,6 +371,10 @@ function Rendu2({ calc }: { calc: OpCalc[] }) {
     return vue(e, W, H);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [W, H, loin, cle]);
+  // Le canevas dit à la chaîne et à la barre d'état quelle vue il affiche.
+  useEffect(() => {
+    surVue(v);
+  }, [v, surVue]);
 
   const fond = useMemo(() => {
     if (!v) return null;
@@ -333,7 +403,15 @@ function Rendu2({ calc }: { calc: OpCalc[] }) {
 
   return (
     <>
-      <div className="an-carte an-carte--haute" ref={ref}>
+      <div
+        className="an-carte an-carte--haute"
+        ref={ref}
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          curseur.poser(v.inv(e.clientX - r.left, e.clientY - r.top));
+        }}
+        onPointerLeave={() => curseur.poser(null)}
+      >
         <svg width={W} height={H} role="img" aria-label={`Carte : la station et l’état n° ${cur.n}, à ${distanceLisible(cur.ecart)} de la station`}>
           <defs>
             <Hachure id={hid} />

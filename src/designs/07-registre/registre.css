@@ -1,332 +1,139 @@
-/* ─────────────────────────────────────────────────────────────────────────────
-   Direction 7 — « Hors registre »
-   Papier blanc, encre noire, deux encres de surimpression (bleu, rouge) qui se
-   multiplient là où elles se recouvrent. Aucun filet, aucune boîte : les seules
-   « lignes » sont des rangées de caractères ; les seuls traits sont les hirondelles
-   (traits de coupe), qui appartiennent à l’imprimerie.
-   Une seule police, Archivo variable : la graisse (100–900) et la chasse
-   (62–125 %) sont des variables de données.
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Direction 7 — « Grammaire de l’espace ».
+   Plan blanc, géométrie noire, valeurs de gris, UNE encre d’accent ; le grain remplace l’aplat.
+   Tout est dimensionné sur la scène (cqw / cqh) ; aucun sélecteur global. */
 .d-registre {
-  --noir: #0b0b0b;
-  --papier: #ffffff;
-  --bleu: #0a66c8; /* 5,6:1 sur blanc */
-  --rouge: #d6361f; /* 4,8:1 sur blanc */
-  /* --u = 1 % de la largeur de la scène, en pixels (posé par index.tsx) : des corps qui ne
-     changent pas de sens à l’intérieur d’un conteneur imbriqué */
-  --petit: max(13px, calc(var(--u, 1cqw) * 0.92));
-  --lecture: max(17px, calc(var(--u, 1cqw) * 1.25));
-  --marge: clamp(14px, 2.6cqw, 64px);
-  --mouvement: cubic-bezier(0.65, 0, 0.2, 1);
+  --encre: #0c0c0c;
+  --gris: #5b5b5b;          /* 6,9:1 sur blanc */
+  --pale: #c9c9c9;
+  --accent: #c9321d;        /* 5,3:1 sur blanc — l’objet de la phrase : la mesure (I, III), le second repère (II) */
+  --fs: clamp(14px, 1.146cqw, 24px);          /* 16,5 px à 1440 · 22 px à 1920 */
+  --fs-p: clamp(13px, 0.92cqw, 19.5px);       /* 13,2 px à 1440 · 17,7 px à 1920 */
+  --pad: clamp(12px, 1.9cqw, 44px);
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background: var(--papier);
-  color: var(--noir);
-  font-family: "Archivo Variable", "Archivo", sans-serif;
-  font-size: var(--lecture);
-  font-weight: 420;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 1.5cqh, 22px);
+  padding: clamp(10px, 2.2cqh, 30px) var(--pad) clamp(8px, 1.3cqh, 18px);
+  background: #fff;
+  color: var(--encre);
+  font-family: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--fs);
   font-stretch: 100%;
-  line-height: 1.3;
-  font-kerning: normal;
+  font-weight: 400;
+  line-height: 1.32;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
-.d-registre *,
-.d-registre *::before,
-.d-registre *::after { box-sizing: border-box; }
-/* remises à zéro sans poids (:where), pour que les classes de la page gardent la main */
-.d-registre :where(p, h2, ol, ul, dl, dd) { margin: 0; padding: 0; }
-.d-registre :where(ol, ul) { list-style: none; }
-.d-registre :where(b) { font-weight: 900; }
-.d-registre :where(button) {
-  font: inherit;
-  font-stretch: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.d-registre button:disabled { cursor: default; font-weight: 150; }
+.d-registre *, .d-registre *::before, .d-registre *::after { box-sizing: border-box; }
+.d-registre h1, .d-registre h2, .d-registre p, .d-registre ol, .d-registre ul, .d-registre dl, .d-registre dd { margin: 0; padding: 0; }
+.d-registre ol, .d-registre ul { list-style: none; }
+.d-registre button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.d-registre button:disabled { cursor: default; }
+.d-registre :focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+.d-registre svg :focus-visible { outline: none; }
 
-/* Le focus se dit dans la langue de la page : le mot passe hors registre. */
-.d-registre button:focus { outline: none; }
-/* deux soulignés, un par encre, qui ne tombent pas au même endroit */
-.d-registre button:focus-visible {
-  background:
-    linear-gradient(var(--bleu) 0 0) no-repeat 0 100% / calc(100% - 0.6em) 0.14em,
-    linear-gradient(var(--rouge) 0 0) no-repeat 0.6em calc(100% - 0.1em) / calc(100% - 0.6em) 0.14em;
-  background-blend-mode: multiply;
-  padding-bottom: 0.3em;
-  margin-bottom: -0.3em;
-}
-.d-registre [data-clavier] { position: relative; outline: none; touch-action: none; }
-.d-registre [data-clavier]:focus-visible { outline: 2px solid var(--bleu); outline-offset: 4px; }
-.d-registre [data-clavier]:focus-visible::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border: 2px solid var(--rouge);
-  transform: translate(5px, -5px);
-  mix-blend-mode: multiply;
-  pointer-events: none;
+/* ── primitives dessinées (partagées par tous les SVG) */
+.d-registre .gr-plein { fill: var(--encre); stroke: none; }
+.d-registre .gr-creux { fill: #fff; stroke: var(--encre); stroke-width: 2px; }
+.d-registre .gr-creux--accent { stroke: var(--accent); }
+.d-registre .gr-detoure { stroke: #fff; stroke-width: 2px; paint-order: stroke; }
+.d-registre .gr-accent { fill: var(--accent); stroke: none; }
+.d-registre .gr-trait { fill: none; stroke: var(--encre); stroke-width: 1.25px; }
+.d-registre .gr-trait--fin { stroke-width: 0.8px; }
+.d-registre .gr-trait--fort { stroke-width: 2.6px; }
+.d-registre .gr-trait--axe { stroke-width: 1.5px; }
+.d-registre .gr-grain { fill: none; stroke: var(--encre); stroke-width: 0.9px; opacity: 0.5; }
+.d-registre .gr-rive { fill: none; stroke: var(--encre); stroke-width: 1.3px; }
+.d-registre .gr-valeur { fill: #bcbcbc; }
+.d-registre .gr-reserve { fill: #fff; }
+.d-registre .gr-zone { stroke: var(--encre); stroke-width: 1.5px; stroke-dasharray: 2 7; stroke-linecap: round; }
+.d-registre .gr-axe { stroke: var(--encre); stroke-width: 1.6px; }
+.d-registre .gr-axe--accent { stroke: var(--accent); stroke-dasharray: 9 5; }
+.d-registre .gr-cote { stroke: var(--encre); stroke-width: 1px; }
+.d-registre .gr-rappel { stroke: var(--encre); stroke-width: 1px; stroke-dasharray: 3 4; }
+.d-registre .gr-ordre { fill: none; stroke: var(--encre); stroke-width: 1.4px; stroke-dasharray: 1 6; stroke-linecap: round; }
+.d-registre svg text { fill: var(--encre); font-family: inherit; font-stretch: 88%; font-weight: 430; }
+.d-registre svg .gr-fort { font-weight: 720; }
+.d-registre svg .gr-normal { font-weight: 430; }
+.d-registre svg .gr-gris { fill: var(--gris); }
+.d-registre svg .gr-encre-accent { fill: var(--accent); }
+.d-registre svg .gr-capitales { text-transform: uppercase; letter-spacing: 0.11em; font-stretch: 100%; font-weight: 560; }
+.d-registre svg .gr-masque { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.d-registre .gr-fondu { transition: opacity 0.45s ease; }
+.d-registre .gr-barre { transition: transform 0.7s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.3s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .d-registre .gr-fondu, .d-registre .gr-barre { transition: none; }
 }
 
-/* ── les encres */
-.d-registre__bleu { color: var(--bleu); fill: var(--bleu); mix-blend-mode: multiply; }
-.d-registre__rouge { color: var(--rouge); fill: var(--rouge); mix-blend-mode: multiply; }
-.d-registre__bleu-net { fill: var(--bleu); }
-.d-registre__rouge-net { fill: var(--rouge); }
-/* réserve blanche autour d’un mot posé sur d’autres mots */
-.d-registre__halo { paint-order: stroke fill; stroke: var(--papier); stroke-width: calc(var(--petit) * 0.34); stroke-linejoin: round; }
-.d-registre svg .d-registre__reserve text { fill: var(--papier); stroke: var(--papier); stroke-width: calc(var(--petit) * 0.36); stroke-linejoin: round; }
-.d-registre__halo-fin { paint-order: stroke fill; stroke: var(--papier); stroke-width: calc(var(--petit) * 0.22); stroke-linejoin: round; }
+/* ── tête : les trois mots sur un axe, puis le titre */
+.d-registre .gr-tete { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(20px, 4cqw, 90px); align-items: end; }
+.d-registre .gr-nav ol { display: flex; border-bottom: 1.5px solid var(--encre); }
+.d-registre .gr-nav li { position: relative; }
+.d-registre .gr-nav li::after { content: ""; position: absolute; left: 0; bottom: -1.5px; width: 1.5px; height: 0.55em; background: var(--encre); }
+.d-registre .gr-nav button { display: flex; align-items: center; gap: 0.5em; padding: 0.2em 1.4em 0.5em 0.7em; min-height: 44px; color: var(--gris); font-size: var(--fs-p); line-height: 1.1; }
+.d-registre .gr-nav svg { width: 3.4em; height: 1.8em; flex: none; opacity: 0.55; }
+.d-registre .gr-nav span { display: grid; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; }
+.d-registre .gr-nav i { font-style: normal; font-weight: 430; letter-spacing: 0.04em; }
+.d-registre .gr-nav button:hover { color: var(--encre); }
+.d-registre .gr-nav button:hover svg { opacity: 1; }
+.d-registre .gr-nav button[aria-current] { color: var(--encre); box-shadow: inset 0 -5px 0 var(--encre); }
+.d-registre .gr-nav button[aria-current] svg { opacity: 1; }
+.d-registre .gr-nav button[aria-current] span { font-weight: 800; }
+.d-registre .gr-titre { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(16px, 2.6cqw, 56px); align-items: end; padding-bottom: 0.3em; }
+.d-registre .gr-titre h1 { font-size: clamp(22px, 2.5cqw, 52px); line-height: 1; font-weight: 300; font-stretch: 100%; letter-spacing: -0.01em; white-space: nowrap; }
+.d-registre .gr-titre p { font-size: var(--fs-p); line-height: 1.3; color: var(--encre); max-width: 62ch; text-wrap: balance; }
 
-.d-registre svg { display: block; overflow: visible; user-select: none; -webkit-user-select: none; }
-.d-registre svg text { fill: var(--noir); }
-.d-registre svg .d-registre__bleu text,
-.d-registre svg text.d-registre__bleu,
-.d-registre svg .d-registre__bleu-net text,
-.d-registre svg text.d-registre__bleu-net { fill: var(--bleu); }
-.d-registre svg .d-registre__rouge text,
-.d-registre svg text.d-registre__rouge,
-.d-registre svg .d-registre__rouge-net text,
-.d-registre svg text.d-registre__rouge-net { fill: var(--rouge); }
+/* ── corps : la planche (figure) et sa marge de légendes */
+.d-registre .gr-corps { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 27.5cqw, 560px); gap: clamp(14px, 2.2cqw, 48px); min-height: 0; }
+.d-registre .gr-planche { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; min-width: 0; }
+.d-registre .gr-figure { position: relative; min-height: 0; min-width: 0; overflow: hidden; }
+.d-registre .gr-figure > svg { position: absolute; inset: 0; display: block; touch-action: none; }
+.d-registre .gr-marge { min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: clamp(6px, 1.1cqh, 14px); border-left: 1.5px solid var(--encre); padding-left: clamp(12px, 1.5cqw, 32px); }
 
-/* ── la feuille d’imposition et sa fenêtre */
-.d-registre__fenetre { position: absolute; inset: 0; overflow: hidden; contain: strict; }
-.d-registre__feuille {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 200cqw;
-  height: 200cqh;
-  transition: transform 0.9s var(--mouvement);
-  will-change: transform;
-}
-.d-registre__page { position: absolute; width: 100cqw; height: 100cqh; overflow: hidden; }
-.d-registre__page[data-p="1"] { left: 0; top: 0; }
-.d-registre__page[data-p="2"] { left: 100cqw; top: 0; }
-.d-registre__page[data-p="3"] { left: 100cqw; top: 100cqh; }
-.d-registre__page[data-p="0"] { left: 0; top: 100cqh; }
-/* hirondelles : huit traits de coupe par page */
-.d-registre__page::before {
-  --t: clamp(7px, 0.9cqw, 18px);
-  content: "";
-  position: absolute;
-  inset: calc(var(--marge) * 0.4);
-  pointer-events: none;
-  background:
-    linear-gradient(var(--noir) 0 0) left top / var(--t) 1px no-repeat,
-    linear-gradient(var(--noir) 0 0) left top / 1px var(--t) no-repeat,
-    linear-gradient(var(--noir) 0 0) right top / var(--t) 1px no-repeat,
-    linear-gradient(var(--noir) 0 0) right top / 1px var(--t) no-repeat,
-    linear-gradient(var(--noir) 0 0) left bottom / var(--t) 1px no-repeat,
-    linear-gradient(var(--noir) 0 0) left bottom / 1px var(--t) no-repeat,
-    linear-gradient(var(--noir) 0 0) right bottom / var(--t) 1px no-repeat,
-    linear-gradient(var(--noir) 0 0) right bottom / 1px var(--t) no-repeat;
-}
-.d-registre[data-reduit] .d-registre__feuille,
-.d-registre[data-reduit] .d-registre__t,
-.d-registre[data-reduit] .d-registre__geant span { transition: none; }
+/* le pas à pas : un axe gradué de huit positions */
+.d-registre .gr-pas { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0 0.5em; padding-top: 0.2em; }
+.d-registre .gr-pas ol { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border-top: 1.5px solid var(--encre); }
+.d-registre .gr-pas li button { position: relative; display: grid; gap: 0.1em; width: 100%; min-height: 44px; padding: 0.7em 0.4em 0.2em 0; font-size: var(--fs-p); line-height: 1.12; color: var(--gris); align-content: start; }
+.d-registre .gr-pas li button::before { content: ""; position: absolute; left: 0; top: -1.5px; width: 1.5px; height: 0.5em; background: var(--encre); }
+.d-registre .gr-pas li button i { font-style: normal; font-weight: 560; color: var(--encre); }
+.d-registre .gr-pas li button[data-fait] { color: var(--encre); }
+.d-registre .gr-pas li button[aria-current] { color: var(--encre); font-weight: 760; }
+.d-registre .gr-pas li button[aria-current]::before { width: 100%; height: 5px; top: -5px; }
+.d-registre .gr-pas li button[aria-current] i { font-weight: 800; }
+.d-registre .gr-pas li button:hover { color: var(--encre); }
+.d-registre .gr-pas__sens { width: 2.4em; min-height: 44px; margin-top: -0.2em; font-size: 1.5em; line-height: 1; font-weight: 300; text-align: center !important; border: 1.5px solid var(--encre) !important; }
+.d-registre .gr-pas__sens:disabled { border-color: var(--pale) !important; color: var(--pale); }
+.d-registre .gr-pas__sens:not(:disabled):hover { background: var(--encre); color: #fff; }
 
-.d-registre__ours { padding: calc(var(--marge) * 1.6); display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-end; text-align: right; gap: 1.2cqh; max-width: 100cqw; }
-.d-registre__ours :where(p) { max-width: 62ch; }
-.d-registre__ours-titre { font-size: 9cqw; line-height: 0.86; font-weight: 900; font-stretch: 62%; letter-spacing: -0.01em; max-width: none; }
+/* ── marge : légendes de figure */
+.d-registre .gr-ecrit { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.12em; line-height: 0.9; }
+.d-registre .gr-ecrit b { font-size: clamp(44px, 6.3cqw, 128px); font-weight: 800; font-stretch: 86%; letter-spacing: -0.02em; }
+.d-registre .gr-ecrit span { font-size: clamp(30px, 3.6cqw, 74px); font-weight: 200; }
+.d-registre .gr-ecrit small { flex-basis: 100%; margin-top: 0.7em; font-size: var(--fs-p); line-height: 1.2; color: var(--gris); text-transform: uppercase; letter-spacing: 0.11em; font-weight: 560; }
+.d-registre .gr-fig { font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.11em; font-weight: 560; border-top: 1.5px solid var(--encre); padding-top: 0.5em; margin-top: 0.3em; }
+.d-registre .gr-marge h2 { font-size: clamp(22px, 2.15cqw, 44px); line-height: 1.04; font-weight: 760; font-stretch: 92%; letter-spacing: -0.005em; text-wrap: balance; }
+.d-registre .gr-concept { font-size: var(--fs-p); font-weight: 700; }
+.d-registre .gr-expl { font-size: clamp(15px, 1.25cqw, 26px); line-height: 1.3; }
+.d-registre .gr-gram { font-size: var(--fs-p); line-height: 1.32; border-top: 1px solid var(--encre); padding-top: 0.5em; }
+.d-registre .gr-gram b, .d-registre .gr-lecture span { display: block; text-transform: uppercase; letter-spacing: 0.11em; font-weight: 560; margin-bottom: 0.15em; }
+.d-registre .gr-lecture { font-size: var(--fs-p); line-height: 1.32; border-top: 1px solid var(--encre); padding-top: 0.5em; margin-top: auto; }
 
-/* ── le plan de la feuille : la navigation */
-.d-registre__plan { position: absolute; top: var(--marge); right: var(--marge); z-index: 5; text-align: right; }
-.d-registre__plan-grille {
-  --t: 6px;
-  position: relative;
-  display: inline-grid;
-  grid-template-columns: repeat(2, 2.5em);
-  grid-auto-rows: 1.8em;
-  padding: 0.25em;
-  font-size: max(17px, 1.45cqw);
-  background:
-    linear-gradient(var(--noir) 0 0) left top / var(--t) 1px no-repeat,
-    linear-gradient(var(--noir) 0 0) left top / 1px var(--t) no-repeat,
-    linear-gradient(var(--noir) 0 0) right top / var(--t) 1px no-repeat,
-    linear-gradient(var(--noir) 0 0) right top / 1px var(--t) no-repeat,
-    linear-gradient(var(--noir) 0 0) left bottom / var(--t) 1px no-repeat,
-    linear-gradient(var(--noir) 0 0) left bottom / 1px var(--t) no-repeat,
-    linear-gradient(var(--noir) 0 0) right bottom / var(--t) 1px no-repeat,
-    linear-gradient(var(--noir) 0 0) right bottom / 1px var(--t) no-repeat,
-    var(--papier);
-}
-.d-registre__plan-grille > * { display: grid; place-items: center; text-align: center; font-weight: 250; font-stretch: 80%; line-height: 1; }
-.d-registre__plan-grille > button { transition: font-weight 0.3s, font-stretch 0.3s; }
-.d-registre__plan-grille > button:hover { font-weight: 600; }
-.d-registre__plan-grille > button[aria-current] { font-weight: 900; font-stretch: 125%; }
-.d-registre__folio { margin-top: 0.3em; font-size: var(--petit); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+/* ── pied */
+.d-registre .gr-pied { display: flex; flex-wrap: wrap; gap: 0 2.5em; font-size: clamp(13px, 0.86cqw, 17px); line-height: 1.3; color: var(--gris); }
 
-/* ── gabarit commun aux pages */
-.d-registre__p { position: absolute; inset: 0; display: grid; padding: var(--marge); column-gap: 3cqw; row-gap: 1.8cqh; }
-.d-registre__tete {
-  grid-area: titre;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 3cqw;
-  align-items: end;
-  min-height: calc(max(17px, 1.45cqw) * 4.1 + var(--petit) * 1.7);
-  padding-right: 15cqw;
-}
-.d-registre__titre { display: flex; align-items: baseline; gap: 1.3cqw; font-size: clamp(20px, 2.3cqw, 50px); font-weight: 300; line-height: 1; white-space: nowrap; }
-.d-registre__titre span { flex: none; font-size: 2.35em; line-height: 0.8; font-weight: 900; font-stretch: 62%; }
-.d-registre__chapo { max-width: 46ch; padding-bottom: 0.1em; font-size: var(--lecture); line-height: 1.24; font-weight: 420; text-wrap: balance; }
-.d-registre__scene { grid-area: scene; position: relative; min-width: 0; min-height: 0; }
-.d-registre__t { transition: transform 0.9s var(--mouvement), font-size 0.9s var(--mouvement), letter-spacing 0.9s var(--mouvement), opacity 0.45s linear; }
-.d-registre__nombre { font-weight: 900; }
-
-.d-registre__colophon { grid-area: colophon; display: flex; flex-direction: column; min-height: 0; }
-.d-registre__pied {
-  grid-area: pied;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 3cqw;
-  padding-top: calc(var(--petit) * 1.5);
-  font-size: var(--lecture);
-  line-height: 1.3;
-}
-/* le seul « filet » de la page : une rangée de points de conduite */
-.d-registre__pied::before {
-  content: "· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  font-size: var(--petit);
-  line-height: 1;
-  font-weight: 900;
-  letter-spacing: 0.35em;
-}
-.d-registre__pied small { display: block; margin-top: 0.5em; font-size: var(--petit); font-stretch: 85%; line-height: 1.3; }
-.d-registre__hors-ecran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* ─────────────────────────────────────────── page I */
-.d-registre__p1 {
-  grid-template-columns: minmax(0, 1fr) clamp(240px, 27cqw, 560px);
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  grid-template-areas: "titre titre" "scene colophon" "lecture lecture" "note note";
-}
-.d-registre__question { font-size: clamp(22px, 2.55cqw, 56px); line-height: 1; font-weight: 850; font-stretch: 82%; min-height: 2em; letter-spacing: -0.005em; }
-.d-registre__concept { margin-top: 1.2cqh; font-size: var(--petit); font-weight: 750; font-stretch: 110%; letter-spacing: 0.13em; text-transform: uppercase; line-height: 1.3; min-height: 2.6em; }
-.d-registre__explication { margin-top: 0.6cqh; }
-.d-registre__sommaire { margin-top: auto; font-variant-numeric: tabular-nums; }
-.d-registre__sommaire button { display: flex; gap: 0.9em; width: 100%; padding: 0.14em 0; line-height: 1.25; transition: font-weight 0.3s, font-stretch 0.3s; }
-.d-registre__sommaire button[data-etat="avenir"] { font-weight: 280; }
-.d-registre__sommaire button[data-etat="fait"] { font-weight: 480; }
-.d-registre__sommaire button[data-etat="ici"] { font-weight: 900; font-stretch: 118%; }
-.d-registre__sommaire button:hover { font-weight: 700; }
-.d-registre__num { flex: none; width: 1.1em; }
-.d-registre__pas { margin-top: 1.4cqh; display: flex; gap: 2.2em; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; font-size: var(--lecture); }
-.d-registre__pas button { padding: 0.35em 0; }
-.d-registre__lecture { grid-area: lecture; font-size: clamp(19px, 1.72cqw, 40px); line-height: 1.18; font-weight: 350; min-height: 2.36em; max-width: 78cqw; text-wrap: balance; }
-.d-registre__lecture b { font-weight: 900; }
-.d-registre__note { grid-area: note; font-size: var(--petit); font-stretch: 85%; min-height: 1.3em; line-height: 1.3; }
-
-/* ─────────────────────────────────────────── page II */
-.d-registre__p2 {
-  grid-template-columns: clamp(240px, 31cqw, 660px) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: "titre titre" "gauche scene" "pied pied";
-}
-.d-registre__gauche { grid-area: gauche; display: flex; flex-direction: column; min-height: 0; }
-.d-registre__axe { font-size: var(--petit); font-weight: 650; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.2; }
-/* Les deux nombres géants prennent la hauteur qui reste dans la colonne : leur corps se règle
-   sur leur propre bloc (conteneur « coord »), jamais sur un débordement. */
-.d-registre__coord { flex: 1 1 0; min-height: calc(var(--petit) * 3 + 100px); container-type: size; container-name: coord; }
-.d-registre__geant { position: relative; margin: 0.02em 0 0.1em; font-size: min(27.3cqw, calc((100cqh - var(--petit) * 3.1) / 2.06)); line-height: 0.86; font-weight: 900; font-stretch: 62%; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.d-registre__geant span { display: block; }
-.d-registre__geant span + span { position: absolute; left: 0; top: 0; transition: transform 0.35s var(--mouvement); }
-.d-registre__encres { margin-top: 1.2cqh; display: grid; gap: 0.9cqh; }
-.d-registre__encres dt { font-weight: 850; mix-blend-mode: normal; }
-.d-registre__actions { padding-top: 1cqh; display: flex; flex-wrap: wrap; gap: 0.2em 2em; font-size: var(--lecture); letter-spacing: 0.1em; text-transform: uppercase; }
-.d-registre__actions button { padding: 0.35em 0; font-weight: 300; transition: font-weight 0.3s, font-stretch 0.3s; }
-.d-registre__actions button:hover { font-weight: 650; }
-.d-registre__actions button[aria-pressed="true"] { font-weight: 900; font-stretch: 122%; }
-.d-registre__aide { margin-top: 0.3cqh; font-size: var(--petit); font-stretch: 85%; line-height: 1.3; }
-.d-registre__releve { margin-top: 0.5cqh; min-height: 2.6em; }
-.d-registre__plaque { cursor: grab; }
-.d-registre__plaque:active { cursor: grabbing; }
-
-/* ─────────────────────────────────────────── page III */
-.d-registre__p3 {
-  grid-template-columns: minmax(0, 1fr) clamp(240px, 26cqw, 540px);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: "titre titre" "scene colophon" "legende colophon";
-}
-.d-registre__carte { display: flex; align-items: flex-start; justify-content: flex-start; }
-.d-registre__legende { grid-area: legende; margin-top: -0.6cqh; font-size: var(--petit); font-stretch: 85%; line-height: 1.3; max-width: 96ch; }
-.d-registre__carte-cadre { flex: none; cursor: crosshair; }
-.d-registre__couches { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 1cqh; max-height: 78cqh; }
-.d-registre__couches button { display: block; width: 100%; }
-.d-registre__mot { display: block; font-size: clamp(20px, 1.95cqw, 44px); line-height: 1.02; font-weight: 800; font-stretch: 100%; transition: font-weight 0.3s; }
-.d-registre__sous { display: block; font-size: var(--petit); font-stretch: 85%; line-height: 1.25; font-weight: 420; }
-.d-registre__couches button[aria-pressed="false"] .d-registre__mot { font-weight: 180; text-decoration: line-through; text-decoration-thickness: 0.06em; }
-.d-registre__couches button[aria-pressed="false"] .d-registre__sous { text-decoration: line-through; }
-.d-registre__couches button[data-couche="eau"][aria-pressed="true"] .d-registre__mot { color: var(--bleu); font-style: italic; font-weight: 600; }
-.d-registre__couches button[data-couche="stations"][aria-pressed="true"] .d-registre__mot { color: var(--rouge); font-weight: 900; }
-.d-registre__couches button[data-couche="lieux"][aria-pressed="true"] .d-registre__mot { font-weight: 900; font-stretch: 112%; text-transform: uppercase; letter-spacing: 0.04em; font-size: clamp(18px, 1.7cqw, 40px); }
-.d-registre__couches button[data-couche="routes"][aria-pressed="true"] .d-registre__mot { font-weight: 900; letter-spacing: 0.12em; }
-.d-registre__couches button[data-couche="relief"][aria-pressed="true"] .d-registre__mot { font-stretch: 62%; font-weight: 900; letter-spacing: 0.08em; }
-.d-registre__lu { margin-top: 0.15em; line-height: 1.22; }
-.d-registre__lu b { font-weight: 800; }
-.d-registre__lu span { display: block; font-size: var(--petit); font-stretch: 85%; }
-.d-registre__lu[data-masque] span { font-weight: 250; }
-.d-registre__position { margin-top: auto; padding-top: 1cqh; font-size: var(--petit); font-stretch: 85%; line-height: 1.3; font-variant-numeric: tabular-nums; }
-
-/* ─────────────────────────────────────────── écrans étroits : la page se lit en colonne et défile */
-@container scene (max-width: 820px) {
-  .d-registre__page { overflow-y: auto; overflow-x: hidden; }
-  .d-registre__page::before { display: none; }
-  .d-registre__folio { display: none; }
-  .d-registre__p { position: relative; inset: auto; display: flex; flex-direction: column; row-gap: 14px; min-height: 100%; }
-  .d-registre__tete { display: block; padding-right: 0; min-height: 0; }
-  .d-registre__titre { padding-right: 112px; min-height: 96px; align-items: flex-start; flex-direction: column; gap: 6px; white-space: normal; }
-  .d-registre__titre span { font-size: 2.6em; }
-  .d-registre__chapo { margin-top: 10px; }
-  .d-registre__p1 .d-registre__scene { height: 88cqw; flex: none; order: 1; }
-  .d-registre__p1 .d-registre__lecture { order: 2; max-width: none; min-height: 0; }
-  .d-registre__p1 .d-registre__note { order: 3; min-height: 0; }
-  .d-registre__p1 .d-registre__colophon { order: 4; }
-  .d-registre__question { min-height: 0; }
-  .d-registre__concept, .d-registre__explication { min-height: 0; }
-  .d-registre__sommaire { margin-top: 14px; }
-  .d-registre__sommaire button { padding: 0.32em 0; }
-  .d-registre__coord { flex: none; min-height: 0; container-type: normal; }
-  .d-registre__geant { font-size: 21cqw; }
-  .d-registre__p2 .d-registre__scene { height: 96cqw; flex: none; }
-  .d-registre__actions { margin-top: 10px; }
-  .d-registre__p3 .d-registre__scene { height: calc((100cqw - 2 * var(--marge)) * 0.667); flex: none; }
-  .d-registre__legende { margin-top: 0; }
-  .d-registre__couches { max-height: none; gap: 14px; }
-  .d-registre__pied { grid-template-columns: 1fr; row-gap: 10px; }
-  .d-registre__ours-titre { font-size: 15cqw; }
-}
-@container scene (min-width: 821px) and (max-width: 1100px) {
-  .d-registre__p1 { grid-template-columns: minmax(0, 1fr) 30cqw; }
-  .d-registre__p3 { grid-template-columns: minmax(0, 1fr) 30cqw; }
-  .d-registre__p2 { grid-template-columns: 34cqw minmax(0, 1fr); }
-  .d-registre__pied { font-size: 15px; }
-  .d-registre__chapo { font-size: 15px; }
-  .d-registre__tete { padding-right: 17cqw; }
-}
-/* écrans courts (projecteurs 720p, portables 768 px) : on resserre sans rien retirer */
-@container scene (min-width: 821px) and (max-height: 800px) {
-  .d-registre__question { min-height: 0; }
-  .d-registre__concept { min-height: 0; margin-top: 0.8cqh; }
-  .d-registre__sommaire button { padding: 0; line-height: 1.22; }
-  .d-registre__pas { margin-top: 0.6cqh; }
-  .d-registre__encres { margin-top: 0.6cqh; gap: 0.5cqh; }
-  .d-registre__lecture { min-height: 0; }
-  .d-registre__couches { gap: 0.4cqh; }
+/* ── étroit : la planche puis sa marge, la racine défile */
+@container scene (max-width: 980px) {
+  .d-registre { display: block; overflow-y: auto; }
+  .d-registre > * + * { margin-top: 14px; }
+  .d-registre .gr-tete { grid-template-columns: 1fr; gap: 10px; }
+  .d-registre .gr-titre { grid-template-columns: 1fr; gap: 4px; }
+  .d-registre .gr-titre h1 { white-space: normal; }
+  .d-registre .gr-corps { grid-template-columns: 1fr; }
+  .d-registre .gr-figure { height: max(64cqw, 300px); }
+  .d-registre .gr-marge { border-left: 0; padding-left: 0; border-top: 1.5px solid var(--encre); padding-top: 12px; overflow: visible; }
+  .d-registre .gr-pas ol { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 6px; }
+  .d-registre .gr-nav svg { display: none; }
+  .d-registre .gr-nav button { padding-left: 0.5em; padding-right: 0.8em; }
 }

@@ -23,7 +23,7 @@ fs.mkdirSync(SORTIE, { recursive: true });
 const arg = (nom, defaut) => (process.argv.find((a) => a.startsWith(`--${nom}=`)) ?? `--${nom}=${defaut}`).split("=").slice(1).join("=");
 const BASE = arg("base", "http://localhost:5173");
 const SEUL = arg("seulement", "");
-const IDS = ["atlas", "musee", "instrument", "essai", "carnet", "anatomie", "registre", "geometral"].filter((i) => !SEUL || SEUL.split(",").includes(i));
+const IDS = ["atlas", "laboratoire", "territoire", "cabinet", "sig", "carnet", "essai", "grammaire"].filter((i) => !SEUL || SEUL.split(",").includes(i));
 const FORMATS = { bureau: [1440, 900], classe: [1920, 1080] };
 
 const clic = async (page, selecteur, fois = 1, pause = 140) => {

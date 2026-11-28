@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { typo } from "./plan";
 
-/** Le cartel : rectangle blanc, numéro, titre, quarante mots au plus. */
+/** Le cartel : même format dans les trois salles — numéro d’objet, titre, quarante mots au plus. */
 export function Cartel({ numero, titre, children, note }: { numero: string; titre: string; children: ReactNode; note?: ReactNode }) {
   return (
     <aside className="d-musee__cartel" aria-live="polite">
@@ -13,17 +13,37 @@ export function Cartel({ numero, titre, children, note }: { numero: string; titr
   );
 }
 
-/** Voyant : un disque qui se remplit ET qui dit OUI ou NON. */
-export function Voyant({ allume, children }: { allume: boolean; children: ReactNode }) {
+/** Un objet de la vitrine : sa planche, puis son étiquette (nom en gras, état en clair). */
+export function Objet({ nom, etat, children, className }: { nom: string; etat?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <li className={"d-musee__voyant" + (allume ? " d-musee__voyant--oui" : "")}>
-      <span className="d-musee__voyant-disque" aria-hidden="true">
-        {allume ? "OUI" : "NON"}
-      </span>
-      <span className="d-musee__voyant-txt">
-        {children}
-        <span className="d-musee__sr"> : {allume ? "oui" : "non"}</span>
-      </span>
+    <figure className={"d-musee__objet" + (className ? " " + className : "")}>
+      <div className="d-musee__planche">{children}</div>
+      <figcaption className="d-musee__etiquette">
+        <b>{nom}</b>
+        {etat && <span> {etat}</span>}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Pastille numérotée (SVG) : le même numéro sur le bouton, dans la phrase et sur la pièce de l’objet. */
+export function Repere({ x, y, n, pose }: { x: number; y: number; n: number; pose: boolean }) {
+  return (
+    <g className={"d-musee__repere" + (pose ? " d-musee__repere--pose" : "")} aria-hidden="true">
+      <circle cx={x} cy={y} r="16" />
+      <text x={x} y={y + 7.5} textAnchor="middle">
+        {n}
+      </text>
+    </g>
+  );
+}
+
+/** Verdict : un carré plein ou vide ET le mot OUI ou NON (jamais la couleur seule). */
+export function Verdict({ oui, children }: { oui: boolean; children: ReactNode }) {
+  return (
+    <li className={"d-musee__verdict-item" + (oui ? " d-musee__verdict-item--oui" : "")}>
+      <span className="d-musee__verdict-mot">{oui ? "OUI" : "NON"}</span>
+      <span>{children}</span>
     </li>
   );
 }

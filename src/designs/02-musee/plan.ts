@@ -1,4 +1,4 @@
-/** Petits outils de dessin propres à la direction « Trois salles ». */
+/** Petits outils de dessin propres à la direction « Cabinet de géomatique ». */
 import type { Trace } from "../../core/geo";
 import { nb } from "../../core/content";
 
@@ -32,4 +32,11 @@ export function mesureDuCorps(m: number): { texte: string; hypothese: string } {
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Espaces insécables avant la ponctuation double et dans les guillemets (les textes communs n’en portent pas tous). */
-export const typo = (s: string) => s.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+export const typo = (s: string) => s.replace(/ ([:;?!»])/g, " $1").replace(/« /g, "« ");
+
+/**
+ * Hypsométrie de la terre, dans la gamme du chamois des cartes marines (du plus bas au plus haut).
+ * Seule teinte calculée en JS (image du relief) ; les autres teintes sont des variables CSS.
+ */
+export const TEINTES_RELIEF = ["#fbf4d8", "#f4e6ad", "#ebd487", "#dcbd6b", "#c59f55", "#a67f43"];
+export const classeRelief = (h: number) => (h < 10 ? 0 : h < 75 ? 1 : h < 150 ? 2 : h < 300 ? 3 : h < 450 ? 4 : 5);

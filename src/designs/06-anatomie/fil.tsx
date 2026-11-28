@@ -6,6 +6,10 @@
  * active ; un calque SVG trace alors le fil entre les éléments de même clé, dans
  * l'ordre des colonnes (`data-col`). À défaut de survol, la clé « épinglée »
  * (dernière action) reste tracée : le lien se lit sans rien toucher.
+ *
+ * Le fil descend aussi vers la chaîne de rendu : un étage (`data-fil-etage`) est relié
+ * à l'élément de l'interface qui porte son information — à gauche (la source), à droite
+ * (le symbole sur le canevas) ou en bas (la barre d'état). Il longe alors les filets.
  */
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 
@@ -67,6 +71,8 @@ interface Boite {
   ancre: Ancre;
   nature: string | null;
   point: [number, number] | null;
+  /** Bord bas du canevas qui contient le point (pour contourner les étiquettes). */
+  bas: number | null;
 }
 interface Trace {
   d: string;
@@ -115,12 +121,14 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
         if (r.bottom < rd.top + 4 || r.top > rd.bottom - 4) continue;
       }
       let point: [number, number] | null = null;
+      let bas: number | null = null;
       const xy = e.getAttribute("data-fil-xy");
       const svg = (e as SVGElement).ownerSVGElement;
       if (xy && svg) {
         const rs = svg.getBoundingClientRect();
         const [px, py] = xy.split(",").map(Number);
         point = [rs.left + px - r0.left, rs.top + py - r0.top];
+        bas = rs.bottom - r0.top;
       }
       const b: Boite = {
         col,
@@ -131,6 +139,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
         ancre: (e.getAttribute("data-fil-ancre") as Ancre) ?? "ligne",
         nature: e.getAttribute("data-fil-nature"),
         point,
+        bas,
       };
       const g = groupes.get(col);
       if (!g) groupes.set(col, b);
@@ -140,11 +149,11 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
         g.x1 = Math.max(g.x1, b.x1);
         g.y1 = Math.max(g.y1, b.y1);
         g.point = g.point ?? b.point;
+        g.bas = g.bas ?? b.bas;
         g.nature = g.nature ?? b.nature;
       }
     }
     const arrets = [...groupes.values()].sort((a, b) => a.col - b.col);
-    if (arrets.length < 2) return poser(null);
     const g = Math.max(8, Math.min(15, el.clientWidth * 0.008));
     const f = (n: number) => n.toFixed(1);
     const cx = (b: Boite) => (b.point ? b.point[0] : (b.x0 + b.x1) / 2);
@@ -167,7 +176,51 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
       else if (versSud && b.ancre === "centre") d += `M${f(sx)} ${f(sy)}V${f(sy + g)}H${f(ex)}V${f(ey)}`;
       else d += `M${f(sx)} ${f(sy)}V${f(sy + g)}H${f(ex - g)}V${f(ey)}H${f(ex)}`;
     }
-    poser({ d, bouts, nature: arrets.find((a) => a.nature)?.nature ?? null });
+
+    // ── la chaîne de rendu : chaque étage actif rejoint l'élément qui porte son information
+    const chaine = el.querySelector(".an-chaine");
+    if (chaine) {
+      const rc = chaine.getBoundingClientRect();
+      const yHaut = rc.top - r0.top, yBas = rc.bottom - r0.top;
+      for (const e of candidats) {
+        const sens = e.getAttribute("data-fil-etage");
+        if (!sens) continue;
+        const r = e.getBoundingClientRect();
+        const tx = (r.left + r.right) / 2 - r0.left;
+        if (sens === "bas") {
+          // vers la barre d'état, juste dessous : le fil suit le filet qui les sépare
+          const cible = candidats.find((c) => c.closest(".an-barre"));
+          if (!cible) continue;
+          const rb = cible.getBoundingClientRect();
+          const bx = Math.min(rb.right - r0.left - 10, Math.max(rb.left - r0.left + 10, tx));
+          d += `M${f(tx)} ${f(yBas - g)}V${f(yBas)}H${f(bx)}V${f(rb.top - r0.top + 3)}`;
+          bouts.push([tx, yBas - g], [bx, rb.top - r0.top + 3]);
+        } else if (sens === "gauche") {
+          // depuis la source (la partie la plus à gauche qui porte la clé), par la marge gauche
+          const a = arrets[0];
+          if (!a || a.col > 1) continue;
+          const ay = a.ancre === "colonne" ? a.y1 : (a.y0 + a.y1) / 2;
+          const ax = a.ancre === "colonne" ? (a.x0 + a.x1) / 2 : a.x0;
+          const colEl = el.querySelector(`[data-col="${a.col}"]`)!.getBoundingClientRect();
+          const xg = Math.max(colEl.left - r0.left + 3.5, a.x0 - 7);
+          d += a.ancre === "colonne" ? `M${f(ax)} ${f(ay)}V${f(yHaut)}H${f(tx)}` : `M${f(ax)} ${f(ay)}H${f(xg)}V${f(yHaut)}H${f(tx)}`;
+          bouts.push([ax, ay], [tx, yHaut]);
+        } else {
+          // depuis le symbole sur le canevas : tout droit jusqu'au bord bas de la carte, puis par la marge droite
+          const a = arrets[arrets.length - 1];
+          if (!a || a.col !== 2) continue;
+          const colEl = el.querySelector('[data-col="2"]')!.getBoundingClientRect();
+          const xd = colEl.right - r0.left - 5;
+          const sx = cx(a), sy = cy(a);
+          const bas = a.bas != null ? Math.min(a.bas, yHaut) : sy;
+          d += `M${f(sx)} ${f(sy)}V${f(bas)}H${f(xd)}V${f(yHaut)}H${f(tx)}`;
+          if (arrets.length < 2) bouts.push([sx, sy]);
+          bouts.push([tx, yHaut]);
+        }
+      }
+    }
+    if (!d) return poser(null);
+    poser({ d, bouts, nature: arrets.find((a) => a.nature)?.nature ?? candidats.map((c) => c.getAttribute("data-fil-nature")).find(Boolean) ?? null });
   }, [actif, survol, survoler, racine]);
 
   useLayoutEffect(() => {
@@ -184,7 +237,11 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
     };
     const ro = new ResizeObserver(plusTard);
     ro.observe(el);
-    const mo = new MutationObserver(plusTard);
+    // Les coordonnées sous le curseur changent sans cesse : elles ne déplacent rien.
+    const vivant = (n: Node) => !!(n.nodeType === 1 ? (n as Element) : n.parentElement)?.closest(".an-vivant");
+    const mo = new MutationObserver((ms) => {
+      if (!ms.every((m) => vivant(m.target))) plusTard();
+    });
     if (corps.current) mo.observe(corps.current, { subtree: true, childList: true, attributes: true, characterData: true });
     el.addEventListener("scroll", plusTard, true);
     document.fonts?.ready.then(plusTard).catch(() => {});

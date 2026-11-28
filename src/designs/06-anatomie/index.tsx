@@ -1,8 +1,11 @@
 /**
- * Direction 6 — « Anatomie d'un SIG »
- * Un écorché : la même entité, toujours montrée trois fois (texte, table, carte),
- * et un fil qui relie les trois. La couleur code la nature de l'information,
- * jamais la décoration : D descriptif, T temporel, G géométrie, S système de référence.
+ * Direction « SIG déconstruit »
+ * Un système dont on découvre les mécanismes : l'interface est elle-même l'objet d'étude.
+ * L'écran reprend l'anatomie d'un SIG, nommée partie par partie et toujours au même endroit —
+ * liste des couches, table d'attributs, canevas, chaîne de rendu, barre d'état — et un fil
+ * relie tout ce qui représente la même chose.
+ * La couleur ne décore rien : elle code la nature de l'information
+ * (D descriptif, T temporel, G géométrie, S système de référence).
  */
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/400-italic.css";
@@ -22,10 +25,11 @@ import { Exp1 } from "./Exp1";
 import { Exp2 } from "./Exp2";
 import { Exp3 } from "./Exp3";
 
-const FICHIERS: { n: NumExperience; rang: string; nom: string }[] = [
-  { n: 1, rang: "I", nom: "mesure.geojson" },
-  { n: 2, rang: "II", nom: "systeme.prj" },
-  { n: 3, rang: "III", nom: "carte.qgz" },
+/** Le contenu du projet : trois fichiers réels d'un SIG, et ce que chacun contient. */
+const FICHIERS: { n: NumExperience; rang: string; nom: string; role: string }[] = [
+  { n: 1, rang: "I", nom: "mesure.geojson", role: "une entité" },
+  { n: 2, rang: "II", nom: "systeme.prj", role: "son système de référence" },
+  { n: 3, rang: "III", nom: "carte.qgz", role: "un projet de cinq couches" },
 ];
 const NATURES: Nature[] = ["D", "T", "G", "S"];
 
@@ -36,13 +40,24 @@ export default function Anatomie({ exp, surExp }: DesignProps) {
     <FilProvider>
       <div className="d-anatomie" ref={racine} data-exp={exp}>
         <header className="an-tete">
-          <nav className="an-onglets" aria-label="Les trois fichiers du module">
-            {FICHIERS.map((f) => (
-              <button key={f.n} aria-current={exp === f.n ? "page" : undefined} onClick={() => surExp(f.n)} title={EXPERIENCES[f.n].titre}>
-                <i>{f.rang}</i>
-                {f.nom}
-              </button>
-            ))}
+          <p className="an-nom">SIG déconstruit</p>
+          <nav className="an-projet-nav" aria-label="Contenu du projet : trois fichiers">
+            <span className="an-projet-nav__etq" aria-hidden="true">
+              contenu du projet
+            </span>
+            <ol>
+              {FICHIERS.map((f) => (
+                <li key={f.n}>
+                  <button aria-current={exp === f.n ? "page" : undefined} onClick={() => surExp(f.n)} title={EXPERIENCES[f.n].titre}>
+                    <i>{f.rang}</i>
+                    <span>
+                      <b>{f.nom}</b>
+                      <small>{f.role}</small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
           </nav>
           <ul className="an-legende" aria-label="Ce que code la couleur">
             {NATURES.map((n) => (

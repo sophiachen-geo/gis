@@ -1,15 +1,17 @@
 /**
- * Planche — appareil cartographique commun aux trois planches :
- * le cadre (double filet, amorces graduées, réticule, lecture en marge),
- * l’échelle graphique, le tableau d’assemblage et la mise en page de la feuille.
+ * Atlas vivant — appareil cartographique commun aux trois planches :
+ * le cadre (double filet, amorces graduées, réticule, lecture en marge) et sa caméra,
+ * l’échelle graphique, les cartons emboîtés (tableau d’assemblage, choix d’échelle)
+ * et la mise en page de la feuille.
  */
-import { createContext, useContext, useEffect, useId, useMemo, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { vue, type Emprise, type Vue } from "../../core/geo";
-import { pasClavier, useTaille } from "../../core/hooks";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MutableRefObject, type PointerEvent, type ReactNode } from "react";
+import { PORT, REGION, interpolerEmprise, stationVQ, vue, type Emprise, type Vue } from "../../core/geo";
+import { pasClavier, useMouvementReduit, useTaille } from "../../core/hooks";
 import { EXPERIENCES, nb, type NumExperience } from "../../core/content";
-import { depuisPlan, exprimer, lire, versPlan, type ScrId } from "../../core/geodesy";
+import { depuisPlan, exprimer, lire, versPlan, type EN, type ScrId } from "../../core/geodesy";
+import { Plan, TRACES } from "./fond";
 
-// ───────────────────────────────────────────── contexte de la planche
+// ───────────────────────────────────────────── contexte de l’atlas
 export interface Ctx {
   /** Corps de base (px) : la plus petite taille de texte de la planche. */
   u: number;
@@ -17,15 +19,35 @@ export interface Ctx {
   etroit: boolean;
   exp: NumExperience;
   surExp: (e: NumExperience) => void;
+  /** Dernière emprise montrée par le cadre : la caméra repart de là quand la planche ou l’échelle change. */
+  camera: MutableRefObject<Emprise | null>;
+  /** État des planches, conservé quand on tourne la page. */
+  etape: number;
+  setEtape: (n: number | ((p: number) => number)) => void;
+  ech: number;
+  setEch: (n: number) => void;
+  second: "B" | "C";
+  setSecond: (s: "B" | "C") => void;
+  coord: EN;
+  setCoord: (c: EN | ((p: EN) => EN)) => void;
 }
-export const AtlasCtx = createContext<Ctx>({ u: 13, etroit: false, exp: 1, surExp: () => {} });
+export const AtlasCtx = createContext<Ctx>(null as unknown as Ctx);
 export const useAtlas = () => useContext(AtlasCtx);
 
-/** Espaces insécables devant la ponctuation haute (les textes communs utilisent des espaces ordinaires). */
+/** Espaces insécables devant la ponctuation haute. */
 export const typo = (s: string) => s.replace(/ ([?!;:»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 
 export const ROMAIN: Record<NumExperience, string> = { 1: "I", 2: "II", 3: "III" };
 const COURT: Record<NumExperience, string> = { 1: "La valeur", 2: "Les systèmes", 3: "Les couches" };
+
+/** Centre de la feuille du port (planche II). */
+export const CENTRE_PORT = { x: 332150, y: 5186650 };
+/** Les trois cadrages de la planche II, du quai à la région. */
+export const ECHELLES = [
+  { largeur: 1350, limites: PORT, nom: "le quai" },
+  { largeur: 9000, limites: REGION, nom: "la ville" },
+  { largeur: 72000, limites: REGION, nom: "la région" },
+];
 
 // ───────────────────────────────────────────── emprises
 /** Fenêtre centrée de `largeurM` mètres au rapport donné, réduite et recentrée pour tenir dans `limites`. */
@@ -49,7 +71,7 @@ export function echelleNominale(e: Emprise): number {
   return Math.round(d / p) * p;
 }
 
-// ───────────────────────────────────────────── le cadre : mesures
+// ───────────────────────────────────────────── le cadre : mesures et caméra
 export interface EtatCadre {
   ref: React.RefObject<HTMLDivElement | null>;
   /** Taille extérieure (px). */
@@ -60,24 +82,87 @@ export interface EtatCadre {
   /** Taille du champ de la carte. */
   w: number;
   h: number;
+  /** Vue courante : pendant un mouvement de caméra, elle change à chaque image. */
   v: Vue | null;
+  /** Vue d’arrivée (cadrage demandé). */
+  vCible: Vue | null;
+  /** Vrai tant que la caméra n’est pas arrivée. */
+  mouvement: boolean;
 }
+
+const adoucir = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+/** Même centre, même largeur, hauteur donnée par le rapport du cadre. */
+const ajuster = (e: Emprise, ratio: number): Emprise => {
+  const cx = (e.xmin + e.xmax) / 2, cy = (e.ymin + e.ymax) / 2, w = e.xmax - e.xmin, h = w / ratio;
+  return { xmin: cx - w / 2, xmax: cx + w / 2, ymin: cy - h / 2, ymax: cy + h / 2 };
+};
+const proches = (a: Emprise, b: Emprise) => {
+  const t = (b.xmax - b.xmin) * 0.004;
+  return Math.abs(a.xmin - b.xmin) < t && Math.abs(a.xmax - b.xmax) < t && Math.abs(a.ymin - b.ymin) < t && Math.abs(a.ymax - b.ymax) < t;
+};
+
+/**
+ * Mesure le cadre et pilote sa caméra : quand le cadrage demandé change (autre planche, autre
+ * échelle, autre passe), l’emprise montrée glisse continûment de l’ancienne à la nouvelle.
+ * Les trois planches sont ainsi trois cadrages d’un même territoire.
+ */
 export function useCadre(calc: (ratio: number) => Emprise, deps: unknown[]): EtatCadre {
-  const { u, etroit } = useAtlas();
+  const { u, etroit, camera } = useAtlas();
+  const reduit = useMouvementReduit();
   const [ref, t] = useTaille<HTMLDivElement>();
   const b = Math.round(u * (etroit ? 2.1 : 2.55));
   const w = Math.max(20, Math.round(t.largeur) - 2 * b);
   const h = Math.max(20, Math.round(t.hauteur) - 2 * b);
+  const pret = t.largeur > 0;
+  const ratio = w / h;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const v = useMemo(() => (t.largeur > 0 ? vue(calc(w / h), w, h, "contain") : null), [w, h, t.largeur > 0, ...deps]);
-  return { ref, W: Math.round(t.largeur), H: Math.round(t.hauteur), b, w, h, v };
+  const cible = useMemo(() => (pret ? calc(ratio) : null), [w, h, pret, ...deps]);
+  const [enRoute, setEnRoute] = useState<Emprise | null>(null);
+  const [arrivee, setArrivee] = useState<Emprise | null>(null);
+
+  useLayoutEffect(() => {
+    if (!cible) return;
+    const depart = camera.current ? ajuster(camera.current, ratio) : null;
+    if (!depart || reduit || proches(depart, cible)) {
+      camera.current = cible;
+      setEnRoute(null);
+      setArrivee(cible);
+      return;
+    }
+    const duree = 520 + 70 * Math.abs(Math.log2((cible.xmax - cible.xmin) / (depart.xmax - depart.xmin)));
+    let raf = 0;
+    let t0 = 0;
+    setEnRoute(depart);
+    const pas = (now: number) => {
+      if (!t0) t0 = now;
+      const p = Math.min(1, (now - t0) / duree);
+      if (p >= 1) {
+        camera.current = cible;
+        setEnRoute(null);
+        setArrivee(cible);
+        return;
+      }
+      const e = interpolerEmprise(depart, cible, adoucir(p));
+      camera.current = e;
+      setEnRoute(e);
+      raf = requestAnimationFrame(pas);
+    };
+    raf = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cible, reduit]);
+
+  const montree = enRoute ?? (arrivee === cible || !camera.current || !cible ? cible : ajuster(camera.current, ratio));
+  const v = useMemo(() => (montree ? vue(montree, w, h, "contain") : null), [montree, w, h]);
+  const vCible = useMemo(() => (cible ? vue(cible, w, h, "contain") : null), [cible, w, h]);
+  return { ref, W: Math.round(t.largeur), H: Math.round(t.hauteur), b, w, h, v, vCible, mouvement: montree !== cible };
 }
 
 // ───────────────────────────────────────────── amorces (graduations du cadre)
 export type Encre = "noir" | "magenta" | "gris";
 export type Cote = "bas" | "haut" | "gauche" | "droite";
 /** Étiquette à la manière des cartes topographiques : chiffres principaux en grand. */
-export type Etiquette = string | { a: string; b: string; c?: string; suf?: string };
+export type Etiquette = string | { a: string; b: string; c?: string; suf?: string } | { t: string; hemi: string };
 export interface Amorce {
   /** Position le long du côté (px, repère du champ). */
   pos: number;
@@ -190,12 +275,18 @@ export function croiseParallele(lat: number, E: number, N0: number): number {
   return N;
 }
 
-const dm = (v: number, axe: "lat" | "lon", avecHemi: boolean) => {
-  const a = Math.abs(v) + 1e-9;
-  const d = Math.floor(a), m = Math.round((a - d) * 60);
+/** Degrés, minutes — et secondes quand le pas des amorces descend sous la minute. */
+const dm = (v: number, axe: "lat" | "lon", avecHemi: boolean, secondes: boolean): Etiquette => {
+  const total = Math.round(Math.abs(v) * (secondes ? 3600 : 60));
+  const d = Math.floor(total / (secondes ? 3600 : 60));
+  const m = secondes ? Math.floor((total % 3600) / 60) : total % 60;
+  const t = `${d}° ${String(m).padStart(2, "0")}′` + (secondes ? ` ${String(total % 60).padStart(2, "0")}″` : "");
   const h = axe === "lat" ? (v >= 0 ? "N" : "S") : v >= 0 ? "E" : "O";
-  return `${m === 60 ? d + 1 : d}° ${String(m === 60 ? 0 : m).padStart(2, "0")}′${avecHemi ? " " + h : ""}`;
+  return avecHemi ? { t, hemi: h } : t;
 };
+
+/** Pas des amorces géographiques, en minutes d’arc (de la seconde au degré). */
+const PAS_ARC = [1 / 60, 2 / 60, 5 / 60, 10 / 60, 15 / 60, 0.5, 1, 2, 5, 10, 20, 30, 60];
 
 /** Amorces géographiques (longitudes sur les bords haut et bas, latitudes à gauche et à droite). */
 export function amorcesGeo(v: Vue, minPx = 96) {
@@ -204,20 +295,25 @@ export function amorcesGeo(v: Vue, minPx = 96) {
   const so = depuisPlan({ E: e.xmin, N: e.ymin }), ne = depuisPlan({ E: e.xmax, N: e.ymax });
   const no = depuisPlan({ E: e.xmin, N: e.ymax }), se = depuisPlan({ E: e.xmax, N: e.ymin });
   const pxLon = (v.largeur / Math.abs(se.lon - so.lon)) / 60, pxLat = (v.hauteur / Math.abs(no.lat - so.lat)) / 60; // px par minute
-  const choisir = (px: number) => [0.5, 1, 2, 5, 10, 20, 30, 60].find((m) => m * px >= minPx) ?? 60;
-  const pLon = choisir(pxLon) / 60, pLat = choisir(pxLat) / 60;
+  const choisir = (px: number) => PAS_ARC.find((m) => m * px >= minPx) ?? 60;
+  const mLon = choisir(pxLon), mLat = choisir(pxLat);
+  const pLon = mLon / 60, pLat = mLat / 60;
   const lons = multiples(Math.min(so.lon, no.lon) - pLon, Math.max(se.lon, ne.lon) + pLon, pLon);
   const lats = multiples(Math.min(so.lat, se.lat) - pLat, Math.max(no.lat, ne.lat) + pLat, pLat);
   const dedans = (p: number, max: number) => p >= 0 && p <= max;
-  const cote = (vals: number[], pos: (val: number) => number, max: number, axe: "lat" | "lon"): Amorce[] => {
+  const cote = (vals: number[], pos: (val: number) => number, max: number, axe: "lat" | "lon", pasMin: number, premierADroite: boolean): Amorce[] => {
     const a = vals.map((val) => ({ val, pos: pos(val) })).filter((x) => dedans(x.pos, max));
-    return a.map((x, i) => ({ pos: x.pos, lab: dm(x.val, axe, i === 0) }));
+    // l’hémisphère est porté par la première amorce étiquetable (loin des coins)
+    const marge = v.largeur * 0.04;
+    const ordre = premierADroite ? a.slice().reverse() : a;
+    const porteur = ordre.find((x) => x.pos > marge && x.pos < max - marge);
+    return a.map((x) => ({ pos: x.pos, lab: dm(x.val, axe, x === porteur, pasMin < 1) }));
   };
   return {
-    bas: cote(lons, (l) => v.x(croiseMeridien(l, e.ymin, cx)), v.largeur, "lon"),
-    haut: cote(lons, (l) => v.x(croiseMeridien(l, e.ymax, cx)), v.largeur, "lon"),
-    gauche: cote(lats, (l) => v.y(croiseParallele(l, e.xmin, cy)), v.hauteur, "lat").reverse(),
-    droite: cote(lats, (l) => v.y(croiseParallele(l, e.xmax, cy)), v.hauteur, "lat").reverse(),
+    bas: cote(lons, (l) => v.x(croiseMeridien(l, e.ymin, cx)), v.largeur, "lon", mLon, false),
+    haut: cote(lons, (l) => v.x(croiseMeridien(l, e.ymax, cx)), v.largeur, "lon", mLon, false),
+    gauche: cote(lats, (l) => v.y(croiseParallele(l, e.xmin, cy)), v.hauteur, "lat", mLat, false).reverse(),
+    droite: cote(lats, (l) => v.y(croiseParallele(l, e.xmax, cy)), v.hauteur, "lat", mLat, false).reverse(),
   };
 }
 
@@ -225,7 +321,18 @@ export function amorcesGeo(v: Vue, minPx = 96) {
 const ENCRE: Record<Encre, string> = { noir: "var(--noir)", magenta: "var(--magenta)", gris: "var(--gris)" };
 
 function TexteEtiquette({ lab, indefini }: { lab: Etiquette; indefini?: boolean }) {
-  if (typeof lab === "string") return <>{lab + (indefini ? " ?" : "")}</>;
+  const doute = indefini ? "\u202f?" : "";
+  if (typeof lab === "string") return <>{lab + doute}</>;
+  if ("t" in lab)
+    return (
+      <>
+        {lab.t}
+        <tspan className="at-am__hemi" dx="0.3em">
+          {lab.hemi}
+        </tspan>
+        {doute}
+      </>
+    );
   return (
     <>
       <tspan className="at-am__petit">{lab.a}</tspan>
@@ -446,22 +553,175 @@ export function EchelleGraphique({ v, nominal }: { v: Vue; nominal?: number }) {
   );
 }
 
+// ───────────────────────────────────────────── cartons emboîtés
+export interface NiveauCarton {
+  cle: string;
+  emprise: Emprise;
+  /** Libellé complet, pour les lecteurs d’écran. */
+  aria: string;
+  /** Légende imprimée sous le carton. */
+  legende: ReactNode;
+  /** Désignation portée dans le carton (numéro de planche). */
+  chiffre?: string;
+}
+export interface PointCarton {
+  x: number;
+  y: number;
+  aria: string;
+  legende: ReactNode;
+  actif: boolean;
+  surChoix: () => void;
+}
+
+/**
+ * Suite de cartons de situation, du plus petit au plus grand agrandissement : chaque carton porte
+ * l’emprise du suivant, reliée à lui par deux rappels. Chaque emprise est un bouton : c’est la carte
+ * qui sert à choisir la carte.
+ */
+export function Cartons({ niveaux, largeurs, actif, surChoix, point, mode, etiquette }: {
+  niveaux: NiveauCarton[];
+  /** Largeur de chaque carton, en unités u. */
+  largeurs: number[];
+  actif: number | null;
+  surChoix: (i: number) => void;
+  point?: PointCarton;
+  /** « page » : navigation entre planches (aria-current) ; « choix » : option retenue (aria-pressed). */
+  mode: "page" | "choix";
+  etiquette: string;
+}) {
+  const { u } = useAtlas();
+  const id = useId().replace(/:/g, "");
+  const g = Math.round(u * 1.9);
+  const dims = niveaux.map((n, i) => {
+    const w = Math.round(largeurs[i] * u);
+    return { w, h: Math.round(w / ((n.emprise.xmax - n.emprise.xmin) / (n.emprise.ymax - n.emprise.ymin))) };
+  });
+  const H = Math.max(...dims.map((d) => d.h));
+  let curseur = 0;
+  // les cartons reposent sur une même ligne de pied : leurs légendes s’alignent
+  const pos = dims.map((d) => {
+    const p = { x: curseur, y: H - d.h, ...d };
+    curseur += d.w + g;
+    return p;
+  });
+  const largeur = curseur - g;
+  const vues = useMemo(() => niveaux.map((n, i) => vue(n.emprise, dims[i].w, dims[i].h, "contain")), // eslint-disable-next-line react-hooks/exhaustive-deps
+    [niveaux.map((n) => `${n.emprise.xmin},${n.emprise.xmax},${n.emprise.ymin}`).join("|"), dims.map((d) => d.w).join(",")]);
+  /** Emprise du carton suivant, dessinée dans le carton i (jamais plus petite qu’un demi-corps). */
+  const empreintes = niveaux.slice(0, -1).map((_, i) => {
+    const s = niveaux[i + 1].emprise, v = vues[i];
+    let x0 = v.x(s.xmin), x1 = v.x(s.xmax), y0 = v.y(s.ymax), y1 = v.y(s.ymin);
+    const min = Math.max(6, u * 0.5);
+    if (x1 - x0 < min) { const c = (x0 + x1) / 2; x0 = c - min / 2; x1 = c + min / 2; }
+    if (y1 - y0 < min * 0.7) { const c = (y0 + y1) / 2; y0 = c - min * 0.35; y1 = c + min * 0.35; }
+    return { x0, y0, x1, y1 };
+  });
+  const dernier = niveaux.length - 1;
+  const pt = point ? vues[dernier].pt(point.x, point.y) : null;
+  const pointX = pt ? pos[dernier].x + pt[0] : 0, pointY = pt ? pos[dernier].y + pt[1] : 0;
+  const legH = u * 1.7;
+
+  return (
+    <div className="at-cartons" role="group" aria-label={etiquette} style={{ height: H + legH, width: largeur }}>
+      {niveaux.map((n, i) => {
+        const v = vues[i], d = pos[i];
+        const detail = n.emprise.xmax - n.emprise.xmin < 6000;
+        const e = empreintes[i];
+        return (
+          <button
+            key={n.cle}
+            type="button"
+            className="at-cartons__carton"
+            style={{ left: d.x, top: d.y, width: d.w, height: d.h + legH }}
+            aria-label={n.aria}
+            {...(mode === "page" ? { "aria-current": actif === i ? ("page" as const) : undefined } : { "aria-pressed": actif === i })}
+            onClick={() => surChoix(i)}
+          >
+            <svg width={d.w} height={d.h} viewBox={`0 0 ${d.w} ${d.h}`} aria-hidden="true" focusable="false">
+              <Plan v={v}>
+                <path d={TRACES.fleuve} className="at-eau at-eau--carton" fillRule="evenodd" />
+                {detail && (
+                  <>
+                    <path d={TRACES.portCadre} className="at-cache" />
+                    <path d={TRACES.portEau} className="at-eau at-eau--carton" fillRule="evenodd" />
+                  </>
+                )}
+              </Plan>
+              {e && <rect x={e.x0} y={e.y0} width={e.x1 - e.x0} height={e.y1 - e.y0} className="at-cartons__empreinte" />}
+              {n.chiffre && (
+                <text x={u * 0.55} y={u * 1.75} fontSize={u * 1.55} className="at-cartons__chiffre">
+                  {n.chiffre}
+                </text>
+              )}
+              <rect x={0.75} y={0.75} width={d.w - 1.5} height={d.h - 1.5} className="at-cartons__filet" />
+            </svg>
+            <span className="at-cartons__leg">{n.legende}</span>
+          </button>
+        );
+      })}
+      <svg className="at-cartons__rappels" width={largeur + u * 9} height={H} viewBox={`0 0 ${largeur + u * 9} ${H}`} aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id={`cl-${id}`}>
+            <rect x={0} y={0} width={largeur + u * 9} height={H} />
+          </clipPath>
+        </defs>
+        {empreintes.map((e, i) => (
+          <g key={i} className="at-cartons__rappel">
+            <line x1={pos[i].x + e.x1} y1={pos[i].y + e.y0} x2={pos[i + 1].x} y2={pos[i + 1].y} />
+            <line x1={pos[i].x + e.x1} y1={pos[i].y + e.y1} x2={pos[i + 1].x} y2={pos[i + 1].y + pos[i + 1].h} />
+          </g>
+        ))}
+        {point && pt && (
+          <g className={"at-cartons__pt" + (point.actif ? " at-cartons__pt--actif" : "")}>
+            <line x1={pointX + u * 0.75} y1={pointY} x2={largeur + u * 0.7} y2={pointY} />
+            <path d="M0 -5 L5 4 L-5 4 Z" transform={`translate(${pointX} ${pointY}) scale(${u / 9.5})`} />
+          </g>
+        )}
+      </svg>
+      {point && pt && (
+        <button
+          type="button"
+          className="at-cartons__point"
+          style={{ left: pointX, top: pointY, width: largeur + u * 8.6 - pointX }}
+          aria-label={point.aria}
+          aria-current={point.actif ? "page" : undefined}
+          onClick={point.surChoix}
+        >
+          <span className="at-cartons__leg at-cartons__leg--point" style={{ left: largeur + u * 1.1 - pointX }}>
+            {point.legende}
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 // ───────────────────────────────────────────── tableau d’assemblage (navigation)
+/**
+ * Une vraie carte-index : la feuille de la région (planche III) porte l’emprise de la feuille du
+ * port (planche II), agrandie à côté ; celle-ci porte le point de la station (planche I).
+ */
 export function Assemblage() {
   const { exp, surExp } = useAtlas();
+  const niveaux = useMemo<NiveauCarton[]>(
+    () => [
+      { cle: "III", emprise: REGION, aria: `Planche III — ${EXPERIENCES[3].titre} : la feuille de la région`, legende: <><b>III</b> {COURT[3]}</>, chiffre: "III" },
+      { cle: "II", emprise: fenetre(CENTRE_PORT, ECHELLES[0].largeur, 1.42, PORT), aria: `Planche II — ${EXPERIENCES[2].titre} : la feuille du port`, legende: <><b>II</b> {COURT[2]}</>, chiffre: "II" },
+    ],
+    [],
+  );
   return (
     <nav className="at-assemblage" aria-label="Tableau d’assemblage des planches">
       <p className="at-rubrique">Tableau d’assemblage</p>
-      <ol>
-        {([1, 2, 3] as NumExperience[]).map((n) => (
-          <li key={n}>
-            <button type="button" aria-current={exp === n ? "page" : undefined} onClick={() => surExp(n)} aria-label={`Planche ${ROMAIN[n]} — ${EXPERIENCES[n].titre}`}>
-              <span className="at-assemblage__num">{ROMAIN[n]}</span>
-              <span className="at-assemblage__nom">{COURT[n]}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
+      <Cartons
+        mode="page"
+        etiquette="Trois planches, trois cadrages du même territoire"
+        niveaux={niveaux}
+        largeurs={[13.2, 9.2]}
+        actif={exp === 3 ? 0 : exp === 2 ? 1 : null}
+        surChoix={(i) => surExp(i === 0 ? 3 : 2)}
+        point={{ x: stationVQ.x, y: stationVQ.y, aria: `Planche I — ${EXPERIENCES[1].titre} : le point de la station`, legende: <><b>I</b> {COURT[1]}</>, actif: exp === 1, surChoix: () => surExp(1) }}
+      />
     </nav>
   );
 }

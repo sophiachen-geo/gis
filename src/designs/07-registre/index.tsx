@@ -1,105 +1,120 @@
 /**
- * Direction 7 — « Hors registre ».
- * Une publication typographique : tout est caractère, la place d’un mot est sa
- * place sur le territoire, et le changement de système de référence est un
- * défaut de repérage entre deux encres.
+ * Direction 7 — « Grammaire de l’espace ».
  *
- * Les trois pages sont imposées sur UNE feuille (I en haut à gauche, II en haut
- * à droite, III en bas à droite) ; la fenêtre se déplace sur la feuille.
+ * Une expérience abstraite fondée sur la géométrie : la composition matérialise
+ * les relations spatiales. Le vocabulaire est celui des implantations de la
+ * Sémiologie graphique de Jacques Bertin — le point, la ligne, la zone —
+ * auquel s’ajoute la cellule du mode matriciel ; la morphologie, ce sont les
+ * variables visuelles (position, taille, valeur, grain, orientation, forme) ;
+ * la syntaxe, les relations spatiales (distance, direction, contenance,
+ * proximité, superposition).
+ *
+ * Les trois chapitres SONT les trois mots : I le point, II la ligne, III la zone
+ * et la cellule. (La version typographique « Hors registre » reste dans
+ * l’historique git.)
  */
 import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource-variable/archivo/wdth-italic.css";
 import "./registre.css";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { DesignProps } from "../../core/design";
 import { EXPERIENCES, MODULE, type NumExperience } from "../../core/content";
 import { ATTRIBUTION } from "../../core/geo";
-import { useMouvementReduit, useTaille } from "../../core/hooks";
+import { useTaille } from "../../core/hooks";
+import { corps } from "./util";
 import { Exp1 } from "./Exp1";
 import { Exp2 } from "./Exp2";
 import { Exp3 } from "./Exp3";
 
-/** Position de chaque page sur la feuille (colonne, rangée). */
-const IMPOSITION: Record<NumExperience, { col: number; rang: number }> = { 1: { col: 0, rang: 0 }, 2: { col: 1, rang: 0 }, 3: { col: 1, rang: 1 } };
-const ROMAIN: Record<NumExperience, string> = { 1: "I", 2: "II", 3: "III" };
-const PAGES: NumExperience[] = [1, 2, 3];
+const MOTS: { n: NumExperience; chiffre: string; mot: string }[] = [
+  { n: 1, chiffre: "I", mot: "Le point" },
+  { n: 2, chiffre: "II", mot: "La ligne" },
+  { n: 3, chiffre: "III", mot: "La zone et la cellule" },
+];
 
-export default function Registre({ exp, surExp }: DesignProps) {
-  const reduit = useMouvementReduit();
+/** Les trois primitives, dessinées : elles servent de navigation. */
+function Primitive({ n }: { n: NumExperience }) {
+  return (
+    <svg viewBox="0 0 64 34" aria-hidden="true" focusable="false">
+      {n === 1 && <circle cx="32" cy="17" r="5.5" className="gr-plein" />}
+      {n === 2 && (
+        <>
+          <line x1="9" y1="26" x2="55" y2="8" className="gr-trait gr-trait--fort" />
+          <circle cx="9" cy="26" r="3.4" className="gr-plein" />
+          <circle cx="55" cy="8" r="3.4" className="gr-creux" />
+        </>
+      )}
+      {n === 3 && (
+        <>
+          <path d="M5 9L27 4L33 19L20 30L6 25Z" className="gr-trait" />
+          <path d="M8 12H29M7 16H31M7 20H31M9 24H25" className="gr-trait gr-trait--fin" />
+          <path d="M40 6H58V28H40ZM49 6V28M40 17H58" className="gr-trait" />
+          <rect x="49" y="6" width="9" height="11" className="gr-plein" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+const estControle = (el: Element | null) => !!el && !!el.closest("button, input, select, textarea, [role='slider'], [role='radio'], [role='application'], [tabindex]:not([tabindex='-1'])");
+
+export default function Grammaire({ exp, surExp }: DesignProps) {
   const [ref, { largeur }] = useTaille<HTMLDivElement>();
-  const u = largeur / 100;
-  const pos = IMPOSITION[exp];
-  // quand on se déplace au clavier depuis le plan, le focus suit la page courante
-  const suivreFocus = useRef(false);
-  const plan = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    if (!suivreFocus.current) return;
-    suivreFocus.current = false;
-    plan.current?.querySelector<HTMLButtonElement>('button[aria-current="page"]')?.focus();
-  }, [exp]);
+  const fs = corps(largeur || 1440);
+  const refNav = useRef<HTMLOListElement | null>(null);
 
-  // Les flèches déplacent la fenêtre sur la feuille, sauf quand un contrôle a le focus.
+  // ← → changent de mot quand le focus n’est dans aucun contrôle.
   useEffect(() => {
-    const f = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-      const cible = e.target as Element | null;
-      const dansPlan = !!cible?.closest?.(".d-registre__plan");
-      if (!dansPlan && cible?.closest?.("button, a, input, select, textarea, [data-clavier]")) return;
-      const d = e.key === "ArrowRight" ? [1, 0] : e.key === "ArrowLeft" ? [-1, 0] : e.key === "ArrowDown" ? [0, 1] : e.key === "ArrowUp" ? [0, -1] : null;
-      if (!d) return;
-      const voisine = PAGES.find((p) => IMPOSITION[p].col === pos.col + d[0] && IMPOSITION[p].rang === pos.rang + d[1]);
-      if (voisine) { e.preventDefault(); suivreFocus.current = dansPlan; surExp(voisine); }
-      else if (dansPlan) e.preventDefault();
+    const f = (e: globalThis.KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const a = document.activeElement;
+      if (a && a !== document.body && estControle(a)) return;
+      const n = exp + (e.key === "ArrowRight" ? 1 : -1);
+      if (n >= 1 && n <= 3) { e.preventDefault(); surExp(n as NumExperience); }
     };
     window.addEventListener("keydown", f);
     return () => window.removeEventListener("keydown", f);
-  }, [pos.col, pos.rang, surExp]);
+  }, [exp, surExp]);
+
+  const surNav = (e: KeyboardEvent) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const n = exp + (e.key === "ArrowRight" ? 1 : -1);
+    if (n < 1 || n > 3) return;
+    e.preventDefault();
+    surExp(n as NumExperience);
+    requestAnimationFrame(() => refNav.current?.querySelectorAll("button")[n - 1]?.focus());
+  };
 
   return (
-    <div className="d-registre" ref={ref} data-reduit={reduit ? "" : undefined} style={{ "--u": `${u || 14.4}px` } as CSSProperties}>
-      <nav className="d-registre__plan" aria-label="Plan de la feuille : trois pages ; les flèches déplacent la fenêtre" ref={plan}>
-        <div className="d-registre__plan-grille">
-          {[0, 1].map((rang) =>
-            [0, 1].map((col) => {
-              const p = PAGES.find((q) => IMPOSITION[q].col === col && IMPOSITION[q].rang === rang);
-              return p ? (
-                <button key={`${col}${rang}`} type="button" aria-current={p === exp ? "page" : undefined} aria-label={`Page ${ROMAIN[p]} — ${EXPERIENCES[p].titre}`} onClick={() => surExp(p)}>
-                  {ROMAIN[p]}
+    <div ref={ref} className="d-registre" data-exp={exp}>
+      <header className="gr-tete">
+        <nav className="gr-nav" aria-label="Les trois mots de la grammaire (flèches gauche et droite)">
+          <ol ref={refNav} onKeyDown={surNav}>
+            {MOTS.map((m) => (
+              <li key={m.n}>
+                <button type="button" aria-current={exp === m.n ? "page" : undefined} onClick={() => surExp(m.n)} title={EXPERIENCES[m.n].titre}>
+                  <Primitive n={m.n} />
+                  <span>
+                    <i>{m.chiffre}</i>
+                    {m.mot}
+                  </span>
                 </button>
-              ) : (
-                <span key={`${col}${rang}`} aria-hidden="true">
-                  ·
-                </span>
-              );
-            }),
-          )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="gr-titre">
+          <h1>{EXPERIENCES[exp].titre}</h1>
+          <p>{EXPERIENCES[exp].idee}</p>
         </div>
-        <p className="d-registre__folio">
-          feuillet {ROMAIN[exp]} / III
-        </p>
-      </nav>
-      <div className="d-registre__fenetre">
-      <div className="d-registre__feuille" style={{ transform: `translate(${-pos.col * 100}cqw, ${-pos.rang * 100}cqh)` }}>
-        <section className="d-registre__page" data-p="1" inert={exp !== 1} aria-label={`Page I — ${EXPERIENCES[1].titre}`}>
-          {u > 0 && <Exp1 u={u} actif={exp === 1} reduit={reduit} />}
-        </section>
-        <section className="d-registre__page" data-p="2" inert={exp !== 2} aria-label={`Page II — ${EXPERIENCES[2].titre}`}>
-          {u > 0 && <Exp2 u={u} actif={exp === 2} reduit={reduit} />}
-        </section>
-        <section className="d-registre__page" data-p="3" inert={exp !== 3} aria-label={`Page III — ${EXPERIENCES[3].titre}`}>
-          {u > 0 && <Exp3 u={u} actif={exp === 3} reduit={reduit} />}
-        </section>
-        {/* le quatrième quart de la feuille : l’ours */}
-        <div className="d-registre__page d-registre__ours" data-p="0" aria-hidden="true">
-          <p className="d-registre__ours-titre">{MODULE.titre}</p>
-          <p>{MODULE.sousTitre}</p>
-          <p>
-            {MODULE.avertissement} {ATTRIBUTION}
-          </p>
-        </div>
-      </div>
-      </div>
+      </header>
 
+      {exp === 1 ? <Exp1 fs={fs} /> : exp === 2 ? <Exp2 fs={fs} /> : <Exp3 fs={fs} />}
+
+      <footer className="gr-pied">
+        <p>{MODULE.avertissement}</p>
+        <p>{ATTRIBUTION}</p>
+      </footer>
     </div>
   );
 }

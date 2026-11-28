@@ -1,7 +1,8 @@
 /**
- * Direction 3 — « Coordinatographe ».
- * Une table à tracer aux règles gravées : on règle des coordonnées, on ne clique pas sur une carte.
- * Blanc et jaune : une couleur par système de référence. Rouge : l’index.
+ * Direction 3 — « Laboratoire spatial » : un coordinatographe.
+ * Une table à tracer : des règles de métal noir, gravées, et une feuille de papier sur le lit.
+ * On règle des coordonnées, on ne clique pas sur une carte.
+ * Gravure blanche et gravure jaune : une couleur par système de référence. Rouge : l’index.
  */
 import { useRef, type CSSProperties, type KeyboardEvent as RKE } from "react";
 import "@fontsource/b612/400.css";
@@ -49,6 +50,7 @@ function Bague({ exp, surExp }: DesignProps) {
   return (
     <nav className="i-nav" aria-label="Expériences">
       <div className="i-crans">
+        <span className="i-cap i-crans__titre" aria-hidden="true">Montage {CRANS[exp - 1].chiffre} sur III · {EXPERIENCES[exp].titre.toLowerCase()}</span>
         <div className="i-crans__regle" onKeyDown={touche}>
           {CRANS.map((c) => (
             <button key={c.n} ref={(el) => { refs.current[c.n - 1] = el; }} type="button" aria-current={exp === c.n ? "true" : undefined} aria-label={`${c.chiffre} ${c.nom} — ${EXPERIENCES[c.n].titre}`} onClick={() => surExp(c.n)}>

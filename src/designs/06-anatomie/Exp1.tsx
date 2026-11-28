@@ -1,14 +1,15 @@
 /**
  * I — mesure.geojson
- * L'enregistrement se construit clé par clé (dans n'importe quel ordre) ;
- * la table et le rendu montrent, à chaque instant, ce qu'un SIG peut en faire.
+ * La couche se construit clé par clé (dans n'importe quel ordre). La table, le canevas et la
+ * chaîne de rendu montrent à chaque instant ce qu'un SIG peut en faire — et, quand rien ne se
+ * dessine, à quel étage de la chaîne la donnée s'arrête.
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ETAPES, EXPERIENCES, MESURE, capacites, degres, distanceLisible, type Etape, type EtapeId } from "../../core/content";
-import { REGION, cadre, chemin, cheminPolygones, port, region, stations, stationVQ, vue, type Station } from "../../core/geo";
-import { distance, lireGeo, versPlan } from "../../core/geodesy";
+import { AMBIGUITE_GEO, ETAPES, EXPERIENCES, MESURE, capacites, degres, distanceLisible, dms, nb, type Etape, type EtapeId } from "../../core/content";
+import { REGION, cadre, chemin, cheminPolygones, port, region, stations, stationVQ, vue, type Station, type Vue } from "../../core/geo";
+import { GRS80, lireGeo, versPlan } from "../../core/geodesy";
 import { useTaille } from "../../core/hooks";
-import { BarreEchelle, Carre, Col, Enonce, Etat, Hachure, Marque, useIdSvg, usePolice } from "./commun";
+import { BarreEchelle, BarreEtat, Carre, Chaine, Enonce, Hachure, Marque, PROJET, Partie, curseur, etagesEcran, useIdSvg, usePolice, type Etage } from "./commun";
 import { useFil, type Ancre, type Nature } from "./fil";
 
 const ET = Object.fromEntries(ETAPES.map((e) => [e.id, e])) as Record<EtapeId, Etape>;
@@ -55,11 +56,13 @@ function lecture(c: ReadonlySet<EtapeId>): string {
 }
 
 export function Exp1() {
-  const { lier, epingler } = useFil();
+  const { lier, epingler, actif } = useFil();
   const [cles, setCles] = useState<ReadonlySet<EtapeId>>(() => new Set<EtapeId>(["valeur"]));
   const [vu, setVu] = useState<EtapeId>("valeur");
+  const [v, setV] = useState<Vue | null>(null);
   useEffect(() => {
     epingler("valeur");
+    return () => curseur.poser(null);
   }, [epingler]);
   const cap = capacites(cles);
   const a = (id: EtapeId) => cles.has(id);
@@ -90,10 +93,10 @@ export function Exp1() {
 
   const dernierChamp = (["scr", "coordonnees", "lieu", "temps", "grandeur", "unite", "valeur"] as EtapeId[]).find(a)!;
   const virg = (id: EtapeId) => (a(id) && id !== dernierChamp ? "," : "");
-  const kv = (k: string, v: string, id: EtapeId) => (
+  const kv = (k: string, val: string, id: EtapeId) => (
     <>
       {"  "}
-      <span className="an-k">"{k}"</span>: <span className="an-v">{v}</span>
+      <span className="an-k">"{k}"</span>: <span className="an-v">{val}</span>
       {virg(id)}
     </>
   );
@@ -129,23 +132,42 @@ export function Exp1() {
 
   const champs = CHAMPS.filter((c) => a(c.id));
   const nEnr = a("contexte") ? stations.length : 1;
-  const maillons = [0, ...(a("scr") ? [1] : []), ...(cap.cartographiable ? [2, 3, 4] : [])];
+  const geo = a("coordonnees"), scr = a("scr");
   const manque = [!a("unite") && "unité", !a("grandeur") && "grandeur", !a("temps") && "date"].filter(Boolean).join(", ");
   const verdict = cap.complete
-    ? "entité valide — donnée à référence spatiale"
+    ? "entité valide : une donnée à référence spatiale"
     : cap.cartographiable
-      ? `entité localisée, description incomplète (manque : ${manque})`
+      ? `entité dessinée, description incomplète (manque : ${manque})`
       : cap.ambigue
-        ? "géométrie sans SCR : position indéterminée"
+        ? "géométrie sans SCR : la chaîne s’arrête à l’étage 4.2"
         : cles.size === 1
-          ? "nombre isolé"
-          : "entité non spatiale : table seule";
-  const CAPS: [string, boolean, string][] = [
-    ["mesurable", cap.mesurable, "une unité"],
-    ["interprétable", cap.interpretable, "unité + grandeur"],
-    ["datée", cap.datee, "date et heure"],
-    ["situable", cap.situable, "lieu, ou coordonnées + SCR"],
-    ["cartographiable", cap.cartographiable, "coordonnées + SCR"],
+          ? "nombre isolé : ni table utile, ni géométrie"
+          : "entité sans géométrie : la table l’affiche, le canevas non";
+
+  // ── la chaîne de rendu suit l'entité désignée : la station, ou une voisine survolée
+  const suivie: Station = (a("contexte") && actif?.startsWith("st-") && stations.find((s) => `st-${s.id}` === actif)) || stationVQ;
+  const cleEntite = suivie.id === stationVQ.id ? "coordonnees" : `st-${suivie.id}`;
+  const p83 = useMemo(() => versPlan({ lon: suivie.lon, lat: suivie.lat }), [suivie]);
+  const p27 = useMemo(() => versPlan(lireGeo({ lon: suivie.lon, lat: suivie.lat }, "NAD27")), [suivie]);
+  const ecart27 = suivie.id === stationVQ.id ? AMBIGUITE_GEO.ecart : Math.hypot(p27.E - p83.E, p27.N - p83.N);
+  const stocke = `[${suivie.lon.toFixed(5)}, ${suivie.lat.toFixed(5)}]`;
+  const nEtq = [a("lieu"), true, a("grandeur"), a("temps")].filter(Boolean).length;
+
+  const etages: Etage[] = [
+    geo
+      ? { nom: "données", etat: "passe", lignes: [<b data-n="G">{stocke}</b>, "longitude, latitude (°)"], note: "← clé « geometry » de la source", cle: cleEntite, nature: "G", vers: "gauche", dit: `Coordonnées stockées : ${stocke}.` }
+      : { nom: "données", etat: "bloque", lignes: ["aucune coordonnée"], note: "clé « geometry » absente : rien à placer", cle: "coordonnees", nature: "G", vers: "gauche", dit: "Aucune coordonnée stockée : rien à placer." },
+    !geo
+      ? { nom: "SCR de la couche", etat: "attente", lignes: [scr ? <b data-n="S">EPSG:4617 déclaré</b> : "—"], note: scr ? "mais aucune coordonnée à y lire" : "← clé « crs » de la source", cle: "scr", nature: "S", vers: "gauche", dit: scr ? "Un système est déclaré, sans coordonnée à y lire." : "Aucun système déclaré." }
+      : !scr
+        ? { nom: "SCR de la couche", etat: "bloque", lignes: [<b data-n="S">SCR ?</b>, "NAD83 · GRS 80 ?", "NAD27 · Clarke 1866 ?"], note: "clé « crs » absente : deux lectures possibles", cle: "scr", nature: "S", vers: "gauche", dit: "Aucun système déclaré : les mêmes degrés peuvent se lire en NAD83 ou en NAD27." }
+        : { nom: "SCR de la couche", etat: "passe", lignes: [<b data-n="S">EPSG:4617 · NAD83 (SCRS)</b>, `ellipsoïde ${GRS80.nom}`, `a = ${nb(GRS80.a)} m`], note: "← clé « crs » : des degrés sur cet ellipsoïde", cle: "scr", nature: "S", vers: "gauche", dit: "Les degrés se lisent sur l’ellipsoïde GRS 80 du NAD83." },
+    cap.cartographiable
+      ? { nom: "projection", etat: "passe", lignes: [<>E <b data-n="G">{nb(p83.E, 2)}</b>{" "}m</>, <>N <b data-n="G">{nb(p83.N, 2)}</b>{" "}m</>], note: `vers le SCR du projet, EPSG:${PROJET.epsg} (UTM 19N)`, cle: "projet", nature: "S", vers: "bas", dit: `Projetée dans le système du projet : E ${Math.round(p83.E)}, N ${Math.round(p83.N)}.` }
+      : cap.ambigue
+        ? { nom: "projection", etat: "attente", lignes: [`NAD83 → ${nb(Math.round(p83.E))} ; ${nb(Math.round(p83.N))}`, `NAD27 → ${nb(Math.round(p27.E))} ; ${nb(Math.round(p27.N))}`], note: `${distanceLisible(ecart27)} d’écart : laquelle dessiner ?`, cle: "projet", nature: "S", vers: "bas", dit: `Deux résultats possibles, à ${distanceLisible(ecart27)} l’un de l’autre.` }
+        : { nom: "projection", etat: "attente", lignes: ["—"], note: `vers le SCR du projet, EPSG:${PROJET.epsg}`, cle: "projet", nature: "S", vers: "bas", dit: "Rien à projeter." },
+    ...etagesEcran(v, geo ? p83 : null, { bloque: !cap.cartographiable, alt: cap.ambigue ? p27 : null, cle: cleEntite, symbole: `symbole : un carré · étiquette : ${nEtq} attribut${nEtq > 1 ? "s" : ""}` }),
   ];
 
   return (
@@ -155,8 +177,24 @@ export function Exp1() {
       </Enonce>
 
       <div className="an-cols an-cols--1">
-        <Col i={0} titre="source" sous="l’enregistrement, clé par clé">
-          <div className="an-code" role="group" aria-label="Enregistrement : cochez les clés à inclure">
+        <Partie i={0} titre="liste des couches" sous="1 couche, et sa source">
+          <ol className="an-couches" aria-label="Couches du projet">
+            <li className="an-couche" data-sel="">
+              <div className="an-couche__l1">
+                <span className="an-couche__nom">mesure</span>
+                <span className="an-couche__scr" data-n="S" {...lier("scr", { nature: "S" })}>
+                  <Marque n="S" /> {scr ? "EPSG:4617" : "SCR ?"}
+                </span>
+              </div>
+              <div className="an-couche__l2">
+                <span>
+                  {geo ? "points" : "table seule, sans géométrie"} · {nEnr} entité{nEnr > 1 ? "s" : ""}
+                </span>
+                <span>source : mesure.geojson</span>
+              </div>
+            </li>
+          </ol>
+          <div className="an-code" role="group" aria-label="Source de la couche : cochez les clés à inclure">
             <div className="an-ligne an-ligne--nue">
               <span />
               <span />
@@ -167,10 +205,8 @@ export function Exp1() {
             {ligne("grandeur", kv("grandeur", '"niveau d’eau"', "grandeur"), true, "grandeur")}
             {ligne("temps", kv("date", `"${MESURE.dateISO}"`, "temps"), true, "temps")}
             {ligne("lieu", kv("station", `"${MESURE.station}"`, "lieu"), true, "lieu")}
-            {ligne("coordonnees", <>{"  "}<span className="an-k">"geometry"</span>: {"{"}</>, true, "g0")}
-            {ligne("coordonnees", <>{"    "}<span className="an-k">"type"</span>: <span className="an-v">"Point"</span>,</>, false, "g1")}
-            {ligne("coordonnees", <>{"    "}<span className="an-k">"coordinates"</span>: <span className="an-v">[{MESURE.lon.toFixed(5)}, {MESURE.lat.toFixed(5)}]</span></>, false, "g2")}
-            {ligne("coordonnees", <>{"  }"}{virg("coordonnees")}</>, false, "g3")}
+            {ligne("coordonnees", <>{"  "}<span className="an-k">"geometry"</span>: {"{ "}<span className="an-k">"type"</span>: <span className="an-v">"Point"</span>,</>, true, "g0")}
+            {ligne("coordonnees", <>{"    "}<span className="an-k">"coordinates"</span>: <span className="an-v">[{MESURE.lon.toFixed(5)}, {MESURE.lat.toFixed(5)}]</span>{" }"}{virg("coordonnees")}</>, false, "g1")}
             {ligne("scr", kv("crs", '"EPSG:4617"', "scr"), true, "scr")}
             <div className="an-ligne an-ligne--nue">
               <span />
@@ -180,7 +216,7 @@ export function Exp1() {
             {ligne("contexte", <>+ 4 entités voisines{!cap.cartographiable && <i> — exige geometry et crs</i>}</>, true, "ctx")}
             {a("contexte") &&
               voisines.map((s) => (
-                <div key={s.id} className="an-ligne an-ligne--voisine" tabIndex={0} {...lier(`st-${s.id}`)}>
+                <div key={s.id} className="an-ligne an-ligne--voisine" tabIndex={0} {...lier(`st-${s.id}`, { nature: "G" })}>
                   <span />
                   <span />
                   <code>
@@ -198,23 +234,9 @@ export function Exp1() {
               tout retirer
             </button>
           </div>
-        </Col>
+        </Partie>
 
-        <Col i={1} titre="table" sous={`${nEnr} enregistrement${nEnr > 1 ? "s" : ""} · ${champs.length} champ${champs.length > 1 ? "s" : ""}`}>
-          <dl className="an-meta">
-            <div {...lien("scr")}>
-              <dt>
-                <Marque n="S" /> SCR de la couche
-              </dt>
-              <dd data-vide={a("scr") ? undefined : ""}>{a("scr") ? "EPSG:4617 · NAD83 (SCRS)" : "non défini"}</dd>
-            </div>
-            <div>
-              <dt>
-                <Marque n="G" /> géométrie
-              </dt>
-              <dd data-vide={a("coordonnees") ? undefined : ""}>{a("coordonnees") ? "Point" : "aucune"}</dd>
-            </div>
-          </dl>
+        <Partie i={1} titre="table d’attributs" sous={`mesure · ${nEnr} ligne${nEnr > 1 ? "s" : ""} · ${champs.length} champ${champs.length > 1 ? "s" : ""}`}>
           <div className="an-defile">
             <table className="an-table">
               <thead>
@@ -234,9 +256,9 @@ export function Exp1() {
                 </tr>
               </thead>
               <tbody>
-                <tr>
+                <tr data-suivie={suivie.id === stationVQ.id ? "" : undefined}>
                   {champs.map((c) => (
-                    <td key={c.id} tabIndex={0} {...lien(c.id, "colonne")}>
+                    <td key={c.id} tabIndex={0} data-n={NAT[c.id]} {...lien(c.id, "colonne")}>
                       {cellule(c.id, stationVQ)}
                     </td>
                   ))}
@@ -245,9 +267,11 @@ export function Exp1() {
               {a("contexte") && (
                 <tbody data-fil="contexte">
                   {voisines.map((s) => (
-                    <tr key={s.id} tabIndex={0} {...lier(`st-${s.id}`)}>
+                    <tr key={s.id} tabIndex={0} data-suivie={suivie.id === s.id ? "" : undefined} {...lier(`st-${s.id}`, { nature: "G" })}>
                       {champs.map((c) => (
-                        <td key={c.id}>{cellule(c.id, s)}</td>
+                        <td key={c.id} data-n={NAT[c.id]}>
+                          {cellule(c.id, s)}
+                        </td>
                       ))}
                     </tr>
                   ))}
@@ -263,31 +287,25 @@ export function Exp1() {
             </p>
             <p>{ET[vu].explication}</p>
           </div>
-        </Col>
+        </Partie>
 
-        <Col i={2} titre="rendu" sous="ce qu’un SIG peut dessiner">
-          <Rendu1 cles={cles} regarder={regarder} />
-          <ul className="an-capacites" aria-label="Ce que cette donnée permet">
-            {CAPS.map(([nom, ok, il]) => (
-              <li key={nom} data-ok={ok ? "" : undefined}>
-                <span aria-hidden="true">[{ok ? "x" : NB}]</span> {nom}
-                <span className="an-sr">{ok ? " : oui" : " : non"}</span> <small>← {il}</small>
-              </li>
-            ))}
-          </ul>
-        </Col>
+        <Partie i={2} titre="canevas" sous="ce que le SIG peut dessiner">
+          <Rendu1 cles={cles} regarder={regarder} surVue={setV} />
+        </Partie>
       </div>
 
-      <Etat maillons={maillons} niveau={cap.complete ? "ok" : cap.ambigue ? "alerte" : "info"}>
+      <Chaine entite={<><b>{court(suivie.nom)}</b>{!geo && " (sans géométrie)"}</>} etages={etages} />
+
+      <BarreEtat v={v} repli={cap.cartographiable ? p83 : null} niveau={cap.complete ? "ok" : cap.ambigue ? "alerte" : "info"}>
         <b>{verdict}</b>
-      </Etat>
+      </BarreEtat>
     </>
   );
 }
 
 // ───────────────────────────────────────────── rendu
 
-function Rendu1({ cles, regarder }: { cles: ReadonlySet<EtapeId>; regarder: (id: EtapeId) => void }) {
+function Rendu1({ cles, regarder, surVue }: { cles: ReadonlySet<EtapeId>; regarder: (id: EtapeId) => void; surVue: (v: Vue | null) => void }) {
   const [ref, t] = useTaille<HTMLDivElement>();
   const { lier, actif } = useFil();
   const hid = useIdSvg("an-h1");
@@ -296,20 +314,20 @@ function Rendu1({ cles, regarder }: { cles: ReadonlySet<EtapeId>; regarder: (id:
   const W = t.largeur, H = t.hauteur;
   const fs = usePolice(ref, W);
 
-  // Les deux lectures possibles d'une latitude/longitude sans système : NAD83 ou NAD27.
-  const ambi = useMemo(() => {
-    const p = { lon: stationVQ.lon, lat: stationVQ.lat };
-    const g27 = lireGeo(p, "NAD27");
-    const q = versPlan(g27);
-    return { bx: q.E, by: q.N, d: distance(p, g27) };
-  }, []);
+  // Les deux lectures possibles d'une latitude/longitude sans système : NAD83 ou NAD27 (contenu commun).
+  const ambi = { bx: AMBIGUITE_GEO.nad27.x, by: AMBIGUITE_GEO.nad27.y, d: AMBIGUITE_GEO.ecart };
 
   const v = useMemo(() => {
     if (!W || !H || mode === "vide") return null;
     if (mode === "region") return vue(REGION, W, H, "contain");
     if (mode === "ambigu") return vue(cadre({ x: (stationVQ.x + ambi.bx) / 2 + 20, y: (stationVQ.y + ambi.by) / 2 + 10 }, 230, W / H), W, H);
     return vue(cadre({ x: stationVQ.x + 150, y: stationVQ.y + 120 }, 1250, W / H), W, H);
-  }, [W, H, mode, ambi]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [W, H, mode]);
+  // Le canevas dit à la chaîne et à la barre d'état quelle vue il affiche.
+  useEffect(() => {
+    surVue(v);
+  }, [v, surVue]);
 
   const fond = useMemo(() => {
     if (!v) return null;
@@ -329,7 +347,17 @@ function Rendu1({ cles, regarder }: { cles: ReadonlySet<EtapeId>; regarder: (id:
 
   return (
     <>
-      <div className="an-carte an-carte--carree" data-mode={mode} ref={ref}>
+      <div
+        className="an-carte an-carte--haute"
+        data-mode={mode}
+        ref={ref}
+        onPointerMove={(e) => {
+          if (!v) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          curseur.poser(v.inv(e.clientX - r.left, e.clientY - r.top));
+        }}
+        onPointerLeave={() => curseur.poser(null)}
+      >
         {mode === "vide" && (
           <div className="an-carte__vide">
             <span aria-hidden="true">∅</span>
@@ -404,9 +432,9 @@ function Rendu1({ cles, regarder }: { cles: ReadonlySet<EtapeId>; regarder: (id:
             )}
 
             <g className="an-carte__scr" {...lien("scr", "S", "ligne")}>
-              <rect x={8} y={8} width={(mode === "ambigu" ? 8 : 16) * fs * 0.6 + 14} height={fs * 1.8} className="an-plaque" />
+              <rect x={8} y={8} width={(mode === "ambigu" ? 14 : 18) * fs * 0.6 + 14} height={fs * 1.8} className="an-plaque" />
               <text className="an-txt" x={15} y={8 + fs * 1.25} data-n="S">
-                SCR : {mode === "ambigu" ? "?" : "EPSG:4617"}
+                couche : {mode === "ambigu" ? "SCR ?" : "EPSG:4617"}
               </text>
             </g>
             <BarreEchelle v={v} x={12} y={H - 12} />

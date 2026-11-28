@@ -30,6 +30,28 @@ export function pasMinutes(pxParMinute: number, cible: number): Pas {
   return { mineur: 1, parMajeur: 1 };
 }
 
+/**
+ * Graduation en secondes d’arc (valeurs en degrés) : grandes divisions espacées d’au moins
+ * `cible` px. `secondes` dit si les étiquettes doivent aller jusqu’à la seconde.
+ */
+export function pasArc(pxParSeconde: number, cible: number): Pas & { secondes: boolean } {
+  // [grande division, petite division, petites par moyenne] en secondes d’arc
+  const table: [number, number, number?][] = [[1, 1], [2, 1], [5, 1], [10, 1, 5], [15, 5], [30, 5, 3], [60, 10, 3], [120, 60], [300, 60], [600, 60, 5], [900, 300], [1800, 300, 3], [3600, 600, 3]];
+  for (const [maj, min, moy] of table)
+    if (maj * pxParSeconde >= cible) {
+      const fin = min * pxParSeconde >= 4;
+      return { mineur: (fin ? min : maj) / 3600, parMoyen: fin ? moy : undefined, parMajeur: fin ? maj / min : 1, secondes: maj < 60 };
+    }
+  return { mineur: 1, parMajeur: 1, secondes: false };
+}
+
+/** 46.81117 → « 46° 48′ 40″ » ou « 46° 49′ » (étiquette de graduation) ; `court` : sans les degrés. */
+export function arcTexte(v: number, secondes: boolean, court = false): string {
+  const t = Math.round(Math.abs(v) * 3600);
+  const d = Math.floor(t / 3600), m = String(Math.floor((t % 3600) / 60)).padStart(2, "0"), sec = String(t % 60).padStart(2, "0");
+  return (court ? "" : `${d}° `) + (secondes ? `${m}′ ${sec}″` : `${m}′`);
+}
+
 /** 46.8333 → « 46° 50′ » (étiquette de graduation). */
 export function degMin(v: number): string {
   const t = Math.round(Math.abs(v) * 60);

@@ -6,7 +6,7 @@
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = (process.argv.find((a) => a.startsWith("--base=")) ?? "--base=http://localhost:5173").slice(7);
-const IDS = (process.argv.find((a) => a.startsWith("--seulement=")) ?? "--seulement=atlas,musee,instrument,essai,carnet,anatomie,registre,geometral").slice(12).split(",");
+const IDS = (process.argv.find((a) => a.startsWith("--seulement=")) ?? "--seulement=atlas,laboratoire,territoire,cabinet,sig,carnet,essai,grammaire").slice(12).split(",");
 let POSES = {};
 try { POSES = (await import("./poses.mjs")).POSES; } catch {}
 const nav = await chromium.launch();

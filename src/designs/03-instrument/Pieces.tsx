@@ -37,10 +37,14 @@ export function Crans<T extends string | number>({ titre, options, valeur, surCh
   );
 }
 
-/** Une ligne de lecture : nom gravé, valeur, note facultative. À placer dans un <dl className="i-lectures">. */
-export function Lecture({ nom, ton = "blanc", grand, mono, children, note }: { nom: ReactNode; ton?: "blanc" | "jaune" | "rouge"; grand?: boolean; mono?: boolean; children: ReactNode; note?: ReactNode }) {
+/**
+ * Une plaque de lecture : nom gravé (précédé d’un repère carré à la couleur de la graduation),
+ * valeur, note facultative. À placer dans un <dl className="i-lectures">.
+ * `courant` : la plaque que l’on vient de monter (index rouge). `phrase` : valeur rédigée.
+ */
+export function Lecture({ nom, ton = "blanc", grand, mono, courant, phrase, children, note }: { nom: ReactNode; ton?: "blanc" | "jaune" | "rouge"; grand?: boolean; mono?: boolean; courant?: boolean; phrase?: boolean; children: ReactNode; note?: ReactNode }) {
   return (
-    <div className={`i-lecture i-lecture--${ton}${grand ? " i-lecture--grand" : ""}${mono ? " i-lecture--mono" : ""}`}>
+    <div className={`i-lecture i-lecture--${ton}${grand ? " i-lecture--grand" : ""}${mono ? " i-lecture--mono" : ""}${phrase ? " i-lecture--phrase" : ""}`} data-courant={courant || undefined}>
       <dt className="i-cap">{nom}</dt>
       <dd>
         <span className="i-lecture__val">{children}</span>
@@ -50,7 +54,7 @@ export function Lecture({ nom, ton = "blanc", grand, mono, children, note }: { n
   );
 }
 
-/** Échelle graphique gravée dans l’angle du lit : toujours juste, quelle que soit la taille de l’écran. */
+/** Échelle graphique tracée dans l’angle de la feuille : toujours juste, quelle que soit la taille de l’écran. */
 export function EchelleGraphique({ v, e }: { v: Vue; e: number }) {
   const p = pasMetres(v.k, 90 * e);
   const m = p.mineur * p.parMajeur;

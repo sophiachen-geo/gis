@@ -1,7 +1,11 @@
 /**
- * La table à tracer : un lit, une règle graduée en haut (abscisses), une à gauche
- * (ordonnées), un chariot par règle. Les fils des chariots se croisent sur le lit :
- * c’est l’aiguille. Une règle peut porter deux graduations (blanche et jaune).
+ * La table à tracer : un lit qui porte une FEUILLE (papier, dessin à l’encre), une règle
+ * graduée en haut (abscisses), une à gauche (ordonnées), un chariot par règle. Les fils des
+ * chariots se croisent sur la feuille : c’est l’aiguille. Une règle peut porter deux
+ * graduations (gravure blanche et gravure jaune : une couleur par système de référence).
+ *
+ * Le métal est noir, la feuille est claire : c’est l’objet, pas un thème. Sur la feuille,
+ * le second système ne se distingue jamais par la seule couleur : fil tireté, aiguille carrée.
  *
  * Tout est dessiné en pixels réels (pas de viewBox) : une graduation = une valeur vraie.
  */
@@ -28,8 +32,8 @@ export interface Echelle extends Pas {
   domaine?: [number, number];
   /** Règle nue : aucun trait. */
   muette?: boolean;
-  /** Règle de gauche : chiffres horizontaux (étiquettes courtes). */
-  droit?: boolean;
+  /** Étiquette abrégée, pour les tables étroites (téléphone). */
+  texteCourt?: (v: number) => string;
 }
 export interface Curseur {
   /** Position, en coordonnée du lit. */
@@ -67,16 +71,26 @@ export interface Lit {
   /** Épaisseur de la règle du haut, largeur de la règle de gauche. */
   ht: number;
   wl: number;
+  /** Largeur d’une bande graduée de la règle de gauche (chiffres droits, jamais couchés). */
+  bg: number;
+  /** Table étroite : étiquettes abrégées. */
+  compact: boolean;
 }
 
 const TITRE = 20, BANDE = 32;
 
-/** Mesure la table et en déduit la taille du lit pour des règles à n graduations. */
-export function useLit(e: number, nHaut: number, nGauche: number): [RefObject<HTMLDivElement | null>, Lit] {
+/**
+ * Mesure la table et en déduit la taille du lit pour des règles à n graduations.
+ * `bandeGauche` : largeur (à l’échelle 1) d’une bande de la règle verticale, assez large
+ * pour que ses chiffres se lisent droits depuis le fond d’une salle.
+ */
+export function useLit(e: number, nHaut: number, nGauche: number, bandeGauche = 96): [RefObject<HTMLDivElement | null>, Lit] {
   const [ref, t] = useTaille<HTMLDivElement>();
+  const compact = t.largeur > 0 && t.largeur < 560;
   const ht = Math.round((TITRE + BANDE * nHaut) * e);
-  const wl = Math.round((TITRE + BANDE * nGauche) * e);
-  return [ref, { l: Math.max(0, Math.floor(t.largeur) - wl - 1), h: Math.max(0, Math.floor(t.hauteur) - ht - 1), ht, wl }];
+  const bg = Math.round((compact ? Math.min(bandeGauche, 58) : bandeGauche) * e);
+  const wl = Math.round(TITRE * e) + bg * nGauche;
+  return [ref, { l: Math.max(0, Math.floor(t.largeur) - wl - 1), h: Math.max(0, Math.floor(t.hauteur) - ht - 1), ht, wl, bg, compact }];
 }
 
 interface Props {
@@ -87,8 +101,10 @@ interface Props {
   axeY: [number, number];
   haut: Rail;
   gauche: Rail;
-  /** Seconde aiguille (jaune), en coordonnées du lit ; `hors` : texte affiché si elle sort du lit. */
+  /** Seconde aiguille (second système), en coordonnées du lit ; `hors` : texte affiché si elle sort du lit. */
   second?: { ux: number; uy: number; hors: string } | null;
+  /** Petites plaques accrochées aux aiguilles (« si NAD83 », « si NAD27 »). */
+  marques?: { premier?: string; second?: string };
   /** Cote rouge entre les deux aiguilles. */
   cote?: string | null;
   /** Fils en pointillé : position non garantie. */
@@ -106,7 +122,7 @@ const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 export function Table(p: Props) {
   const { lit, e, haut, gauche } = p;
-  const { l, h, ht, wl } = lit;
+  const { l, h, ht, wl, bg } = lit;
   const svg = useRef<SVGSVGElement>(null);
   const refX = useRef<SVGGElement>(null);
   const refY = useRef<SVGGElement>(null);
@@ -124,6 +140,8 @@ export function Table(p: Props) {
   };
 
   const T = TITRE * e, B = BANDE * e, fs = 13 * e;
+  /** Bord extérieur des bandes de la règle de gauche (à droite du bandeau de titre). */
+  const Tg = wl - bg * gauche.echelles.length;
   const tMaj = 13 * e, tMoy = 9 * e, tMin = 5.5 * e;
   const cw = 46 * e;
   const cx = haut.curseur, cy = gauche.curseur;
@@ -181,7 +199,7 @@ export function Table(p: Props) {
     let saut = 1;
     if (k1 - k0 > 700) { saut = ech.parMajeur; k0 = Math.ceil(k0 / saut) * saut; }
     const exterieure = i === 0; // graduation côté extérieur (blanche) ; la jaune regarde le lit
-    const base = n === 1 ? (cote === "haut" ? ht : wl) : T + B;
+    const base = n === 1 ? ht : T + B; // règle du haut
     let d = "";
     const chiffres: ReactNode[] = [];
     for (let k = k0; k <= k1; k += saut) {
@@ -194,23 +212,24 @@ export function Table(p: Props) {
         if (X < wl - 0.5 || X > wl + l + 0.5) continue;
         d += exterieure ? `M${X.toFixed(1)} ${(base - len).toFixed(1)}V${base.toFixed(1)}` : `M${X.toFixed(1)} ${base.toFixed(1)}V${(base + len).toFixed(1)}`;
         if (maj) {
-          const s = ech.texte(v), w = large(s);
+          const s = lit.compact && ech.texteCourt ? ech.texteCourt(v) : ech.texte(v), w = large(s);
           if (X - w / 2 > wl + 1 && X + w / 2 < wl + l - 1)
             chiffres.push(<text key={k} x={X} y={exterieure ? T + 14 * e : T + B + 27 * e} textAnchor="middle">{s}</text>);
         }
       } else {
         const Y = ht + g.y(u);
         if (Y < ht - 0.5 || Y > ht + h + 0.5) continue;
-        d += exterieure ? `M${(base - len).toFixed(1)} ${Y.toFixed(1)}H${base.toFixed(1)}` : `M${base.toFixed(1)} ${Y.toFixed(1)}H${(base + len).toFixed(1)}`;
+        // règle de gauche : l’arête commune aux deux bandes est à Tg + bg ; la bande intérieure regarde le lit
+        const bx = n === 1 ? wl : Tg + bg;
+        d += exterieure ? `M${(bx - len).toFixed(1)} ${Y.toFixed(1)}H${bx.toFixed(1)}` : `M${bx.toFixed(1)} ${Y.toFixed(1)}H${(bx + len).toFixed(1)}`;
         if (maj) {
-          const s = ech.texte(v);
-          if (ech.droit) {
-            if (Y > ht + fs * 0.5 && Y < ht + h - fs * 0.5) chiffres.push(<text key={k} x={base - tMaj - 4 * e} y={Y + fs * 0.36} textAnchor="end">{s}</text>);
-          } else {
-            const w = large(s);
-            const xt = exterieure ? T + 14 * e : T + B + 27 * e;
-            if (Y - w / 2 > ht + 1 && Y + w / 2 < ht + h - 1) chiffres.push(<text key={k} transform={`translate(${xt} ${Y}) rotate(-90)`} textAnchor="middle">{s}</text>);
-          }
+          const s = lit.compact && ech.texteCourt ? ech.texteCourt(v) : ech.texte(v);
+          if (Y > ht + fs * 0.55 && Y < ht + h - fs * 0.55)
+            chiffres.push(
+              exterieure
+                ? <text key={k} x={bx - tMaj - 5 * e} y={Y + fs * 0.36} textAnchor="end">{s}</text>
+                : <text key={k} x={bx + tMaj + 5 * e} y={Y + fs * 0.36} textAnchor="start">{s}</text>,
+            );
         }
       }
     }
@@ -228,6 +247,7 @@ export function Table(p: Props) {
   const s2Dedans = !!s2 && s2.x >= 0 && s2.x <= l && s2.y >= 0 && s2.y <= h;
   const hp = fs + 9 * e;
   const plaquette = (x: number, y: number, s: string, ton: Ton | "rouge", ancre: "debut" | "fin" | "milieu", cle: string) => {
+    if (!s) return null;
     const w = large(s) + 12 * e;
     const xr = ancre === "debut" ? x : ancre === "fin" ? x - w : x - w / 2;
     const xc = borne(xr, 1, Math.max(1, l - w - 1)), yc = borne(y, 1, Math.max(1, h - hp - 1));
@@ -264,11 +284,24 @@ export function Table(p: Props) {
       fils.push(<line key="cote" className="i-cote" x1={X} y1={Y} x2={ex} y2={ey} />);
       if (p.cote && s2Dedans) {
         const mx = (X + ex) / 2, my = (Y + ey) / 2, d = Math.hypot(ex - X, ey - Y);
-        fils.push(d > 44 * e ? plaquette(mx + 10 * e, my - hp / 2, p.cote, "rouge", "debut", "cote-t") : plaquette(Math.max(X, ex) + 16 * e, Math.min(Y, ey) - hp - 14 * e, p.cote, "rouge", "debut", "cote-t"));
+        const couche = Math.abs(ex - X) > Math.abs(ey - Y) * 1.5; // aiguilles côte à côte : la cote se pose au-dessus
+        fils.push(
+          couche
+            ? plaquette(mx, my - hp - 13 * e, p.cote, "rouge", "milieu", "cote-t")
+            : d > 44 * e
+              ? plaquette(mx + 10 * e, my - hp / 2, p.cote, "rouge", "debut", "cote-t")
+              : plaquette(Math.max(X, ex) + 16 * e, Math.min(Y, ey) - hp - 14 * e, p.cote, "rouge", "debut", "cote-t"),
+        );
       }
     }
-    if (s2 && s2Dedans) fils.push(<g key="aj" className="i-aiguille i-aiguille--jaune"><circle cx={s2.x} cy={s2.y} r={7 * e} /><circle cx={s2.x} cy={s2.y} r={1.6 * e} /></g>);
-    if (X != null && Y != null) fils.push(<g key="ab" className="i-aiguille i-aiguille--blanc"><circle cx={X} cy={Y} r={7 * e} /><circle cx={X} cy={Y} r={1.6 * e} /></g>);
+    // aiguille ronde : premier système ; aiguille carrée : second système (jamais la seule couleur)
+    if (s2 && s2Dedans) fils.push(<g key="aj" className="i-aiguille i-aiguille--jaune"><rect x={s2.x - 7 * e} y={s2.y - 7 * e} width={14 * e} height={14 * e} /><circle cx={s2.x} cy={s2.y} r={1.8 * e} /></g>);
+    if (X != null && Y != null) fils.push(<g key="ab" className="i-aiguille i-aiguille--blanc"><circle cx={X} cy={Y} r={7.5 * e} /><circle cx={X} cy={Y} r={1.8 * e} /></g>);
+    if (p.marques && X != null && Y != null) {
+      const aDroite = !!s2 && s2Dedans && s2.x < X; // la marque s’écarte de l’autre aiguille
+      if (p.marques.premier) fils.push(plaquette(aDroite ? X + 13 * e : X - 13 * e, Y + 13 * e, p.marques.premier, "blanc", aDroite ? "debut" : "fin", "m1"));
+      if (p.marques.second && s2 && s2Dedans) fils.push(plaquette(aDroite ? s2.x - 13 * e : s2.x + 13 * e, s2.y + 13 * e, p.marques.second, "jaune", aDroite ? "fin" : "debut", "m2"));
+    }
     // plaquettes de lecture, accrochées aux fils, du côté opposé à l’autre aiguille
     const jauneADroite = !s2 || !s2Dedans || s2.x >= (X ?? 0);
     const jauneAuDessus = !!s2 && s2Dedans && s2.y < (Y ?? 0);
@@ -329,6 +362,7 @@ export function Table(p: Props) {
 
             {/* règle du haut */}
             <g className="i-regle">
+              <rect className="i-regle__corps" x={wl} y={T} width={l} height={ht - T} />
               <line className="i-regle__bord" x1={wl} x2={wl + l} y1={T} y2={T} />
               {nH === 2 && <line className="i-regle__arete" x1={wl} x2={wl + l} y1={T + B} y2={T + B} />}
               {haut.echelles.map((ech, i) => {
@@ -369,10 +403,11 @@ export function Table(p: Props) {
               )}
             </g>
 
-            {/* règle de gauche */}
+            {/* règle de gauche : chiffres droits ; seul le titre de l’axe court le long du bord */}
             <g className="i-regle">
-              <line className="i-regle__bord" x1={T} x2={T} y1={ht} y2={ht + h} />
-              {nG === 2 && <line className="i-regle__arete" x1={T + B} x2={T + B} y1={ht} y2={ht + h} />}
+              <rect className="i-regle__corps" x={Tg} y={ht} width={wl - Tg} height={h} />
+              <line className="i-regle__bord" x1={Tg} x2={Tg} y1={ht} y2={ht + h} />
+              {nG === 2 && <line className="i-regle__arete" x1={Tg + bg} x2={Tg + bg} y1={ht} y2={ht + h} />}
               {gauche.echelles.map((ech, i) => {
                 const titre = titreDe(ech, nG === 2 ? h / 2 - 10 : h - 10);
                 return (
@@ -386,25 +421,25 @@ export function Table(p: Props) {
                   </g>
                 );
               })}
-              {cy?.surChange && <rect className="i-prise" x={T} y={ht} width={nG === 2 ? B : wl - T} height={h} {...prise("y")} />}
+              {cy?.surChange && <rect className="i-prise" x={Tg} y={ht} width={nG === 2 ? bg : wl - Tg} height={h} {...prise("y")} />}
               {gauche.suiveur && s2Dedans && (
                 <g className="i-suiveur">
-                  <line y1={ht + g.y(gauche.suiveur.u)} y2={ht + g.y(gauche.suiveur.u)} x1={T + B} x2={wl} />
-                  <path d={`M${T + B} ${ht + g.y(gauche.suiveur.u) - 5 * e}v${10 * e}l${7 * e} ${-5 * e}Z`} />
+                  <line y1={ht + g.y(gauche.suiveur.u)} y2={ht + g.y(gauche.suiveur.u)} x1={Tg + bg} x2={wl} />
+                  <path d={`M${Tg + bg} ${ht + g.y(gauche.suiveur.u) - 5 * e}v${10 * e}l${7 * e} ${-5 * e}Z`} />
                 </g>
               )}
               {gauche.fuite && (
                 <g className="i-fuite" fontSize={fs}>
-                  <path transform={`translate(${T + B + 16 * e} ${gauche.fuite.sens > 0 ? ht + 7 * e : ht + h - 7 * e}) scale(1 ${-gauche.fuite.sens})`} d={`M0 ${-4 * e}L${-5 * e} ${6 * e}H${5 * e}Z`} />
+                  <path transform={`translate(${Tg + bg + 16 * e} ${gauche.fuite.sens > 0 ? ht + 7 * e : ht + h - 7 * e}) scale(1 ${-gauche.fuite.sens})`} d={`M0 ${-4 * e}L${-5 * e} ${6 * e}H${5 * e}Z`} />
                 </g>
               )}
               {cy && (
                 <g ref={refY} className={"i-chariot" + (cy.surChange ? "" : " i-chariot--cale")} {...slider(cy, gauche.echelles[0], true)} {...(cy.surChange ? prise("y") : {})}>
-                  <rect className="i-chariot__prise" y={Yr - 24 * e} x={T} height={48 * e} width={nG === 2 ? B : wl - T} />
-                  <rect className="i-chariot__halo" y={Yr - cw / 2 - 4 * e} x={T - 3 * e} height={cw + 8 * e} width={(nG === 2 ? B : wl - T) + 2 * e} />
-                  <rect className="i-chariot__cadre" y={Yr - cw / 2} x={T + 1.5} height={cw} width={(nG === 2 ? B : wl - T) - 3} />
-                  {cy.surChange && <rect className="i-chariot__poignee" y={Yr - cw / 2} x={T + 1.5} height={cw} width={4 * e} />}
-                  <line className="i-index" y1={Yr} y2={Yr} x1={T + 1.5} x2={nG === 2 ? T + B : wl} />
+                  <rect className="i-chariot__prise" y={Yr - 24 * e} x={Tg} height={48 * e} width={nG === 2 ? bg : wl - Tg} />
+                  <rect className="i-chariot__halo" y={Yr - cw / 2 - 4 * e} x={Tg - 3 * e} height={cw + 8 * e} width={(nG === 2 ? bg : wl - Tg) + 2 * e} />
+                  <rect className="i-chariot__cadre" y={Yr - cw / 2} x={Tg + 1.5} height={cw} width={(nG === 2 ? bg : wl - Tg) - 3} />
+                  {cy.surChange && <rect className="i-chariot__poignee" y={Yr - cw / 2} x={Tg + 1.5} height={cw} width={4 * e} />}
+                  <line className="i-index" y1={Yr} y2={Yr} x1={Tg + 1.5} x2={nG === 2 ? Tg + bg : wl} />
                 </g>
               )}
             </g>

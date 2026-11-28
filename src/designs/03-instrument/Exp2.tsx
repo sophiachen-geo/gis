@@ -1,7 +1,8 @@
 /**
  * Expérience 2 — deux graduations sur les mêmes règles.
- * Blanche : NAD83 (SCRS) / UTM 19N. Jaune : NAD27 / UTM 19N, ou NAD83 / MTM 7.
- * On règle UNE paire (E, N) ; chaque graduation la place à un endroit différent.
+ * Gravure blanche : NAD83 (SCRS) / UTM 19N. Gravure jaune : NAD27 / UTM 19N, ou NAD83 / MTM 7.
+ * On règle UNE paire (E, N) ; chaque graduation la place à un endroit différent de la feuille.
+ * Sur la feuille : aiguille ronde et fil plein pour la blanche, aiguille carrée et fil tireté pour la jaune.
  */
 import { useMemo, useState } from "react";
 import { COORD, EXPERIENCES, NOTIONS_SCR, distanceLisible, dms, lectures, metres, nb, type Lecture as Lec } from "../../core/content";
@@ -28,7 +29,7 @@ export function Exp2({ e }: { e: number }) {
   const [ech, setEch] = useState<0 | 1 | 2>(0);
   const [sys, setSys] = useState<SysJaune>("UTM19_NAD27");
   const [centre, setCentre] = useState(CENTRE0);
-  const [refTable, lit] = useLit(e, 2, 2);
+  const [refTable, lit] = useLit(e, 2, 2, 96);
   const l = Math.max(1, lit.l), h = Math.max(1, lit.h);
 
   const emprise = useMemo(
@@ -56,8 +57,10 @@ export function Exp2({ e }: { e: number }) {
   );
   const nomB = SCR.UTM19_NAD83.nom, nomJ = SCR[sys].nom;
   const courtJ = sys === "UTM19_NAD27" ? "NAD27" : "MTM 7";
-  const blanc = (axe: "E" | "N"): Echelle => ({ ton: "blanc", titre: `${axe} · ${nomB}`, court: `${axe} · NAD83`, de: (u) => u, vers: (val) => val, ...pas, texte: (val) => nb(val) });
-  const jaune = (axe: "E" | "N"): Echelle => ({ ton: "jaune", titre: `${axe} · ${nomJ}`, court: `${axe} · ${courtJ}`, ...(axe === "E" ? jx : jy), ...pas, texte: (val) => nb(val) });
+  // Table étroite : on ne grave que les quatre derniers chiffres (la plaquette du fil donne la valeur entière).
+  const abrege = (val: number) => nb(Math.round(val) % 10000);
+  const blanc = (axe: "E" | "N"): Echelle => ({ ton: "blanc", titre: `${axe} · ${nomB}`, court: `${axe} · NAD83`, de: (u) => u, vers: (val) => val, ...pas, texte: (val) => nb(val), texteCourt: abrege });
+  const jaune = (axe: "E" | "N"): Echelle => ({ ton: "jaune", titre: `${axe} · ${nomJ}`, court: `${axe} · ${courtJ}`, ...(axe === "E" ? jx : jy), ...pas, texte: (val) => nb(val), texteCourt: abrege });
 
   const marge = 10 / v.k;
   const b = { xmin: Math.ceil(emprise.xmin + marge), xmax: Math.floor(emprise.xmax - marge), ymin: Math.ceil(emprise.ymin + marge), ymax: Math.floor(emprise.ymax - marge) };
@@ -93,7 +96,7 @@ export function Exp2({ e }: { e: number }) {
     <>
       <header className="i-tete">
         <h1>{EXPERIENCES[2].titre}</h1>
-        <p className="i-tete__geste">Tirez un chariot blanc ou l’aiguille.</p>
+        <p className="i-tete__geste">Tirez un chariot ou l’aiguille ronde : la carrée lit les mêmes chiffres sur la jaune.</p>
       </header>
 
       <div className="i-zone">
@@ -147,26 +150,30 @@ export function Exp2({ e }: { e: number }) {
       </div>
 
       <section className="i-lect" aria-label="Lectures et notice">
+        {/* 1. ce que la main règle */}
         <div className="i-reglage">
-          <span className="i-cap">Coordonnées réglées · une seule paire</span>
-          <p><span aria-hidden="true">E</span> {metres(coord.E)}</p>
-          <p><span aria-hidden="true">N</span> {metres(coord.N)}</p>
+          <span className="i-cap">Réglé · une seule paire de coordonnées</span>
+          <p className="i-reglage__val i-reglage__val--paire"><span aria-hidden="true">E</span> {metres(coord.E)}</p>
+          <p className="i-reglage__val i-reglage__val--paire"><span aria-hidden="true">N</span> {metres(coord.N)}</p>
         </div>
+        {/* 2. ce que l’instrument lit : une plaque par grandeur */}
         <dl className="i-lectures">
-          <Lecture nom={<>Blanche · {SCR.UTM19_NAD83.court}</>} note={station ? L.A.ou : milieu(L.A)}>
-            {dms(L.A.position.lat, "lat", 1)} · {dms(L.A.position.lon, "lon", 1)}
+          <Lecture nom={<>Lue sur la blanche · {SCR.UTM19_NAD83.court}</>} note={station ? L.A.ou : milieu(L.A)}>
+            {dms(L.A.position.lat, "lat", 1)}<br />{dms(L.A.position.lon, "lon", 1)}
           </Lecture>
-          <Lecture ton="jaune" nom={<>Jaune · {SCR[sys].court}</>} note={station ? J.ou : milieu(J)}>
-            {dms(J.position.lat, "lat", 1)} · {dms(J.position.lon, "lon", 1)}
+          <Lecture ton="jaune" nom={<>Lue sur la jaune · {SCR[sys].court}</>} note={station ? J.ou : milieu(J)}>
+            {dms(J.position.lat, "lat", 1)}<br />{dms(J.position.lon, "lon", 1)}
           </Lecture>
           <Lecture ton="rouge" grand nom="Écart entre les deux aiguilles" note={`ΔE ${signe(J.dE)} m · ΔN ${signe(J.dN)} m · ${vers(J.direction)}`}>
             {distanceLisible(J.ecart)}
           </Lecture>
-          <Lecture ton="jaune" mono nom="L’aiguille blanche, lue sur la jaune" note="Reprojeter, c’est cela : lire l’autre graduation.">
-            E {nb(Math.round(R.E))} · N {nb(Math.round(R.N))}
+          <Lecture ton="jaune" mono nom="L’aiguille ronde, lue sur la jaune" note="Reprojeter, c’est cela : lire l’autre graduation.">
+            E {nb(Math.round(R.E))}<br />N {nb(Math.round(R.N))}
           </Lecture>
         </dl>
+        {/* 3. la notice */}
         <div className="i-notice">
+          <span className="i-cap">Notice · {ech > 0 ? "l’échelle" : sys === "UTM19_NAD27" ? "le référentiel géodésique" : "la projection"}</span>
           <p>{ech > 0 ? NOTIONS_SCR.echelle : sys === "UTM19_NAD27" ? NOTIONS_SCR.referentiel : NOTIONS_SCR.projection}</p>
           <p className="i-notice__lecon">{NOTIONS_SCR.lecon}</p>
         </div>

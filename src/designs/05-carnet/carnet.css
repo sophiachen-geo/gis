@@ -13,6 +13,10 @@
   --rouge: #b23226;
   --imprime: #35603f;
   --ruban: #ece0b4;
+  /* la donnée saisie : frappe machine sur papier blanc (l’observation, elle, est au crayon sur papier vert) */
+  --blanc: #f9f9f3;
+  --frappe: #1b1b1e;
+  --frappe-pale: #5f5f66;
   --couverture: #c78a2c;
   --bureau: #2b332f;
   /* facteurs de corps : écriture, imprimé, lettrage des croquis */
@@ -80,7 +84,7 @@
 }
 .d-carnet__corps > * { margin: 0; min-width: 0; padding: 0 calc(var(--u) * 0.55); }
 .d-carnet__titre { font-size: calc(var(--u) * 1.95 * var(--ke)); font-weight: 700; white-space: nowrap; }
-.d-carnet__marge { padding: 0 calc(var(--u) * 0.3) 0 0 !important; text-align: right; font-size: calc(var(--u) * 1.35 * var(--ke)); white-space: nowrap; }
+.d-carnet__marge { padding: 0 calc(var(--u) * 0.3) 0 0 !important; text-align: right; font-size: calc(var(--u) * 1.48 * var(--ke)); white-space: nowrap; }
 .d-carnet__marge--imprime, .d-carnet__imprime { font: 700 calc(var(--u) * 1.1 * var(--ki)) / calc(var(--u) * 2.6) "Courier Prime", "Courier New", monospace; letter-spacing: 0.08em; color: var(--imprime); text-transform: uppercase; }
 .d-carnet__imprime { margin-right: calc(var(--u) * 0.9); }
 
@@ -95,7 +99,7 @@
 /* une case = un en-tête (ligne du haut) et une valeur (ligne du bas) */
 .d-carnet__case { display: grid; grid-template-rows: 1fr 1fr; padding: 0 !important; }
 .d-carnet__case > * { padding: 0 calc(var(--u) * 0.55); min-width: 0; white-space: nowrap; }
-.d-carnet__entete { font-size: calc(var(--u) * 1.38 * var(--ke)); font-weight: 300; color: #45454b; }
+.d-carnet__entete { font-size: calc(var(--u) * 1.48 * var(--ke)); font-weight: 300; color: #3d3d43; }
 .d-carnet__valeur { font-weight: 400; }
 .d-carnet__valeur--lecture { font-weight: 700; font-size: calc(var(--u) * 2.15 * var(--ke)); }
 /* case à remplir : un cadre tracé au crayon, en pointillé */
@@ -107,7 +111,7 @@
 .d-carnet__vide--case { grid-row: 1 / span 2; font-size: calc(var(--u) * 2 * var(--ke)); }
 .d-carnet__vide:hover { background: rgba(255, 255, 255, 0.6); border-style: solid; }
 
-.d-carnet__notion { display: flex; align-items: center; overflow: visible; }
+.d-carnet__notion { display: flex; align-items: center; overflow: visible; translate: 0 calc(var(--u) * 0.22); }
 .d-carnet__tampon {
   display: inline-block; font: 700 calc(var(--u) * 1.18 * var(--ki)) / 1 "Courier Prime", "Courier New", monospace; letter-spacing: 0.07em; text-transform: uppercase;
   color: var(--bleu); border: 2px solid var(--bleu); padding: calc(var(--u) * 0.5) calc(var(--u) * 0.8) calc(var(--u) * 0.36);
@@ -119,35 +123,64 @@
 .d-carnet__question { white-space: nowrap; }
 .d-carnet__question .d-carnet__ecrit { font-weight: 700; }
 
-/* ce qui est imprimé sur le formulaire : les commandes */
-.d-carnet__actions { display: flex; align-items: center; gap: calc(var(--u) * 0.55) calc(var(--u) * 0.7); flex-wrap: wrap; align-content: center; }
+/* ce qui est imprimé sur le formulaire : les commandes. Toujours au pied de la page de gauche :
+   une consigne imprimée, puis une rangée de cases, chacune tenue entre deux lignes de la réglure. */
+.d-carnet__consigne { font: 400 calc(var(--u) * 1.1 * var(--ki)) / calc(var(--u) * 2.6) "Courier Prime", "Courier New", monospace; letter-spacing: 0.05em; text-transform: uppercase; color: var(--imprime); white-space: nowrap; overflow: hidden; }
+.d-carnet__actions { display: flex; align-items: center; gap: calc(var(--u) * 0.7); white-space: nowrap; }
 .d-carnet__bouton {
-  height: calc(var(--u) * 2.5); padding: calc(var(--u) * 0.12) calc(var(--u) * 0.9) 0; border: 1.5px solid var(--imprime); background: transparent; color: var(--imprime) !important;
+  height: calc(var(--u) * 2.2); padding: calc(var(--u) * 0.14) calc(var(--u) * 0.8) 0; border: 1.5px solid var(--imprime); background: transparent; color: var(--imprime) !important;
   font: 700 calc(var(--u) * 1.12 * var(--ki)) / 1 "Courier Prime", "Courier New", monospace !important; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
 }
 .d-carnet__bouton:hover:not(:disabled) { background: rgba(53, 96, 63, 0.14); }
-.d-carnet__bouton--plein, .d-carnet__bouton[aria-pressed="true"], .d-carnet__bouton[aria-checked="true"] { background: var(--imprime); color: var(--papier) !important; }
-.d-carnet__bouton--plein:hover:not(:disabled), .d-carnet__bouton[aria-pressed="true"]:hover, .d-carnet__bouton[aria-checked="true"]:hover { background: #274a30; }
-.d-carnet__bouton:disabled { opacity: 0.45; }
+/* l’instruction principale : même case imprimée, filet double — pas un bouton plein */
+.d-carnet__bouton--suite { border-width: 1.5px; box-shadow: inset 0 0 0 2px var(--papier), inset 0 0 0 3.5px var(--imprime); padding-inline: calc(var(--u) * 1); }
+.d-carnet__bouton--suite::before { content: "▸ "; white-space: pre; }
+/* une case cochée reste une case : la coche et un filet plus fort, sans aplat */
+.d-carnet__bouton[aria-pressed="true"], .d-carnet__bouton[aria-checked="true"] { border-width: 2.5px; background: rgba(255, 255, 255, 0.32); }
+.d-carnet__bouton:disabled { opacity: 0.5; }
 .d-carnet__bouton[aria-pressed]::before, .d-carnet__bouton[aria-checked]::before { content: "[ ] "; white-space: pre; }
 .d-carnet__bouton[aria-pressed="true"]::before, .d-carnet__bouton[aria-checked="true"]::before { content: "[x] "; }
-.d-carnet__aide { font: 400 calc(var(--u) * 1.1 * var(--ki)) / 1 "Courier Prime", "Courier New", monospace; color: var(--imprime); letter-spacing: 0.02em; margin-left: auto; padding-right: calc(var(--u) * 0.6); }
 
+/* ───────────── la saisie : ce qui est frappé au clavier, sur papier blanc */
+.d-carnet__frappe { display: inline-block; white-space: nowrap; animation: d-carnet-frapper 0.5s steps(14, end) both; }
+@keyframes d-carnet-frapper { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2% 0 0); } }
+.d-carnet__saisie {
+  padding: 0 !important; background: var(--blanc); color: var(--frappe); border: 1px solid rgba(27, 27, 30, 0.6);
+  display: grid; grid-template-rows: repeat(5, calc(var(--u) * 2.6));
+  font: 400 calc(var(--u) * 1.12 * var(--ki)) / calc(var(--u) * 2.6) "Courier Prime", "Courier New", monospace;
+}
+.d-carnet__saisie > * { margin: 0; padding: 0 calc(var(--u) * 0.6); min-width: 0; white-space: nowrap; overflow: hidden; }
+.d-carnet__saisie-tete { display: flex; justify-content: space-between; gap: calc(var(--u) * 1); border-bottom: 1px solid rgba(27, 27, 30, 0.6); }
+.d-carnet__saisie-tete b { letter-spacing: 0.04em; }
+.d-carnet__fiche { grid-row: 2 / span 3; padding: 0 !important; display: grid; grid-template-columns: 58% 42%; }
+.d-carnet__fiche dl { margin: 0; display: grid; grid-template-rows: repeat(3, calc(var(--u) * 2.6)); }
+.d-carnet__fiche dl + dl { border-left: 1px solid rgba(27, 27, 30, 0.28); }
+.d-carnet__fiche dl > div { display: grid; grid-template-columns: calc(var(--u) * 7.9) minmax(0, 1fr); padding: 0 calc(var(--u) * 0.6); border-bottom: 1px solid rgba(27, 27, 30, 0.14); }
+.d-carnet__fiche dl + dl > div { grid-template-columns: calc(var(--u) * 3.2) minmax(0, 1fr); }
+.d-carnet__fiche dt { color: var(--frappe-pale); }
+.d-carnet__fiche dd { margin: 0; font-weight: 700; overflow: hidden; }
+/* une case restée vide sur le papier : NULL, en toutes lettres et barré d’un pointillé */
+.d-carnet__nul { font-weight: 400 !important; color: var(--frappe-pale); letter-spacing: 0.08em; text-decoration: underline dotted; text-underline-offset: 0.28em; }
+.d-carnet__saisie-note { border-top: 1px solid rgba(27, 27, 30, 0.6); color: var(--frappe); }
+.d-carnet__saisie-note::before { content: "› "; white-space: pre; color: var(--frappe-pale); }
 
 /* ───────────── tableaux manuscrits (expériences II et III) : calés sur les colonnes imprimées */
 .d-carnet__table { display: grid; grid-template-columns: subgrid; grid-auto-rows: calc(var(--u) * 2.6); padding: 0 !important; }
 .d-carnet__rang { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
 .d-carnet__rang > * { padding: 0 calc(var(--u) * 0.5); white-space: nowrap; min-width: 0; }
-.d-carnet__rang--tete { font-size: calc(var(--u) * 1.38 * var(--ke)); font-weight: 300; color: #45454b; }
-.d-carnet__rang--tete .d-carnet__marge { font-size: calc(var(--u) * 1.2 * var(--ke)); }
+.d-carnet__rang--tete { font-size: calc(var(--u) * 1.48 * var(--ke)); font-weight: 300; color: #3d3d43; }
+.d-carnet__rang--tete .d-carnet__marge { font-size: calc(var(--u) * 1.3 * var(--ke)); }
 .d-carnet__num { font-size: calc(var(--u) * 1.55 * var(--ke)); letter-spacing: -0.015em; padding: 0 calc(var(--u) * 0.35) !important; }
 .d-carnet__fort { font-weight: 700; }
+.d-carnet__rang--saisi { background: var(--blanc); color: var(--frappe); box-shadow: inset 0 0 0 1px rgba(27, 27, 30, 0.6); font: 400 calc(var(--u) * 1.12 * var(--ki)) / calc(var(--u) * 2.6) "Courier Prime", "Courier New", monospace; }
+.d-carnet__rang--saisi > * { font: inherit; letter-spacing: 0; overflow: hidden; }
+.d-carnet__rang--saisi .d-carnet__fort, .d-carnet__rang--saisi b { font-weight: 700; }
+.d-carnet__rang--saisi .d-carnet__marge { padding: 0 calc(var(--u) * 0.3) 0 0 !important; font-weight: 700; }
 .d-carnet__notes { display: block; }
 .d-carnet__note { margin: 0; }
 .d-carnet__note b { font-weight: 700; }
 .d-carnet__lecon { font-weight: 700; }
 .d-carnet__lecon .d-carnet__ecrit { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; }
-.d-carnet__aide--ligne { flex: 1 0 100%; margin: 0; padding: 0; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
 
 /* la croix que l’on déplace : une zone de prise autour du tracé */
 .d-carnet__poignee { position: absolute; width: calc(var(--u) * 4.6); height: calc(var(--u) * 4.6); transform: translate(-50%, -50%); border: 1.5px dashed rgba(47, 47, 51, 0.55); border-radius: 50%; background: rgba(255, 255, 255, 0.14); padding: 0; cursor: grab !important; touch-action: none; z-index: 2; }
@@ -167,7 +200,7 @@
 .d-carnet__nomcalque:hover { text-decoration-style: solid; }
 .d-carnet__nomcalque[aria-current="true"] { font-weight: 700; text-decoration: underline solid var(--graphite); text-decoration-thickness: 1.5px; }
 .d-carnet__champs { display: block; color: #4a4a50; font-weight: 300; }
-.d-carnet__invite { color: #55555b; font-weight: 300; font-size: calc(var(--u) * 1.45 * var(--ke)); }
+.d-carnet__invite { color: #4a4a50; font-weight: 300; font-size: calc(var(--u) * 1.48 * var(--ke)); }
 .d-carnet__radios { display: flex; gap: 0; }
 .d-carnet__radios .d-carnet__bouton + .d-carnet__bouton { border-left: 0; }
 .d-carnet__bouton[role="radio"]::before { content: "( ) "; }
@@ -214,6 +247,16 @@
 .d-carnet__hach { fill: none; stroke-width: 0.85; stroke-linecap: round; }
 .d-carnet__hach--bleu { stroke: var(--bleu); stroke-opacity: 0.5; }
 .d-carnet__hach--graphite { stroke: var(--graphite); stroke-opacity: 0.38; }
+.d-carnet__hach--leger { stroke-opacity: 0.34; }
+/* un croquis d’étape : entier tant qu’il est celui de l’étape en cours, puis reporté en petit au pied de la page */
+.d-carnet__etude { transform-origin: 0 0; transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+.d-carnet__etude text { transition: opacity 0.25s; }
+/* réduit, le dessin garde son trait de crayon ; son lettrage, illisible à cette taille, s’efface au profit d’une légende */
+.d-carnet__etude--reduite text { opacity: 0 !important; animation: none !important; }
+.d-carnet__etude--reduite .d-carnet__trait, .d-carnet__etude--reduite .d-carnet__hach { vector-effect: non-scaling-stroke; stroke-dasharray: none !important; animation: none !important; }
+.d-carnet__etude--reduite .d-carnet__trait { stroke-width: 1.15px; }
+.d-carnet__etude--reduite .d-carnet__trait--tirets { stroke-dasharray: 4 3 !important; }
+.d-carnet__etude--reduite .d-carnet__hach { stroke-width: 0.7px; stroke-opacity: 0.3; }
 /* à l’apparition, chaque coup de crayon se trace */
 .d-carnet__dessin .d-carnet__trait[pathLength] { stroke-dasharray: 1; animation: d-carnet-tracer 0.7s ease-out both; }
 .d-carnet__dessin .d-carnet__hach, .d-carnet__dessin .d-carnet__trait--tirets, .d-carnet__dessin text { animation: d-carnet-poser 0.5s 0.25s ease-out both; }
@@ -221,8 +264,12 @@
 @keyframes d-carnet-poser { from { opacity: 0; } to { opacity: 1; } }
 
 .d-carnet__lettre { font-family: "Kalam", cursive; font-size: calc(15px * var(--kt)); fill: var(--graphite); }
-.d-carnet__lettre--petite { font-size: calc(12.5px * var(--kt)); }
+.d-carnet__lettre--petite { font-size: calc(13px * var(--kt)); }
 .d-carnet__lettre--fort { font-weight: 700; font-size: calc(16px * var(--kt)); }
+.d-carnet__lettre--grand { font-weight: 700; font-size: calc(20px * var(--kt)); }
+/* ce qui est numérisé se lit en frappe */
+.d-carnet__lettre--frappe { font-family: "Courier Prime", "Courier New", monospace; font-size: calc(12px * var(--kt)); fill: var(--frappe); }
+.d-carnet__lettre--frappe.d-carnet__lettre--fort { font-size: calc(13.5px * var(--kt)); }
 .d-carnet__lettre--bleu { fill: var(--bleu); }
 .d-carnet__lettre--rouge, tspan.d-carnet__lettre--rouge { fill: var(--rouge); font-weight: 700; }
 .d-carnet__lettre--nombre { font-size: 92px; font-weight: 700; }
@@ -274,6 +321,5 @@
 }
 @container scene (max-width: 520px) {
   .d-carnet { --ke: 1; --ki: 1.42; --kt: 1.15; }
-  .d-carnet__aide:not(.d-carnet__aide--ligne) { display: none; }
-  .d-carnet__aide--ligne { white-space: normal; }
+  .d-carnet__consigne { white-space: normal; line-height: 1.25; align-self: center; }
 }

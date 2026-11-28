@@ -219,3 +219,61 @@ export function croquis(traces: Trace[], v: Vue, o: { graine: number; ox?: numbe
   });
   return d;
 }
+
+// ───────────────────────────────────────────── du croquis à la donnée
+
+/**
+ * Retire d’un anneau les bras étroits (affluents, darses) : quand deux sommets proches
+ * (moins de `gorge` mètres) encadrent un long détour, le détour est coupé. Sert au croquis
+ * à petite échelle, où seul le fleuve compte.
+ */
+export function sansBras(t: Trace, gorge = 450, detourMax = 45000): Trace {
+  const n = t.length / 2;
+  const cumul = new Float64Array(n);
+  for (let i = 1; i < n; i++) cumul[i] = cumul[i - 1] + Math.hypot(t[2 * i] - t[2 * i - 2], t[2 * i + 1] - t[2 * i - 1]);
+  const out: number[] = [];
+  let i = 0;
+  while (i < n) {
+    out.push(t[2 * i], t[2 * i + 1]);
+    let saut = -1;
+    for (let j = i + 2; j < n && cumul[j] - cumul[i] < detourMax; j++) {
+      if (cumul[j] - cumul[i] > 4 * gorge && Math.hypot(t[2 * j] - t[2 * i], t[2 * j + 1] - t[2 * i + 1]) < gorge) saut = j;
+    }
+    i = saut > 0 ? saut : i + 1;
+  }
+  return out;
+}
+
+export interface Net {
+  /** Tracé à la règle : des segments droits entre les sommets. */
+  d: string;
+  /** Une petite marque carrée par sommet. */
+  sommets: string;
+  /** Nombre de sommets. */
+  n: number;
+}
+
+/**
+ * La même géométrie, « numérisée » : plus de tremblé, des segments droits, et chaque
+ * sommet marqué — ce qu’une couche vectorielle contient réellement.
+ */
+export function net(traces: Trace[], v: Vue, o: { ox?: number; oy?: number; tol?: number; ferme?: boolean; marque?: number } = {}): Net {
+  const m = o.marque ?? 1.7;
+  let d = "", sommets = "", n = 0;
+  for (const t of traces) {
+    const pts = versPage(t, v, o.ox ?? 0, o.oy ?? 0, o.tol ?? 1.2);
+    if (pts.length < 2) continue;
+    const dernier = o.ferme ? pts.length - 1 : pts.length; // l’anneau répète son premier sommet
+    pts.forEach(([x, y], i) => {
+      d += (i ? "L" : "M") + r1(x) + " " + r1(y);
+      if (i < dernier) { sommets += `M${r1(x - m / 2)} ${r1(y - m / 2)}h${m}v${m}h${-m}z`; n++; }
+    });
+    if (o.ferme) d += "Z";
+  }
+  return { d, sommets, n };
+}
+
+/** Marque carrée d’un point numérisé. */
+export const carre = (c: P, cote_ = 4): string => `M${r1(c[0] - cote_ / 2)} ${r1(c[1] - cote_ / 2)}h${cote_}v${cote_}h${-cote_}z`;
+/** Triangle tracé à la règle. */
+export const triangleNet = (c: P, r: number): string => `M${r1(c[0])} ${r1(c[1] - r)}L${r1(c[0] + r * 0.9)} ${r1(c[1] + r * 0.7)}L${r1(c[0] - r * 0.9)} ${r1(c[1] + r * 0.7)}Z`;

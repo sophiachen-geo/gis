@@ -1,17 +1,20 @@
 /**
- * Direction 1 — « Planche ». Chaque expérience est une planche d’atlas topographique :
- * le filet d’encadrement gradué, la légende, l’échelle et les notes de marge sont l’interface.
+ * Direction 1 — « Atlas vivant ». Trois planches, trois cadrages d’un même territoire :
+ * le filet d’encadrement gradué, la légende, les cartons de situation et les notes de marge
+ * sont l’interface ; d’une planche à l’autre, la caméra glisse sans quitter la carte.
  */
 import "@fontsource-variable/bodoni-moda/opsz.css";
 import "@fontsource-variable/bodoni-moda/opsz-italic.css";
 import "@fontsource-variable/libre-franklin/index.css";
 import "@fontsource-variable/libre-franklin/wght-italic.css";
 import "./atlas.css";
-import { useEffect, useMemo, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { DesignProps } from "../../core/design";
-import type { NumExperience } from "../../core/content";
+import { COORD, type NumExperience } from "../../core/content";
+import type { Emprise } from "../../core/geo";
+import type { EN } from "../../core/geodesy";
 import { useTaille } from "../../core/hooks";
-import { AtlasCtx } from "./commun";
+import { AtlasCtx, type Ctx } from "./commun";
 import { Exp1 } from "./Exp1";
 import { Exp2 } from "./Exp2";
 import { Exp3 } from "./Exp3";
@@ -21,7 +24,17 @@ export default function Atlas({ exp, surExp }: DesignProps) {
   const etroit = t.largeur > 0 && (t.largeur < 1180 || t.hauteur < 640);
   // Corps de base : 13 px à 1440 × 900, ≈ 16,5 px à 1920 × 1080 (le texte de lecture vaut 1,385 u).
   const u = etroit ? Math.min(14.5, Math.max(13, t.largeur * 0.018)) : Math.min(17.4, Math.max(13, Math.min(t.largeur * 0.00906, t.hauteur * 0.0155)));
-  const ctx = useMemo(() => ({ u, etroit, exp, surExp }), [u, etroit, exp, surExp]);
+
+  // La caméra et l’état de chaque planche survivent au changement de planche.
+  const camera = useRef<Emprise | null>(null);
+  const [etape, setEtape] = useState(0);
+  const [ech, setEch] = useState(0);
+  const [second, setSecond] = useState<"B" | "C">("B");
+  const [coord, setCoord] = useState<EN>(COORD);
+  const ctx = useMemo<Ctx>(
+    () => ({ u, etroit, exp, surExp, camera, etape, setEtape, ech, setEch, second, setSecond, coord, setCoord }),
+    [u, etroit, exp, surExp, etape, ech, second, coord],
+  );
 
   // ← / → tournent les planches, sauf quand un contrôle a le focus.
   useEffect(() => {

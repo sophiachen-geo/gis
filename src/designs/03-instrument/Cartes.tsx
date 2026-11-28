@@ -1,10 +1,10 @@
-/** Fonds gravés (monochromes) posés sur le lit : la région, le port. Mémorisés par vue. */
+/** Fonds dessinés à l’encre sur la feuille du lit : la région, le port. Mémorisés par vue. */
 import { memo, useMemo } from "react";
 import { PORT, chemin, cheminEau, cheminPolygones, port, region, stations, stationVQ, type Vue } from "../../core/geo";
 import { nb } from "../../core/content";
 
 /** Région : eau, rivières, routes, toponymes. `fin` ajoute les routes secondaires (échelles moyennes). */
-export const FondRegion = memo(function FondRegion({ v, e, fin = false, noms = 2 }: { v: Vue; e: number; fin?: boolean; noms?: 0 | 2 | 3 }) {
+export const FondRegion = memo(function FondRegion({ v, e, fin = false, noms = 2, eviter }: { v: Vue; e: number; fin?: boolean; noms?: 0 | 2 | 3; eviter?: Boite[] }) {
   const d = useMemo(
     () => ({
       eau: cheminEau(v),
@@ -16,7 +16,7 @@ export const FondRegion = memo(function FondRegion({ v, e, fin = false, noms = 2
     }),
     [v, fin],
   );
-  const lieux = useMemo(() => etiquettesLieux(v, e, noms), [v, e, noms]);
+  const lieux = useMemo(() => etiquettesLieux(v, e, noms, eviter), [v, e, noms, eviter]);
   return (
     <g className="i-fond">
       <path className="i-eau" d={d.eau} fillRule="evenodd" />
@@ -25,34 +25,66 @@ export const FondRegion = memo(function FondRegion({ v, e, fin = false, noms = 2
       <path className="i-route i-route--princ" d={d.princ} />
       <path className="i-route i-route--auto" d={d.auto} />
       <path className="i-traverse" d={d.trav} />
-      <g className="i-lieux" fontSize={13 * e}>
-        {lieux.map((t) => (
-          <g key={t.nom}>
-            <rect x={t.x - 2.5 * e} y={t.y - 2.5 * e} width={5 * e} height={5 * e} />
-            <text x={t.x + 7 * e} y={t.y + 4.5 * e} className={t.rang <= 2 ? "i-lieux__grand" : undefined}>{t.nom}</text>
-          </g>
-        ))}
-      </g>
+      <Lieux lieux={lieux} e={e} />
     </g>
   );
 });
 
-/** Toponymes placés sans chevauchement (glouton, par rang). */
-export function etiquettesLieux(v: Vue, e: number, rangMax: number) {
-  const pris: { x0: number; y0: number; x1: number; y1: number }[] = [];
-  const out: { nom: string; x: number; y: number; rang: number }[] = [];
+/** Toponymes : un petit carré à la position, le nom du côté où il reste de la place. */
+export function Lieux({ lieux, e, opacite }: { lieux: Etiquette[]; e: number; opacite?: number }) {
+  return (
+    <g className="i-lieux" fontSize={13 * e} opacity={opacite}>
+      {lieux.map((t) => (
+        <g key={t.nom}>
+          <rect x={t.x - 2.5 * e} y={t.y - 2.5 * e} width={5 * e} height={5 * e} />
+          <text x={t.tx} y={t.ty} textAnchor={t.ancre} className={t.rang <= 2 ? "i-lieux__grand" : undefined}>{t.nom}</text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export interface Boite { x0: number; y0: number; x1: number; y1: number }
+export interface Etiquette { nom: string; x: number; y: number; rang: number; tx: number; ty: number; ancre: "start" | "end" }
+
+/**
+ * Toponymes placés sans chevauchement (glouton, par rang). Chaque nom essaie quatre positions
+ * autour de son point — à droite, à gauche, au-dessus, au-dessous — et renonce s’il gêne.
+ * `eviter` : boîtes déjà prises (repères et niveaux des stations).
+ */
+export function etiquettesLieux(v: Vue, e: number, rangMax: number, eviter: Boite[] = []): Etiquette[] {
+  const pris: Boite[] = eviter.slice();
+  const out: Etiquette[] = [];
   const fs = 13 * e;
+  const libre = (b: Boite) => b.x0 >= 2 && b.y0 >= 2 && b.x1 <= v.largeur - 2 && b.y1 <= v.hauteur - 2 && !pris.some((q) => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0);
   for (const lieu of region.lieux) {
     if (lieu.rang > rangMax) continue;
     const [x, y] = v.pt(lieu.x, lieu.y);
-    const w = lieu.nom.length * fs * 0.68 + 10 * e;
-    const b = { x0: x - 4 * e, y0: y - fs, x1: x + w, y1: y + fs * 0.7 };
-    if (b.x0 < 2 || b.y0 < 2 || b.x1 > v.largeur - 2 || b.y1 > v.hauteur - 2) continue;
-    if (pris.some((q) => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0)) continue;
-    pris.push(b);
-    out.push({ nom: lieu.nom, x, y, rang: lieu.rang });
+    const grand = lieu.rang <= 2;
+    const w = lieu.nom.length * fs * (grand ? 0.78 : 0.6) + 6 * e;
+    const essais: { tx: number; ty: number; ancre: "start" | "end"; b: Boite }[] = [
+      { tx: x + 7 * e, ty: y + 4.5 * e, ancre: "start", b: { x0: x - 4 * e, y0: y - fs * 0.8, x1: x + 7 * e + w, y1: y + fs * 0.6 } },
+      { tx: x - 7 * e, ty: y + 4.5 * e, ancre: "end", b: { x0: x - 7 * e - w, y0: y - fs * 0.8, x1: x + 4 * e, y1: y + fs * 0.6 } },
+      { tx: x + 5 * e, ty: y - 7 * e, ancre: "start", b: { x0: x - 4 * e, y0: y - 7 * e - fs, x1: x + 5 * e + w, y1: y + 4 * e } },
+      { tx: x + 5 * e, ty: y + fs + 5 * e, ancre: "start", b: { x0: x - 4 * e, y0: y - 4 * e, x1: x + 5 * e + w, y1: y + fs + 9 * e } },
+    ];
+    const bon = essais.find((t) => libre(t.b));
+    if (!bon) continue;
+    pris.push(bon.b);
+    out.push({ nom: lieu.nom, x, y, rang: lieu.rang, tx: bon.tx, ty: bon.ty, ancre: bon.ancre });
   }
   return out;
+}
+
+/** Place occupée par les repères de stations (losange, niveau, nom) : les toponymes l’évitent. */
+export function boitesStations(v: Vue, e: number, o: { valeur?: boolean; nom?: boolean; ancres?: Record<string, "debut" | "fin"> } = {}): Boite[] {
+  return stations.map((s) => {
+    const [x, y] = v.pt(s.x, s.y);
+    const d = (o.ancres?.[s.id] ?? "debut") === "debut" ? 1 : -1;
+    const w = Math.max(o.valeur ? 4 * 17 * e * 0.62 : 0, o.nom ? s.nom.length * 13 * e * 0.6 : 0) + 13 * e;
+    const xa = x - 8 * e * d, xb = x + d * w;
+    return { x0: Math.min(xa, xb), x1: Math.max(xa, xb), y0: y - (o.valeur ? 19 : 8) * e, y1: y + (o.nom ? 18 : 8) * e };
+  });
 }
 
 /** Port (grande échelle) : hors de l’emprise détaillée, on retombe sur le trait régional. */

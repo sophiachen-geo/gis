@@ -1,36 +1,48 @@
 /**
  * Expérience 1 — on monte des échelles sur l’instrument, une à une.
- * Étapes 0 à 4 : le lit montre une COUPE (échelle limnimétrique, niveau, courbe de marée) ;
+ * Étapes 0 à 4 : la feuille porte une COUPE (échelle limnimétrique, niveau, courbe de marée) ;
  * la règle de gauche devient l’échelle des niveaux, celle du haut l’échelle des heures.
- * Étapes 5 à 7 : le lit passe en PLAN ; les règles sont graduées en longitude et en latitude.
+ * Étapes 5 et 6 : la feuille passe en PLAN, à l’échelle du quai ; les règles sont graduées en
+ * longitude et en latitude, à la seconde d’arc. Sans système de référence, la même latitude et
+ * la même longitude désignent deux points distants de 36 m : deux aiguilles.
+ * Étape 7 : plan de la région, cinq stations. Dans les trois plans, l’aiguille se déplace.
  */
 import { useId, useMemo, useState } from "react";
-import { ETAPES, EXPERIENCES, MAREE, MESURE, VALEUR, dms, maree, nb } from "../../core/content";
-import { stations, stationVQ, vue, type Emprise } from "../../core/geo";
-import { depuisPlan } from "../../core/geodesy";
+import { ETAPES, EXPERIENCES, MAREE, MESURE, VALEUR, distanceLisible, dms, maree, nb } from "../../core/content";
+import { dansEauPort, stations, stationVQ, vue, type Emprise } from "../../core/geo";
+import { depuisPlan, distance, lireGeo, versPlan } from "../../core/geodesy";
 import { Table, useLit, type Geometrie, type Rail } from "./Table";
-import { Crans, EchelleGraphique } from "./Pieces";
-import { FondRegion, Station } from "./Cartes";
-import { contenir, degMin, heureTexte, pasMinutes } from "./outils";
+import { Crans, EchelleGraphique, Lecture } from "./Pieces";
+import { FondPort, FondRegion, Station, boitesStations } from "./Cartes";
+import { arcTexte, borne, contenir, fenetre, heureTexte, pasArc, pasMinutes } from "./outils";
 
 const AXE_H: [number, number] = [-9.1, 24.6]; // heures ; la coupe du quai occupe la zone « avant 0 h »
 const AXE_N: [number, number] = [-0.7, 6.6]; // mètres
 const HEURE = 7.5;
 const STATIONS_EMPRISE: Emprise = { xmin: 299500, xmax: 366500, ymin: 5169500, ymax: 5211500 };
 const ANCRES: Record<string, "debut" | "fin"> = { "neuville": "debut", "saint-nicolas": "debut", "vieux-quebec": "fin", "lauzon": "debut", "saint-francois": "fin" };
+const STATION = { x: stationVQ.x, y: stationVQ.y };
 
 export function Exp1({ e }: { e: number }) {
   const [etape, setEtape] = useState(0);
   const [niveau, setNiveau] = useState(VALEUR);
   const [heure, setHeure] = useState(HEURE);
-  const [refTable, lit] = useLit(e, 1, 1);
+  const [pos, setPos] = useState(STATION);
   const E = ETAPES[etape];
   const plan = etape >= 5;
-  const deplace = Math.abs(niveau - VALEUR) > 0.004 || Math.abs(heure - HEURE) > 0.01;
+  const quai = etape === 5 || etape === 6; // plan à l’échelle du quai
+  // Largeur de la règle de gauche : ce qu’il faut pour lire ses chiffres droits.
+  const [refTable, lit] = useLit(e, 1, 1, plan ? (quai ? 116 : 78) : 40);
+  const l = Math.max(1, lit.l), h = Math.max(1, lit.h);
   const vTxt = nb(niveau, 2), hTxt = heureTexte(heure);
   /** Les textes communs citent 4,38 et 7 h 30 : on y reporte les réglages en cours. */
-  const vivant = (s: string) => s.replaceAll(MESURE.valeurTexte, vTxt).replaceAll("7 h 30", hTxt);
-  const revenir = () => { setNiveau(VALEUR); setHeure(HEURE); };
+  const vivant = (s: string) => s.replaceAll(MESURE.valeurTexte, vTxt).replaceAll("7\u00a0h\u00a030", hTxt.replaceAll(" ", "\u00a0")).replaceAll("7 h 30", hTxt);
+
+  const changerEtape = (n: number) => {
+    // En revenant à l’échelle du quai, une aiguille partie au loin est ramenée sur la station.
+    if ((n === 5 || n === 6) && (Math.abs(pos.x - STATION.x) > 220 || Math.abs(pos.y - STATION.y) > 150)) setPos(STATION);
+    setEtape(n);
+  };
 
   // ── montage « coupe »
   const pxParM = lit.h / (AXE_N[1] - AXE_N[0]);
@@ -48,12 +60,12 @@ export function Exp1({ e }: { e: number }) {
         texte: (v) => nb(v),
         domaine: [0, 6],
         muette: etape === 0,
-        droit: true,
       },
     ],
     curseur: {
       u: niveau,
-      lecture: etape >= 1 ? `${vTxt} m` : vTxt,
+      // Tant que la valeur est seule sur la feuille, elle s’écrit en grand contre l’index : pas de plaquette.
+      lecture: etape <= 2 ? "" : `${vTxt} m`,
       nom: etape >= 2 ? "Niveau d’eau" : "Valeur",
       valeurTexte: etape >= 1 ? `${vTxt} mètres` : vTxt,
       min: 0,
@@ -74,7 +86,7 @@ export function Exp1({ e }: { e: number }) {
               de: (u) => u,
               vers: (v) => v,
               ...(pxParH >= 22 ? { mineur: 0.5, parMoyen: 2, parMajeur: 6 } : { mineur: 1, parMajeur: 6 }),
-              texte: (v) => `${Math.round(v)} h`,
+              texte: (v) => `${Math.round(v)} h`,
               domaine: [0, 24],
             },
           ],
@@ -93,15 +105,35 @@ export function Exp1({ e }: { e: number }) {
         }
       : { echelles: [{ ton: "blanc", titre: "Règle libre", sourd: true, de: (u) => u, vers: (v) => v, mineur: 1, parMajeur: 1, texte: String, muette: true }] };
 
-  // ── montage « plan »
-  const emprise = useMemo(() => (lit.l > 60 && lit.h > 60 ? contenir(STATIONS_EMPRISE, lit.l, lit.h) : STATIONS_EMPRISE), [lit.l, lit.h]);
-  const v = useMemo(() => vue(emprise, Math.max(1, lit.l), Math.max(1, lit.h), "contain"), [emprise, lit.l, lit.h]);
-  const geo = useMemo(() => {
-    const lonA = depuisPlan({ E: emprise.xmin, N: stationVQ.y }).lon, lonB = depuisPlan({ E: emprise.xmax, N: stationVQ.y }).lon;
-    const latA = depuisPlan({ E: stationVQ.x, N: emprise.ymin }).lat, latB = depuisPlan({ E: stationVQ.x, N: emprise.ymax }).lat;
-    return { lonA, lonB, latA, latB };
-  }, [emprise]);
+  // ── montage « plan » : au quai (étapes 5 et 6), puis à la région (étape 7)
+  const emprise = useMemo(
+    () => (quai ? fenetre(STATION.x + 58, STATION.y + 6, l / (1.45 * e), l, h) : lit.l > 60 && lit.h > 60 ? contenir(STATIONS_EMPRISE, l, h) : STATIONS_EMPRISE),
+    [quai, l, h, e, lit.l, lit.h],
+  );
+  const v = useMemo(() => vue(emprise, l, h, "contain"), [emprise, l, h]);
+  const marge = 12 / v.k;
+  const bornes = { xmin: emprise.xmin + marge, xmax: emprise.xmax - marge, ymin: emprise.ymin + marge, ymax: emprise.ymax - marge };
+  const P = { x: borne(pos.x, bornes.xmin, bornes.xmax), y: borne(pos.y, bornes.ymin, bornes.ymax) };
+  const surStation = Math.abs(P.x - STATION.x) < 0.05 && Math.abs(P.y - STATION.y) < 0.05;
+  // Ce que lit l’aiguille : une latitude et une longitude. Lues en NAD83, c’est le point visé ;
+  // lues en NAD27, les MÊMES nombres désignent un autre point (grille NTv2).
+  const geoP = surStation ? { lon: stationVQ.lon, lat: stationVQ.lat } : depuisPlan({ E: P.x, N: P.y });
+  const geo27 = lireGeo(geoP, "NAD27");
+  const p27 = versPlan(geo27);
+  const ecart = distance(geoP, geo27);
+  const axes = useMemo(
+    () => ({
+      lonA: depuisPlan({ E: emprise.xmin, N: P.y }).lon, lonB: depuisPlan({ E: emprise.xmax, N: P.y }).lon,
+      latA: depuisPlan({ E: P.x, N: emprise.ymin }).lat, latB: depuisPlan({ E: P.x, N: emprise.ymax }).lat,
+    }),
+    [emprise, P.x, P.y],
+  );
   const sys = etape >= 6 ? MESURE.scr.datumNom : null;
+  const dec = quai ? 1 : 0; // au quai, on lit le dixième de seconde
+  const pasPlan = quai ? 1 : 100, grandPlan = quai ? 50 : 5000;
+  const arr = (u: number) => (quai ? Math.round(u * 10) / 10 : Math.round(u));
+  const gLon = quai ? pasArc(l / ((axes.lonB - axes.lonA) * 3600), 124 * e) : { ...pasMinutes(l / ((axes.lonB - axes.lonA) * 60), 86 * e), secondes: false };
+  const gLat = quai ? pasArc(h / ((axes.latB - axes.latA) * 3600), 64 * e) : { ...pasMinutes(h / ((axes.latB - axes.latA) * 60), 64 * e), secondes: false };
   const railLon: Rail = {
     echelles: [
       {
@@ -109,13 +141,14 @@ export function Exp1({ e }: { e: number }) {
         titre: sys ? `Longitude ouest · ${sys}` : "Longitude ouest",
         court: sys ? `Long. O · ${sys}` : "Long. O",
         alerte: sys ? undefined : "système ?",
-        de: (u) => geo.lonA + ((u - emprise.xmin) * (geo.lonB - geo.lonA)) / (emprise.xmax - emprise.xmin),
-        vers: (val) => emprise.xmin + ((val - geo.lonA) * (emprise.xmax - emprise.xmin)) / (geo.lonB - geo.lonA),
-        ...pasMinutes(lit.l / ((geo.lonB - geo.lonA) * 60), 86 * e),
-        texte: degMin,
+        de: (u) => axes.lonA + ((u - emprise.xmin) * (axes.lonB - axes.lonA)) / (emprise.xmax - emprise.xmin),
+        vers: (val) => emprise.xmin + ((val - axes.lonA) * (emprise.xmax - emprise.xmin)) / (axes.lonB - axes.lonA),
+        mineur: gLon.mineur, parMoyen: gLon.parMoyen, parMajeur: gLon.parMajeur,
+        texte: (val) => arcTexte(val, gLon.secondes),
+        texteCourt: (val) => arcTexte(val, gLon.secondes, true),
       },
     ],
-    curseur: { u: stationVQ.x, lecture: dms(stationVQ.lon, "lon"), nom: "Longitude", valeurTexte: dms(stationVQ.lon, "lon"), min: stationVQ.x, max: stationVQ.x, pas: 0 },
+    curseur: { u: P.x, lecture: dms(geoP.lon, "lon", dec), nom: "Longitude de l’aiguille", valeurTexte: dms(geoP.lon, "lon", dec), min: bornes.xmin, max: bornes.xmax, pas: pasPlan, grandPas: grandPlan, surChange: (u) => setPos({ x: arr(u), y: P.y }) },
   };
   const railLat: Rail = {
     echelles: [
@@ -124,21 +157,25 @@ export function Exp1({ e }: { e: number }) {
         titre: sys ? `Latitude nord · ${sys}` : "Latitude nord",
         court: sys ? `Lat. N · ${sys}` : "Lat. N",
         alerte: sys ? undefined : "système ?",
-        de: (u) => geo.latA + ((u - emprise.ymin) * (geo.latB - geo.latA)) / (emprise.ymax - emprise.ymin),
-        vers: (val) => emprise.ymin + ((val - geo.latA) * (emprise.ymax - emprise.ymin)) / (geo.latB - geo.latA),
-        ...pasMinutes(lit.h / ((geo.latB - geo.latA) * 60), 86 * e),
-        texte: degMin,
+        de: (u) => axes.latA + ((u - emprise.ymin) * (axes.latB - axes.latA)) / (emprise.ymax - emprise.ymin),
+        vers: (val) => emprise.ymin + ((val - axes.latA) * (emprise.ymax - emprise.ymin)) / (axes.latB - axes.latA),
+        mineur: gLat.mineur, parMoyen: gLat.parMoyen, parMajeur: gLat.parMajeur,
+        texte: (val) => arcTexte(val, gLat.secondes),
+        texteCourt: (val) => arcTexte(val, gLat.secondes, true),
       },
     ],
-    curseur: { u: stationVQ.y, lecture: dms(stationVQ.lat, "lat"), nom: "Latitude", valeurTexte: dms(stationVQ.lat, "lat"), min: stationVQ.y, max: stationVQ.y, pas: 0 },
+    curseur: { u: P.y, lecture: dms(geoP.lat, "lat", dec), nom: "Latitude de l’aiguille", valeurTexte: dms(geoP.lat, "lat", dec), min: bornes.ymin, max: bornes.ymax, pas: pasPlan, grandPas: grandPlan, surChange: (u) => setPos({ x: P.x, y: arr(u) }) },
   };
 
-  const long = vivant(E.lecture).length;
+  const deplace = Math.abs(niveau - VALEUR) > 0.004 || Math.abs(heure - HEURE) > 0.01 || (plan && !surStation);
+  const revenir = () => { setNiveau(VALEUR); setHeure(HEURE); setPos(STATION); };
+  const milieu = (x: number, y: number) => (dansEauPort(x, y) ? "dans le fleuve" : "sur la terre ferme");
+
   return (
     <>
       <header className="i-tete">
         <h1>{EXPERIENCES[1].titre}</h1>
-        <p className="i-tete__geste">{plan ? "Chariots calés sur la station." : etape >= 3 ? "Tirez l’heure : le niveau suit la marée." : "Tirez le chariot de gauche : la valeur suit."}</p>
+        <p className="i-tete__geste">{plan ? "Tirez un chariot ou l’aiguille : les règles lisent sa position." : etape >= 3 ? "Tirez l’heure : le niveau suit la marée." : "Tirez le chariot de gauche : la valeur suit."}</p>
       </header>
 
       <div className="i-zone">
@@ -152,9 +189,13 @@ export function Exp1({ e }: { e: number }) {
             haut={railLon}
             gauche={railLat}
             pointille={etape === 5}
-            etiquette={`Plan de la région de Québec. La station Vieux-Québec est à ${dms(stationVQ.lat, "lat")}, ${dms(stationVQ.lon, "lon")}${sys ? `, dans le système ${sys}` : ", système de référence non précisé"}.`}
+            second={etape === 5 ? { ux: p27.E, uy: p27.N, hors: distanceLisible(ecart) } : null}
+            cote={etape === 5 ? distanceLisible(ecart) : null}
+            marques={etape === 5 ? { premier: "si NAD83", second: "si NAD27" } : undefined}
+            surLit={(ux, uy) => setPos({ x: arr(borne(ux, bornes.xmin, bornes.xmax)), y: arr(borne(uy, bornes.ymin, bornes.ymax)) })}
+            etiquette={`Plan ${quai ? "du quai, à Québec" : "de la région de Québec"}. L’aiguille est à ${dms(geoP.lat, "lat", dec)}, ${dms(geoP.lon, "lon", dec)}${sys ? `, dans le système ${sys}` : `, système de référence non précisé : deux positions possibles, à ${distanceLisible(ecart)} l’une de l’autre`}.`}
           >
-            {() => <Plan v={v} e={e} etape={etape} valeur={`${vTxt} m`} />}
+            {() => <Plan v={v} e={e} etape={etape} quai={quai} valeur={`${vTxt} m`} />}
           </Table>
         ) : (
           <Table
@@ -180,29 +221,55 @@ export function Exp1({ e }: { e: number }) {
           large
           options={ETAPES.map((s, i) => ({ cle: i, label: String(i), aria: `Étape ${i} : ${s.ajout}` }))}
           valeur={etape}
-          surChange={setEtape}
+          surChange={changerEtape}
         />
         <div className="i-regl__boutons">
-          {deplace && <button type="button" className="i-bouton" onClick={revenir}>Revenir à {MESURE.valeurTexte}</button>}
-          <button type="button" className="i-bouton i-bouton--plein" onClick={() => setEtape((n) => Math.min(ETAPES.length - 1, n + 1))} disabled={etape === ETAPES.length - 1}>
+          {deplace && <button type="button" className="i-bouton" onClick={revenir}>{plan ? "Revenir à la station" : `Revenir à ${MESURE.valeurTexte}`}</button>}
+          <button type="button" className="i-bouton i-bouton--plein" onClick={() => changerEtape(Math.min(ETAPES.length - 1, etape + 1))} disabled={etape === ETAPES.length - 1}>
             Étape suivante
           </button>
         </div>
       </div>
 
       <section className="i-lect" aria-label="Lectures et notice">
-        <p className={"i-afficheur" + (long <= 6 ? " i-afficheur--xl" : long <= 9 ? " i-afficheur--l" : long <= 26 ? " i-afficheur--m" : long <= 70 ? " i-afficheur--s" : " i-afficheur--xs")}>{vivant(E.lecture)}</p>
-        <dl className="i-composantes">
-          {ETAPES.slice(0, etape + 1).map((s, i) => (
-            <div key={s.id} data-courant={i === etape || undefined}>
-              <dt className="i-cap">{s.ajout}</dt>
-              <dd>{vivant(s.fragment)}</dd>
-            </div>
-          ))}
-        </dl>
+        {/* 1. ce que la main règle */}
+        <div className="i-reglage">
+          <span className="i-cap">{plan ? "Réglé · la mesure, puis l’aiguille" : etape >= 3 ? "Réglé · le niveau et l’heure" : "Réglé · la valeur"}</span>
+          <p className={"i-reglage__val i-reglage__val--" + (etape === 0 ? "xl" : etape <= 2 ? "l" : "m")}>
+            {etape >= 1 ? `${vTxt}\u00a0m` : vTxt}
+            {etape >= 3 && <span> · {hTxt.replaceAll(" ", "\u00a0")}</span>}
+          </p>
+          {plan && (
+            <p className="i-reglage__geo">
+              <span>{dms(geoP.lat, "lat", dec)}</span>
+              <span>{dms(geoP.lon, "lon", dec)}</span>
+            </p>
+          )}
+          {etape === 5 && (
+            <small className="i-reglage__alerte">
+              Système ? Lus en NAD83, ces nombres tombent {milieu(P.x, P.y)} ; lus en NAD27, {distanceLisible(ecart)} plus à l’est, {milieu(p27.E, p27.N)}.
+            </small>
+          )}
+        </div>
+        {/* 2. ce que l’instrument lit : une plaque par échelle montée */}
+        {etape >= 1 && (
+          <dl className="i-lectures i-lectures--pile">
+            {ETAPES.slice(1, etape + 1).map((s, i) => (
+              <Lecture key={s.id} nom={s.ajout} courant={i + 1 === etape}>
+                {vivant(s.fragment)}
+              </Lecture>
+            ))}
+            {etape >= 2 && (
+              <Lecture nom="S’écrit" phrase>
+                {vivant(E.lecture)}
+              </Lecture>
+            )}
+          </dl>
+        )}
+        {/* 3. la notice */}
         <div className="i-notice">
+          <span className="i-cap">Notice · {E.concept}</span>
           <p className="i-notice__question">{E.question}</p>
-          <p className="i-cap i-notice__concept">{E.concept}</p>
           <p>{E.explication}</p>
         </div>
       </section>
@@ -277,17 +344,21 @@ function Coupe({ g, e, etape, niveau }: { g: Geometrie; e: number; etape: number
   );
 }
 
-/** La valeur, portée par le fil : immense tant qu’elle est seule, puis accrochée à l’aiguille. */
+/**
+ * La valeur, portée par le fil. Tant qu’elle est seule sur la feuille, elle s’écrit en grand,
+ * posée sur le fil, contre l’index de la règle ; ensuite elle s’accroche à l’aiguille.
+ */
 function Drapeau({ g, e, etape, niveau, heure, texte }: { g: Geometrie; e: number; etape: number; niveau: number; heure: number; texte: string }) {
   const { l, h } = g;
   const yN = g.y(niveau);
-  const s = etape >= 1 ? `${texte} m` : texte;
+  const s = etape >= 1 ? `${texte} m` : texte;
   if (etape <= 2) {
     const fs = Math.min(l * 0.15, h * 0.25, 150 * e);
-    const x0 = etape === 2 ? Math.max(34 * e, g.x(0) * 0.56) : 0;
+    // étape 2 : la coupe du quai et la mire occupent la gauche de la feuille
+    const x = etape === 2 ? Math.max(34 * e, g.x(0) * 0.56) + 62 * e : 20 * e;
     const dessous = yN - fs * 0.95 < 6;
     return (
-      <text className="i-drapeau i-drapeau--grand" x={(x0 + l) / 2 + (etape === 2 ? 20 * e : 0)} y={dessous ? yN + fs * 0.86 + 10 * e : yN - 14 * e} fontSize={fs} textAnchor="middle">{s}</text>
+      <text className="i-drapeau i-drapeau--grand" x={x} y={dessous ? yN + fs * 0.86 + 10 * e : yN - 12 * e} fontSize={fs}>{s}</text>
     );
   }
   const fs = 30 * e;
@@ -299,21 +370,25 @@ function Drapeau({ g, e, etape, niveau, heure, texte }: { g: Geometrie; e: numbe
   );
 }
 
-/** Le plan : fond régional, station(s), plaque du référentiel. */
-function Plan({ v, e, etape, valeur }: { v: ReturnType<typeof vue>; e: number; etape: number; valeur: string }) {
+/** Le plan : le quai (grande échelle) ou la région, la ou les stations, la plaque du référentiel. */
+function Plan({ v, e, etape, quai, valeur }: { v: ReturnType<typeof vue>; e: number; etape: number; quai: boolean; valeur: string }) {
   const fs = 13 * e;
   const sys = etape >= 6;
   const lignes = sys ? [`${MESURE.scr.datumNom} · EPSG:${MESURE.scr.epsg}`, `Ellipsoïde ${MESURE.scr.ellipsoide.nom}`] : ["Référentiel géodésique ?", "Position non garantie"];
   const w = Math.max(...lignes.map((s) => s.length)) * fs * 0.8 + 20 * e;
   const [sxp, syp] = v.pt(stationVQ.x, stationVQ.y);
+  const eviter = useMemo(() => boitesStations(v, e, { valeur: true, nom: true, ancres: ANCRES }), [v, e]);
+  const r = 5.5 * e;
   return (
     <>
-      <FondRegion v={v} e={e} noms={2} />
+      {quai ? <FondPort v={v} e={e} /> : <FondRegion v={v} e={e} noms={2} eviter={eviter} />}
       {etape >= 7
         ? stations.map((s) => <Station key={s.id} v={v} e={e} id={s.id} valeur ancre={ANCRES[s.id] ?? "debut"} />)
         : (
           <g className="i-station" fontSize={fs}>
-            <text className="i-station__val" x={sxp - 13 * e} y={syp - 12 * e} textAnchor="end" fontSize={24 * e}>{valeur}</text>
+            <path d={`M${sxp} ${syp - r}L${sxp + r} ${syp}L${sxp} ${syp + r}L${sxp - r} ${syp}Z`} />
+            <text className="i-station__val" x={sxp - 15 * e} y={syp - 30 * e} textAnchor="end" fontSize={24 * e}>{valeur}</text>
+            <text x={sxp - 15 * e} y={syp - 11 * e} textAnchor="end">Station {MESURE.station}</text>
           </g>
         )}
       <g className={"i-plaque-sys" + (sys ? "" : " i-plaque-sys--alerte")} fontSize={fs} transform={`translate(${10 * e} ${v.hauteur - 10 * e - fs * 3.3})`}>

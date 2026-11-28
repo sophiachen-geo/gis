@@ -22,11 +22,11 @@ export const POSES = {
   atlas: {
     1: (p) => fois(p, /Passe suivante/, 7, 260),
   },
-  musee: {
+  cabinet: {
     1: (p) => fois(p, /^Suivant/, 5),
     2: async (p) => { await bouton(p, /^NON/).click(); await p.waitForTimeout(900); },
   },
-  instrument: {
+  laboratoire: {
     1: (p) => fois(p, /Étape suivante/, 3),
   },
   essai: {
@@ -37,14 +37,14 @@ export const POSES = {
   carnet: {
     1: (p) => fois(p, /Noter la suite/, 7, 420),
   },
-  anatomie: {
+  sig: {
     1: (p) => fois(p, /pas à pas/, 6),
     2: async (p) => { await bouton(p, /^Assigner NAD27/).click(); await p.waitForTimeout(500); },
   },
-  registre: {
+  grammaire: {
     1: (p) => fois(p, /suivant ›/, 7, 260),
   },
-  geometral: {
+  territoire: {
     1: (p) => fois(p, /^Ajouter/, 7, 220),
   },
 };
