@@ -544,7 +544,7 @@ Le scénario (une valeur, une station, deux systèmes, cinq couches) reste ; la 
    rang 3), `ATTRIBUTION_DONNEES`.
 4. Dans `src/contenu/content.ts` : `MESURE` (date, heure, fuseau), les textes d’`ETAPES` et de
    `LECTURES` qui nomment des lieux, `maree()` (elle doit passer par la valeur à l’heure de la
-   lecture), les exemples de `COUCHES`.
+   lecture, `HEURE_LECTURE` dans `textes.ts`), les exemples de `COUCHES`.
 5. Dans `src/contenu/textes.ts` : noms de lieux, repères et leurs positions, décalages
    d’étiquettes par identifiant de station, flèche du flot, croix de calage (des intersections
    rondes du quadrillage dans `REGION`), numéros de routes, cadres (`PORT_1`, `CADRE_2`) et têtes

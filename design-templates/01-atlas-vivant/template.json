@@ -37,6 +37,12 @@
       "ligneStation",
       "nb"
     ],
+    "contenu/textes": [
+      "COMMUN",
+      "PLANCHE_1",
+      "PLANCHE_2",
+      "PLANCHE_3"
+    ],
     "moteur/design": [
       "DesignProps"
     ],
@@ -100,5 +106,7 @@
     "depot": "src/designs/01-atlas",
     "galerie": "#/d/atlas/1",
     "commit": "e9074d7"
-  }
+  },
+  "description": "Planche d’atlas topographique manipulable : trois cadrages d’un même territoire où le cadre gradué, la légende, les cartons de situation et le tableau d’assemblage servent d’interface pour enseigner les données à référence spatiale.",
+  "textes": "src/contenu/textes.ts"
 }
