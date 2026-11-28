@@ -9,8 +9,12 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "test:navigateur": "node --test --test-concurrency=1 tests/navigateur/*.test.mjs",
+    "hors-ligne": "node scripts/hors-ligne.mjs",
     "geodata": "node scripts/build-geodata.mjs",
-    "capture": "node scripts/capture.mjs"
+    "capture": "node scripts/capture.mjs",
+    "modeles": "node scripts/extraire-modeles.mjs && node scripts/catalogue-modeles.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
