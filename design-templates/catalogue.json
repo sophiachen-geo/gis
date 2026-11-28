@@ -1,0 +1,256 @@
+{
+  "titre": "Catalogue des modèles de design",
+  "version": "1.0.0",
+  "modeles": [
+    {
+      "numero": 1,
+      "id": "tpl-atlas-vivant",
+      "nom": "Atlas vivant",
+      "sousTitre": "planche topographique",
+      "description": "Planche d’atlas topographique manipulable : trois cadrages d’un même territoire où le cadre gradué, la légende, les cartons de situation et le tableau d’assemblage servent d’interface pour enseigner les données à référence spatiale.",
+      "experience": "Un atlas cartographique qui se transforme sous nos yeux",
+      "signature": "Le filet d’encadrement gradué qui lit les coordonnées",
+      "typographie": "Didone (Bodoni Moda) : capitales espacées, italique bleu pour l’hydrographie ; Libre Franklin en marge",
+      "couleur": "Encres d’imprimerie par classe d’objets : noir, bleu, bistre ; magenta de surimpression pour le second système",
+      "dossier": "design-templates/01-atlas-vivant",
+      "documentation": "design-templates/01-atlas-vivant/README.md",
+      "manifeste": "design-templates/01-atlas-vivant/template.json",
+      "entree": "design-templates/01-atlas-vivant/src/design/index.tsx",
+      "contenu": "design-templates/01-atlas-vivant/src/contenu",
+      "apercu": "design-templates/01-atlas-vivant/apercu/apercu.jpg",
+      "ecrans": [
+        "design-templates/01-atlas-vivant/apercu/1-bureau.jpg",
+        "design-templates/01-atlas-vivant/apercu/1-classe.jpg",
+        "design-templates/01-atlas-vivant/apercu/2-bureau.jpg",
+        "design-templates/01-atlas-vivant/apercu/2-classe.jpg",
+        "design-templates/01-atlas-vivant/apercu/3-bureau.jpg",
+        "design-templates/01-atlas-vivant/apercu/3-classe.jpg"
+      ],
+      "classeRacine": ".d-atlas",
+      "polices": [
+        "@fontsource-variable/bodoni-moda/opsz.css",
+        "@fontsource-variable/bodoni-moda/opsz-italic.css",
+        "@fontsource-variable/libre-franklin/index.css",
+        "@fontsource-variable/libre-franklin/wght-italic.css"
+      ]
+    },
+    {
+      "numero": 2,
+      "id": "tpl-laboratoire-spatial",
+      "nom": "Laboratoire spatial",
+      "sousTitre": "coordinatographe",
+      "description": "Un coordinatographe : on règle des coordonnées en tirant des chariots sur des règles de métal gravées en blanc et en jaune, une couleur par système de référence, au-dessus d’une feuille tracée à l’encre, et le déphasage des deux graduations rend visible la transformation NAD27 → NAD83.",
+      "experience": "Des instruments scientifiques interactifs",
+      "signature": "Les règles à double graduation et leurs chariots",
+      "typographie": "B612 et B612 Mono — dessinés pour les afficheurs de cockpit ; petites capitales gravées",
+      "couleur": "Métal noir gravé blanc et jaune (un système par couleur), index rouge ; feuille claire sur la table",
+      "dossier": "design-templates/02-laboratoire-spatial",
+      "documentation": "design-templates/02-laboratoire-spatial/README.md",
+      "manifeste": "design-templates/02-laboratoire-spatial/template.json",
+      "entree": "design-templates/02-laboratoire-spatial/src/design/index.tsx",
+      "contenu": "design-templates/02-laboratoire-spatial/src/contenu",
+      "apercu": "design-templates/02-laboratoire-spatial/apercu/apercu.jpg",
+      "ecrans": [
+        "design-templates/02-laboratoire-spatial/apercu/1-bureau.jpg",
+        "design-templates/02-laboratoire-spatial/apercu/1-classe.jpg",
+        "design-templates/02-laboratoire-spatial/apercu/2-bureau.jpg",
+        "design-templates/02-laboratoire-spatial/apercu/2-classe.jpg",
+        "design-templates/02-laboratoire-spatial/apercu/3-bureau.jpg",
+        "design-templates/02-laboratoire-spatial/apercu/3-classe.jpg"
+      ],
+      "classeRacine": ".d-instrument",
+      "polices": [
+        "@fontsource/b612/400.css",
+        "@fontsource/b612/400-italic.css",
+        "@fontsource/b612/700.css",
+        "@fontsource/b612-mono/400.css",
+        "@fontsource/b612-mono/700.css"
+      ]
+    },
+    {
+      "numero": 3,
+      "id": "tpl-anatomie-territoire",
+      "nom": "Anatomie du territoire",
+      "sousTitre": "plan, coupe, axonométrie",
+      "description": "Planche de dessin technique sur carton gris : une donnée à référence spatiale dessinée en plan, en coupe et en axonométrie, les trois vues liées par des lignes de rappel, un trait de coupe et un fil à plomb.",
+      "experience": "Une dissection progressive de la réalité géographique",
+      "signature": "Les lignes de rappel entre le plan et la coupe",
+      "typographie": "Jost en capitales espacées, à la manière des cartouches de plans",
+      "couleur": "Carton gris teinté ; encre noire, gouache blanche, bleu d’eau, rouge du trait de coupe",
+      "dossier": "design-templates/03-anatomie-territoire",
+      "documentation": "design-templates/03-anatomie-territoire/README.md",
+      "manifeste": "design-templates/03-anatomie-territoire/template.json",
+      "entree": "design-templates/03-anatomie-territoire/src/design/index.tsx",
+      "contenu": "design-templates/03-anatomie-territoire/src/contenu",
+      "apercu": "design-templates/03-anatomie-territoire/apercu/apercu.jpg",
+      "ecrans": [
+        "design-templates/03-anatomie-territoire/apercu/1-bureau.jpg",
+        "design-templates/03-anatomie-territoire/apercu/1-classe.jpg",
+        "design-templates/03-anatomie-territoire/apercu/2-bureau.jpg",
+        "design-templates/03-anatomie-territoire/apercu/2-classe.jpg",
+        "design-templates/03-anatomie-territoire/apercu/3-bureau.jpg",
+        "design-templates/03-anatomie-territoire/apercu/3-classe.jpg"
+      ],
+      "classeRacine": ".d-geometral",
+      "polices": [
+        "@fontsource-variable/jost"
+      ]
+    },
+    {
+      "numero": 4,
+      "id": "tpl-cabinet-geomatique",
+      "nom": "Cabinet de géomatique",
+      "sousTitre": "exposition en trois salles",
+      "description": "Une exposition scientifique en trois salles — mesures, documents, représentations — où l’on manipule depuis un pupitre les objets de la géomatique (échelle limnimétrique, carte et récepteur GNSS, pile de couches) pour prédire, puis vérifier, ce qui fait d’une valeur une donnée à référence spatiale.",
+      "experience": "Une exposition scientifique numérique",
+      "signature": "La question au mur et le méridien au sol",
+      "typographie": "Bricolage Grotesque : titre mural très gras, cartels en texte courant",
+      "couleur": "Teintes des cartes marines : chamois (terre), vert (estran), bleu (eau), partout les mêmes",
+      "dossier": "design-templates/04-cabinet-geomatique",
+      "documentation": "design-templates/04-cabinet-geomatique/README.md",
+      "manifeste": "design-templates/04-cabinet-geomatique/template.json",
+      "entree": "design-templates/04-cabinet-geomatique/src/design/index.tsx",
+      "contenu": "design-templates/04-cabinet-geomatique/src/contenu",
+      "apercu": "design-templates/04-cabinet-geomatique/apercu/apercu.jpg",
+      "ecrans": [
+        "design-templates/04-cabinet-geomatique/apercu/1-bureau.jpg",
+        "design-templates/04-cabinet-geomatique/apercu/1-classe.jpg",
+        "design-templates/04-cabinet-geomatique/apercu/2-bureau.jpg",
+        "design-templates/04-cabinet-geomatique/apercu/2-classe.jpg",
+        "design-templates/04-cabinet-geomatique/apercu/3-bureau.jpg",
+        "design-templates/04-cabinet-geomatique/apercu/3-classe.jpg"
+      ],
+      "classeRacine": ".d-musee",
+      "polices": [
+        "@fontsource-variable/bricolage-grotesque/standard.css"
+      ]
+    },
+    {
+      "numero": 5,
+      "id": "tpl-sig-deconstruit",
+      "nom": "SIG déconstruit",
+      "sousTitre": "écorché d’un logiciel",
+      "description": "Écorché d’un logiciel de SIG : liste des couches, table d’attributs, canevas, chaîne de rendu et barre d’état, toujours au même endroit, reliés par un fil, où la couleur ne code que la nature de l’information (descriptif, temporel, géométrie, système de référence).",
+      "experience": "Un système dont on découvre progressivement les mécanismes",
+      "signature": "Le fil qui relie une ligne de texte, une ligne de table et une entité",
+      "typographie": "IBM Plex Mono partout ; IBM Plex Sans pour les rares phrases",
+      "couleur": "Blanc ; quatre couleurs sémantiques (D, T, G, S), une par composante de la donnée",
+      "dossier": "design-templates/05-sig-deconstruit",
+      "documentation": "design-templates/05-sig-deconstruit/README.md",
+      "manifeste": "design-templates/05-sig-deconstruit/template.json",
+      "entree": "design-templates/05-sig-deconstruit/src/design/index.tsx",
+      "contenu": "design-templates/05-sig-deconstruit/src/contenu",
+      "apercu": "design-templates/05-sig-deconstruit/apercu/apercu.jpg",
+      "ecrans": [
+        "design-templates/05-sig-deconstruit/apercu/1-bureau.jpg",
+        "design-templates/05-sig-deconstruit/apercu/1-classe.jpg",
+        "design-templates/05-sig-deconstruit/apercu/2-bureau.jpg",
+        "design-templates/05-sig-deconstruit/apercu/2-classe.jpg",
+        "design-templates/05-sig-deconstruit/apercu/3-bureau.jpg",
+        "design-templates/05-sig-deconstruit/apercu/3-classe.jpg"
+      ],
+      "classeRacine": ".d-anatomie",
+      "polices": [
+        "@fontsource/ibm-plex-mono/400.css",
+        "@fontsource/ibm-plex-mono/400-italic.css",
+        "@fontsource/ibm-plex-mono/500.css",
+        "@fontsource/ibm-plex-mono/600.css",
+        "@fontsource/ibm-plex-sans/400.css",
+        "@fontsource/ibm-plex-sans/400-italic.css",
+        "@fontsource/ibm-plex-sans/600.css"
+      ]
+    },
+    {
+      "numero": 6,
+      "id": "tpl-carnet-terrain",
+      "nom": "Carnet de terrain",
+      "sousTitre": "carnet d’arpentage",
+      "description": "Le carnet de notes de l’arpenteur en double page — relevé manuscrit à gauche, croquis quadrillé à droite — où une observation de terrain devient, case par case, une donnée saisie, rapportée à un système de référence, puis superposée en calques.",
+      "experience": "Des observations qui deviennent des données numériques",
+      "signature": "La double page : tableau de mesures et croquis",
+      "typographie": "Kalam pour l’écriture au crayon, Courier Prime pour ce qui est imprimé, tamponné ou saisi",
+      "couleur": "Papier vert « repos des yeux », mine de plomb, crayons bleu et rouge",
+      "dossier": "design-templates/06-carnet-terrain",
+      "documentation": "design-templates/06-carnet-terrain/README.md",
+      "manifeste": "design-templates/06-carnet-terrain/template.json",
+      "entree": "design-templates/06-carnet-terrain/src/design/index.tsx",
+      "contenu": "design-templates/06-carnet-terrain/src/contenu",
+      "apercu": "design-templates/06-carnet-terrain/apercu/apercu.jpg",
+      "ecrans": [
+        "design-templates/06-carnet-terrain/apercu/1-bureau.jpg",
+        "design-templates/06-carnet-terrain/apercu/1-classe.jpg",
+        "design-templates/06-carnet-terrain/apercu/2-bureau.jpg",
+        "design-templates/06-carnet-terrain/apercu/2-classe.jpg",
+        "design-templates/06-carnet-terrain/apercu/3-bureau.jpg",
+        "design-templates/06-carnet-terrain/apercu/3-classe.jpg"
+      ],
+      "classeRacine": ".d-carnet",
+      "polices": [
+        "@fontsource/kalam/300.css",
+        "@fontsource/kalam/400.css",
+        "@fontsource/kalam/700.css",
+        "@fontsource/courier-prime/400.css",
+        "@fontsource/courier-prime/700.css"
+      ]
+    },
+    {
+      "numero": 7,
+      "id": "tpl-essai-visuel",
+      "nom": "Essai visuel",
+      "sousTitre": "la ligne d’eau",
+      "description": "Un essai que l’on fait défiler : la valeur 4,38 devient un niveau d’eau, l’eau monte dans la page jusqu’à la ligne d’eau, puis la caméra s’élève, sans rupture, de la coupe du quai jusqu’à la carte de la région.",
+      "experience": "Une narration graphique immersive",
+      "signature": "La ligne d’eau qui monte dans la page",
+      "typographie": "Literata, du corps de lecture au nombre géant",
+      "couleur": "Tons de l’estuaire (brume, vase, eau grise) ; vert et rouge du balisage pour les deux systèmes",
+      "dossier": "design-templates/07-essai-visuel",
+      "documentation": "design-templates/07-essai-visuel/README.md",
+      "manifeste": "design-templates/07-essai-visuel/template.json",
+      "entree": "design-templates/07-essai-visuel/src/design/index.tsx",
+      "contenu": "design-templates/07-essai-visuel/src/contenu",
+      "apercu": "design-templates/07-essai-visuel/apercu/apercu.jpg",
+      "ecrans": [
+        "design-templates/07-essai-visuel/apercu/1-bureau.jpg",
+        "design-templates/07-essai-visuel/apercu/1-classe.jpg",
+        "design-templates/07-essai-visuel/apercu/2-bureau.jpg",
+        "design-templates/07-essai-visuel/apercu/2-classe.jpg",
+        "design-templates/07-essai-visuel/apercu/3-bureau.jpg",
+        "design-templates/07-essai-visuel/apercu/3-classe.jpg"
+      ],
+      "classeRacine": ".d-essai",
+      "polices": [
+        "@fontsource-variable/literata/opsz.css",
+        "@fontsource-variable/literata/opsz-italic.css"
+      ]
+    },
+    {
+      "numero": 8,
+      "id": "tpl-grammaire-espace",
+      "nom": "Grammaire de l’espace",
+      "sousTitre": "point, ligne, zone, cellule",
+      "description": "Une expérience abstraite fondée sur la géométrie : la donnée à référence spatiale dite avec les implantations de Jacques Bertin (le point, la ligne, la zone) et la cellule matricielle, ses variables visuelles, et des relations spatiales tracées comme lignes de construction.",
+      "experience": "Une expérience abstraite fondée sur la géométrie",
+      "signature": "La relation spatiale tracée comme ligne de construction",
+      "typographie": "Archivo, réduit aux légendes et aux cotes ; chiffres tabulaires",
+      "couleur": "Noir, blanc et valeurs de gris ; une seule encre d’accent pour le second repère ; des grains plutôt que des aplats",
+      "dossier": "design-templates/08-grammaire-espace",
+      "documentation": "design-templates/08-grammaire-espace/README.md",
+      "manifeste": "design-templates/08-grammaire-espace/template.json",
+      "entree": "design-templates/08-grammaire-espace/src/design/index.tsx",
+      "contenu": "design-templates/08-grammaire-espace/src/contenu",
+      "apercu": "design-templates/08-grammaire-espace/apercu/apercu.jpg",
+      "ecrans": [
+        "design-templates/08-grammaire-espace/apercu/1-bureau.jpg",
+        "design-templates/08-grammaire-espace/apercu/1-classe.jpg",
+        "design-templates/08-grammaire-espace/apercu/2-bureau.jpg",
+        "design-templates/08-grammaire-espace/apercu/2-classe.jpg",
+        "design-templates/08-grammaire-espace/apercu/3-bureau.jpg",
+        "design-templates/08-grammaire-espace/apercu/3-classe.jpg"
+      ],
+      "classeRacine": ".d-registre",
+      "polices": [
+        "@fontsource-variable/archivo/wdth.css"
+      ]
+    }
+  ]
+}

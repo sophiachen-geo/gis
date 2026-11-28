@@ -2,6 +2,7 @@
   "id": "tpl-laboratoire-spatial",
   "nom": "Laboratoire spatial",
   "sousTitre": "coordinatographe",
+  "description": "Un coordinatographe : on règle des coordonnées en tirant des chariots sur des règles de métal gravées en blanc et en jaune, une couleur par système de référence, au-dessus d’une feuille tracée à l’encre, et le déphasage des deux graduations rend visible la transformation NAD27 → NAD83.",
   "version": "1.0.0",
   "direction": 2,
   "classeRacine": ".d-instrument",
@@ -37,6 +38,14 @@
       "maree",
       "metres",
       "nb"
+    ],
+    "contenu/textes": [
+      "EXP1",
+      "EXP2",
+      "EXP3",
+      "HYDRONYME_PORT",
+      "NOMS_CRANS",
+      "REVENIR_STATION"
     ],
     "moteur/design": [
       "DesignProps"
@@ -78,6 +87,7 @@
       "useTaille"
     ]
   },
+  "textes": "src/contenu/textes.ts",
   "apercus": {
     "planche": "apercu/apercu.jpg",
     "ecrans": [
