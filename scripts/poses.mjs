@@ -1,0 +1,50 @@
+/**
+ * États représentatifs pour les captures de la galerie (voir capture.mjs).
+ * Chaque pose reçoit la page Playwright et amène le prototype dans un état qui montre la direction.
+ */
+const bouton = (page, nom) => page.getByRole("button", { name: nom }).first();
+const fois = async (page, nom, n, pause = 160) => {
+  for (let i = 0; i < n; i++) {
+    await bouton(page, nom).click({ timeout: 2500 });
+    await page.waitForTimeout(pause);
+  }
+};
+/** Fait défiler la racine du prototype de `k` hauteurs de scène à partir de la position courante. */
+const defiler = async (page, k) => {
+  await page.evaluate((k) => {
+    const r = document.querySelector(".g-scene").firstElementChild;
+    r.scrollTo({ top: r.scrollTop + k * r.clientHeight, behavior: "instant" });
+  }, k);
+  await page.waitForTimeout(700);
+};
+
+export const POSES = {
+  atlas: {
+    1: (p) => fois(p, /Passe suivante/, 7, 260),
+  },
+  musee: {
+    1: (p) => fois(p, /^Suivant/, 5),
+    2: async (p) => { await bouton(p, /^NON/).click(); await p.waitForTimeout(900); },
+  },
+  instrument: {
+    1: (p) => fois(p, /Étape suivante/, 3),
+  },
+  essai: {
+    1: (p) => defiler(p, 3.1),
+    2: (p) => defiler(p, 2.6),
+    3: (p) => defiler(p, 40),
+  },
+  carnet: {
+    1: (p) => fois(p, /Noter la suite/, 7, 420),
+  },
+  anatomie: {
+    1: (p) => fois(p, /pas à pas/, 6),
+    2: async (p) => { await bouton(p, /^Assigner NAD27/).click(); await p.waitForTimeout(500); },
+  },
+  registre: {
+    1: (p) => fois(p, /suivant ›/, 7, 260),
+  },
+  geometral: {
+    1: (p) => fois(p, /^Ajouter/, 7, 220),
+  },
+};

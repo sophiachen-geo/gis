@@ -12,7 +12,7 @@
  * l’unité) ont été mesurées dans le navigateur — voir CHASSE dans util.ts.
  */
 import { useId, useMemo, useState, type CSSProperties } from "react";
-import { ETAPES, EXPERIENCES, MESURE, MAREE, maree, nb, degres, MODULE } from "../../core/content";
+import { ETAPES, EXPERIENCES, MESURE, MAREE, maree, nb, degres, lectures, MODULE } from "../../core/content";
 import { REGION, stations, stationVQ, vue } from "../../core/geo";
 import { versPlan } from "../../core/geodesy";
 import { useTaille } from "../../core/hooks";
@@ -20,6 +20,9 @@ import { CHASSE, corps, type PageProps } from "./util";
 import { TrameFleuve } from "./Fleuve";
 
 const borne = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+/** Direction (unitaire, dans le plan) de la lecture NAD27 par rapport à la lecture NAD83. */
+const DIR_B = (() => { const b = lectures().B, n = Math.hypot(b.dE, b.dN) || 1; return { x: b.dE / n, y: b.dN / n }; })();
+const fGmax = (W: number, Ih: number) => Math.min(W / 3.32, Ih / 1.36);
 const t = (x: number, y: number): CSSProperties => ({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` });
 
 export function Exp1({ u }: PageProps) {
@@ -56,15 +59,20 @@ export function Exp1({ u }: PageProps) {
       const y = yParallele(k / 10);
       if (y > mT + petit && y < H - mB - petit && Math.abs(y - yS) > petit * 5.2) latitudes.push({ y, txt: nb(k / 10, 1) + "°" });
     }
-    const heures = Array.from({ length: 24 }, (_, h) => ({ h, x: mL + ((h + 0.5) / 24) * Iw, niveau: maree(h + 0.5) }));
+    // l’axe des heures s’éclaircit quand la page est étroite : une heure sur deux, ou sur trois
+    const pasHeure = Iw / 24 >= petit * 2.3 ? 1 : Iw / 12 >= petit * 2.3 ? 2 : 3;
+    const heures = Array.from({ length: 24 }, (_, h) => ({ h, x: mL + ((h + 0.5) / 24) * Iw, niveau: maree(h + 0.5) })).filter((hh) => hh.h % pasHeure === 0);
     const xHeure = (h: number) => mL + (h / 24) * Iw;
     return { mL, mT, mB, Iw, Ih, v, X, Y, xS, yS, longitudes, latitudes, heures, xHeure, P: { x: X(stationVQ.x), y: Y(stationVQ.y) } };
   }, [W, H, petit]);
 
   // ── mise en page des pièces mobiles selon l’étape
   const grand = i <= 4;
+  /** Page étroite : le toponyme se réduit au nom propre, les voisines à leur valeur. */
+  const serre = g.Iw < 520;
+  const cSous = Math.max(petit, 0.085 * fGmax(W, g.Ih));
   const f0 = Math.min(W / 2.2, (H - petit * 2) / 0.78);
-  const fG = Math.min(W / 3.32, g.Ih / 1.36);
+  const fG = fGmax(W, g.Ih);
   const f5 = borne(g.Iw / 9.5, 44, 124);
   const f = i === 0 ? f0 : grand ? fG : f5;
   const hautBloc = g.mT + (g.Ih - 1.28 * fG) / 2;
@@ -80,15 +88,19 @@ export function Exp1({ u }: PageProps) {
     yN = hautBloc + 0.854 * fG;
     cTete = 0.12 * fG; ilTete = ((CHASSE.nombre * fG - CHASSE.tete * cTete) / 11.6);
     yTete = hautBloc + 0.084 * fG;
-    cTopo = 0.105 * fG; yTopo = yN + 0.3 * fG;
+    cTopo = Math.max(petit, 0.105 * fG); yTopo = yN + Math.max(0.3 * fG, 0.21 * fG + cTopo);
   } else {
-    xN = g.P.x + 0.16 * f5;
+    cTopo = Math.max(petit, 0.19 * f5);
+    // le bloc pend à droite du signe ; s’il sortait de la page, il recule
+    const largeurBloc = Math.max((CHASSE.nombre + 0.07 + CHASSE.m) * f5, (serre ? 11 : 17.2) * cTopo);
+    xN = Math.min(g.P.x + 0.16 * f5, W - 4 - largeurBloc);
     cTete = Math.max(petit, 0.17 * f5); ilTete = 0.12 * cTete;
     yTete = g.P.y + 0.14 * f5 + cTete * 0.72;
     yN = yTete + 0.84 * f5;
-    cTopo = Math.max(petit, 0.19 * f5); yTopo = yN + 0.12 * f5 + cTopo * 0.72;
+    yTopo = yN + 0.12 * f5 + cTopo * 0.72;
   }
-  const fantome = i === 5 ? { x: 0.19 * 0.14 * f5, y: -0.98 * 0.14 * f5 } : { x: 0, y: 0 };
+  // l’encre rouge part dans la direction réelle de la lecture NAD27 (amplitude amplifiée, annoncée en note)
+  const fantome = i === 5 ? { x: (DIR_B.x * 0.14) * f5, y: (-DIR_B.y * 0.14) * f5 } : { x: 0, y: 0 };
   const vis = (cond: boolean): CSSProperties => ({ opacity: cond ? 1 : 0 });
   const niv = (n: number) => 170 + 730 * borne((n - MAREE.basseMer) / (MAREE.pleineMer - MAREE.basseMer), 0, 1);
 
@@ -186,22 +198,6 @@ export function Exp1({ u }: PageProps) {
               <g transform={`translate(${g.mL} ${g.mT})`}>
                 <TrameFleuve v={g.v} corps={petit} id={uid + "fl"} graisse={500} interligne={1.05} />
               </g>
-              <g className="d-registre__halo">
-                {autres.map((s) => {
-                  const x = g.X(s.x), y = g.Y(s.y), aDroite = x > g.mL + g.Iw * 0.8;
-                  const c = f5 * 0.36;
-                  return (
-                    <g key={s.id} textAnchor={aDroite ? "end" : "start"}>
-                      <text x={x} y={y - petit * 0.25} fontSize={c} style={{ fontWeight: niv(s.niveau), fontVariantNumeric: "tabular-nums" }}>
-                        {nb(s.niveau, 2)}
-                      </text>
-                      <text x={x} y={y + petit * 1.0} fontSize={petit} style={{ fontWeight: 700, letterSpacing: "0.1em" }}>
-                        {s.nom.replace(/ \(.*/, "").toLocaleUpperCase("fr")}
-                      </text>
-                    </g>
-                  );
-                })}
-              </g>
             </g>
 
             {/* la grandeur : une tête courante, interlettrée à la mesure du nombre */}
@@ -211,9 +207,9 @@ export function Exp1({ u }: PageProps) {
 
             {/* le lieu : un toponyme en capitales espacées */}
             <text className={"d-registre__t" + (grand ? "" : " d-registre__halo")} fontSize={cTopo} style={{ ...t(Math.max(0, xN), yTopo), ...vis(i >= 4), letterSpacing: grand ? cTopo * 0.16 : cTopo * 0.08, fontWeight: 800, fontStretch: "125%" }}>
-              {ETAPES[4].fragment.toLocaleUpperCase("fr")}
+              {(serre && !grand ? MESURE.station : ETAPES[4].fragment).toLocaleUpperCase("fr")}
             </text>
-            <text className="d-registre__t" fontSize={grand ? 0.085 * fG : petit} style={{ ...t(Math.max(0, xN), yTopo + (grand ? 0.115 * fG : petit * 1.3)), ...vis(i === 4), fontStyle: "italic", fontWeight: 300 }}>
+            <text className="d-registre__t" fontSize={grand ? cSous : petit} style={{ ...t(Math.max(0, xN), yTopo + (grand ? cSous * 1.35 : petit * 1.3)), ...vis(i === 4), fontStyle: "italic", fontWeight: 300 }}>
               {MESURE.cours}
             </text>
 
@@ -239,6 +235,25 @@ export function Exp1({ u }: PageProps) {
               <text className="d-registre__t d-registre__rouge" style={{ ...t(g.P.x + fantome.x, g.P.y + f5 * 0.17 + fantome.y), ...vis(i >= 5) }}>
                 +
               </text>
+            </g>
+            {/* les quatre autres valeurs, chacune à sa place (en dernier : elles restent lisibles) */}
+            <g className="d-registre__t d-registre__halo" style={vis(i >= 7)}>
+              {autres.map((s) => {
+                const x = g.X(s.x), y = g.Y(s.y), aDroite = x > g.mL + g.Iw * 0.8;
+                const c = serre ? petit * 1.15 : f5 * 0.36;
+                return (
+                  <g key={s.id} textAnchor={aDroite ? "end" : "start"}>
+                    <text x={x} y={y - petit * 0.25} fontSize={c} style={{ fontWeight: niv(s.niveau), fontVariantNumeric: "tabular-nums" }}>
+                      {nb(s.niveau, 2)}
+                    </text>
+                    {!serre && (
+                      <text x={x} y={y + petit * 1.0} fontSize={petit} style={{ fontWeight: 700, letterSpacing: "0.1em" }}>
+                        {s.nom.replace(/ \(.*/, "").toLocaleUpperCase("fr")}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
             </g>
           </svg>
         )}
