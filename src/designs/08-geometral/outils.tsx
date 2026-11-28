@@ -253,7 +253,7 @@ export function Plaque({ x, y, texte, t, ancre = "start", gras = 600 }: { x: num
 /** Étiquette encadrée (note de dessin). */
 export function Note({ x, y, lignes, t, ancre = "start", gras, n, actif }: { x: number; y: number; lignes: string[]; t: Tailles; ancre?: "start" | "end"; gras?: boolean; n?: number; actif?: boolean }) {
   const fs = t.min;
-  const l = Math.max(...lignes.map((s) => s.length)) * fs * 0.62 + 16;
+  const l = Math.max(...lignes.map((s, i) => s.length * fs * (i === 0 ? 0.76 : 0.56))) + 20;
   const h = lignes.length * fs * 1.3 + 10;
   const x0 = ancre === "end" ? x - l : x;
   return (

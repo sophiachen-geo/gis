@@ -353,9 +353,9 @@ export function Exp1({ t }: { t: Tailles }) {
                 );
               })}
               <g transform={M.css} aria-hidden="true">
-                <path d={`M${h0 * 0.09} ${h0 * 0.34} V${h0 * 0.07} l${-h0 * 0.04} ${h0 * 0.09} M${h0 * 0.09} ${h0 * 0.07} l${h0 * 0.04} ${h0 * 0.09}`} fill="none" stroke="#111110" strokeWidth={1.3 * t.ep} vectorEffect="non-scaling-stroke" />
+                <path d={`M${w0 - h0 * 0.1} ${h0 * 0.95} V${h0 * 0.68} l${-h0 * 0.04} ${h0 * 0.09} M${w0 - h0 * 0.1} ${h0 * 0.68} l${h0 * 0.04} ${h0 * 0.09}`} fill="none" stroke="#111110" strokeWidth={1.3 * t.ep} vectorEffect="non-scaling-stroke" />
               </g>
-              <Txt x={M.pt(h0 * 0.09, h0 * 0.07)[0] + 6} y={M.pt(h0 * 0.09, h0 * 0.07)[1] - 3} taille={t.min} gras={600}>N</Txt>
+              <Txt x={M.pt(w0 - h0 * 0.1, h0 * 0.68)[0] + 7} y={M.pt(w0 - h0 * 0.1, h0 * 0.68)[1] + 2} taille={t.min} gras={600}>N</Txt>
               <TitreVue x={L.axo.x} y={L.axo.y + L.axo.h - hTitre + t.cote + 12} titre="Axonométrie" sous={`cinq stations, ${heureTexte(7.5)} · hauteurs d’eau exagérées`} t={t} />
               <Bulle x={L.axo.x + t.cote * 9.6} y={L.axo.y + L.axo.h - hTitre + t.cote + 6} n={8} t={t} actif={etape === 7} />
             </g>
