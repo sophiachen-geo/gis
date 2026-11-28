@@ -1,0 +1,96 @@
+{
+  "id": "tpl-essai-visuel",
+  "nom": "Essai visuel",
+  "sousTitre": "la ligne d’eau",
+  "version": "1.0.0",
+  "direction": 7,
+  "classeRacine": ".d-essai",
+  "entree": "src/design/index.tsx",
+  "proprietes": "DesignProps : { exp: 1 | 2 | 3 ; surExp(n) } — voir src/moteur/design.ts",
+  "conteneur": "élément avec container-type: size et container-name: scene (voir src/scene.css)",
+  "polices": [
+    "@fontsource-variable/literata/opsz.css",
+    "@fontsource-variable/literata/opsz-italic.css"
+  ],
+  "contratDeContenu": {
+    "contenu/content": [
+      "AMBIGUITE_GEO",
+      "COORD",
+      "COUCHE",
+      "COUCHES",
+      "CoucheId",
+      "ETAPES",
+      "EXPERIENCES",
+      "GENRE_LIEU",
+      "LECTURES",
+      "MAREE",
+      "MESURE",
+      "MODULE",
+      "NOTIONS_COUCHES",
+      "NOTIONS_SCR",
+      "NumExperience",
+      "VALEUR",
+      "degres",
+      "distanceLisible",
+      "lectures",
+      "maree",
+      "metres",
+      "nb"
+    ],
+    "moteur/design": [
+      "DesignProps"
+    ],
+    "moteur/geo": [
+      "ATTRIBUTION",
+      "Emprise",
+      "Lieu",
+      "PORT",
+      "REGION",
+      "Station",
+      "Vue",
+      "altitude",
+      "chemin",
+      "cheminEau",
+      "cheminPolygones",
+      "graduations",
+      "grilleRelief",
+      "interpolerEmprise",
+      "planEau",
+      "port",
+      "region",
+      "relief",
+      "routeProche",
+      "stationVQ",
+      "stations",
+      "vue"
+    ],
+    "moteur/geodesy": [
+      "EN",
+      "SCR",
+      "versPlan"
+    ],
+    "moteur/hooks": [
+      "pasClavier",
+      "useCouches",
+      "useGlisser",
+      "useMouvementReduit",
+      "useTaille"
+    ]
+  },
+  "apercus": {
+    "planche": "apercu/apercu.jpg",
+    "ecrans": [
+      "apercu/1-bureau.jpg",
+      "apercu/1-classe.jpg",
+      "apercu/2-bureau.jpg",
+      "apercu/2-classe.jpg",
+      "apercu/3-bureau.jpg",
+      "apercu/3-classe.jpg"
+    ]
+  },
+  "origine": {
+    "depot": "src/designs/04-essai",
+    "galerie": "#/d/essai/1",
+    "commit": "e9074d7"
+  }
+}

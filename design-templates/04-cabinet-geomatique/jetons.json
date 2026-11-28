@@ -1,0 +1,298 @@
+{
+  "modele": "tpl-cabinet-geomatique",
+  "classeRacine": ".d-musee",
+  "feuilleDeStyle": "src/design/musee.css",
+  "note": "Relevé automatique (scripts/extraire-modeles.mjs). Les rôles et les règles d’usage sont décrits dans README.md.",
+  "paquetsDePolices": [
+    "@fontsource-variable/bricolage-grotesque/standard.css"
+  ],
+  "famillesDePolices": [
+    "\"Bricolage Grotesque Variable\", \"Arial Narrow\", sans-serif",
+    "inherit"
+  ],
+  "proprietesPersonnalisees": [
+    {
+      "selecteur": ".d-musee",
+      "nom": "--u",
+      "valeur": "min(1cqw, 1.6cqh)"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--sol-h",
+      "valeur": "calc(var(--u) * 9)"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--marge",
+      "valeur": "max(calc(var(--u) * 4), calc((100cqw - var(--u) * 100) / 2 + var(--u) * 4))"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--col-g",
+      "valeur": "calc(var(--u) * 29)"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--terre",
+      "valeur": "#f2dc8a"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--terre-sol",
+      "valeur": "#dcc46e"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--bati",
+      "valeur": "#d0b45a"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--estran",
+      "valeur": "#b6d08a"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--estran-sol",
+      "valeur": "#9fbb73"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--eau",
+      "valeur": "#a9d4ea"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--eau-sol",
+      "valeur": "#8fc0d9"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--eau-trait",
+      "valeur": "#2a7399"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--encre",
+      "valeur": "#111"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--t-titre",
+      "valeur": "calc(var(--u) * 4.6)"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--t-chiffre",
+      "valeur": "calc(var(--u) * 5.6)"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--t-moyen",
+      "valeur": "calc(var(--u) * 1.75)"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--t-lecture",
+      "valeur": "max(16px, calc(var(--u) * 1.3))"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--t-petit",
+      "valeur": "max(13px, calc(var(--u) * 1.02))"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--focus",
+      "valeur": "#111"
+    },
+    {
+      "selecteur": ".d-musee[data-salle=\"1\"]",
+      "nom": "--sol-c",
+      "valeur": "var(--terre-sol)"
+    },
+    {
+      "selecteur": ".d-musee[data-salle=\"2\"]",
+      "nom": "--sol-c",
+      "valeur": "var(--estran-sol)"
+    },
+    {
+      "selecteur": ".d-musee[data-salle=\"3\"]",
+      "nom": "--sol-c",
+      "valeur": "var(--eau-sol)"
+    },
+    {
+      "selecteur": ".d-musee__salle--1",
+      "nom": "--mur",
+      "valeur": "var(--terre)"
+    },
+    {
+      "selecteur": ".d-musee__salle--1",
+      "nom": "--sol",
+      "valeur": "var(--terre-sol)"
+    },
+    {
+      "selecteur": ".d-musee__salle--1",
+      "nom": "--plinthe",
+      "valeur": "#b39a45"
+    },
+    {
+      "selecteur": ".d-musee__salle--2",
+      "nom": "--mur",
+      "valeur": "var(--estran)"
+    },
+    {
+      "selecteur": ".d-musee__salle--2",
+      "nom": "--sol",
+      "valeur": "var(--estran-sol)"
+    },
+    {
+      "selecteur": ".d-musee__salle--2",
+      "nom": "--plinthe",
+      "valeur": "#7c9a52"
+    },
+    {
+      "selecteur": ".d-musee__salle--3",
+      "nom": "--mur",
+      "valeur": "var(--eau)"
+    },
+    {
+      "selecteur": ".d-musee__salle--3",
+      "nom": "--sol",
+      "valeur": "var(--eau-sol)"
+    },
+    {
+      "selecteur": ".d-musee__salle--3",
+      "nom": "--plinthe",
+      "valeur": "#679db8"
+    },
+    {
+      "selecteur": ".d-musee__pupitre",
+      "nom": "--focus",
+      "valeur": "#fff"
+    },
+    {
+      "selecteur": ".d-musee__sol",
+      "nom": "--focus",
+      "valeur": "#111"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--u",
+      "valeur": "clamp(8.6px, 2.15cqw, 16px)"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--sol-h",
+      "valeur": "calc(var(--u) * 8)"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--marge",
+      "valeur": "calc(var(--u) * 2.4)"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--t-petit",
+      "valeur": "13px"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--t-lecture",
+      "valeur": "max(16px, calc(var(--u) * 1.3))"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--t-moyen",
+      "valeur": "max(19px, calc(var(--u) * 1.75))"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--t-titre",
+      "valeur": "9.4cqw"
+    },
+    {
+      "selecteur": ".d-musee",
+      "nom": "--t-chiffre",
+      "valeur": "15cqw"
+    }
+  ],
+  "couleurs": [
+    {
+      "valeur": "#111",
+      "occurrences": 66
+    },
+    {
+      "valeur": "#fff",
+      "occurrences": 47
+    },
+    {
+      "valeur": "#555",
+      "occurrences": 4
+    },
+    {
+      "valeur": "#666",
+      "occurrences": 3
+    },
+    {
+      "valeur": "#7a7a7a",
+      "occurrences": 3
+    },
+    {
+      "valeur": "#bbb",
+      "occurrences": 2
+    },
+    {
+      "valeur": "#b5b5b5",
+      "occurrences": 2
+    },
+    {
+      "valeur": "#f2dc8a",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#dcc46e",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#d0b45a",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b6d08a",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#9fbb73",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#a9d4ea",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#8fc0d9",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#2a7399",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b39a45",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#7c9a52",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#679db8",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#fff6",
+      "occurrences": 1
+    }
+  ]
+}

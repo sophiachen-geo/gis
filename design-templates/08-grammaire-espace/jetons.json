@@ -1,0 +1,76 @@
+{
+  "modele": "tpl-grammaire-espace",
+  "classeRacine": ".d-registre",
+  "feuilleDeStyle": "src/design/registre.css",
+  "note": "Relevé automatique (scripts/extraire-modeles.mjs). Les rôles et les règles d’usage sont décrits dans README.md.",
+  "paquetsDePolices": [
+    "@fontsource-variable/archivo/wdth.css"
+  ],
+  "famillesDePolices": [
+    "\"Archivo Variable\", \"Archivo\", \"Helvetica Neue\", Arial, sans-serif",
+    "inherit"
+  ],
+  "proprietesPersonnalisees": [
+    {
+      "selecteur": ".d-registre",
+      "nom": "--encre",
+      "valeur": "#0c0c0c"
+    },
+    {
+      "selecteur": ".d-registre",
+      "nom": "--gris",
+      "valeur": "#5b5b5b"
+    },
+    {
+      "selecteur": ".d-registre",
+      "nom": "--pale",
+      "valeur": "#c9c9c9"
+    },
+    {
+      "selecteur": ".d-registre",
+      "nom": "--accent",
+      "valeur": "#c9321d"
+    },
+    {
+      "selecteur": ".d-registre",
+      "nom": "--fs",
+      "valeur": "clamp(14px, 1.146cqw, 24px)"
+    },
+    {
+      "selecteur": ".d-registre",
+      "nom": "--fs-p",
+      "valeur": "clamp(13px, 0.92cqw, 19.5px)"
+    },
+    {
+      "selecteur": ".d-registre",
+      "nom": "--pad",
+      "valeur": "clamp(12px, 1.9cqw, 44px)"
+    }
+  ],
+  "couleurs": [
+    {
+      "valeur": "#fff",
+      "occurrences": 6
+    },
+    {
+      "valeur": "#0c0c0c",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#5b5b5b",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#c9c9c9",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#c9321d",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#bcbcbc",
+      "occurrences": 1
+    }
+  ]
+}

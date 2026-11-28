@@ -1,0 +1,97 @@
+{
+  "id": "tpl-laboratoire-spatial",
+  "nom": "Laboratoire spatial",
+  "sousTitre": "coordinatographe",
+  "version": "1.0.0",
+  "direction": 2,
+  "classeRacine": ".d-instrument",
+  "entree": "src/design/index.tsx",
+  "proprietes": "DesignProps : { exp: 1 | 2 | 3 ; surExp(n) } — voir src/moteur/design.ts",
+  "conteneur": "élément avec container-type: size et container-name: scene (voir src/scene.css)",
+  "polices": [
+    "@fontsource/b612/400.css",
+    "@fontsource/b612/400-italic.css",
+    "@fontsource/b612/700.css",
+    "@fontsource/b612-mono/400.css",
+    "@fontsource/b612-mono/700.css"
+  ],
+  "contratDeContenu": {
+    "contenu/content": [
+      "COORD",
+      "COUCHES",
+      "CoucheId",
+      "ETAPES",
+      "EXPERIENCES",
+      "EtapeId",
+      "GENRE_LIEU",
+      "Lecture",
+      "MAREE",
+      "MESURE",
+      "NOTIONS_COUCHES",
+      "NOTIONS_SCR",
+      "NumExperience",
+      "VALEUR",
+      "distanceLisible",
+      "dms",
+      "lectures",
+      "maree",
+      "metres",
+      "nb"
+    ],
+    "moteur/design": [
+      "DesignProps"
+    ],
+    "moteur/geo": [
+      "Emprise",
+      "PORT",
+      "REGION",
+      "Vue",
+      "cellule",
+      "chemin",
+      "cheminEau",
+      "cheminPolygones",
+      "dansEauPort",
+      "grilleRelief",
+      "lieuProche",
+      "planEau",
+      "port",
+      "region",
+      "relief",
+      "riviereProche",
+      "routeProche",
+      "stationProche",
+      "stationVQ",
+      "stations",
+      "vue"
+    ],
+    "moteur/geodesy": [
+      "EN",
+      "SCR",
+      "depuisPlan",
+      "distance",
+      "exprimer",
+      "lireGeo",
+      "versPlan"
+    ],
+    "moteur/hooks": [
+      "useCouches",
+      "useTaille"
+    ]
+  },
+  "apercus": {
+    "planche": "apercu/apercu.jpg",
+    "ecrans": [
+      "apercu/1-bureau.jpg",
+      "apercu/1-classe.jpg",
+      "apercu/2-bureau.jpg",
+      "apercu/2-classe.jpg",
+      "apercu/3-bureau.jpg",
+      "apercu/3-classe.jpg"
+    ]
+  },
+  "origine": {
+    "depot": "src/designs/03-instrument",
+    "galerie": "#/d/laboratoire/1",
+    "commit": "e9074d7"
+  }
+}

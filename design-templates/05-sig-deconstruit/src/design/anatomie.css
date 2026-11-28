@@ -1,0 +1,427 @@
+/* Direction « SIG déconstruit ».
+   L'écran est l'anatomie d'un SIG, nommée partie par partie : 1 liste des couches,
+   2 table d'attributs, 3 canevas, 4 chaîne de rendu, 5 barre d'état.
+   Blanc, encre noire, filets fins, chasse fixe. Aucune boîte, aucun arrondi, aucune ombre.
+   La couleur n'est jamais décorative : elle code la nature de l'information (D, T, G, S)
+   et ne se pose que sur les lettres-marques et sur les valeurs de l'entité désignée. */
+
+.d-anatomie {
+  --an-encre: #111;
+  --an-gris: #666;
+  --an-pale: #c8c8c8;
+  --an-d: #8a5a00; /* descriptif */
+  --an-t: #15703d; /* temporel */
+  --an-g: #1a4fd0; /* géométrie */
+  --an-s: #b0116b; /* système de référence */
+  --an-fs: clamp(13px, 0.972cqw, 19px);
+  --an-fs-p: clamp(13px, 0.905cqw, 17px);
+  --an-fs-l: clamp(17px, 1.3cqw, 25px);
+  --an-fs-c: clamp(13px, 0.9cqw, 17.5px); /* chaîne de rendu et barre d'état : même corps dans les trois fichiers */
+  --an-pad: clamp(12px, 1.1cqw, 22px);
+  --an-c1: 34%;
+  --an-c2: 34%;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: #fff;
+  color: var(--an-encre);
+  font: 400 var(--an-fs) / 1.6 "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "zero" 0;
+  -webkit-font-smoothing: antialiased;
+}
+/* Les expériences I et II portent peu de texte : le corps grandit pour occuper la page et tenir en projection. */
+.d-anatomie[data-exp="1"] { --an-c1: 32%; --an-c2: 41.5%; --an-fs-p: clamp(13px, 1.1cqw, 21px); --an-fs-l: clamp(17px, 1.55cqw, 30px); }
+.d-anatomie[data-exp="2"] { --an-c1: 34%; --an-c2: 34%; --an-fs-p: clamp(13px, 0.95cqw, 18px); --an-fs-l: clamp(17px, 1.42cqw, 27px); }
+.d-anatomie[data-exp="3"] { --an-c1: 25%; --an-c2: 34%; }
+
+.d-anatomie *, .d-anatomie *::before, .d-anatomie *::after { box-sizing: border-box; }
+.d-anatomie h1, .d-anatomie h2, .d-anatomie h3, .d-anatomie p, .d-anatomie ol, .d-anatomie ul, .d-anatomie dl, .d-anatomie dd { margin: 0; padding: 0; }
+.d-anatomie ol, .d-anatomie ul { list-style: none; }
+.d-anatomie button { font: inherit; color: inherit; border-radius: 0; }
+.d-anatomie code { font: inherit; }
+.d-anatomie i { font-style: normal; }
+.d-anatomie :focus-visible { outline: 2px solid var(--an-encre); outline-offset: 2px; }
+.d-anatomie .an-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* nature de l'information → couleur (toujours doublée d'une lettre) */
+.d-anatomie [data-n="D"], .d-anatomie [data-fil-nature="D"] { --nat: var(--an-d); }
+.d-anatomie [data-n="T"], .d-anatomie [data-fil-nature="T"] { --nat: var(--an-t); }
+.d-anatomie [data-n="G"], .d-anatomie [data-fil-nature="G"] { --nat: var(--an-g); }
+.d-anatomie [data-n="S"], .d-anatomie [data-fil-nature="S"] { --nat: var(--an-s); }
+.d-anatomie .an-legende .an-marque, .d-anatomie .an-barre .an-marque { font-size: 1em; }
+.d-anatomie .an-marque {
+  display: inline-grid;
+  place-items: center;
+  width: 1.28em;
+  height: 1.28em;
+  font-size: var(--an-fs-p);
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  background: var(--nat);
+  vertical-align: 0.08em;
+}
+
+/* ───────────── tête : le nom, le contenu du projet (trois fichiers), le code des couleurs */
+.d-anatomie .an-tete { display: flex; align-items: stretch; gap: 0; border-bottom: 1px solid var(--an-encre); min-width: 0; }
+.d-anatomie .an-nom { display: flex; align-items: center; padding: 0 var(--an-pad); border-right: 1px solid var(--an-encre); font: 600 var(--an-fs-l) / 1.1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: -0.005em; white-space: nowrap; }
+.d-anatomie .an-projet-nav { display: flex; align-items: stretch; min-width: 0; flex: 1 1 auto; }
+.d-anatomie .an-projet-nav__etq { display: flex; align-items: center; padding: 0 0 0 var(--an-pad); font-size: var(--an-fs-c); color: var(--an-gris); white-space: nowrap; }
+.d-anatomie .an-projet-nav ol { display: flex; min-width: 0; }
+.d-anatomie .an-projet-nav button { height: 100%; border: 0; background: none; padding: 0.42em var(--an-pad) 0.36em; cursor: pointer; white-space: nowrap; display: inline-flex; gap: 0.7em; align-items: baseline; text-align: left; box-shadow: inset 0 -4px 0 transparent; }
+.d-anatomie .an-projet-nav button i { color: var(--an-gris); font-size: var(--an-fs-c); min-width: 1.3em; }
+.d-anatomie .an-projet-nav button > span { display: grid; line-height: 1.25; }
+.d-anatomie .an-projet-nav button b { font-weight: 400; }
+.d-anatomie .an-projet-nav button small { font-size: var(--an-fs-c); color: var(--an-gris); }
+.d-anatomie .an-projet-nav button:hover b { text-decoration: underline; text-underline-offset: 0.25em; }
+.d-anatomie .an-projet-nav button[aria-current="page"] { box-shadow: inset 0 -4px 0 var(--an-encre); }
+.d-anatomie .an-projet-nav button[aria-current="page"] b { font-weight: 600; text-decoration: none; }
+.d-anatomie .an-projet-nav button[aria-current="page"] i, .d-anatomie .an-projet-nav button[aria-current="page"] small { color: var(--an-encre); }
+.d-anatomie .an-projet-nav button:focus-visible { outline-offset: -4px; }
+.d-anatomie .an-legende { display: flex; align-items: center; gap: 0.2em 1.4em; padding: 0 var(--an-pad); font-size: var(--an-fs-c); flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.d-anatomie .an-legende li { display: inline-flex; gap: 0.5em; align-items: center; color: var(--nat); white-space: nowrap; font-weight: 500; }
+
+/* le numéro d'une partie de l'interface (planche anatomique : 1 à 5) */
+.d-anatomie .an-no { display: inline-block; min-width: 1.5em; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ───────────── corps : énoncé, trois colonnes, ligne d'état */
+.d-anatomie .an-corps { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 0; min-width: 0; }
+
+.d-anatomie .an-enonce { display: grid; grid-template-columns: var(--an-c1) minmax(0, 1fr); border-bottom: 1px solid var(--an-encre); align-items: stretch; }
+.d-anatomie .an-enonce h1 { font: 600 calc(var(--an-fs-l) * 1.08) / 1.2 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: -0.005em; padding: 0.5em var(--an-pad); border-right: 1px solid var(--an-encre); display: flex; align-items: center; }
+.d-anatomie .an-enonce p { padding: 0.5em var(--an-pad); min-height: calc(var(--an-fs-l) * 2.62 + 1em); display: flex; gap: 0.7em; align-items: center; }
+.d-anatomie .an-enonce p code { color: var(--an-gris); white-space: nowrap; flex: none; }
+.d-anatomie .an-enonce p span { font: 400 calc(var(--an-fs-l) * 1.16) / 1.3 "IBM Plex Sans", system-ui, sans-serif; text-wrap: pretty; }
+
+.d-anatomie .an-enonce[data-corps="grand"] p span { font-size: calc(var(--an-fs-l) * 1.7); line-height: 1.1; }
+.d-anatomie .an-enonce[data-corps="geant"] p span { font-size: calc(var(--an-fs-l) * 2.6); line-height: 1; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.d-anatomie .an-enonce[data-corps] p { align-items: center; }
+
+.d-anatomie .an-cols { display: grid; grid-template-columns: var(--an-c1) var(--an-c2) minmax(0, 1fr); min-height: 0; }
+.d-anatomie .an-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--an-encre); }
+.d-anatomie .an-col:last-child { border-right: 0; }
+.d-anatomie .an-col__titre { display: flex; align-items: baseline; gap: 0 1.1em; padding: 0.5em var(--an-pad) 0.42em; border-bottom: 1px solid var(--an-pale); font-size: var(--an-fs); font-weight: 600; white-space: nowrap; min-width: 0; }
+.d-anatomie .an-col__titre > span { flex: none; }
+.d-anatomie .an-col__titre small { font-size: var(--an-fs-c); font-weight: 400; color: var(--an-gris); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.d-anatomie .an-col__corps { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--an-pad) * 0.7); padding: calc(var(--an-pad) * 0.7) var(--an-pad) calc(var(--an-pad) * 0.8); overflow: hidden auto; scrollbar-width: thin; }
+
+/* ───────────── 4 · la chaîne de rendu : cinq étages, les chiffres réels de l'entité désignée */
+.d-anatomie .an-chaine { display: grid; grid-template-columns: minmax(9.5em, 11.5%) minmax(0, 1fr); border-top: 1px solid var(--an-encre); font-size: var(--an-fs-c); line-height: 1.38; min-width: 0; }
+.d-anatomie .an-chaine__tete { padding: 0.45em 0.6em 0.5em var(--an-pad); border-right: 1px solid var(--an-encre); display: grid; align-content: start; gap: 0.1em; }
+.d-anatomie .an-chaine__tete h2 { font: inherit; font-weight: 600; white-space: nowrap; }
+.d-anatomie .an-chaine__tete p { color: var(--an-gris); }
+.d-anatomie .an-chaine__entite { color: var(--an-encre) !important; display: grid; }
+.d-anatomie .an-chaine__entite b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.d-anatomie .an-chaine__entite span { color: var(--an-gris); }
+.d-anatomie .an-chaine__leg { margin-top: 0.3em; }
+.d-anatomie .an-chaine ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); min-width: 0; }
+.d-anatomie .an-etage { position: relative; padding: 0.45em 0.75em 0.5em 0.95em; border-right: 1px solid var(--an-pale); min-width: 0; display: grid; align-content: start; gap: 0.12em; }
+.d-anatomie .an-etage:last-child { border-right: 0; }
+/* la flèche qui passe d'un étage au suivant — ou la barre, quand la chaîne s'arrête là */
+.d-anatomie .an-etage + .an-etage::before { content: "→"; position: absolute; left: -0.5em; top: 0.38em; width: 1em; text-align: center; background: #fff; color: var(--an-encre); font-weight: 600; line-height: 1.38; }
+.d-anatomie .an-etage[data-etat="bloque"] + .an-etage::before, .d-anatomie .an-etage[data-etat="attente"] + .an-etage::before { content: "·"; color: var(--an-gris); font-weight: 400; }
+.d-anatomie .an-etage h3 { font: inherit; display: flex; gap: 0.55em; align-items: baseline; white-space: nowrap; }
+.d-anatomie .an-etage__no { color: var(--an-gris); font-variant-numeric: tabular-nums; }
+.d-anatomie .an-etage__nom { font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.d-anatomie .an-etage__etat { margin-left: auto; color: var(--an-gris); flex: none; }
+.d-anatomie .an-etage__effet { font-weight: 600; border: 1px solid var(--an-encre); padding: 0 0.32em; line-height: 1.15; }
+.d-anatomie .an-etage[data-effet="egal"] .an-etage__effet { border-color: var(--an-pale); color: var(--an-gris); font-weight: 400; }
+.d-anatomie .an-etage__v p { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.d-anatomie .an-etage__v b { font-weight: 600; }
+.d-anatomie .an-etage__v [data-n] { color: var(--nat); }
+.d-anatomie .an-etage__note { color: var(--an-gris); text-wrap: pretty; }
+.d-anatomie .an-etage[data-etat="bloque"] { box-shadow: inset 0 3px 0 var(--an-encre); }
+.d-anatomie .an-etage[data-etat="bloque"] .an-etage__etat { color: var(--an-encre); font-weight: 600; }
+.d-anatomie .an-etage[data-etat="attente"] .an-etage__nom, .d-anatomie .an-etage[data-etat="attente"] .an-etage__v { color: var(--an-gris); font-weight: 400; }
+.d-anatomie .an-etage[data-etat="attente"] .an-etage__v [data-n], .d-anatomie .an-etage[data-etat="attente"] .an-etage__v b { color: var(--an-gris); font-weight: 400; }
+.d-anatomie .an-etage:focus-visible { outline-offset: -3px; }
+
+/* ───────────── 5 · la barre d'état : coordonnées, échelle, SCR du projet, message */
+.d-anatomie .an-barre { display: flex; align-items: stretch; border-top: 1px solid var(--an-encre); font-size: var(--an-fs-c); line-height: 1.32; min-width: 0; }
+.d-anatomie .an-barre h2 { font: inherit; font-weight: 600; white-space: nowrap; padding: 0.4em 0.6em 0.4em var(--an-pad); width: max(9.5em, 11.5%); flex: none; border-right: 1px solid var(--an-encre); }
+.d-anatomie .an-barre dl { display: flex; min-width: 0; flex: none; }
+.d-anatomie .an-barre dl > div { display: grid; align-content: start; padding: 0.4em 1.3em 0.4em 0.95em; border-right: 1px solid var(--an-pale); white-space: nowrap; }
+.d-anatomie .an-barre dt { color: var(--an-gris); display: flex; gap: 0.5em; align-items: center; }
+.d-anatomie .an-barre__val { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--nat, var(--an-encre)); }
+.d-anatomie .an-barre small { font-size: 1em; font-weight: 400; color: var(--an-gris); }
+.d-anatomie .an-barre__coord { min-width: 20.5em; }
+.d-anatomie .an-barre__msg { flex: 1 1 auto; min-width: 0; padding: 0.4em var(--an-pad) 0.4em 0.95em; text-align: right; text-wrap: balance; align-self: center; }
+.d-anatomie .an-barre__msg b { font-weight: 600; }
+.d-anatomie .an-barre__msg[data-niveau="alerte"] b::before { content: "! "; }
+.d-anatomie .an-barre__msg[data-niveau="ok"] b::before { content: "✓ "; }
+.d-anatomie .an-barre :focus-visible { outline-offset: -3px; }
+
+/* ───────────── le texte source */
+.d-anatomie .an-code { line-height: 1.48; }
+.d-anatomie .an-ligne { display: grid; grid-template-columns: 1.75em 1.75em minmax(0, 1fr); align-items: baseline; padding: 0 0.45em; margin: 0 -0.45em; }
+.d-anatomie label.an-ligne { cursor: pointer; }
+.d-anatomie .an-ligne code { white-space: pre; }
+.d-anatomie .an-ligne__case { display: inline-flex; align-items: center; align-self: center; font-weight: 600; color: var(--an-s); }
+.d-anatomie .an-k { color: var(--an-encre); }
+.d-anatomie .an-v { color: var(--nat, var(--an-encre)); font-weight: 500; }
+.d-anatomie .an-com { color: var(--an-gris); }
+.d-anatomie .an-ligne code.an-com { white-space: normal; }
+.d-anatomie .an-ligne[data-absent] code, .d-anatomie .an-ligne[data-absent] .an-k, .d-anatomie .an-ligne[data-absent] .an-v { color: var(--an-gris); font-weight: 400; }
+.d-anatomie .an-ligne[data-absent] .an-marque { background: #fff; color: var(--nat); box-shadow: inset 0 0 0 1px var(--nat); }
+.d-anatomie .an-ligne[data-absent] i { font-style: italic; }
+.d-anatomie .an-ligne--voisine { font-size: var(--an-fs-c); color: var(--an-encre); grid-template-columns: 1.75em minmax(0, 1fr); line-height: 1.42; }
+.d-anatomie .an-ligne--voisine code { overflow: hidden; text-overflow: ellipsis; }
+.d-anatomie .an-ligne--titre { margin-bottom: 0.1em; }
+.d-anatomie .an-ligne--nue { line-height: 1.15; }
+.d-anatomie[data-exp="1"] .an-col__corps { gap: calc(var(--an-pad) * 0.55); }
+.d-anatomie .an-code--wkt { --nat: var(--an-s); }
+.d-anatomie .an-code--wkt { line-height: 1.36; padding: 0 0.45em; margin: 0 -0.45em; }
+.d-anatomie .an-code--wkt .an-ligne { padding: 0; margin: 0; }
+.d-anatomie .an-code--wkt .an-ligne:not(.an-ligne--titre) { font-size: var(--an-fs-p); }
+.d-anatomie .an-code--wkt[data-fil-on] { background: color-mix(in srgb, var(--an-s) 7%, #fff); }
+.d-anatomie .an-diff { background: color-mix(in srgb, var(--an-s) 13%, #fff); box-shadow: 0 1px 0 var(--an-s); }
+
+/* ce qui est relié s'allume, dans la couleur de sa nature */
+.d-anatomie [data-fil-on] { background: color-mix(in srgb, var(--nat, var(--an-encre)) 13%, #fff); }
+.d-anatomie svg [data-fil-on] { background: none; }
+
+/* cases à cocher : un carré, une croix */
+.d-anatomie input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.02em;
+  height: 1.02em;
+  margin: 0;
+  border: 1.5px solid var(--an-encre);
+  border-radius: 0;
+  background: #fff;
+  cursor: pointer;
+  flex: none;
+  vertical-align: -0.14em;
+}
+.d-anatomie input[type="checkbox"]:checked {
+  background:
+    linear-gradient(45deg, transparent 43%, var(--an-encre) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--an-encre) 43% 57%, transparent 57%),
+    #fff;
+}
+.d-anatomie input[type="checkbox"]:disabled { border-style: dotted; cursor: default; }
+.d-anatomie input[type="checkbox"]:disabled:checked { border-style: solid; border-color: var(--an-gris); background: linear-gradient(45deg, transparent 43%, var(--an-gris) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--an-gris) 43% 57%, transparent 57%), #fff; }
+
+/* boutons : un filet, vidéo inverse au survol */
+.d-anatomie .an-btn { font-size: var(--an-fs-p); line-height: 1.3; padding: 0.32em 0.7em; border: 1px solid var(--an-encre); background: #fff; cursor: pointer; white-space: nowrap; }
+.d-anatomie .an-btn:hover:not(:disabled), .d-anatomie .an-btn:focus-visible { background: var(--an-encre); color: #fff; }
+.d-anatomie .an-btn:disabled { color: var(--an-gris); border-color: var(--an-pale); cursor: default; }
+.d-anatomie .an-btn[data-courant] { background: var(--an-encre); color: #fff; border-color: var(--an-encre); }
+.d-anatomie .an-btn--discret { border-color: transparent; text-decoration: underline; text-underline-offset: 0.25em; padding-left: 0; justify-self: start; }
+.d-anatomie .an-btn--discret:disabled { text-decoration: none; border-color: transparent; }
+.d-anatomie .an-actions { display: flex; flex-wrap: wrap; gap: 0.6em; }
+
+/* ───────────── tables */
+.d-anatomie .an-defile { overflow: auto; scrollbar-width: thin; flex: 0 1 auto; min-height: 0; max-width: 100%; }
+.d-anatomie .an-defile[data-plein] { flex: 0 1 auto; }
+.d-anatomie .an-table { border-collapse: collapse; font-size: var(--an-fs-p); line-height: 1.42; font-variant-numeric: tabular-nums; }
+.d-anatomie .an-table th, .d-anatomie .an-table td { padding: 0.3em 0.5em; text-align: left; vertical-align: top; font-weight: 400; white-space: nowrap; border-right: 1px solid var(--an-pale); border-bottom: 1px solid var(--an-pale); }
+.d-anatomie .an-table th:last-child, .d-anatomie .an-table td:last-child { border-right: 0; }
+.d-anatomie .an-table thead th { font-weight: 600; position: sticky; top: 0; background: #fff; }
+.d-anatomie .an-table thead tr:last-child > * { border-bottom: 1px solid var(--an-encre); box-shadow: 0 1px 0 var(--an-encre); }
+.d-anatomie .an-table thead th[data-fil-on], .d-anatomie .an-table thead td[data-fil-on] { background: color-mix(in srgb, var(--nat) 13%, #fff); }
+.d-anatomie .an-table__types td { color: var(--an-gris); font-style: italic; }
+.d-anatomie[data-exp="1"] .an-table { font-size: var(--an-fs-c); }
+.d-anatomie[data-exp="1"] .an-table .an-marque { font-size: 1em; }
+.d-anatomie[data-exp="1"] .an-table th, .d-anatomie[data-exp="1"] .an-table td { padding-inline: 0.26em; }
+.d-anatomie .an-table .an-num { text-align: right; }
+.d-anatomie .an-table tbody tr:focus-visible, .d-anatomie .an-table td:focus-visible { outline-offset: -2px; }
+.d-anatomie .an-table tbody tr[tabindex] { cursor: default; }
+.d-anatomie .an-table__note { font-size: var(--an-fs-p); color: var(--an-gris); line-height: 1.4; }
+.d-anatomie .an-table tbody tr[data-suivie] td { font-weight: 500; }
+.d-anatomie .an-table tbody tr[data-suivie] td[data-n] { color: var(--nat); }
+
+.d-anatomie .an-table--journal { width: 100%; }
+.d-anatomie .an-table--journal td { color: var(--an-gris); }
+.d-anatomie .an-table--journal td:first-child, .d-anatomie .an-table--journal td:nth-child(2) { color: var(--an-encre); }
+.d-anatomie .an-table--journal td[data-change] { color: var(--an-encre); font-weight: 600; }
+.d-anatomie .an-table--journal tr[data-suivie] td[data-n] { color: var(--nat); }
+.d-anatomie .an-table--journal tr[aria-current="true"] td:first-child { box-shadow: inset 4px 0 0 var(--an-encre); font-weight: 600; }
+
+.d-anatomie .an-table--attributs { width: 100%; }
+.d-anatomie .an-table--attributs td, .d-anatomie .an-table--attributs th { white-space: normal; padding-inline: 0.42em; }
+.d-anatomie .an-table--attributs td:not(:first-child), .d-anatomie .an-table--attributs th { white-space: nowrap; }
+.d-anatomie .an-table--attributs tbody tr { cursor: pointer; }
+.d-anatomie .an-table--attributs tbody tr:hover td { background: #f3f3f3; }
+.d-anatomie .an-table--attributs tbody tr[data-fil-on] td { background: color-mix(in srgb, var(--an-g) 11%, #fff); }
+
+.d-anatomie .an-matrice { align-self: start; max-width: 100%; overflow: auto; }
+.d-anatomie .an-matrice[data-fil-on] { background: none; }
+.d-anatomie .an-table--matrice th { color: var(--an-gris); font-weight: 400; text-align: right; }
+.d-anatomie .an-table--matrice th[data-axe] { color: var(--an-encre); font-weight: 600; }
+.d-anatomie .an-table--matrice td[data-centre] { font-weight: 600; color: var(--an-d); box-shadow: inset 0 0 0 2px var(--an-d); }
+
+/* ───────────── notes : les rares phrases, en Plex Sans */
+.d-anatomie .an-notes { font: 400 var(--an-fs-l) / 1.42 "IBM Plex Sans", system-ui, sans-serif; display: grid; gap: 0.35em; max-width: 34em; text-wrap: pretty; }
+.d-anatomie .an-notes h3 { font: inherit; font-weight: 600; font-size: 1.18em; line-height: 1.25; }
+.d-anatomie .an-notes__concept { font: 500 var(--an-fs-p) / 1.4 "IBM Plex Mono", monospace; color: var(--an-encre); }
+.d-anatomie .an-notes__concept > span:last-child { color: var(--an-gris); font-weight: 400; }
+.d-anatomie .an-notes__suite { font-size: calc(var(--an-fs-l) * 0.88); color: #333; }
+.d-anatomie .an-notes__ou { font-style: italic; }
+.d-anatomie .an-notes--pied { margin-top: auto; padding-top: 0.5em; border-top: 1px solid var(--an-pale); max-width: none; }
+.d-anatomie .an-projet { font-size: var(--an-fs-p); line-height: 1.45; }
+
+/* ───────────── cartes : dessin au trait, structure apparente */
+.d-anatomie .an-carte { position: relative; font-size: var(--an-fs-p); border: 1px solid var(--an-encre); background: #fff; min-height: 0; flex: none; overflow: hidden; }
+.d-anatomie .an-carte svg { display: block; position: absolute; inset: 0; }
+.d-anatomie .an-carte--haute { width: 100%; flex: 1 1 auto; min-height: 200px; cursor: crosshair; }
+/* la région entière a sa propre forme (3 : 2) : le cadre du canevas l'épouse */
+.d-anatomie .an-carte--haute[data-mode="region"] { flex: none; aspect-ratio: 3 / 2; min-height: 0; }
+.d-anatomie .an-carte--region { width: 100%; flex: 1 1 auto; min-height: 200px; border: 0; cursor: crosshair; touch-action: none; }
+.d-anatomie .an-carte--region:focus-visible { outline-offset: 3px; }
+.d-anatomie .an-carte__sonde { pointer-events: none; }
+.d-anatomie .an-carte__vide { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.6em; padding: var(--an-pad); text-align: center; }
+.d-anatomie .an-carte__vide span { font-size: calc(var(--an-fs-l) * 2.6); line-height: 1; color: #8a8a8a; }
+.d-anatomie .an-carte__vide p { font: 400 var(--an-fs-l) / 1.4 "IBM Plex Sans", system-ui, sans-serif; max-width: 16em; text-wrap: balance; }
+.d-anatomie .an-carte__leg { font-size: var(--an-fs-p); color: var(--an-gris); line-height: 1.4; margin-top: calc(var(--an-pad) * -0.35); }
+
+.d-anatomie .an-hachure { stroke: #8a8a8a; stroke-width: 0.7; }
+.d-anatomie .an-eau { stroke: var(--an-encre); stroke-width: 0.9; }
+.d-anatomie .an-eau-fond { fill: #fff; }
+.d-anatomie .an-rues { fill: none; stroke: #b9b9b9; stroke-width: 0.8; }
+.d-anatomie .an-bati { fill: none; stroke: #8f8f8f; stroke-width: 0.6; }
+.d-anatomie .an-txt { font: 500 var(--an-fs-p) "IBM Plex Mono", monospace; fill: var(--nat, var(--an-encre)); }
+.d-anatomie .an-txt--halo { paint-order: stroke; stroke: #fff; stroke-width: 4.5px; stroke-linejoin: round; }
+.d-anatomie .an-txt--gris { fill: var(--an-gris); }
+.d-anatomie .an-txt--fort { font-weight: 600; }
+.d-anatomie .an-pt { fill: var(--an-encre); stroke: #fff; stroke-width: 1.5; }
+.d-anatomie .an-pt--creux { fill: #fff; stroke: var(--an-encre); stroke-width: 1.6; }
+.d-anatomie .an-pt--g { fill: var(--an-g); }
+.d-anatomie [data-n="G"] > .an-pt--creux { stroke: var(--an-g); stroke-dasharray: 3 2; }
+.d-anatomie .an-cote { fill: none; stroke: var(--an-encre); stroke-width: 1; stroke-dasharray: 5 3; }
+.d-anatomie .an-fleche { fill: none; stroke: var(--an-encre); stroke-width: 1.2; }
+.d-anatomie .an-piste { fill: none; stroke: var(--an-gris); stroke-width: 0.9; stroke-dasharray: 1.5 3; }
+.d-anatomie .an-grille path { fill: none; stroke: #d4d4d4; stroke-width: 0.7; }
+.d-anatomie .an-grille text { font: 400 var(--an-fs-p) "IBM Plex Mono", monospace; fill: var(--an-gris); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.d-anatomie .an-limite { fill: none; stroke: var(--an-gris); stroke-width: 0.9; stroke-dasharray: 6 4; }
+.d-anatomie .an-echelle path { fill: none; stroke: var(--an-encre); stroke-width: 1.2; }
+.d-anatomie .an-echelle[data-on] path { stroke-width: 2.6; }
+.d-anatomie .an-echelle text { font: 400 var(--an-fs-p) "IBM Plex Mono", monospace; fill: var(--an-encre); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.d-anatomie .an-station path { stroke: var(--an-encre); stroke-width: 1.2; }
+.d-anatomie .an-station rect { fill: #fff; stroke: var(--an-encre); stroke-width: 1.6; }
+.d-anatomie .an-leg-pt { display: inline-block; width: 0.72em; height: 0.72em; border: 1.5px solid var(--an-encre); background: #fff; margin: 0 0.15em 0 0.9em; vertical-align: -0.02em; }
+.d-anatomie .an-leg-pt:first-child { margin-left: 0; }
+.d-anatomie .an-leg-pt--g { background: var(--an-g); border-color: var(--an-g); }
+.d-anatomie .an-leg-pt--station { background: linear-gradient(var(--an-encre), var(--an-encre)) center / 100% 1.5px no-repeat, linear-gradient(var(--an-encre), var(--an-encre)) center / 1.5px 100% no-repeat, #fff; }
+
+/* expérience III */
+.d-anatomie .an-raster { image-rendering: pixelated; }
+.d-anatomie .an-rx-relief rect { fill: none; stroke: var(--an-encre); stroke-width: 0.6; }
+.d-anatomie .an-rx-relief text { font: 500 var(--an-fs-p) "IBM Plex Mono", monospace; fill: var(--an-encre); paint-order: stroke; stroke: #ffffffd9; stroke-width: 3px; }
+.d-anatomie .an-ent { cursor: pointer; }
+.d-anatomie .an-ent .an-txt { fill: var(--an-encre); }
+.d-anatomie .an-txt--eau { font-style: italic; font-weight: 400; }
+.d-anatomie .an-touche { fill: none; stroke: transparent; stroke-width: 11; pointer-events: stroke; }
+.d-anatomie rect.an-touche { fill: transparent; stroke: none; pointer-events: all; }
+.d-anatomie .an-riviere { fill: none; stroke: var(--an-encre); stroke-width: 0.9; }
+.d-anatomie .an-route { fill: none; stroke: var(--an-encre); }
+.d-anatomie .an-route--autoroute { stroke-width: 1.5; }
+.d-anatomie .an-route--bretelle { stroke-width: 0.6; }
+.d-anatomie .an-route--principale { stroke-width: 0.6; stroke: #444; }
+.d-anatomie .an-ent[data-on] .an-route, .d-anatomie .an-ent[data-on] .an-riviere { stroke: var(--an-g); stroke-width: 3; }
+.d-anatomie path.an-ent[data-on] { stroke: var(--an-g); stroke-width: 2.4; }
+.d-anatomie .an-ent[data-on] .an-pt { fill: var(--an-g); stroke: #fff; }
+.d-anatomie .an-ent[data-on] .an-pt--creux { fill: #fff; stroke: var(--an-g); stroke-width: 2.4; }
+.d-anatomie .an-sommets { fill: #fff; stroke: var(--an-g); stroke-width: 0.8; pointer-events: none; }
+.d-anatomie .an-suivi { fill: #fff; stroke: var(--an-g); stroke-width: 2.2; pointer-events: none; }
+/* sur le canevas comme ailleurs : l'étiquette de l'entité désignée est un attribut (D) ; son symbole, sa géométrie (G) */
+.d-anatomie .an-ent[data-on] .an-txt { fill: var(--an-d); }
+.d-anatomie .an-croix { stroke: var(--an-g); stroke-width: 1; fill: none; pointer-events: none; }
+.d-anatomie .an-cadre { fill: none; stroke: var(--an-encre); stroke-width: 1; pointer-events: none; }
+.d-anatomie .an-reticule { fill: none; stroke: var(--an-encre); stroke-width: 0.7; stroke-dasharray: 2 3; }
+.d-anatomie .an-reticule__cellule { fill: none; stroke: var(--an-encre); stroke-width: 1.4; }
+
+.d-anatomie .an-couches { display: grid; border-top: 1px solid var(--an-encre); }
+.d-anatomie .an-couche { padding: 0.36em 0.45em 0.4em; margin: 0 -0.45em; border-bottom: 1px solid var(--an-pale); }
+.d-anatomie .an-couche:last-child { border-bottom: 1px solid var(--an-encre); }
+.d-anatomie .an-couche__l1 { display: flex; align-items: center; gap: 0.75em; }
+.d-anatomie .an-couche__nom { flex: 1 1 auto; min-width: 0; text-align: left; border: 0; background: none; padding: 0.05em 0; cursor: pointer; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-anatomie .an-couche__nom:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.d-anatomie .an-couche[data-sel] .an-couche__nom { font-weight: 600; }
+.d-anatomie .an-couche[data-sel] .an-couche__nom::before { content: "▸ "; }
+.d-anatomie span.an-couche__nom { cursor: default; }
+.d-anatomie .an-couche__scr { color: var(--an-s); font-weight: 500; white-space: nowrap; }
+.d-anatomie .an-couche__l1 > .an-couche__scr { display: inline-flex; gap: 0.45em; align-items: center; font-size: var(--an-fs-p); flex: none; }
+.d-anatomie .an-couche__scr[data-fil-on] { background: color-mix(in srgb, var(--an-s) 13%, #fff); }
+.d-anatomie[data-exp="1"] .an-couche__l2, .d-anatomie[data-exp="2"] .an-couche__l2 { padding-left: 0; }
+.d-anatomie .an-couche[data-cachee] .an-couche__nom { color: var(--an-gris); text-decoration: line-through; text-decoration-thickness: 1px; }
+.d-anatomie .an-couche__ordre { display: inline-flex; gap: 0.3em; flex: none; }
+.d-anatomie .an-couche__ordre .an-btn { padding: 0.08em 0.5em; line-height: 1.25; }
+.d-anatomie .an-couche__l2 { display: flex; justify-content: space-between; gap: 1em; padding-left: 1.77em; font-size: var(--an-fs-p); color: var(--an-gris); line-height: 1.5; }
+.d-anatomie .an-couche__l2 label { display: inline-flex; align-items: center; gap: 0.5em; cursor: pointer; white-space: nowrap; color: var(--an-encre); }
+.d-anatomie .an-couche__l3 { padding-left: 1.77em; font-size: var(--an-fs-p); color: var(--an-g); line-height: 1.45; }
+
+.d-anatomie .an-sonde-liste { font-size: var(--an-fs-p); line-height: 1.5; }
+.d-anatomie .an-sonde-liste { flex: none; }
+.d-anatomie .an-sonde-liste p { border-bottom: 1px solid var(--an-encre); padding-bottom: 0.15em; margin-bottom: 0.1em; color: var(--an-gris); }
+.d-anatomie .an-sonde-liste dl div { display: grid; grid-template-columns: 8.4em minmax(0, 1fr); border-bottom: 1px solid var(--an-pale); padding: 0.06em 0; }
+.d-anatomie .an-sonde-liste dt { color: var(--an-gris); }
+.d-anatomie .an-sonde-liste dd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-anatomie .an-sonde-liste div[data-cachee] dd { color: var(--an-gris); font-style: italic; }
+
+/* expérience II */
+.d-anatomie .an-ops { display: grid; gap: 0.5em; }
+.d-anatomie .an-ops__groupe { display: grid; gap: 0.22em; }
+.d-anatomie .an-ops__groupe p { display: flex; gap: 0 1em; align-items: baseline; flex-wrap: wrap; }
+.d-anatomie .an-ops__groupe p b { font-weight: 600; }
+.d-anatomie .an-ops__groupe p span { color: var(--an-gris); font-size: var(--an-fs-p); }
+.d-anatomie .an-ops__groupe div { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; }
+.d-anatomie .an-ops__groupe .an-btn--discret { margin-left: auto; padding-right: 0; }
+
+/* ───────────── le fil */
+.d-anatomie .an-fil { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; --nat: var(--an-encre); }
+.d-anatomie .an-fil__halo { fill: none; stroke: #fff; stroke-width: 5.5; stroke-linejoin: miter; }
+.d-anatomie .an-fil__trait { fill: none; stroke: var(--nat); stroke-width: 1.7; stroke-linejoin: miter; }
+.d-anatomie .an-fil__bout { fill: var(--nat); stroke: #fff; stroke-width: 1.5; }
+.d-anatomie .an-fil__rappel { fill: none; stroke: var(--nat); stroke-width: 1.1; stroke-dasharray: 1.5 3.5; }
+
+/* ───────────── conteneurs moyens : source et table à gauche, rendu à droite ; la racine défile */
+@container scene (max-width: 1180px) {
+  .d-anatomie { display: block; overflow: hidden auto; }
+  .d-anatomie .an-fil { display: none; }
+  .d-anatomie .an-corps { display: block; }
+  .d-anatomie .an-tete { flex-wrap: wrap; }
+  .d-anatomie .an-nom { padding-block: 0.5em; }
+  .d-anatomie .an-legende { padding: 0.4em var(--an-pad); justify-content: flex-start; border-top: 1px solid var(--an-pale); flex: 1 1 100%; }
+  .d-anatomie .an-chaine { grid-template-columns: minmax(0, 1fr); }
+  .d-anatomie .an-chaine__tete { border-right: 0; border-bottom: 1px solid var(--an-pale); display: flex; flex-wrap: wrap; gap: 0 0.8em; }
+  .d-anatomie .an-etage__v p { white-space: normal; }
+  .d-anatomie .an-barre { flex-wrap: wrap; }
+  .d-anatomie .an-barre h2 { width: auto; }
+  .d-anatomie .an-barre dl { flex-wrap: wrap; flex: 1 1 auto; }
+  .d-anatomie .an-barre__coord { min-width: 0; }
+  .d-anatomie .an-barre__msg { flex: 1 1 100%; text-align: left; border-top: 1px solid var(--an-pale); padding-left: var(--an-pad); }
+  .d-anatomie .an-carte--region { flex: none; height: auto; aspect-ratio: 3 / 2; min-height: 0; }
+  .d-anatomie .an-enonce p { min-height: 0; }
+  .d-anatomie .an-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: auto; }
+  .d-anatomie .an-col { border-bottom: 1px solid var(--an-encre); }
+  .d-anatomie .an-col[data-col="0"] { grid-column: 1; grid-row: 1; }
+  .d-anatomie .an-col[data-col="1"] { grid-column: 1; grid-row: 2; }
+  .d-anatomie .an-col[data-col="2"] { grid-column: 2; grid-row: 1 / span 2; border-right: 0; }
+  .d-anatomie .an-col__corps { overflow: visible; }
+  .d-anatomie .an-code { overflow-x: auto; }
+  .d-anatomie .an-carte--haute { flex: none; height: min(70cqh, 90cqw); }
+  .d-anatomie .an-defile[data-plein] { max-height: 60cqh; }
+}
+/* ───────────── conteneurs étroits : une seule colonne */
+@container scene (max-width: 760px) {
+  .d-anatomie .an-nom { flex: 1 1 100%; border-right: 0; border-bottom: 1px solid var(--an-pale); }
+  .d-anatomie .an-projet-nav { flex: 1 1 100%; overflow-x: auto; }
+  .d-anatomie .an-projet-nav__etq { display: none; }
+  .d-anatomie .an-projet-nav button { padding-inline: 0.7em; }
+  .d-anatomie .an-projet-nav button small { display: none; }
+  .d-anatomie .an-chaine ol { grid-template-columns: minmax(0, 1fr); }
+  .d-anatomie .an-etage { border-right: 0; border-bottom: 1px solid var(--an-pale); }
+  .d-anatomie .an-etage + .an-etage::before { content: "↓"; left: 0; top: -0.75em; }
+  .d-anatomie .an-barre dl > div { flex: 1 1 100%; border-right: 0; }
+  .d-anatomie .an-enonce { display: block; }
+  .d-anatomie .an-enonce h1 { border-right: 0; border-bottom: 1px solid var(--an-pale); }
+  .d-anatomie .an-enonce p { display: block; }
+  .d-anatomie .an-cols { display: block; }
+  .d-anatomie .an-col { border-right: 0; }
+  .d-anatomie .an-barre h2 { border-right: 0; }
+}

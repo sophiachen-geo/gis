@@ -1,0 +1,165 @@
+{
+  "modele": "tpl-essai-visuel",
+  "classeRacine": ".d-essai",
+  "feuilleDeStyle": "src/design/essai.css",
+  "note": "Relevé automatique (scripts/extraire-modeles.mjs). Les rôles et les règles d’usage sont décrits dans README.md.",
+  "paquetsDePolices": [
+    "@fontsource-variable/literata/opsz.css",
+    "@fontsource-variable/literata/opsz-italic.css"
+  ],
+  "famillesDePolices": [
+    "\"Literata Variable\", Georgia, \"Times New Roman\", serif",
+    "inherit"
+  ],
+  "proprietesPersonnalisees": [
+    {
+      "selecteur": ".d-essai",
+      "nom": "--brume",
+      "valeur": "#e8ebe7"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--eau",
+      "valeur": "#557069"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--eau-profonde",
+      "valeur": "#48625d"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--vase",
+      "valeur": "#b7aa95"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--pierre",
+      "valeur": "#3b3f3e"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--encre",
+      "valeur": "#14201f"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--encre-2",
+      "valeur": "#45504e"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--ecume",
+      "valeur": "#fbfdfa"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--vert",
+      "valeur": "#1c7a55"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--rouge",
+      "valeur": "#c5362c"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--marge",
+      "valeur": "4.6cqw"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--palier",
+      "valeur": "0.8"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--t-dit",
+      "valeur": "clamp(21px, 2.05cqw, 44px)"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--t-expl",
+      "valeur": "clamp(16px, 1.22cqw, 26px)"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--t-notion",
+      "valeur": "clamp(13.5px, 1.03cqw, 21px)"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--marge",
+      "valeur": "9cqw"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--t-dit",
+      "valeur": "clamp(20px, 5.4cqw, 31px)"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--t-expl",
+      "valeur": "clamp(16px, 4.1cqw, 21px)"
+    },
+    {
+      "selecteur": ".d-essai",
+      "nom": "--t-notion",
+      "valeur": "clamp(13px, 3.5cqw, 17px)"
+    }
+  ],
+  "couleurs": [
+    {
+      "valeur": "#e8ebe7",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#557069",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#48625d",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b7aa95",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#3b3f3e",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#14201f",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#45504e",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#fbfdfa",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#1c7a55",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#c5362c",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#d2d7d0",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#c3c9c2",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#5b6260",
+      "occurrences": 1
+    }
+  ]
+}

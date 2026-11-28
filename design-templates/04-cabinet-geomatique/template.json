@@ -1,0 +1,90 @@
+{
+  "id": "tpl-cabinet-geomatique",
+  "nom": "Cabinet de géomatique",
+  "sousTitre": "exposition en trois salles",
+  "version": "1.0.0",
+  "direction": 4,
+  "classeRacine": ".d-musee",
+  "entree": "src/design/index.tsx",
+  "proprietes": "DesignProps : { exp: 1 | 2 | 3 ; surExp(n) } — voir src/moteur/design.ts",
+  "conteneur": "élément avec container-type: size et container-name: scene (voir src/scene.css)",
+  "polices": [
+    "@fontsource-variable/bricolage-grotesque/standard.css"
+  ],
+  "contratDeContenu": {
+    "contenu/content": [
+      "AMBIGUITE_GEO",
+      "COORD",
+      "COUCHES",
+      "CoucheId",
+      "ETAPES",
+      "EXPERIENCES",
+      "EtapeId",
+      "LECTURES",
+      "LectureId",
+      "MAREE",
+      "MESURE",
+      "NOTIONS_COUCHES",
+      "NOTIONS_SCR",
+      "NumExperience",
+      "VALEUR",
+      "capacites",
+      "degres",
+      "distanceLisible",
+      "dms",
+      "lectures",
+      "maree",
+      "metres",
+      "nb"
+    ],
+    "moteur/design": [
+      "DesignProps"
+    ],
+    "moteur/geo": [
+      "PORT",
+      "REGION",
+      "Trace",
+      "altitude",
+      "cadre",
+      "cellule",
+      "chemin",
+      "cheminEau",
+      "grilleRelief",
+      "interpolerEmprise",
+      "lieuProche",
+      "planEau",
+      "port",
+      "region",
+      "routeProche",
+      "stationProche",
+      "stationVQ",
+      "stations",
+      "vue"
+    ],
+    "moteur/geodesy": [
+      "SCR"
+    ],
+    "moteur/hooks": [
+      "pasClavier",
+      "useAnime",
+      "useCouches",
+      "useGlisser"
+    ]
+  },
+  "apercus": {
+    "planche": "apercu/apercu.jpg",
+    "ecrans": [
+      "apercu/1-bureau.jpg",
+      "apercu/1-classe.jpg",
+      "apercu/2-bureau.jpg",
+      "apercu/2-classe.jpg",
+      "apercu/3-bureau.jpg",
+      "apercu/3-classe.jpg"
+    ]
+  },
+  "origine": {
+    "depot": "src/designs/02-musee",
+    "galerie": "#/d/cabinet/1",
+    "commit": "e9074d7"
+  }
+}

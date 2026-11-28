@@ -1,0 +1,328 @@
+{
+  "modele": "tpl-carnet-terrain",
+  "classeRacine": ".d-carnet",
+  "feuilleDeStyle": "src/design/carnet.css",
+  "note": "Relevé automatique (scripts/extraire-modeles.mjs). Les rôles et les règles d’usage sont décrits dans README.md.",
+  "paquetsDePolices": [
+    "@fontsource/kalam/300.css",
+    "@fontsource/kalam/400.css",
+    "@fontsource/kalam/700.css",
+    "@fontsource/courier-prime/400.css",
+    "@fontsource/courier-prime/700.css"
+  ],
+  "famillesDePolices": [
+    "\"Kalam\", \"Comic Sans MS\", cursive",
+    "\"Kalam\", cursive",
+    "\"Courier Prime\", \"Courier New\", monospace"
+  ],
+  "proprietesPersonnalisees": [
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--papier",
+      "valeur": "#e3ecd3"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--papier-ombre",
+      "valeur": "#cfdcbb"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--regle",
+      "valeur": "#8fb089"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--filet",
+      "valeur": "#c96a5a"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--graphite",
+      "valeur": "#2f2f33"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--bleu",
+      "valeur": "#2a5fa8"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--rouge",
+      "valeur": "#b23226"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--imprime",
+      "valeur": "#35603f"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--ruban",
+      "valeur": "#ece0b4"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--blanc",
+      "valeur": "#f9f9f3"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--frappe",
+      "valeur": "#1b1b1e"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--frappe-pale",
+      "valeur": "#5f5f66"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--couverture",
+      "valeur": "#c78a2c"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--bureau",
+      "valeur": "#2b332f"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--ke",
+      "valeur": "1"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--ki",
+      "valeur": "1"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--kt",
+      "valeur": "1"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--kf",
+      "valeur": "1"
+    },
+    {
+      "selecteur": ".d-carnet__livre",
+      "nom": "--u",
+      "valeur": "1cqw"
+    },
+    {
+      "selecteur": ".d-carnet__coin",
+      "nom": "--coin",
+      "valeur": "var(--papier-ombre)"
+    },
+    {
+      "selecteur": ".d-carnet__coin:hover",
+      "nom": "--coin",
+      "valeur": "#b9c8a3"
+    },
+    {
+      "selecteur": ".d-carnet__livre",
+      "nom": "--u",
+      "valeur": "2cqw"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--ke",
+      "valeur": "1"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--ki",
+      "valeur": "1.42"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--kt",
+      "valeur": "1.15"
+    },
+    {
+      "selecteur": ".d-carnet",
+      "nom": "--kf",
+      "valeur": "1.2"
+    }
+  ],
+  "couleurs": [
+    {
+      "valeur": "rgba(27, 27, 30, 0.6)",
+      "occurrences": 4
+    },
+    {
+      "valeur": "rgba(47, 47, 51, 0.4)",
+      "occurrences": 2
+    },
+    {
+      "valeur": "#3d3d43",
+      "occurrences": 2
+    },
+    {
+      "valeur": "rgba(27, 27, 30, 0.28)",
+      "occurrences": 2
+    },
+    {
+      "valeur": "rgba(255, 255, 255, 0.34)",
+      "occurrences": 2
+    },
+    {
+      "valeur": "rgba(47, 47, 51, 0.5)",
+      "occurrences": 2
+    },
+    {
+      "valeur": "#4a4a50",
+      "occurrences": 2
+    },
+    {
+      "valeur": "#e3ecd3",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#cfdcbb",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#8fb089",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#c96a5a",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#2f2f33",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#2a5fa8",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b23226",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#35603f",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#ece0b4",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#f9f9f3",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#1b1b1e",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#5f5f66",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#c78a2c",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#2b332f",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#8a5f1c",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(47, 47, 51, 0.7)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(255, 255, 255, 0.28)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(255, 255, 255, 0.6)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(53, 96, 63, 0.14)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(255, 255, 255, 0.32)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(27, 27, 30, 0.14)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(47, 47, 51, 0.55)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(255, 255, 255, 0.14)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(255, 255, 255, 0.35)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(255, 255, 255, 0.7)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(47, 47, 51, 0.6)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#fff",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(249, 249, 243, 0.55)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(253, 253, 246, 0.17)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(47, 47, 51, 0.24)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(253, 253, 246, 0.72)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(255, 255, 255, 0.45)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#f6ecc6",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b7c7a3",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#22382a",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#cbd8b8",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b9c8a3",
+      "occurrences": 1
+    }
+  ]
+}

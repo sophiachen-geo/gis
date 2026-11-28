@@ -1,0 +1,234 @@
+{
+  "modele": "tpl-sig-deconstruit",
+  "classeRacine": ".d-anatomie",
+  "feuilleDeStyle": "src/design/anatomie.css",
+  "note": "Relevé automatique (scripts/extraire-modeles.mjs). Les rôles et les règles d’usage sont décrits dans README.md.",
+  "paquetsDePolices": [
+    "@fontsource/ibm-plex-mono/400.css",
+    "@fontsource/ibm-plex-mono/400-italic.css",
+    "@fontsource/ibm-plex-mono/500.css",
+    "@fontsource/ibm-plex-mono/600.css",
+    "@fontsource/ibm-plex-sans/400.css",
+    "@fontsource/ibm-plex-sans/400-italic.css",
+    "@fontsource/ibm-plex-sans/600.css"
+  ],
+  "famillesDePolices": [],
+  "proprietesPersonnalisees": [
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-encre",
+      "valeur": "#111"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-gris",
+      "valeur": "#666"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-pale",
+      "valeur": "#c8c8c8"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-d",
+      "valeur": "#8a5a00"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-t",
+      "valeur": "#15703d"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-g",
+      "valeur": "#1a4fd0"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-s",
+      "valeur": "#b0116b"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-fs",
+      "valeur": "clamp(13px, 0.972cqw, 19px)"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-fs-p",
+      "valeur": "clamp(13px, 0.905cqw, 17px)"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-fs-l",
+      "valeur": "clamp(17px, 1.3cqw, 25px)"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-fs-c",
+      "valeur": "clamp(13px, 0.9cqw, 17.5px)"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-pad",
+      "valeur": "clamp(12px, 1.1cqw, 22px)"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-c1",
+      "valeur": "34%"
+    },
+    {
+      "selecteur": ".d-anatomie",
+      "nom": "--an-c2",
+      "valeur": "34%"
+    },
+    {
+      "selecteur": ".d-anatomie[data-exp=\"1\"]",
+      "nom": "--an-c1",
+      "valeur": "32%"
+    },
+    {
+      "selecteur": ".d-anatomie[data-exp=\"1\"]",
+      "nom": "--an-c2",
+      "valeur": "41.5%"
+    },
+    {
+      "selecteur": ".d-anatomie[data-exp=\"1\"]",
+      "nom": "--an-fs-p",
+      "valeur": "clamp(13px, 1.1cqw, 21px)"
+    },
+    {
+      "selecteur": ".d-anatomie[data-exp=\"1\"]",
+      "nom": "--an-fs-l",
+      "valeur": "clamp(17px, 1.55cqw, 30px)"
+    },
+    {
+      "selecteur": ".d-anatomie[data-exp=\"2\"]",
+      "nom": "--an-c1",
+      "valeur": "34%"
+    },
+    {
+      "selecteur": ".d-anatomie[data-exp=\"2\"]",
+      "nom": "--an-c2",
+      "valeur": "34%"
+    },
+    {
+      "selecteur": ".d-anatomie[data-exp=\"2\"]",
+      "nom": "--an-fs-p",
+      "valeur": "clamp(13px, 0.95cqw, 18px)"
+    },
+    {
+      "selecteur": ".d-anatomie[data-exp=\"2\"]",
+      "nom": "--an-fs-l",
+      "valeur": "clamp(17px, 1.42cqw, 27px)"
+    },
+    {
+      "selecteur": ".d-anatomie[data-exp=\"3\"]",
+      "nom": "--an-c1",
+      "valeur": "25%"
+    },
+    {
+      "selecteur": ".d-anatomie[data-exp=\"3\"]",
+      "nom": "--an-c2",
+      "valeur": "34%"
+    },
+    {
+      "selecteur": ".d-anatomie [data-n=\"D\"], .d-anatomie [data-fil-nature=\"D\"]",
+      "nom": "--nat",
+      "valeur": "var(--an-d)"
+    },
+    {
+      "selecteur": ".d-anatomie [data-n=\"T\"], .d-anatomie [data-fil-nature=\"T\"]",
+      "nom": "--nat",
+      "valeur": "var(--an-t)"
+    },
+    {
+      "selecteur": ".d-anatomie [data-n=\"G\"], .d-anatomie [data-fil-nature=\"G\"]",
+      "nom": "--nat",
+      "valeur": "var(--an-g)"
+    },
+    {
+      "selecteur": ".d-anatomie [data-n=\"S\"], .d-anatomie [data-fil-nature=\"S\"]",
+      "nom": "--nat",
+      "valeur": "var(--an-s)"
+    },
+    {
+      "selecteur": ".d-anatomie .an-code--wkt",
+      "nom": "--nat",
+      "valeur": "var(--an-s)"
+    },
+    {
+      "selecteur": ".d-anatomie .an-fil",
+      "nom": "--nat",
+      "valeur": "var(--an-encre)"
+    }
+  ],
+  "couleurs": [
+    {
+      "valeur": "#fff",
+      "occurrences": 33
+    },
+    {
+      "valeur": "#8a8a8a",
+      "occurrences": 2
+    },
+    {
+      "valeur": "#111",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#666",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#c8c8c8",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#8a5a00",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#15703d",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#1a4fd0",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b0116b",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#f3f3f3",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#333",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b9b9b9",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#8f8f8f",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#d4d4d4",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#ffffffd9",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#444",
+      "occurrences": 1
+    }
+  ]
+}

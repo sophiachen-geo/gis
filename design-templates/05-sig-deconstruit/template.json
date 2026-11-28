@@ -1,0 +1,104 @@
+{
+  "id": "tpl-sig-deconstruit",
+  "nom": "SIG déconstruit",
+  "sousTitre": "écorché d’un logiciel",
+  "version": "1.0.0",
+  "direction": 5,
+  "classeRacine": ".d-anatomie",
+  "entree": "src/design/index.tsx",
+  "proprietes": "DesignProps : { exp: 1 | 2 | 3 ; surExp(n) } — voir src/moteur/design.ts",
+  "conteneur": "élément avec container-type: size et container-name: scene (voir src/scene.css)",
+  "polices": [
+    "@fontsource/ibm-plex-mono/400.css",
+    "@fontsource/ibm-plex-mono/400-italic.css",
+    "@fontsource/ibm-plex-mono/500.css",
+    "@fontsource/ibm-plex-mono/600.css",
+    "@fontsource/ibm-plex-sans/400.css",
+    "@fontsource/ibm-plex-sans/400-italic.css",
+    "@fontsource/ibm-plex-sans/600.css"
+  ],
+  "contratDeContenu": {
+    "contenu/content": [
+      "AMBIGUITE_GEO",
+      "COORD",
+      "COUCHE",
+      "CoucheId",
+      "ETAPES",
+      "EXPERIENCES",
+      "Etape",
+      "EtapeId",
+      "MESURE",
+      "NOTIONS_COUCHES",
+      "NOTIONS_SCR",
+      "NumExperience",
+      "capacites",
+      "degres",
+      "distanceLisible",
+      "dms",
+      "lectures",
+      "ligneStation",
+      "nb"
+    ],
+    "moteur/design": [
+      "DesignProps"
+    ],
+    "moteur/geo": [
+      "Emprise",
+      "PORT",
+      "REGION",
+      "Station",
+      "Trace",
+      "Vue",
+      "cadre",
+      "cellule",
+      "chemin",
+      "cheminPolygones",
+      "dansEauPort",
+      "graduations",
+      "grilleRelief",
+      "lieuProche",
+      "planEau",
+      "port",
+      "region",
+      "relief",
+      "routeProche",
+      "stationProche",
+      "stationVQ",
+      "stations",
+      "vue"
+    ],
+    "moteur/geodesy": [
+      "EN",
+      "GRS80",
+      "SCR",
+      "ScrId",
+      "distance",
+      "exprimer",
+      "lire",
+      "lireGeo",
+      "versPlan"
+    ],
+    "moteur/hooks": [
+      "EtatCouche",
+      "pasClavier",
+      "useCouches",
+      "useTaille"
+    ]
+  },
+  "apercus": {
+    "planche": "apercu/apercu.jpg",
+    "ecrans": [
+      "apercu/1-bureau.jpg",
+      "apercu/1-classe.jpg",
+      "apercu/2-bureau.jpg",
+      "apercu/2-classe.jpg",
+      "apercu/3-bureau.jpg",
+      "apercu/3-classe.jpg"
+    ]
+  },
+  "origine": {
+    "depot": "src/designs/06-anatomie",
+    "galerie": "#/d/sig/1",
+    "commit": "e9074d7"
+  }
+}

@@ -12,7 +12,7 @@ const fois = async (page, nom, n, pause = 160) => {
 /** Fait défiler la racine du prototype de `k` hauteurs de scène à partir de la position courante. */
 const defiler = async (page, k) => {
   await page.evaluate((k) => {
-    const r = document.querySelector(".g-scene").firstElementChild;
+    const r = document.querySelector(".g-scene, .scene").firstElementChild;
     r.scrollTo({ top: r.scrollTop + k * r.clientHeight, behavior: "instant" });
   }, k);
   await page.waitForTimeout(700);

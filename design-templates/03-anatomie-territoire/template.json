@@ -1,0 +1,98 @@
+{
+  "id": "tpl-anatomie-territoire",
+  "nom": "Anatomie du territoire",
+  "sousTitre": "plan, coupe, axonométrie",
+  "version": "1.0.0",
+  "direction": 3,
+  "classeRacine": ".d-geometral",
+  "entree": "src/design/index.tsx",
+  "proprietes": "DesignProps : { exp: 1 | 2 | 3 ; surExp(n) } — voir src/moteur/design.ts",
+  "conteneur": "élément avec container-type: size et container-name: scene (voir src/scene.css)",
+  "polices": [
+    "@fontsource-variable/jost"
+  ],
+  "contratDeContenu": {
+    "contenu/content": [
+      "COORD",
+      "COUCHES",
+      "CoucheId",
+      "ETAPES",
+      "EXPERIENCES",
+      "LECTURES",
+      "MAREE",
+      "MODULE",
+      "NOTIONS_COUCHES",
+      "NOTIONS_SCR",
+      "NumExperience",
+      "VALEUR",
+      "degres",
+      "distanceLisible",
+      "dms",
+      "lectures",
+      "maree",
+      "metres",
+      "nb"
+    ],
+    "moteur/design": [
+      "DesignProps"
+    ],
+    "moteur/geo": [
+      "ClasseRoute",
+      "Emprise",
+      "Lieu",
+      "PORT",
+      "REGION",
+      "Station",
+      "Vue",
+      "altitude",
+      "chemin",
+      "cheminEau",
+      "cheminPolygones",
+      "graduations",
+      "grilleRelief",
+      "lieuProche",
+      "planEau",
+      "port",
+      "region",
+      "relief",
+      "routeProche",
+      "stationProche",
+      "stationVQ",
+      "stations",
+      "vue"
+    ],
+    "moteur/geodesy": [
+      "CLARKE1866",
+      "EN",
+      "GRS80",
+      "SCR",
+      "depuisPlan",
+      "distance",
+      "lireGeo",
+      "tmInverse",
+      "versPlan"
+    ],
+    "moteur/hooks": [
+      "pasClavier",
+      "useCouches",
+      "useGlisser",
+      "useTaille"
+    ]
+  },
+  "apercus": {
+    "planche": "apercu/apercu.jpg",
+    "ecrans": [
+      "apercu/1-bureau.jpg",
+      "apercu/1-classe.jpg",
+      "apercu/2-bureau.jpg",
+      "apercu/2-classe.jpg",
+      "apercu/3-bureau.jpg",
+      "apercu/3-classe.jpg"
+    ]
+  },
+  "origine": {
+    "depot": "src/designs/08-geometral",
+    "galerie": "#/d/territoire/1",
+    "commit": "e9074d7"
+  }
+}

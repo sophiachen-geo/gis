@@ -1,0 +1,254 @@
+/* Direction 4 — « Essai visuel ».
+   Un seul espace pour le texte et l’image : la brume, l’eau, la pierre du quai.
+   Aplats uniquement ; ni cartes, ni cadres, ni dégradés, ni cernes.
+   Règle d’encre : sombre sur la brume et la terre, claire sur l’eau et la pierre ;
+   quand un tracé chevauche la rive, la coupure suit exactement la rive (voir Bi). */
+
+.d-essai {
+  --brume: #e8ebe7;
+  --eau: #557069;
+  --eau-profonde: #48625d;
+  --vase: #b7aa95;
+  --pierre: #3b3f3e;
+  --encre: #14201f;
+  --encre-2: #45504e;
+  --ecume: #fbfdfa;
+  --vert: #1c7a55;
+  --rouge: #c5362c;
+
+  --marge: 4.6cqw; /* bande du repère de marée */
+  --palier: 0.8; /* reprise en JS : PALIER */
+  --t-dit: clamp(21px, 2.05cqw, 44px); /* le récit */
+  --t-expl: clamp(16px, 1.22cqw, 26px); /* les définitions, les relevés */
+  --t-notion: clamp(13.5px, 1.03cqw, 21px);
+
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: var(--brume);
+  color: var(--encre);
+  font-family: "Literata Variable", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.d-essai::-webkit-scrollbar { display: none; }
+.d-essai:focus-visible { outline: 2px solid var(--encre); outline-offset: -2px; }
+
+@container scene (max-aspect-ratio: 19/20) {
+  .d-essai {
+    --marge: 9cqw;
+    --t-dit: clamp(20px, 5.4cqw, 31px);
+    --t-expl: clamp(16px, 4.1cqw, 21px);
+    --t-notion: clamp(13px, 3.5cqw, 17px);
+  }
+}
+
+/* ───────────── structure défilante */
+.d-essai .d-essai__bloc { position: relative; }
+.d-essai .d-essai__section { position: relative; height: calc((var(--n) + var(--palier)) * 100cqh); }
+.d-essai .d-essai__scene { position: sticky; top: 0; height: 100cqh; overflow: hidden; }
+.d-essai .d-essai__svg { position: absolute; inset: 0; display: block; font-family: inherit; }
+.d-essai .d-essai__svg text { font-variant-numeric: lining-nums; }
+.d-essai .d-essai__mesure { visibility: hidden; }
+
+/* ───────────── le récit : une phrase par pas, posée dans la scène */
+.d-essai .d-essai__recit { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; z-index: 3; }
+.d-essai .d-essai__pas-i { position: absolute; margin: 0; color: var(--encre); will-change: opacity, transform; }
+.d-essai .d-essai__pas-i--clair { color: var(--ecume); }
+.d-essai .d-essai__pas-fin :is(button, a) { pointer-events: none; }
+.d-essai .d-essai__pas-fin--actif :is(button, a) { pointer-events: auto; }
+/* En portrait, le récit se tient dans une bande de brume au-dessus de la scène ; elle s’allonge si le texte l’exige. */
+.d-essai .d-essai__bande { display: none; }
+.d-essai .d-essai__pas-i--bande { box-sizing: border-box; min-height: 38cqh; padding: 5.2cqh 6cqw 1.6cqh 12cqw; background: var(--brume); }
+@container scene (max-aspect-ratio: 19/20) {
+  .d-essai .d-essai__bande { display: block; position: absolute; left: 0; right: 0; top: 0; height: 38cqh; background: var(--brume); z-index: 2; }
+}
+
+.d-essai .d-essai__chapitre { margin: 0 0 1.3em; font-size: var(--t-notion); font-style: italic; font-weight: 500; letter-spacing: 0.01em; }
+.d-essai .d-essai__chapitre span { font-style: normal; font-weight: 700; letter-spacing: 0.08em; }
+.d-essai .d-essai__chapitre span::after { content: " —"; font-weight: 400; }
+.d-essai .d-essai__dit { margin: 0 0 0.5em; font-size: var(--t-dit); line-height: 1.14; font-weight: 600; letter-spacing: -0.012em; text-wrap: balance; }
+.d-essai .d-essai__notion { margin: 0 0 0.35em; font-size: var(--t-expl); line-height: 1.3; font-weight: 700; }
+.d-essai .d-essai__expl { margin: 0 0 0.75em; font-size: var(--t-expl); line-height: 1.42; text-wrap: pretty; }
+.d-essai .d-essai__chiffres { font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; font-weight: 700; }
+.d-essai .d-essai__dit .d-essai__chiffres { display: block; margin-top: 0.12em; }
+
+.d-essai .d-essai__titre { position: absolute; top: 4.2cqh; right: 4cqw; z-index: 4; max-width: 34cqw; margin: 0; text-align: right; font-size: var(--t-notion); line-height: 1.3; font-style: italic; font-weight: 400; }
+.d-essai .d-essai__titre b { display: block; font-style: normal; font-weight: 700; }
+.d-essai .d-essai__defiler { position: absolute; top: 90cqh; left: 8.4cqw; z-index: 4; margin: 0; font-size: var(--t-notion); font-style: italic; }
+.d-essai .d-essai__defiler span { font-style: normal; margin-left: 0.3em; }
+.d-essai .d-essai__titre span { display: block; }
+@container scene (max-aspect-ratio: 19/20) {
+  .d-essai .d-essai__titre { top: 1.4cqh; left: 12cqw; right: 4cqw; max-width: none; text-align: left; }
+  .d-essai .d-essai__titre span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .d-essai .d-essai__defiler { left: 12cqw; }
+  .d-essai .d-essai__plus { display: none; }
+  .d-essai .d-essai__releve { gap: 0.3em; }
+}
+
+/* ───────────── les notes : un terme, sa définition, un filet, un fil vers ce qu’il désigne */
+.d-essai .d-essai__note { position: absolute; z-index: 3; margin: 0; padding: 0.42em 0 0 0.5em; font-size: var(--t-expl); line-height: 1.36; color: var(--encre); pointer-events: none; text-wrap: pretty; }
+.d-essai .d-essai__note--pied { padding: 0 0 0.5em 0.5em; }
+.d-essai .d-essai__note--clair { color: var(--ecume); }
+.d-essai .d-essai__note b { display: block; font-weight: 700; line-height: 1.25; margin-bottom: 0.14em; }
+.d-essai .d-essai__fil { z-index: 2; pointer-events: none; }
+.d-essai .d-essai__fil-trait { fill: none; stroke: var(--encre); stroke-width: 1.2px; }
+.d-essai .d-essai__fil-cible { fill: none; stroke: var(--encre); stroke-width: 1.4px; }
+.d-essai .d-essai__fil--clair :is(.d-essai__fil-trait, .d-essai__fil-cible) { stroke: var(--ecume); }
+
+/* ───────────── encre bicolore : la coupure suit la rive */
+.d-essai .d-essai__sur-terre text { fill: var(--encre); }
+.d-essai .d-essai__sur-eau text { fill: var(--ecume); }
+.d-essai .d-essai__sur-terre .d-essai__bi { stroke: var(--encre); }
+.d-essai .d-essai__sur-eau .d-essai__bi { stroke: var(--ecume); }
+
+/* ───────────── le dernier pas : à vous */
+.d-essai .d-essai__phrase { margin: 0 0 0.7em; font-size: calc(var(--t-dit) * 0.82); line-height: 1.4; font-weight: 500; text-wrap: pretty; }
+.d-essai .d-essai__phrase--donnee { font-weight: 400; }
+.d-essai .d-essai__mot,
+.d-essai .d-essai__bouton {
+  appearance: none;
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-bottom: 0.085em solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.d-essai .d-essai__mot:hover,
+.d-essai .d-essai__bouton:hover { border-bottom-width: 0.16em; }
+.d-essai .d-essai__mot:focus-visible,
+.d-essai .d-essai__bouton:focus-visible,
+.d-essai .d-essai__repere button:focus-visible { outline: 2.5px solid currentColor; outline-offset: 4px; }
+/* couche retirée : mot biffé, plus maigre */
+.d-essai .d-essai__mot[aria-pressed="false"] { color: var(--encre-2); font-weight: 400; border-bottom-color: transparent; }
+.d-essai .d-essai__mot[aria-pressed="false"]::after { content: ""; position: absolute; left: -0.08em; right: -0.08em; top: 58%; border-top: 0.085em solid currentColor; }
+.d-essai .d-essai__bouton { font-size: var(--t-expl); }
+/* Les trois composantes d’une donnée : trois soulignés (jamais la couleur seule). */
+.d-essai .d-essai__mot--aucune { border-bottom-color: transparent; font-weight: 800; }
+.d-essai .d-essai__mot--descriptive, .d-essai .d-essai__cle--descriptive { border-bottom: 0.085em solid currentColor; }
+.d-essai .d-essai__mot--temporelle, .d-essai .d-essai__cle--temporelle { border-bottom: 0.13em dotted currentColor; }
+.d-essai .d-essai__mot--spatiale, .d-essai .d-essai__cle--spatiale { border-bottom: 0.26em double currentColor; }
+.d-essai .d-essai__cle { font-style: italic; }
+.d-essai .d-essai__lie { white-space: nowrap; }
+
+.d-essai .d-essai__releve { margin: 0.2em 0 0.9em; display: grid; gap: 0.5em; }
+.d-essai .d-essai__releve dt { font-size: var(--t-notion); font-style: italic; line-height: 1.25; }
+.d-essai .d-essai__releve dd { margin: 0; font-size: var(--t-expl); line-height: 1.3; font-weight: 600; }
+.d-essai .d-essai__lecture { margin: 0; min-height: 4.4em; font-size: var(--t-expl); line-height: 1.38; }
+.d-essai .d-essai__lecture b { font-weight: 700; }
+.d-essai .d-essai__lecture span { font-style: italic; }
+
+/* ───────────── le repère de marée */
+.d-essai .d-essai__repere { position: sticky; top: 0; height: 0; z-index: 5; }
+.d-essai .d-essai__repere-in { position: absolute; left: 0; top: 0; width: var(--marge); height: 100cqh; }
+.d-essai .d-essai__repere svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.d-essai .d-essai__repere path { fill: none; vector-effect: non-scaling-stroke; }
+.d-essai .d-essai__repere-cerne { stroke: var(--brume); stroke-width: 5px; }
+.d-essai .d-essai__repere-trait { stroke: var(--encre); stroke-width: 1.3px; }
+.d-essai .d-essai__repere-point { position: absolute; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--encre); box-shadow: 0 0 0 3px var(--brume); pointer-events: none; }
+.d-essai .d-essai__repere button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brume);
+  color: var(--encre);
+  font: 500 var(--t-notion) / 1 "Literata Variable", Georgia, serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.d-essai .d-essai__repere button[aria-current="true"] { background: var(--encre); color: var(--brume); font-weight: 700; }
+
+/* ───────────── la scène : aplats et traits */
+.d-essai .d-essai__eau { fill: var(--eau); }
+.d-essai .d-essai__terre { fill: var(--brume); }
+.d-essai .d-essai__bati { fill: #d2d7d0; }
+.d-essai .d-essai__rue { fill: none; stroke: #c3c9c2; stroke-width: 1.4px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.d-essai .d-essai__riviere { fill: none; stroke: var(--eau); stroke-width: 1.3px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.d-essai .d-essai__eau-trait { fill: none; stroke: var(--eau); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.d-essai .d-essai__relief { image-rendering: pixelated; }
+.d-essai .d-essai__route { fill: none; stroke: var(--pierre); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.d-essai .d-essai__route--1 { stroke-width: 2px; }
+.d-essai .d-essai__route--2 { stroke: #5b6260; stroke-width: 0.9px; }
+.d-essai .d-essai__carroyage line { stroke: var(--encre); stroke-opacity: 0.6; stroke-width: 0.7px; vector-effect: non-scaling-stroke; }
+.d-essai .d-essai__feuille { fill: none; stroke: var(--encre); stroke-width: 1px; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
+/* chapitre III : la feuille, son cadre, ce que les notes y désignent */
+.d-essai .d-essai__feuille-carte { position: absolute; overflow: hidden; z-index: 1; }
+.d-essai .d-essai__cadre { fill: none; stroke: var(--encre); stroke-width: 1.2px; }
+.d-essai .d-essai__cellule { fill: none; stroke: var(--encre); stroke-width: 2px; }
+.d-essai .d-essai__sommet { fill: var(--ecume); stroke: var(--encre); stroke-width: 1px; }
+.d-essai .d-essai__chiffres-marge { font-variant-numeric: lining-nums tabular-nums; }
+
+.d-essai .d-essai__etq { fill: var(--encre); }
+.d-essai .d-essai__etq--it { font-style: italic; }
+.d-essai .d-essai__etq--lieu { font-style: italic; font-weight: 500; letter-spacing: 0.09em; }
+.d-essai .d-essai__etq--eau { fill: var(--ecume); font-style: italic; }
+.d-essai .d-essai__etq--large { letter-spacing: 0.24em; }
+.d-essai .d-essai__etq--pierre { fill: var(--brume); }
+.d-essai .d-essai__etq--valeur { font-weight: 800; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.01em; }
+.d-essai .d-essai__etq--unite { font-weight: 400; }
+.d-essai .d-essai__etq--fort { font-weight: 700; }
+.d-essai .d-essai__chiffres-svg { font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+
+.d-essai .d-essai__hero text { font-size: 100px; font-variant-numeric: lining-nums; }
+.d-essai .d-essai__hero-n { font-weight: 800; letter-spacing: -0.025em; }
+.d-essai .d-essai__hero-m { font-weight: 300; }
+
+.d-essai .d-essai__grat { stroke: var(--encre); stroke-width: 1.1px; }
+.d-essai .d-essai__lien { fill: none; stroke: var(--encre); stroke-width: 1.5px; stroke-dasharray: 5 5; }
+.d-essai .d-essai__cote { stroke: var(--encre); stroke-width: 1.8px; }
+.d-essai .d-essai__point { fill: var(--ecume); stroke: var(--encre); stroke-width: 2px; }
+.d-essai .d-essai__point--creux { fill: none; stroke: var(--encre); stroke-width: 2px; stroke-dasharray: 3 3.5; }
+.d-essai .d-essai__point--coeur { fill: var(--encre); }
+.d-essai .d-essai__point--vu { fill: var(--encre); }
+.d-essai .d-essai__lieu { fill: var(--encre); stroke: var(--brume); stroke-width: 1.2px; }
+.d-essai .d-essai__lieu--vu { fill: var(--ecume); stroke: var(--encre); stroke-width: 2px; }
+.d-essai .d-essai__mire { stroke: var(--encre); stroke-width: 1px; }
+.d-essai .d-essai__mire--eau { stroke-width: 4.5px; }
+.d-essai .d-essai__maree { fill: none; stroke: var(--ecume); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
+.d-essai .d-essai__maree--air { stroke: var(--encre); }
+.d-essai .d-essai__plume { fill: var(--ecume); stroke: var(--encre); stroke-width: 2px; }
+.d-essai .d-essai__plomb { stroke: var(--ecume); stroke-width: 1px; stroke-dasharray: 2 4; }
+.d-essai .d-essai__zero { stroke-width: 1.5px; stroke-dasharray: 2 5; }
+.d-essai .d-essai__rappel { stroke: var(--ecume); stroke-width: 1.2px; }
+.d-essai .d-essai__fleche { fill: none; stroke: var(--ecume); stroke-width: 1.6px; }
+.d-essai .d-essai__losange { fill: var(--encre); stroke: var(--brume); stroke-width: 2px; }
+.d-essai .d-essai__echelle .d-essai__trait { fill: none; stroke: var(--encre); stroke-width: 1.6px; }
+.d-essai .d-essai__sonde :is(circle, path) { fill: none; stroke: var(--encre); stroke-width: 1.5px; pointer-events: none; }
+
+/* Chapitre III : un calque SVG par couche ; seule l’opacité change (aucun retraçage au défilement). */
+.d-essai .d-essai__calque { pointer-events: none; will-change: opacity; }
+.d-essai .d-essai__calque .d-essai__entite { pointer-events: all; }
+.d-essai .d-essai__calque--libre { transition: opacity 0.18s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .d-essai .d-essai__calque--libre { transition: none; }
+}
+
+/* éléments manipulables de la scène */
+.d-essai .d-essai__zone, .d-essai .d-essai__prise-zone { fill: transparent; stroke: transparent; stroke-width: 2px; }
+.d-essai .d-essai__prise { outline: none; }
+.d-essai .d-essai__prise--active { cursor: grab; touch-action: none; }
+.d-essai .d-essai__prise--tenue { cursor: grabbing; }
+.d-essai .d-essai__prise--active:hover .d-essai__prise-zone { stroke: var(--encre); stroke-dasharray: 2 5; }
+.d-essai .d-essai__prise:focus-visible .d-essai__prise-zone { stroke: var(--encre); stroke-width: 2.5px; }
+.d-essai .d-essai__entite { outline: none; cursor: default; }
+.d-essai .d-essai__entite:focus-visible .d-essai__zone { stroke: var(--encre); stroke-width: 2.5px; }
+
+/* ───────────── pied */
+.d-essai .d-essai__pied { padding: 5cqh 8.4cqw 6cqh; font-size: var(--t-notion); line-height: 1.45; font-style: italic; color: var(--encre-2); max-width: 78cqw; }
+.d-essai .d-essai__pied p { margin: 0 0 0.4em; }

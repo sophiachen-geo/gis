@@ -1,0 +1,93 @@
+{
+  "id": "tpl-grammaire-espace",
+  "nom": "Grammaire de l’espace",
+  "sousTitre": "point, ligne, zone, cellule",
+  "version": "1.0.0",
+  "direction": 8,
+  "classeRacine": ".d-registre",
+  "entree": "src/design/index.tsx",
+  "proprietes": "DesignProps : { exp: 1 | 2 | 3 ; surExp(n) } — voir src/moteur/design.ts",
+  "conteneur": "élément avec container-type: size et container-name: scene (voir src/scene.css)",
+  "polices": [
+    "@fontsource-variable/archivo/wdth.css"
+  ],
+  "contratDeContenu": {
+    "contenu/content": [
+      "AMBIGUITE_GEO",
+      "COORD",
+      "COUCHE",
+      "COUCHES",
+      "CoucheId",
+      "ETAPES",
+      "EXPERIENCES",
+      "GENRE_LIEU",
+      "LectureId",
+      "MESURE",
+      "MODULE",
+      "NOTIONS_COUCHES",
+      "NOTIONS_SCR",
+      "NumExperience",
+      "VALEUR",
+      "degres",
+      "distanceLisible",
+      "lectures",
+      "maree",
+      "nb"
+    ],
+    "moteur/design": [
+      "DesignProps"
+    ],
+    "moteur/geo": [
+      "ATTRIBUTION",
+      "Emprise",
+      "PORT",
+      "REGION",
+      "Route",
+      "Trace",
+      "Vue",
+      "cadre",
+      "chemin",
+      "cheminEau",
+      "grilleRelief",
+      "lieuProche",
+      "planEau",
+      "port",
+      "region",
+      "stationProche",
+      "stationVQ",
+      "stations",
+      "vue"
+    ],
+    "moteur/geodesy": [
+      "EN",
+      "SCR",
+      "ScrId",
+      "depuisPlan",
+      "exprimer",
+      "lire",
+      "nad27VersNad83",
+      "versPlan"
+    ],
+    "moteur/hooks": [
+      "pasClavier",
+      "useCouches",
+      "useTaille"
+    ]
+  },
+  "apercus": {
+    "planche": "apercu/apercu.jpg",
+    "ecrans": [
+      "apercu/1-bureau.jpg",
+      "apercu/1-classe.jpg",
+      "apercu/2-bureau.jpg",
+      "apercu/2-classe.jpg",
+      "apercu/3-bureau.jpg",
+      "apercu/3-classe.jpg"
+    ]
+  },
+  "origine": {
+    "depot": "src/designs/07-registre",
+    "galerie": "#/d/grammaire/1",
+    "commit": "e9074d7"
+  }
+}

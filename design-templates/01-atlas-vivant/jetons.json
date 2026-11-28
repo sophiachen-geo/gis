@@ -1,0 +1,142 @@
+{
+  "modele": "tpl-atlas-vivant",
+  "classeRacine": ".d-atlas",
+  "feuilleDeStyle": "src/design/atlas.css",
+  "note": "Relevé automatique (scripts/extraire-modeles.mjs). Les rôles et les règles d’usage sont décrits dans README.md.",
+  "paquetsDePolices": [
+    "@fontsource-variable/bodoni-moda/opsz.css",
+    "@fontsource-variable/bodoni-moda/opsz-italic.css",
+    "@fontsource-variable/libre-franklin/index.css",
+    "@fontsource-variable/libre-franklin/wght-italic.css"
+  ],
+  "famillesDePolices": [
+    "var(--franklin)",
+    "var(--didone)",
+    "\"Bodoni Moda Variable\", \"Bodoni MT\", Didot, \"Times New Roman\", serif",
+    "\"Libre Franklin Variable\", \"Libre Franklin\", \"Franklin Gothic Medium\", Arial, sans-serif"
+  ],
+  "proprietesPersonnalisees": [
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--papier",
+      "valeur": "#fdfdfb"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--noir",
+      "valeur": "#1b1b19"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--gris",
+      "valeur": "#66665f"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--bleu",
+      "valeur": "#1a6798"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--bleu-teinte",
+      "valeur": "#d2e5f1"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--bistre",
+      "valeur": "#9a6a3a"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--magenta",
+      "valeur": "#b4106c"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--u",
+      "valeur": "13px"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--lecture",
+      "valeur": "calc(var(--u) * 1.385)"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--t",
+      "valeur": "calc(var(--u) / 13)"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--didone",
+      "valeur": "\"Bodoni Moda Variable\", \"Bodoni MT\", Didot, \"Times New Roman\", serif"
+    },
+    {
+      "selecteur": ".d-atlas",
+      "nom": "--franklin",
+      "valeur": "\"Libre Franklin Variable\", \"Libre Franklin\", \"Franklin Gothic Medium\", Arial, sans-serif"
+    }
+  ],
+  "couleurs": [
+    {
+      "valeur": "#a5a49d",
+      "occurrences": 2
+    },
+    {
+      "valeur": "#8d8d86",
+      "occurrences": 2
+    },
+    {
+      "valeur": "#fdfdfb",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#1b1b19",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#66665f",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#1a6798",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#d2e5f1",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#9a6a3a",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b4106c",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#e2e1db",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#8b8a84",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#74736d",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#77766f",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#c9c9c2",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#a3a39c",
+      "occurrences": 1
+    }
+  ]
+}

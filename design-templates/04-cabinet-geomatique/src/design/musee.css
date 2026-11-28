@@ -1,0 +1,398 @@
+/* Direction 2 — « Cabinet de géomatique ».
+   Trois vitrines : mesures, documents, représentations. Aplats, objets dessinés au trait noir,
+   pupitre noir. Toutes les mesures dérivent de --u (≈ 1 % de la scène), limité par la hauteur
+   pour que chaque salle tienne sans défilement.
+
+   COULEUR — une seule convention, celle des cartes marines canadiennes :
+     chamois = la terre · vert = l’estran (ce que la marée couvre et découvre) · bleu = l’eau.
+   Les trois murs prennent ces trois teintes ; toutes les cartes de toutes les salles aussi.
+
+   TYPOGRAPHIE — une hiérarchie d’exposition, deux graisses (500, 700) :
+     titre mural · chiffre · texte moyen (phrase, étiquettes fortes) · lecture (cartels) · petit. */
+
+.d-musee {
+  --u: min(1cqw, 1.6cqh);
+  --sol-h: calc(var(--u) * 9);
+  --marge: max(calc(var(--u) * 4), calc((100cqw - var(--u) * 100) / 2 + var(--u) * 4));
+  --col-g: calc(var(--u) * 29);
+
+  --terre: #f2dc8a;
+  --terre-sol: #dcc46e;
+  --bati: #d0b45a;
+  --estran: #b6d08a;
+  --estran-sol: #9fbb73;
+  --eau: #a9d4ea;
+  --eau-sol: #8fc0d9;
+  --eau-trait: #2a7399;
+  --encre: #111;
+
+  --t-titre: calc(var(--u) * 4.6);
+  --t-chiffre: calc(var(--u) * 5.6);
+  --t-moyen: calc(var(--u) * 1.75);
+  --t-lecture: max(16px, calc(var(--u) * 1.3));
+  --t-petit: max(13px, calc(var(--u) * 1.02));
+
+  --focus: #111;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #111;
+  color: var(--encre);
+  font-family: "Bricolage Grotesque Variable", "Arial Narrow", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-stretch: 100%;
+  line-height: 1.25;
+  outline: none;
+}
+.d-musee[data-salle="1"] { --sol-c: var(--terre-sol); }
+.d-musee[data-salle="2"] { --sol-c: var(--estran-sol); }
+.d-musee[data-salle="3"] { --sol-c: var(--eau-sol); }
+
+.d-musee *, .d-musee *::before, .d-musee *::after { box-sizing: border-box; }
+.d-musee button { font-family: inherit; }
+.d-musee :focus-visible { outline: calc(var(--u) * 0.32) solid var(--focus); outline-offset: calc(var(--u) * 0.26); }
+.d-musee__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.d-musee__nowrap { white-space: nowrap; }
+.d-musee__etroit { display: none; }
+
+/* ───────────── la caméra et le ruban des trois salles */
+.d-musee__camera { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+.d-musee__ruban { position: absolute; z-index: 1; top: 0; left: 0; height: 100%; width: 300cqw; display: flex; }
+.d-musee--pret .d-musee__ruban { transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .d-musee--pret .d-musee__ruban { transition: none; }
+  .d-musee * { transition: none !important; }
+}
+
+.d-musee__salle {
+  flex: 0 0 100cqw;
+  height: 100%;
+  position: relative;
+  color: var(--encre);
+  /* trois bandes franches (pas un dégradé) : le mur, la plinthe, le sol */
+  background: linear-gradient(
+    var(--mur) 0 calc(100% - var(--sol-h)),
+    var(--plinthe) calc(100% - var(--sol-h)) calc(100% - var(--sol-h) + var(--u) * 0.3),
+    var(--sol) calc(100% - var(--sol-h) + var(--u) * 0.3)
+  );
+  display: grid;
+  grid-template-columns: var(--col-g) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: calc(var(--u) * 3);
+  padding: calc(var(--u) * 2.5) var(--marge) var(--sol-h);
+}
+.d-musee__salle--1 { --mur: var(--terre); --sol: var(--terre-sol); --plinthe: #b39a45; }
+.d-musee__salle--2 { --mur: var(--estran); --sol: var(--estran-sol); --plinthe: #7c9a52; }
+.d-musee__salle--3 { --mur: var(--eau); --sol: var(--eau-sol); --plinthe: #679db8; }
+
+/* Même gabarit dans les trois salles : à gauche le titre mural et le cartel ; à droite la vitrine,
+   son annonce, puis le pupitre. */
+.d-musee__gauche { grid-column: 1; grid-row: 1 / 3; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 1.7); padding-bottom: calc(var(--u) * 1.6); }
+.d-musee__mur { grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 1); padding-bottom: calc(var(--u) * 1); }
+
+/* ───────────── le titre mural */
+.d-musee__question { margin: 0; font-size: var(--t-titre); font-weight: 700; font-stretch: 88%; line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+
+/* ───────────── le cartel */
+.d-musee__cartel { background: #fff; color: #111; padding: calc(var(--u) * 1.1) calc(var(--u) * 1.4) calc(var(--u) * 1.4); }
+.d-musee__cartel-num { margin: 0 0 calc(var(--u) * 0.7); padding-bottom: calc(var(--u) * 0.3); border-bottom: calc(var(--u) * 0.2) solid #111; font-size: var(--t-petit); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.d-musee__cartel-titre { margin: 0 0 calc(var(--u) * 0.4); font-size: var(--t-lecture); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+.d-musee__cartel-txt { margin: 0; font-size: var(--t-lecture); line-height: 1.3; font-weight: 500; }
+.d-musee__cartel-note { margin: calc(var(--u) * 0.7) 0 0; font-size: var(--t-petit); font-weight: 700; }
+
+/* ───────────── la légende des teintes, au pied de la colonne de gauche */
+.d-musee__teintes { margin: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 0.4) calc(var(--u) * 0.9); font-size: var(--t-petit); font-weight: 500; line-height: 1.1; }
+.d-musee__teintes span:first-child { flex: 1 1 100%; font-weight: 700; }
+.d-musee__teinte { display: inline-flex; align-items: center; gap: calc(var(--u) * 0.45); }
+.d-musee__teinte::before { content: ""; width: calc(var(--u) * 2.2); height: calc(var(--u) * 1.3); border: calc(var(--u) * 0.16) solid #111; }
+.d-musee__teinte--terre::before { background: var(--terre); }
+.d-musee__teinte--estran::before { background: var(--estran); }
+.d-musee__teinte--eau::before { background: var(--eau); }
+
+/* ───────────── la vitrine : des objets, chacun sur sa planche, avec son étiquette */
+.d-musee__vitrine { min-height: 0; display: grid; gap: calc(var(--u) * 1.5); align-items: start; }
+.d-musee__vitrine--1 { grid-template-columns: calc(var(--u) * 22.5) minmax(0, 1fr); }
+.d-musee__vitrine--2 { grid-template-columns: minmax(0, 1fr) calc(var(--u) * 13); }
+.d-musee__objet { margin: 0; min-width: 0; }
+.d-musee__planche { background: #fff; border: calc(var(--u) * 0.24) solid #111; line-height: 0; }
+.d-musee__planche svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.d-musee__etiquette { margin-top: calc(var(--u) * 0.5); font-size: var(--t-lecture); line-height: 1.2; font-weight: 500; text-wrap: pretty; }
+.d-musee__etiquette b { font-weight: 700; }
+.d-musee__objet-colonne { min-width: 0; display: grid; gap: calc(var(--u) * 1); }
+.d-musee__annonce { margin: auto 0 0; min-height: 2.4em; display: flex; align-items: flex-end; font-size: var(--t-lecture); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+
+/* — le dessin des objets : trait noir, teintes des cartes marines */
+.d-musee__terre { fill: var(--terre); stroke: #111; stroke-width: 2.5px; stroke-linejoin: round; }
+.d-musee__terre--fond { stroke: none; }
+.d-musee__eau { fill: var(--eau); stroke: #111; stroke-width: 2.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.d-musee__estran { fill: var(--estran); stroke: #111; stroke-width: 2px; }
+.d-musee__bati { fill: var(--bati); }
+.d-musee__feuille-vierge { fill: #fff; }
+.d-musee__regle { fill: #fff; stroke: #111; stroke-width: 3px; }
+.d-musee__trait { fill: none; stroke: #111; stroke-width: 2px; }
+.d-musee__trait--fort { stroke-width: 3.5px; }
+.d-musee__trait--absent { stroke: #555; stroke-dasharray: 7 6; }
+.d-musee__zero { stroke: #111; stroke-width: 3px; stroke-dasharray: 10 7; }
+.d-musee__index { fill: #111; }
+.d-musee__index-trait { stroke: #111; stroke-width: 4px; }
+.d-musee__gravure { font-size: 21px; font-weight: 500; font-stretch: 88%; fill: #111; font-variant-numeric: tabular-nums; }
+.d-musee__gravure--forte { font-weight: 700; }
+.d-musee__gravure--absente { fill: #555; }
+.d-musee__gravure--ronde { font-size: 18px; letter-spacing: 2px; }
+.d-musee__valeur { font-size: 42px; font-weight: 700; font-stretch: 88%; letter-spacing: -0.01em; fill: #111; }
+.d-musee__plaquette { fill: #fff; stroke: #111; stroke-width: 2.5px; }
+.d-musee__plaquette--vide { fill: none; stroke: #555; stroke-dasharray: 7 6; }
+.d-musee__ligne-ici rect { fill: #111; }
+.d-musee__ligne-ici text { fill: #fff; }
+.d-musee__medaille { fill: #fff; stroke: #111; stroke-width: 3px; }
+.d-musee__medaille--vide { fill: none; stroke: #555; stroke-dasharray: 7 6; }
+.d-musee__medaille-cercle { fill: none; stroke: #111; stroke-width: 2.5px; stroke-linejoin: round; }
+/* pastille numérotée : en pointillé tant que la pièce manque, pleine une fois posée */
+.d-musee__repere circle { fill: #fff; stroke: #111; stroke-width: 2.5px; stroke-dasharray: 5 4; }
+.d-musee__repere text { font-size: 21px; font-weight: 700; fill: #111; }
+.d-musee__repere--pose circle { fill: #111; stroke-dasharray: none; }
+.d-musee__repere--pose text { fill: #fff; }
+/* — les cartes */
+.d-musee__pt { fill: #fff; stroke: #111; stroke-width: 4px; }
+.d-musee__pt--ici { fill: #111; stroke: #fff; stroke-width: 5px; }
+.d-musee__halo { fill: #fff; stroke: #111; stroke-width: 4px; }
+.d-musee__cote { font-size: 27px; font-weight: 700; font-stretch: 88%; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
+.d-musee__cote--ici { font-size: 36px; }
+.d-musee__cote--nue { font-size: 24px; font-weight: 500; stroke: none; }
+.d-musee__fantome { fill: #fff; fill-opacity: 0.9; stroke: #111; stroke-width: 5px; stroke-dasharray: 9 8; }
+.d-musee__doute { font-size: 40px; font-weight: 700; fill: #111; }
+
+/* — les verdicts : subordonnés à la carte */
+.d-musee__verdicts { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * 0.35); }
+.d-musee__verdict-item { display: flex; align-items: baseline; gap: calc(var(--u) * 0.8); font-size: var(--t-lecture); line-height: 1.15; font-weight: 500; }
+.d-musee__verdict-mot { flex: none; min-width: 3.3em; padding: 0.12em 0; border: calc(var(--u) * 0.18) solid #111; text-align: center; font-size: var(--t-petit); font-weight: 700; letter-spacing: 0.03em; line-height: 1.1; }
+.d-musee__verdict-item--oui { font-weight: 700; }
+.d-musee__verdict-item--oui .d-musee__verdict-mot { background: #111; color: #fff; }
+
+/* ───────────── le pupitre : un bloc noir posé sur le sol, au même endroit dans les trois salles */
+.d-musee__pupitre {
+  --focus: #fff;
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  z-index: 1;
+  min-height: calc(var(--u) * 9.6);
+  margin-bottom: calc(var(--u) * -1.5);
+  background: #111;
+  color: #fff;
+  padding: calc(var(--u) * 1.15) calc(var(--u) * 1.5) calc(var(--u) * 1.2);
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--u) * 1.5);
+}
+.d-musee__pupitre-titre { margin: 0 0 calc(var(--u) * 0.55); display: block; font-size: var(--t-petit); font-weight: 700; line-height: 1.15; }
+.d-musee__pupitre-titre span { font-weight: 500; }
+
+.d-musee__touches { flex: 0 0 calc(var(--u) * 15); display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 0.7); padding-left: calc(var(--u) * 1.5); border-left: calc(var(--u) * 0.15) solid #666; }
+.d-musee__touche { min-height: calc(var(--u) * 3.2); padding: calc(var(--u) * 0.35) calc(var(--u) * 1); background: transparent; color: #fff; border: calc(var(--u) * 0.2) solid #fff; font-size: var(--t-petit); font-weight: 700; line-height: 1.05; text-align: left; cursor: pointer; }
+.d-musee__touche--forte { min-height: calc(var(--u) * 3.9); background: #fff; color: #111; font-size: var(--t-lecture); box-shadow: 0 calc(var(--u) * 0.4) 0 #7a7a7a; transform: translateY(calc(var(--u) * -0.4)); }
+.d-musee__touche--forte small { display: block; margin-top: calc(var(--u) * 0.1); font-size: var(--t-petit); font-weight: 500; line-height: 1.05; }
+.d-musee__touche--forte:active:not(:disabled) { box-shadow: none; transform: none; }
+.d-musee__touche:disabled { cursor: default; border-style: dashed; color: #bbb; border-color: #bbb; }
+.d-musee__touche--forte:disabled { background: transparent; box-shadow: none; transform: none; }
+
+/* ═════════════ SALLE 1 — MESURES */
+/* la phrase : chaque blanc porte le numéro de la pièce qui manque */
+.d-musee__enonce { margin: 0; font-size: var(--t-moyen); line-height: 1.42; font-weight: 500; }
+.d-musee__enonce b, .d-musee__trou--plein { font-weight: 700; }
+.d-musee__trou { display: inline-flex; justify-content: center; align-items: flex-end; vertical-align: baseline; min-height: 1.15em; border-bottom: calc(var(--u) * 0.24) solid currentColor; }
+.d-musee__trou--plein { display: inline; border-bottom: 0; min-height: 0; }
+.d-musee__trou-num { display: grid; place-items: center; width: 1.25em; height: 1.25em; margin-bottom: 0.12em; border: calc(var(--u) * 0.14) dashed currentColor; border-radius: 50%; font-size: 0.66em; font-weight: 700; line-height: 1; }
+
+/* les sept poussoirs numérotés : le numéro est celui de la pièce dans la vitrine */
+.d-musee__poussoirs { flex: 1 1 auto; display: flex; justify-content: space-between; gap: calc(var(--u) * 0.4); }
+.d-musee__poussoir { flex: 1 1 0; min-width: 0; padding: calc(var(--u) * 0.45) 0 0; background: none; border: 0; color: inherit; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.55); cursor: pointer; }
+.d-musee__capuchon { width: calc(var(--u) * 4.2); height: calc(var(--u) * 4.2); border-radius: 50%; background: #fff; color: #111; display: grid; place-items: center; font-size: calc(var(--u) * 2.1); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 calc(var(--u) * 0.45) 0 #7a7a7a; transform: translateY(calc(var(--u) * -0.45)); transition: transform 0.08s, box-shadow 0.08s; }
+/* enfoncé : à plat, à la teinte de la salle, cerclé — trois indices, pas la seule couleur */
+.d-musee__poussoir[aria-pressed="true"] .d-musee__capuchon { background: var(--mur); box-shadow: inset 0 0 0 calc(var(--u) * 0.3) var(--mur), inset 0 0 0 calc(var(--u) * 0.52) #111; transform: none; }
+.d-musee__poussoir[aria-disabled="true"] .d-musee__capuchon { background: transparent; color: #fff; outline: calc(var(--u) * 0.24) dashed #fff; outline-offset: calc(var(--u) * -0.24); box-shadow: none; transform: none; }
+.d-musee__poussoir[aria-disabled="true"] { cursor: not-allowed; }
+.d-musee__poussoir-nom { font-size: var(--t-petit); font-weight: 700; font-stretch: 88%; line-height: 1.08; text-align: center; text-wrap: balance; }
+.d-musee__poussoir[aria-pressed="true"] .d-musee__poussoir-nom { text-decoration: underline; text-decoration-thickness: 0.1em; text-underline-offset: 0.18em; }
+
+/* ═════════════ SALLE 2 — DOCUMENTS */
+/* la note où l’on a relevé les coordonnées */
+.d-musee__releve { margin: 0; align-self: flex-start; background: #fff; padding: calc(var(--u) * 0.8) calc(var(--u) * 1.4) calc(var(--u) * 0.9); display: grid; font-size: calc(var(--u) * 2.3); font-weight: 700; line-height: 1.16; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.d-musee__releve small { margin-bottom: calc(var(--u) * 0.3); font-size: var(--t-petit); font-weight: 700; line-height: 1.1; }
+.d-musee__releve i { display: inline-block; width: 1.15em; font-style: normal; font-weight: 500; }
+
+.d-musee__cadre-carte { fill: none; stroke: #111; stroke-width: 3px; }
+.d-musee__marge { font-size: 21px; font-weight: 500; fill: #111; font-variant-numeric: tabular-nums; }
+.d-musee__marge--forte { font-weight: 700; }
+.d-musee__epingle-lettre { font-size: 44px; font-weight: 700; }
+.d-musee__hors { font-size: 27px; font-weight: 700; fill: #fff; }
+/* le récepteur */
+.d-musee__boitier { fill: #111; }
+.d-musee__ecran { fill: #fff; }
+.d-musee__reglage { fill: #111; }
+.d-musee__affichage { font-size: 20px; font-weight: 500; fill: #111; font-variant-numeric: tabular-nums; }
+.d-musee__affichage--titre { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; }
+.d-musee__affichage--chiffres { font-size: 26px; font-weight: 700; }
+.d-musee__affichage--inverse { fill: #fff; }
+
+.d-musee__resultat { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr); column-gap: calc(var(--u) * 2.2); align-items: end; }
+.d-musee__resultat p { margin: 0; }
+.d-musee__ecart span { display: block; margin-bottom: calc(var(--u) * 0.2); font-size: var(--t-petit); font-weight: 700; }
+.d-musee__ecart b { display: block; font-size: var(--t-chiffre); font-weight: 700; font-stretch: 88%; line-height: 0.86; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.d-musee__corps b { display: block; font-size: var(--t-moyen); font-weight: 700; line-height: 1.08; }
+.d-musee__corps small { display: block; margin-top: calc(var(--u) * 0.2); font-size: var(--t-petit); font-weight: 500; }
+.d-musee__ou { font-size: var(--t-lecture); line-height: 1.2; font-weight: 500; }
+.d-musee__ou--large { grid-column: 2 / 4; align-self: center; font-size: var(--t-moyen); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+
+/* le vote : sur le pupitre, comme toutes les commandes */
+.d-musee__vote-titre { flex: 1 1 0; align-self: center; margin: 0; font-size: var(--t-lecture); }
+.d-musee__vote { flex: 2.4 1 0; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.3); align-items: center; }
+.d-musee__vote-btn { min-height: calc(var(--u) * 6.4); border: 0; background: #fff; color: #111; display: flex; align-items: baseline; justify-content: center; gap: calc(var(--u) * 1); padding: calc(var(--u) * 0.9) calc(var(--u) * 1); font-size: calc(var(--u) * 3.6); font-weight: 700; font-stretch: 88%; line-height: 1; cursor: pointer; box-shadow: 0 calc(var(--u) * 0.5) 0 #7a7a7a; transform: translateY(calc(var(--u) * -0.5)); transition: transform 0.08s, box-shadow 0.08s; }
+.d-musee__vote-btn:active { transform: none; box-shadow: none; }
+.d-musee__vote-btn small { font-size: var(--t-lecture); font-weight: 500; font-stretch: 100%; line-height: 1; }
+
+.d-musee__selecteur-bloc { flex: 1.75 1 0; min-width: 0; }
+.d-musee__selecteur { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 0.35); padding: calc(var(--u) * 0.35); border: calc(var(--u) * 0.2) solid #fff; }
+.d-musee__selecteur button { min-height: calc(var(--u) * 5); padding: calc(var(--u) * 0.3); background: transparent; color: #fff; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 0.2); line-height: 1; cursor: pointer; }
+.d-musee__selecteur button b { font-size: calc(var(--u) * 1.6); font-weight: 700; }
+.d-musee__selecteur button span { font-size: var(--t-petit); font-weight: 500; text-align: center; line-height: 1.05; white-space: nowrap; }
+.d-musee__selecteur button[aria-checked="true"] { background: #fff; color: #111; }
+.d-musee__selecteur button:focus-visible { outline-offset: calc(var(--u) * 0.5); }
+
+.d-musee__levier-bloc { flex: 1 1 0; min-width: 0; padding-left: calc(var(--u) * 1.5); border-left: calc(var(--u) * 0.15) solid #666; }
+.d-musee__levier { display: flex; align-items: center; gap: calc(var(--u) * 0.9); font-size: var(--t-petit); font-weight: 700; white-space: nowrap; }
+.d-musee__levier input { flex: 1 1 auto; min-width: 0; height: calc(var(--u) * 5.2); margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: ew-resize; }
+.d-musee__levier input::-webkit-slider-runnable-track { height: calc(var(--u) * 0.7); background: #fff; }
+.d-musee__levier input::-moz-range-track { height: calc(var(--u) * 0.7); background: #fff; }
+.d-musee__levier input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: calc(var(--u) * 2.4); height: calc(var(--u) * 4.6); margin-top: calc(var(--u) * -1.95); border: calc(var(--u) * 0.3) solid #111; background: #fff; box-shadow: 0 0 0 calc(var(--u) * 0.2) #fff; }
+.d-musee__levier input::-moz-range-thumb { width: calc(var(--u) * 2); height: calc(var(--u) * 4.2); border: calc(var(--u) * 0.3) solid #111; border-radius: 0; background: #fff; box-shadow: 0 0 0 calc(var(--u) * 0.2) #fff; }
+
+/* ═════════════ SALLE 3 — REPRÉSENTATIONS */
+.d-musee__vitrine--3 { grid-template-columns: calc(var(--u) * 37.5) calc(var(--u) * 19); gap: 0; align-items: stretch; }
+.d-musee__pile-dessin { position: relative; }
+.d-musee__pile-dessin svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; cursor: crosshair; }
+.d-musee__socle { fill: #fff; stroke: #111; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.d-musee__plaque-bord { fill: none; stroke: #111; stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.d-musee__c-relief { image-rendering: pixelated; }
+.d-musee__c-eau { fill: var(--eau); stroke: var(--eau-trait); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.d-musee__c-riviere { fill: none; stroke: var(--eau-trait); stroke-width: 2.4px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.d-musee__c-route-fond { fill: none; stroke: #fff; stroke-width: 7px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.d-musee__c-route { fill: none; stroke: #111; stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.d-musee__c-route--auto { stroke-width: 4.5px; }
+.d-musee__c-lieu { fill: #111; stroke: #fff; stroke-width: 1.4px; }
+.d-musee__c-station { fill: #fff; stroke: #111; stroke-width: 4px; vector-effect: non-scaling-stroke; }
+.d-musee__c-station-coeur { fill: #111; }
+.d-musee__tige { stroke: #111; stroke-width: 4px; vector-effect: non-scaling-stroke; }
+.d-musee__sonde-tige { stroke: #111; stroke-width: 4px; stroke-dasharray: 1 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.d-musee__sonde-repere { fill: #fff; stroke: #111; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.d-musee__sonde { position: absolute; width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); margin: calc(var(--u) * -2.2) 0 0 calc(var(--u) * -2.2); padding: 0; border-radius: 50%; border: calc(var(--u) * 0.4) solid #111; background: #fff6; cursor: grab; touch-action: none; }
+.d-musee__sonde:active { cursor: grabbing; }
+.d-musee__sonde span { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 0.9); height: calc(var(--u) * 0.9); margin: calc(var(--u) * -0.45); border-radius: 50%; background: #111; }
+
+.d-musee__poignees { list-style: none; margin: 0; padding: 0; position: relative; }
+.d-musee__poignees li { position: absolute; left: 0; right: 0; transform: translateY(-50%); }
+.d-musee__poignee { width: 100%; min-height: calc(var(--u) * 5.2); padding: calc(var(--u) * 0.5) calc(var(--u) * 0.9) calc(var(--u) * 0.5) calc(var(--u) * 0.7); display: flex; align-items: center; gap: calc(var(--u) * 0.9); background: #111; color: #fff; border: calc(var(--u) * 0.24) solid #111; text-align: left; cursor: pointer; }
+.d-musee__poignee[aria-pressed="false"] { background: transparent; color: #111; border-style: dashed; }
+/* la prise striée : des barres franches */
+.d-musee__poignee-prise { flex: none; width: calc(var(--u) * 1.3); align-self: stretch; background: repeating-linear-gradient(90deg, currentColor 0 calc(var(--u) * 0.26), transparent calc(var(--u) * 0.26) calc(var(--u) * 0.52)); }
+.d-musee__poignee-txt b { display: block; font-size: var(--t-lecture); font-weight: 700; line-height: 1.05; }
+.d-musee__poignee-txt small { display: block; margin-top: calc(var(--u) * 0.15); font-size: var(--t-petit); font-weight: 500; line-height: 1.1; }
+.d-musee__poignee[data-choisie] b { text-decoration: underline; text-decoration-thickness: 0.1em; text-underline-offset: 0.16em; }
+
+.d-musee__bascule-bloc { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 0.8); }
+.d-musee__bascule { display: flex; align-items: center; gap: calc(var(--u) * 1.1); padding: 0; background: none; border: 0; color: #fff; cursor: pointer; text-align: left; }
+.d-musee__bascule i { flex: none; position: relative; width: calc(var(--u) * 3.2); height: calc(var(--u) * 5.8); border: calc(var(--u) * 0.3) solid #fff; border-radius: calc(var(--u) * 1.6); }
+.d-musee__bascule i::after { content: ""; position: absolute; left: calc(var(--u) * 0.3); top: calc(var(--u) * 0.3); width: calc(var(--u) * 2); height: calc(var(--u) * 2); border-radius: 50%; background: #fff; transition: transform 0.18s; }
+.d-musee__bascule[aria-checked="true"] i::after { transform: translateY(calc(var(--u) * 2.6)); }
+.d-musee__bascule-noms { display: grid; gap: calc(var(--u) * 1); font-size: var(--t-lecture); font-weight: 500; line-height: 1; white-space: nowrap; }
+.d-musee__bascule-noms span { color: #b5b5b5; }
+.d-musee__bascule-noms span[data-actif] { color: #fff; font-weight: 700; text-decoration: underline; text-decoration-thickness: 0.1em; text-underline-offset: 0.2em; }
+
+.d-musee__lecture { flex: 1 1 0; min-width: 0; padding-left: calc(var(--u) * 1.5); border-left: calc(var(--u) * 0.15) solid #666; }
+.d-musee__lecture dl { margin: 0; display: grid; gap: calc(var(--u) * 0.05); font-size: var(--t-petit); line-height: 1.24; }
+.d-musee__lecture dl div { display: flex; gap: calc(var(--u) * 0.6); }
+.d-musee__lecture dt { flex: none; font-weight: 700; }
+.d-musee__lecture dt::after { content: "\00a0:"; }
+.d-musee__lecture dd { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-musee__lecture div[data-retiree] { color: #b5b5b5; }
+
+/* ═════════════ LE SOL : le méridien de la station, trois médaillons, une flèche */
+.d-musee__sol { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--sol-h); padding: calc(var(--u) * 1.3) var(--marge) 0; display: flex; align-items: center; gap: calc(var(--u) * 2.2); color: #111; --focus: #111; pointer-events: none; }
+/* la ligne du méridien, incrustée dans le sol */
+.d-musee__sol::before { content: ""; position: absolute; left: 0; right: 0; top: calc(50% + var(--u) * 0.65); height: calc(var(--u) * 0.5); margin-top: calc(var(--u) * -0.25); background: #111; }
+.d-musee__meridien { position: relative; flex: none; margin: 0 0 0 calc(var(--u) * -0.9); padding: calc(var(--u) * 0.25) calc(var(--u) * 0.9); background: var(--sol-c); display: grid; line-height: 1.1; transition: background-color 0.5s; }
+.d-musee__meridien span { font-size: var(--t-petit); font-weight: 500; }
+.d-musee__meridien b { font-size: var(--t-lecture); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.d-musee__parcours { position: relative; list-style: none; margin: 0; padding: 0; flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 1.5); }
+.d-musee__parcours li { display: flex; align-items: center; gap: calc(var(--u) * 0.8); }
+/* un médaillon dans le sol : un disque vu en perspective */
+.d-musee__medaillon { pointer-events: auto; flex: none; width: calc(var(--u) * 9.4); height: calc(var(--u) * 4.5); padding: 0; border-radius: 50%; border: calc(var(--u) * 0.42) solid #111; background: var(--sol-c); color: #111; display: grid; place-items: center; font-size: calc(var(--u) * 3.8); font-weight: 700; line-height: 1; cursor: pointer; transition: background-color 0.5s; }
+.d-musee__medaillon span { display: block; transform: scaleY(0.62); }
+.d-musee__medaillon[aria-current] { background: #111; color: var(--sol-c); }
+.d-musee__medaillon-titre { padding: calc(var(--u) * 0.2) calc(var(--u) * 0.8); background: var(--sol-c); font-size: var(--t-lecture); font-weight: 700; line-height: 1.1; transition: background-color 0.5s; }
+.d-musee__fleche { pointer-events: auto; flex: none; height: calc(var(--u) * 4.2); padding: 0 calc(var(--u) * 3.2) 0 calc(var(--u) * 1.5); border: 0; background: #111; color: var(--sol-c); clip-path: polygon(0 0, calc(100% - var(--u) * 2.2) 0, 100% 50%, calc(100% - var(--u) * 2.2) 100%, 0 100%); font-size: var(--t-lecture); font-weight: 700; white-space: nowrap; cursor: pointer; transition: color 0.5s; }
+.d-musee__fleche--retour { padding: 0 calc(var(--u) * 1.5) 0 calc(var(--u) * 3.2); clip-path: polygon(calc(var(--u) * 2.2) 0, 100% 0, 100% 100%, calc(var(--u) * 2.2) 100%, 0 50%); }
+.d-musee__fleche-court { display: none; }
+.d-musee__fleche:focus-visible { outline-color: var(--sol-c); outline-offset: calc(var(--u) * -0.7); }
+
+/* ═════════════ FORMATS ÉTROITS : on empile, chaque salle défile */
+@container scene (max-width: 999px) {
+  .d-musee { --u: clamp(8.6px, 2.15cqw, 16px); --sol-h: calc(var(--u) * 8); --marge: calc(var(--u) * 2.4); --t-petit: 13px; --t-lecture: max(16px, calc(var(--u) * 1.3)); --t-moyen: max(19px, calc(var(--u) * 1.75)); --t-titre: 9.4cqw; --t-chiffre: 15cqw; }
+  /* ordre de lecture : le titre, la vitrine, ses commandes, puis le cartel et la phrase */
+  .d-musee__salle { display: flex; flex-direction: column; gap: calc(var(--u) * 2.4); overflow-y: auto; padding-top: calc(var(--u) * 3); padding-bottom: calc(var(--sol-h) + var(--u) * 3); background: var(--mur); }
+  .d-musee__salle > * { flex: none; }
+  .d-musee__gauche { display: contents; }
+  .d-musee__mur { order: 2; padding-bottom: 0; }
+  .d-musee__pupitre { order: 3; margin-bottom: 0; flex-wrap: wrap; min-height: 0; }
+  .d-musee__releve { order: 1; }
+  .d-musee__cartel { order: 4; }
+  .d-musee__enonce { order: 5; }
+  .d-musee__annonce { min-height: 0; }
+  .d-musee__vitrine--1 { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); }
+  .d-musee__verdicts { order: 6; }
+  .d-musee__teintes { order: 7; margin-top: 0; }
+  .d-musee__vitrine--2 { grid-template-columns: minmax(0, 1fr); }
+  .d-musee__vitrine--2 .d-musee__objet:last-child { width: min(100%, 220px); }
+  .d-musee__resultat { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 1.2); }
+  .d-musee__poussoirs { flex-wrap: wrap; justify-content: flex-start; gap: calc(var(--u) * 1.4) calc(var(--u) * 0.6); }
+  .d-musee__poussoir { flex: 0 0 calc(25% - var(--u) * 0.5); }
+  .d-musee__capuchon { width: max(52px, calc(var(--u) * 4.5)); height: max(52px, calc(var(--u) * 4.5)); font-size: max(24px, calc(var(--u) * 2.1)); }
+  .d-musee__touches { flex: 1 1 100%; flex-direction: row; padding-left: 0; border-left: 0; }
+  .d-musee__touche { flex: 1 1 0; min-height: 52px; }
+  .d-musee__vote-titre { flex: 1 1 100%; }
+  .d-musee__vote { flex: 1 1 100%; }
+  .d-musee__vote-btn { min-height: 64px; font-size: max(30px, calc(var(--u) * 3.6)); flex-wrap: wrap; }
+  .d-musee__selecteur-bloc, .d-musee__levier-bloc { flex: 1 1 100%; padding-left: 0; border-left: 0; }
+  .d-musee__selecteur button { min-height: 60px; }
+  .d-musee__levier input { height: 56px; }
+  .d-musee__vitrine--3 { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 2); }
+  .d-musee__poignees { display: grid; gap: calc(var(--u) * 0.8); }
+  .d-musee__poignees li { position: static; transform: none; }
+  .d-musee__poignee { min-height: 56px; }
+  .d-musee__tige { display: none; }
+  .d-musee__sonde { width: 48px; height: 48px; margin: -24px 0 0 -24px; border-width: 4px; }
+  .d-musee__bascule-bloc { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+  .d-musee__lecture { flex: 1 1 100%; padding-left: 0; border-left: 0; }
+  .d-musee__lecture dd { white-space: normal; }
+  .d-musee__releve { font-size: max(22px, calc(var(--u) * 2.3)); }
+  .d-musee__sol { background: var(--sol-c); padding-top: 0; gap: calc(var(--u) * 1.2); transition: background-color 0.5s; }
+  .d-musee__sol::before { top: 50%; }
+  .d-musee__meridien span { display: none; }
+  .d-musee__meridien b { font-size: 13px; }
+  .d-musee__medaillon { width: calc(var(--u) * 7.6); height: calc(var(--u) * 4.4); font-size: calc(var(--u) * 3.6); }
+  .d-musee__medaillon-titre { display: none; }
+  .d-musee__fleche { height: calc(var(--u) * 4.6); font-size: max(13px, calc(var(--u) * 1.3)); padding-left: calc(var(--u) * 1.2); padding-right: calc(var(--u) * 2.8); }
+  .d-musee__fleche--retour { padding-left: calc(var(--u) * 2.8); padding-right: calc(var(--u) * 1.2); }
+}
+@container scene (max-width: 1180px) {
+  .d-musee__fleche-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .d-musee__fleche-court { display: inline; }
+  .d-musee__parcours { gap: calc(var(--u) * 0.8); }
+}
+@container scene (max-width: 560px) {
+  /* une seule colonne : le texte gravé des objets reste lisible */
+  .d-musee__vitrine--1 { grid-template-columns: minmax(0, 1fr); }
+  .d-musee__meridien { display: none; }
+  .d-musee__etroit { display: inline; }
+}

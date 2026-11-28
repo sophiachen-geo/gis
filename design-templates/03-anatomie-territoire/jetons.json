@@ -1,0 +1,92 @@
+{
+  "modele": "tpl-anatomie-territoire",
+  "classeRacine": ".d-geometral",
+  "feuilleDeStyle": "src/design/geometral.css",
+  "note": "Relevé automatique (scripts/extraire-modeles.mjs). Les rôles et les règles d’usage sont décrits dans README.md.",
+  "paquetsDePolices": [
+    "@fontsource-variable/jost"
+  ],
+  "famillesDePolices": [
+    "\"Jost Variable\", \"Jost\", \"Futura\", \"Century Gothic\", sans-serif",
+    "inherit"
+  ],
+  "proprietesPersonnalisees": [
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--carton",
+      "valeur": "#b9b7af"
+    },
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--encre",
+      "valeur": "#111110"
+    },
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--gouache",
+      "valeur": "#f6f4ec"
+    },
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--eau",
+      "valeur": "#6a9bbb"
+    },
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--coupe",
+      "valeur": "#b3261a"
+    },
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--t-min",
+      "valeur": "clamp(13px, 0.86cqw, 17.5px)"
+    },
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--t-lab",
+      "valeur": "clamp(13px, 0.92cqw, 18.5px)"
+    },
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--t-txt",
+      "valeur": "clamp(15px, 1.08cqw, 21px)"
+    },
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--t-lect",
+      "valeur": "clamp(18px, 1.26cqw, 25px)"
+    },
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--t-quest",
+      "valeur": "clamp(22px, 1.9cqw, 38px)"
+    },
+    {
+      "selecteur": ".d-geometral",
+      "nom": "--marge",
+      "valeur": "clamp(8px, 1.1cqw, 22px)"
+    }
+  ],
+  "couleurs": [
+    {
+      "valeur": "#b9b7af",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#111110",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#f6f4ec",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#6a9bbb",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b3261a",
+      "occurrences": 1
+    }
+  ]
+}

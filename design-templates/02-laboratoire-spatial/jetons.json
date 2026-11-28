@@ -1,0 +1,209 @@
+{
+  "modele": "tpl-laboratoire-spatial",
+  "classeRacine": ".d-instrument",
+  "feuilleDeStyle": "src/design/instrument.css",
+  "note": "Relevé automatique (scripts/extraire-modeles.mjs). Les rôles et les règles d’usage sont décrits dans README.md.",
+  "paquetsDePolices": [
+    "@fontsource/b612/400.css",
+    "@fontsource/b612/400-italic.css",
+    "@fontsource/b612/700.css",
+    "@fontsource/b612-mono/400.css",
+    "@fontsource/b612-mono/700.css"
+  ],
+  "famillesDePolices": [
+    "\"B612\", \"Segoe UI\", sans-serif",
+    "\"B612 Mono\", monospace",
+    "\"B612\", sans-serif"
+  ],
+  "proprietesPersonnalisees": [
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--noir",
+      "valeur": "#131316"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--rail",
+      "valeur": "#1d1d21"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--blanc",
+      "valeur": "#f1ede4"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--gris",
+      "valeur": "#bcb7ad"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--sourd",
+      "valeur": "#8f8b83"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--jaune",
+      "valeur": "#f0c02c"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--rouge",
+      "valeur": "#e23b2e"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--rouge-t",
+      "valeur": "#ff7a6b"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--filet",
+      "valeur": "rgba(241, 237, 228, 0.3)"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--papier",
+      "valeur": "#f2efe6"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--encre",
+      "valeur": "#17171a"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--encre-2",
+      "valeur": "#4f4c46"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--encre-3",
+      "valeur": "#8a857b"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--eau",
+      "valeur": "#cfdae0"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--rive",
+      "valeur": "#5f7887"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--rouge-p",
+      "valeur": "#b8261b"
+    },
+    {
+      "selecteur": ".d-instrument",
+      "nom": "--e",
+      "valeur": "1"
+    },
+    {
+      "selecteur": ".d-instrument .i-crans",
+      "nom": "--tic",
+      "valeur": "var(--blanc)"
+    },
+    {
+      "selecteur": ".d-instrument .i-crans--jaune",
+      "nom": "--tic",
+      "valeur": "var(--jaune)"
+    }
+  ],
+  "couleurs": [
+    {
+      "valeur": "#131316",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#1d1d21",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#f1ede4",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#bcb7ad",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#8f8b83",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#f0c02c",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#e23b2e",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#ff7a6b",
+      "occurrences": 1
+    },
+    {
+      "valeur": "rgba(241, 237, 228, 0.3)",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#f2efe6",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#17171a",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#4f4c46",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#8a857b",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#cfdae0",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#5f7887",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#b8261b",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#6a665e",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#dad5c9",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#a8a398",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#6f6b63",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#2d2c2a",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#46606f",
+      "occurrences": 1
+    },
+    {
+      "valeur": "#fff",
+      "occurrences": 1
+    }
+  ]
+}
