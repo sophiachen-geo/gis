@@ -1,0 +1,59 @@
+/* Chapitre 2 — Fig. 2.1 « Une valeur prend son sens ». Sélecteurs préfixés .ch02-. */
+
+.ch02-valeur { display: grid; gap: 0.9em; min-width: 0; }
+.ch02-valeur__plan { position: relative; min-width: 0; height: clamp(440px, 46vw, 640px); }
+@media (max-width: 700px) { .ch02-valeur__plan { height: 620px; } }
+.ch02-valeur__plan svg { position: absolute; inset: 0; display: block; overflow: visible; }
+
+/* transitions : la valeur voyage ; coupées par prefers-reduced-motion (plateforme) */
+.ch02-anime { transition: opacity 0.45s ease, transform 0.75s cubic-bezier(0.4, 0, 0.2, 1); }
+
+.ch02-nombre { font-weight: 640; font-stretch: 88%; }
+.ch02-barre { stroke: var(--encre); stroke-width: 6px; stroke-linecap: butt; fill: none; }
+.ch02-lisiere { fill: none; stroke: var(--pale); stroke-width: 1px; }
+.ch02-ecole { stroke: var(--encre); stroke-width: 1.4px; }
+.ch02-chute { fill: none; stroke: var(--encre); stroke-width: 2px; stroke-dasharray: 2 5; stroke-linecap: round; }
+
+/* avant la localisation, le plan existe mais rien n’y est placé : quadrillage seul */
+.ch02-plan:not([data-actif]) .pl-quadrillage { opacity: 0.2; }
+
+/* ── l’enregistrement : une ligne de table qui gagne ses champs */
+.ch02-valeur__fiche { display: grid; gap: 0.55em; min-width: 0; }
+.ch02-valeur__phrase { font-size: clamp(22px, 1.9vw, 34px); font-weight: 300; line-height: 1.15; letter-spacing: -0.005em; min-height: 2.3em; text-wrap: balance; }
+.ch02-valeur__phrase[data-question] { font-weight: 760; font-stretch: 92%; }
+.ch02-valeur__enregistrement { display: grid; gap: 0.25em; }
+.ch02-champs { display: flex; flex-wrap: wrap; margin: 0; border-top: var(--filet); min-height: 3.2em; }
+.ch02-champs > div { display: grid; align-content: start; gap: 0.1em; padding: 0.45em 1.4em 0.35em 0; position: relative; }
+.ch02-champs > div + div { padding-left: 0.8em; border-left: 1px solid var(--pale); }
+.ch02-champs dt { font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; white-space: nowrap; }
+.ch02-champs dd { margin: 0; font-weight: 700; font-stretch: 92%; font-size: 1.05em; white-space: nowrap; }
+/* le champ qui vient d’apparaître : trait fort au-dessus (même signe que l’étape courante) */
+.ch02-champs > div[data-nouveau]::before { content: ""; position: absolute; left: 0; right: 0.6em; top: -5px; height: 5px; background: var(--encre); }
+.ch02-champs > div + div[data-nouveau]::before { left: 0.8em; }
+
+/* étroit : l’axe des états ne garde que ses numéros (la phrase nomme l’état) ; champs sur deux colonnes */
+@media (max-width: 700px) {
+  .ch02-valeur .pl-etapes li button span { display: none; }
+  .ch02-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 0; }
+  .ch02-champs > div, .ch02-champs > div + div { padding: 0.4em 0.6em 0.3em 0; border-left: 0; border-top: 1px solid var(--encre); }
+  .ch02-champs > div + div[data-nouveau]::before { left: 0; }
+  .ch02-champs dd { white-space: normal; }
+}
+
+/* l’information : encre d’accent, doublée du mot « Information » et d’un filet tireté */
+.ch02-valeur__information { color: var(--info); font-weight: 600; line-height: 1.35; min-height: 2.7em; padding-left: 0.8em; border-left: 3px dashed var(--info); }
+.ch02-valeur__information .pl-capitales { margin-right: 0.4em; }
+.ch02-valeur__information:not([data-visible]) { visibility: hidden; }
+
+/* ── présentation : la figure remplit la scène ; l’enregistrement devient une colonne (inspecteur) */
+.ch02-valeur[data-mode="presentation"] { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 10.5em; grid-template-rows: minmax(0, 1fr) auto auto; gap: 0.35em 1.4em; }
+.ch02-valeur[data-mode="presentation"] .ch02-valeur__plan { grid-column: 1; grid-row: 1; height: auto; min-height: 0; }
+.ch02-valeur[data-mode="presentation"] .ch02-valeur__fiche { display: contents; }
+.ch02-valeur[data-mode="presentation"] .ch02-valeur__enregistrement { grid-column: 2; grid-row: 1; align-self: start; padding-top: 0.4em; }
+.ch02-valeur[data-mode="presentation"] .ch02-valeur__phrase { grid-column: 1 / -1; grid-row: 2; font-size: calc(var(--fs) * 1.45); min-height: 2.3em; }
+.ch02-valeur[data-mode="presentation"] .ch02-valeur__information { grid-column: 1 / -1; grid-row: 3; min-height: 1.4em; font-size: var(--fs); }
+.ch02-valeur[data-mode="presentation"] .ch02-champs { flex-direction: column; flex-wrap: nowrap; }
+.ch02-valeur[data-mode="presentation"] .ch02-champs > div { padding: 0.3em 0 0.25em; border-left: 0; border-top: 1px solid var(--pale); }
+.ch02-valeur[data-mode="presentation"] .ch02-champs > div:first-child { border-top: 0; }
+.ch02-valeur[data-mode="presentation"] .ch02-champs > div[data-nouveau]::before { left: -0.7em; right: auto; top: 0.3em; bottom: 0.25em; width: 5px; height: auto; }
+.ch02-valeur[data-mode="presentation"] .ch02-champs dd { font-size: 1em; white-space: normal; }

@@ -1,0 +1,55 @@
+/* Fig. ch10-chaine — de l’observation à l’information, et retour. Préfixe .ch10-. */
+.ch10-c { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(18em, 26em); grid-template-areas: "axe axe" "plan fiche"; gap: 1em clamp(16px, 2.4vw, 40px); align-items: start; }
+.ch10-c__axe { grid-area: axe; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1em; align-items: start; }
+.ch10-c__axe ol { list-style: none; display: grid; }
+.ch10-c__axe li { border-top: 1.5px solid var(--encre); }
+.ch10-c__axe li[data-nature="information"] { border-top: 1.5px dashed var(--info); }
+.ch10-c__axe li > button, .ch10-c__axe li > span { position: relative; display: block; width: 100%; min-height: 44px; padding: 0.6em 0.5em 0.3em 0; border: 0; background: none; text-align: left; font-size: var(--fs-p); line-height: 1.15; color: var(--gris); }
+.ch10-c__axe li > *::before { content: ""; position: absolute; left: 0; top: -1.5px; width: 1.5px; height: 0.5em; background: var(--encre); }
+.ch10-c__axe li[data-nature="information"] > *::before { background: var(--info); }
+.ch10-c__axe i { font-style: normal; font-weight: 560; color: var(--encre); }
+.ch10-c__axe b { font-weight: 500; }
+.ch10-c__axe li[data-nature="information"] i, .ch10-c__axe li[data-nature="information"] [aria-current] b { color: var(--info); }
+.ch10-c__axe [data-fait] { color: var(--encre); }
+.ch10-c__axe [aria-current] { color: var(--encre); }
+.ch10-c__axe [aria-current] b { font-weight: 800; }
+.ch10-c__axe [aria-current]::before { width: 100%; height: 5px; top: -5px; }
+.ch10-c__axe li > button:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+.ch10-c__sens { display: flex; gap: 0.4em; }
+.ch10-c__sens .pl-bouton { min-width: 44px; font-size: 1.2em; font-weight: 300; padding-inline: 0.6em; }
+.ch10-c__plan { grid-area: plan; height: clamp(340px, 40vw, 540px); min-width: 0; }
+.ch10-c__plan svg { display: block; overflow: visible; }
+.ch10-c__fiche { grid-area: fiche; display: grid; gap: 0.7em; align-content: start; min-width: 0; }
+.ch10-c__etape { border-top: var(--filet); padding-top: 0.45em; }
+.ch10-c__etape[data-nature="information"] { color: var(--info); border-top: 1.5px dashed var(--info); }
+.ch10-c__valeur { font-size: clamp(54px, 6vw, 104px); line-height: 0.9; font-weight: 800; font-stretch: 86%; letter-spacing: -0.02em; }
+.ch10-c__valeur span { font-weight: 200; font-stretch: 100%; font-size: 0.6em; }
+.ch10-c__lecture dd { font-weight: 560; }
+.ch10-c__table caption { caption-side: top; text-align: left; padding: 0 0 0.35em; color: var(--encre); font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; }
+.ch10-c__table th, .ch10-c__table td { white-space: normal; }
+.ch10-c__table thead th { white-space: normal; vertical-align: bottom; }
+.ch10-c__nouveau { box-shadow: inset 0 3px 0 var(--encre); }
+.ch10-c__analyse dd { font-weight: 760; font-stretch: 92%; }
+.ch10-c__information { font-size: clamp(22px, 1.9vw, 34px); line-height: 1.15; font-weight: 760; font-stretch: 92%; color: var(--info); border-left: 4px dashed var(--info); padding-left: 0.55em; text-wrap: balance; }
+.ch10-c__jugement, .ch10-c__genealogie { font-size: var(--fs-p); color: var(--gris); line-height: 1.4; }
+.ch10-c__requete { display: grid; gap: 0.2em; font-size: var(--fs-p); line-height: 1.35; border-left: var(--filet); padding-left: 0.7em; }
+.ch10-c__requete b { font-size: var(--fs); font-weight: 760; }
+.ch10-c__texte { font-size: var(--fs-p); line-height: 1.45; }
+.ch10-c__recul text { fill: var(--gris); }
+@media (max-width: 900px) {
+  .ch10-c { grid-template-columns: minmax(0, 1fr); grid-template-areas: "axe" "plan" "fiche"; }
+  .ch10-c__plan { height: clamp(300px, 80vw, 500px); }
+  .ch10-c__axe b { display: none; }
+}
+/* présentation */
+.ch10-c--pres { height: 100%; grid-template-columns: minmax(0, 1fr) minmax(16em, 36%); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
+.ch10-c--pres .ch10-c__plan { height: 100%; }
+.ch10-c--pres .ch10-c__fiche { align-content: center; gap: 0.9em; }
+.ch10-c--pres .ch10-c__valeur { font-size: clamp(64px, 7cqw, 150px); }
+.ch10-c--pres .ch10-c__information { font-size: clamp(26px, 2.3cqw, 52px); }
+.ch10-c--pres .ch10-c__table th, .ch10-c--pres .ch10-c__table td { white-space: normal; }
+.ch10-c--pres .ch10-c__requete b { font-size: 1.15em; }
+@container scene (max-width: 900px) {
+  .ch10-c--pres { grid-template-columns: minmax(0, 1fr); grid-template-areas: "axe" "plan" "fiche"; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .ch10-c--pres .ch10-c__axe b { display: none; }
+}

@@ -1,0 +1,215 @@
+/* Chapitre 8 — laboratoire SIG. Noir = données ; --info tireté = information calculée ; gris = contexte.
+   Pas d’aplat, pas d’ombre, pas d’arrondi : des filets, du grain, des capitales espacées. */
+
+.ch08-labo { position: relative; display: grid; gap: clamp(10px, 1.1vw, 18px); container-type: inline-size; container-name: labo; }
+.ch08-labo h4 { margin: 0; }
+.ch08-rappel { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 3; }
+.ch08-rappel__trait { stroke-width: 1.3px; }
+
+/* ── pas à pas de la séquence (même langage que .pl-etapes) */
+.ch08-etapes { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0 0.6em; }
+.ch08-etapes ol { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: var(--filet); margin: 0; }
+.ch08-etapes__pas { position: relative; display: grid; gap: 0.1em; width: 100%; min-height: 44px; padding: 0.6em 0.4em 0.2em 0; border: 0; background: none; text-align: left; font: inherit; font-size: var(--fs-p); line-height: 1.15; color: var(--gris); align-content: start; }
+.ch08-etapes__pas::before { content: ""; position: absolute; left: 0; top: -1.5px; width: 1.5px; height: 0.5em; background: var(--encre); }
+.ch08-etapes__pas i { font-style: normal; font-weight: 560; color: var(--encre); }
+.ch08-etapes__pas[data-fait] { color: var(--encre); }
+.ch08-etapes__pas[aria-current] { color: var(--encre); font-weight: 760; }
+.ch08-etapes__pas[aria-current]::before { width: 100%; height: 5px; top: -5px; }
+button.ch08-etapes__pas:hover:not([data-verrou]) { color: var(--encre); text-decoration: underline; text-underline-offset: 0.2em; }
+.ch08-etapes__pas[data-verrou] { cursor: not-allowed; }
+.ch08-etapes__pas[data-verrou] i { color: var(--gris); }
+.ch08-etapes__pas[data-verrou]::before { background: var(--pale); }
+.ch08-etapes__sens { width: 2.4em; min-height: 44px; border: var(--filet); background: #fff; font-size: 1.3em; font-weight: 300; line-height: 1; }
+.ch08-etapes__sens:disabled { border-color: var(--pale); color: var(--pale); cursor: default; }
+.ch08-etapes__sens:not(:disabled):hover { background: var(--encre); color: #fff; }
+
+/* ── consigne de l’étape */
+.ch08-consigne { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6em 2.4em; align-items: start; padding-bottom: 0.9em; border-bottom: 1px solid var(--encre); min-height: 5.6em; }
+.ch08-consigne__texte { display: grid; gap: 0.35em; max-width: 50em; justify-items: start; }
+.ch08-consigne[data-actions] { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+.ch08-consigne__question { font-weight: 760; font-stretch: 92%; font-size: 1.12em; line-height: 1.25; }
+.ch08-consigne__voir { min-height: 36px; padding-inline: 0; }
+.ch08-consigne__reponse { border-left: 5px solid var(--encre); padding-left: 0.9em; line-height: 1.45; }
+.ch08-prediction { display: grid; gap: 0.6em; justify-items: start; }
+.ch08-prediction__choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.2em; width: 100%; }
+.ch08-prediction__choix .pl-choix legend { font-weight: 760; font-size: 1em; letter-spacing: 0; text-transform: none; }
+.ch08-prediction__faite { font-weight: 700; }
+.ch08-bilan { display: grid; gap: 0.6em; justify-items: start; }
+.ch08-bilan__traitements { display: flex; flex-wrap: wrap; gap: 0.5em; }
+.ch08-bilan__phrase { max-width: 30em; border-top: 2px dashed var(--info); padding-top: 0.35em; }
+.ch08-comparaison { width: auto; }
+.ch08-comparaison th, .ch08-comparaison td { padding-right: 1.4em; }
+.ch08-essais { display: flex; flex-wrap: wrap; gap: 0.1em 1.2em; }
+
+/* ── le SIG, disposé comme un logiciel : couches à gauche, carte, inspecteur à droite, table d’attributs sous la carte */
+.ch08-sig { display: grid; grid-template-columns: minmax(165px, 12em) minmax(0, 1fr) minmax(15em, 18.5em); grid-template-areas: "panneau carte inspecteur" "panneau table table"; gap: 1.1em clamp(14px, 1.6vw, 26px); align-items: start; }
+.ch08-panneau { grid-area: panneau; display: grid; gap: 0.35em; font-size: var(--fs-p); align-content: start; }
+.ch08-carte { grid-area: carte; display: grid; gap: 0.3em; min-width: 0; }
+.ch08-table { grid-area: table; }
+.ch08-inspecteur { grid-area: inspecteur; container-type: inline-size; container-name: inspecteur; }
+.ch08-donnees { grid-area: donnees; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1em; min-width: 0; align-content: start; }
+.ch08-donnees > * { grid-area: auto; }
+
+/* couches */
+.ch08-couches { display: grid; border-bottom: 1px solid var(--encre); }
+.ch08-couche .pl-bascule { min-height: 44px; font-size: var(--fs-p); }
+.ch08-couche .pl-bascule__texte small { font-size: 0.92em; line-height: 1.2; }
+.ch08-couche[data-calculee] .pl-bascule__texte small { color: var(--info); }
+.ch08-couche[data-calculee] .pl-bascule[aria-pressed="false"] .pl-bascule__texte small,
+.ch08-couche[data-calculee] .pl-bascule:disabled .pl-bascule__texte small { color: var(--gris); }
+.ch08-couche .pl-bascule:disabled { cursor: default; }
+.ch08-couche .pl-bascule:disabled .pl-bascule__texte b { color: var(--gris); }
+.ch08-echantillon { width: 100%; height: 100%; overflow: visible; }
+.ch08-echantillon__bat { fill: none; stroke: var(--encre); stroke-width: 2px; }
+.ch08-echantillon__res { fill: none; stroke: var(--info); stroke-width: 1.4px; stroke-dasharray: 4 3; }
+.ch08-panneau__traitements { margin-top: 0.8em !important; }
+.ch08-traitements { list-style: none; display: grid; margin: 0; }
+.ch08-traitements li { display: grid; gap: 0.35em; padding: 0.45em 0 0.6em; border-top: 1px solid var(--encre); }
+.ch08-traitements p { display: grid; gap: 0.1em; line-height: 1.25; }
+.ch08-traitements small { font-size: 0.92em; color: var(--gris); }
+.ch08-traitements .pl-bouton { justify-self: start; min-height: 40px; }
+.ch08-traitements li[data-fait] .pl-bouton { border-style: dashed; }
+.ch08-panneau__etat { line-height: 1.3; color: var(--gris); }
+.ch08-labo[data-analyse] .ch08-panneau__etat { color: var(--encre); border-top: 1px solid var(--encre); padding-top: 0.3em; }
+
+/* carte */
+.ch08-carte__outils { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 0.5em; }
+.ch08-carte__outils .pl-bouton { min-height: 40px; }
+.ch08-carte__reinit { margin-left: auto; }
+.ch08-carte__mesure { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 1em; font-size: var(--fs-p); }
+.ch08-carte__mesure .pl-bouton { min-height: 36px; }
+.ch08-carte__canevas { position: relative; height: clamp(360px, 35vw, 520px); min-width: 0; }
+.ch08-carte__svg { display: block; user-select: none; -webkit-user-select: none; }
+.ch08-carte__etat { display: flex; flex-wrap: wrap; gap: 0.1em 1.4em; font-size: var(--fs-p); color: var(--gris); border-top: 1px solid var(--pale); padding-top: 0.25em; }
+.ch08-carte__curseur { font-variant-numeric: tabular-nums; min-width: 11em; }
+
+.ch08-cadre__trait { fill: none; stroke: var(--encre); stroke-width: 1.2px; }
+.ch08-fond { fill: transparent; }
+.ch08-batiment { cursor: pointer; }
+.ch08-batiment__emprise { stroke: var(--encre); stroke-width: 2.2px; }
+.ch08-batiment[data-choisi] .ch08-batiment__emprise { stroke-width: 3.4px; }
+.ch08-tampon { pointer-events: visibleStroke; cursor: pointer; stroke-width: 2px; }
+.ch08-intersection { stroke: var(--info); stroke-width: 1.6px; }
+.ch08-resultats, .ch08-mesures, .ch08-inconnues, .ch08-marge, .ch08-fantome, .ch08-cadre { pointer-events: none; }
+.ch08-hachures-info { fill: none; stroke: var(--info); stroke-width: 1.4px; }
+.ch08-contact__anneau { fill: #fff; stroke: var(--info); stroke-width: 2px; }
+.ch08-marge__ecart { fill: none; stroke: var(--info); stroke-width: 4.5px; }
+.ch08-marge__ecart--manque { stroke-width: 3px; stroke-dasharray: 2 4; stroke-linecap: round; }
+.ch08-croix { stroke-width: 1.6px; }
+.ch08-fantome__trait { fill: none; stroke: var(--gris); stroke-width: 1px; stroke-dasharray: 2 3; }
+.ch08-fantome__point { fill: #fff; stroke: var(--gris); stroke-width: 1.4px; }
+.ch08-arbre { cursor: grab; outline: none; }
+.ch08-arbre[data-actif] { cursor: grabbing; }
+.ch08-arbre__prise { fill: transparent; }
+.ch08-arbre__focus { fill: none; stroke: var(--encre); stroke-width: 1.5px; stroke-dasharray: 3 3; visibility: hidden; }
+.ch08-arbre:focus-visible .ch08-arbre__focus { visibility: visible; }
+.ch08-arbre__choix { fill: #fff; stroke: var(--encre); stroke-width: 2px; }
+.ch08-reticule { outline: none; cursor: default; }
+.ch08-reticule__focus { fill: none; stroke: var(--encre); stroke-width: 1.5px; stroke-dasharray: 3 3; visibility: hidden; }
+.ch08-reticule:focus-visible .ch08-reticule__focus { visibility: visible; }
+.ch08-reticule__accroche { fill: none; stroke: var(--encre); stroke-width: 1.5px; }
+.ch08-carte[data-outil="mesure"] .ch08-carte__svg { cursor: crosshair; }
+.ch08-carte[data-outil="mesure"] .ch08-arbre,
+.ch08-carte[data-outil="mesure"] .ch08-batiment,
+.ch08-carte[data-outil="mesure"] .ch08-tampon { pointer-events: none; }
+
+/* table d’attributs */
+.ch08-table { display: grid; gap: 0.35em; align-content: start; min-width: 0; }
+.ch08-table__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2em 1em; }
+.ch08-onglets { display: flex; gap: 0.2em 1em; font-size: var(--fs-p); }
+.ch08-onglets button { min-height: 36px; border: 0; background: none; padding: 0.2em 0; color: var(--gris); font-weight: 560; }
+.ch08-onglets button[aria-pressed="true"] { color: var(--encre); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.ch08-onglets button:hover { color: var(--encre); }
+.ch08-tableau th, .ch08-tableau td { padding-right: 0.75em; padding-block: 0.3em; vertical-align: middle; }
+.ch08-tableau tbody tr { cursor: pointer; }
+.ch08-tableau thead tr:last-child th { white-space: normal; vertical-align: bottom; line-height: 1.15; }
+.ch08-tableau tbody tr:hover th, .ch08-tableau tbody tr:hover td { box-shadow: inset 0 -1px 0 var(--encre); }
+.ch08-tableau thead .ch08-groupes th { border-top: 0; padding-bottom: 0.1em; font-size: 0.9em; letter-spacing: 0.11em; }
+.ch08-tableau .ch08-groupes span { color: var(--gris); text-transform: none; letter-spacing: 0; font-weight: 430; margin-left: 0.3em; }
+.ch08-tableau thead .ch08-groupes th.ch08-groupe--calcule { color: var(--info); border-top: 2px dashed var(--info); border-left: 1.5px dashed var(--info); padding-left: 0.6em; padding-top: 0.25em; }
+.ch08-tableau .ch08-groupe--calcule span { color: var(--info); }
+.ch08-tableau th.ch08-calc { color: var(--info); }
+.ch08-tableau .ch08-calc--premier { border-left: 1.5px dashed var(--info); padding-left: 0.6em; }
+.ch08-tableau .ch08-inconnu { color: var(--gris); font-weight: 700; text-align: center; }
+.ch08-tableau [data-champ="atteinte"], .ch08-tableau th.ch08-calc:last-child { padding-left: 1.2em; }
+.ch08-id { min-width: 36px; min-height: 30px; padding: 0 0.3em; border: 1px solid var(--encre); background: #fff; font-weight: 760; }
+.ch08-id[aria-pressed="true"] { background: var(--encre); color: #fff; }
+.ch08-nowrap { white-space: nowrap; }
+.ch08-modif { font-size: 0.8em; margin-left: 0.1em; }
+.ch08-contact-mot { font-weight: 430; }
+.ch08-table__note { font-size: var(--fs-p); color: var(--gris); }
+
+/* inspecteur */
+.ch08-inspecteur { display: grid; gap: 0.4em; font-size: var(--fs-p); align-content: start; min-width: 0; }
+.ch08-inspecteur__titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6em; }
+.ch08-inspecteur__titre b { font-size: 1.5em; font-weight: 760; font-stretch: 90%; line-height: 1.1; }
+.ch08-inspecteur__titre span { color: var(--gris); }
+.ch08-inspecteur__corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6em 1.2em; align-items: start; }
+@container inspecteur (min-width: 520px) { .ch08-inspecteur__corps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.ch08-inspecteur__observe, .ch08-inspecteur__calcule { display: grid; gap: 0.3em; min-width: 0; }
+.ch08-inspecteur__section { margin-top: 0.3em; }
+.ch08-inspecteur__section--calcule { color: var(--info); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; border-top: 2px dashed var(--info); padding-top: 0.35em; margin-top: 0; }
+.ch08-inspecteur .pl-lecture div { grid-template-columns: minmax(6.5em, 42%) minmax(0, 1fr); padding: 0.2em 0; }
+.ch08-inspecteur .pl-lecture dt { font-size: 0.92em; text-transform: none; letter-spacing: 0; font-weight: 560; }
+.ch08-inspecteur .pl-lecture dd { margin: 0; font-weight: 600; }
+.ch08-lecture-calc dd { color: var(--info); font-weight: 700 !important; }
+.ch08-lecture-calc dd small { font-weight: 430; }
+.ch08-inspecteur__vide { color: var(--gris); }
+.ch08-inspecteur__repere { line-height: 1.3; }
+.ch08-sommets { display: inline-block; line-height: 1.3; }
+.ch08-meme-test { color: var(--info); font-weight: 600; line-height: 1.3; }
+.ch08-initiale { color: var(--gris); }
+.ch08-coordonnees { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; }
+.ch08-champ { display: grid; gap: 0.1em; }
+.ch08-invisible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ch08-champ__libelle { font-size: 0.86em; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; }
+.ch08-champ input { width: 100%; min-height: 40px; padding: 0.2em 0.4em; border: 0; border-bottom: var(--filet); background: #fff; font-weight: 700; font-variant-numeric: tabular-nums; border-radius: 0; }
+.ch08-champ input:focus-visible { outline: 3px solid var(--encre); outline-offset: 1px; }
+.ch08-hauteur { display: grid; grid-template-columns: minmax(0, 1fr) 4.6em; gap: 0 0.8em; align-items: end; }
+.ch08-hauteur .ch08-champ input { min-height: 44px; }
+.ch08-hauteur .pl-curseur label { font-size: 0.86em; }
+
+/* ── présentation : carte | table, commandes réduites, légende */
+.ch08-labo--presentation { height: 100%; min-height: 0; grid-template-rows: auto minmax(0, 1fr); gap: clamp(8px, 1.6cqh, 20px); }
+.ch08-labo--presentation .ch08-sig { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-areas: "carte donnees"; grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; align-items: stretch; }
+.ch08-labo--presentation .ch08-carte { grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.ch08-labo--presentation .ch08-carte__canevas { height: 100%; min-height: 0; }
+.ch08-labo--presentation .ch08-donnees { overflow: auto; gap: 1.2em; }
+.ch08-labo--presentation .ch08-tableau { font-size: calc(var(--fs-p) * 1.1); }
+.ch08-labo--presentation .ch08-tableau thead th { font-size: var(--fs-p); letter-spacing: 0.06em; }
+.ch08-labo--presentation .ch08-id { min-width: 2em; }
+.ch08-labo[data-compacte] .ch08-tableau { font-size: var(--fs-p); }
+.ch08-labo[data-compacte] .ch08-tableau th, .ch08-labo[data-compacte] .ch08-tableau td { padding-right: 0.45em; }
+.ch08-labo[data-compacte] .ch08-tableau thead th { letter-spacing: 0.02em; }
+.ch08-labo[data-compacte] .ch08-tableau .ch08-calc--premier { padding-left: 0.4em; }
+.ch08-labo[data-compacte] .ch08-tableau [data-champ="atteinte"], .ch08-labo[data-compacte] .ch08-tableau th.ch08-calc:last-child { padding-left: 0.5em; }
+.ch08-labo[data-compacte] .ch08-groupes span { display: none; }
+.ch08-labo[data-compacte] .ch08-sig { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.ch08-labo--presentation .ch08-etapes { grid-template-columns: minmax(0, 1fr); }
+.ch08-labo--presentation .ch08-etapes__pas { min-height: 0; }
+.ch08-commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 1.2em; font-size: var(--fs-p); }
+.ch08-commandes__hauteur { display: flex; align-items: center; gap: 0.5em; }
+.ch08-commandes__hauteur .pl-bouton { min-width: 44px; padding: 0 0.6em; font-size: 1.2em; }
+.ch08-commandes__hauteur b { min-width: 4em; text-align: center; font-size: 1.15em; }
+.ch08-legende { list-style: none; display: grid; gap: 0.15em; font-size: var(--fs-p); margin: 0; border-top: 1px solid var(--encre); padding-top: 0.4em; }
+.ch08-legende li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 0.6em; align-items: center; }
+.ch08-legende li svg { height: 1.4em; }
+.ch08-legende li[data-calculee] span { color: var(--info); }
+
+/* ── conteneur étroit */
+@container labo (max-width: 980px) {
+  .ch08-labo--exploration .ch08-sig { grid-template-columns: minmax(150px, 11.5em) minmax(0, 1fr); grid-template-areas: "panneau carte" "panneau table" "inspecteur inspecteur"; row-gap: 1.4em; }
+  .ch08-labo--exploration .ch08-carte__canevas { height: clamp(380px, 48vw, 560px); }
+  .ch08-consigne, .ch08-consigne[data-actions] { grid-template-columns: minmax(0, 1fr); }
+}
+@container labo (max-width: 760px) {
+  .ch08-labo--exploration .ch08-sig { grid-template-columns: minmax(0, 1fr); grid-template-areas: "carte" "panneau" "table" "inspecteur"; }
+  .ch08-labo--exploration .ch08-carte__canevas { height: auto; aspect-ratio: 1 / 1.02; }
+  .ch08-etapes__pas span { display: none; }
+  .ch08-etapes__pas[aria-current] span { display: block; position: absolute; top: 2.2em; left: 0; white-space: nowrap; }
+  .ch08-etapes { padding-bottom: 1.2em; }
+  .ch08-prediction__choix { grid-template-columns: minmax(0, 1fr); }
+}
+@container labo (max-width: 700px) {
+  .ch08-labo--presentation .ch08-sig { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: "carte" "donnees"; }
+}

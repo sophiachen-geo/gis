@@ -1,0 +1,106 @@
+/* Chapitre 5 — explorateur des mécanismes de référencement, et fond du site (partagé avec ch04). */
+
+/* ── fond du site : contexte */
+.ch05-fond .pl-contexte { stroke-width: 1px; }
+.ch05-bati { stroke: var(--gris); stroke-width: 1px; }
+.ch05-allee { fill: none; stroke: var(--gris); stroke-width: 2.2px; stroke-linejoin: round; }
+.ch05-arbre { fill: #fff; stroke: var(--gris); stroke-width: 1.3px; }
+.ch05-borne { fill: #fff; stroke: var(--encre); stroke-width: 1.5px; }
+svg .ch05-italique { font-style: italic; }
+
+/* ── l’explorateur */
+.ch05 { display: grid; gap: 1.4em; }
+
+/* familles : deux colonnes, et les mécanismes particuliers à cheval sur la limite */
+.ch05-familles { display: grid; row-gap: 0.9em; }
+.ch05-familles__deux { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(20px, 3vw, 56px); }
+.ch05-familles__deux::before { content: ""; position: absolute; top: 0; bottom: -0.9em; left: 50%; border-left: 1.5px solid var(--encre); }
+.ch05-famille { display: grid; align-content: start; gap: 0.15em; min-width: 0; border-top: var(--filet); padding-top: 0.45em; }
+.ch05-famille h4, .ch05-particuliers h4 { margin: 0; }
+.ch05-famille__sous { font-size: var(--fs-p); color: var(--gris); line-height: 1.3; }
+.ch05-familles ol { list-style: none; display: grid; margin-top: 0.35em; }
+.ch05-familles li { border-top: 1px solid var(--pale); }
+.ch05-meca { display: grid; grid-template-columns: 2em 1.6em minmax(0, 1fr); align-items: baseline; column-gap: 0.4em; width: 100%; min-height: 44px; padding: 0.4em 0.2em 0.4em 0; border: 0; background: none; text-align: left; line-height: 1.2; position: relative; }
+.ch05-meca i { font-style: normal; font-weight: 760; font-stretch: 88%; }
+.ch05-meca .ch05-glyphe { align-self: center; width: 1.8em; height: 1.2em; }
+.ch05-meca__nom { font-weight: 560; }
+.ch05-meca small { grid-column: 3; font-size: var(--fs-p); color: var(--gris); line-height: 1.3; }
+.ch05-meca:hover .ch05-meca__nom { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
+.ch05-meca[aria-pressed="true"] { box-shadow: none; }
+.ch05-meca[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; border-top: 5px solid var(--encre); }
+.ch05-meca[aria-pressed="true"] .ch05-meca__nom { font-weight: 800; }
+
+.ch05-particuliers { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(20px, 3vw, 56px); border-top: var(--filet); padding-top: 0.45em; background: #fff; }
+.ch05-particuliers__tete { display: grid; align-content: start; gap: 0.15em; }
+.ch05-particuliers ol { margin-top: 0; }
+.ch05-particuliers .ch05-meca { grid-template-columns: 2em 1.6em minmax(10em, 0.9fr) minmax(0, 1.5fr); }
+.ch05-particuliers .ch05-meca small { grid-column: 4; }
+.ch05-avertissement { grid-column: 1 / -1; font-size: var(--fs-p); color: var(--gris); max-width: 80ch; line-height: 1.4; }
+.ch05-legende-glyphes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.2em 1.4em; font-size: var(--fs-p); color: var(--gris); }
+.ch05-legende-glyphes span { display: inline-flex; align-items: center; gap: 0.35em; }
+.ch05-glyphe { width: 1.55em; height: 1.05em; flex: none; }
+.ch05-glyphe__zone { fill: none; stroke: var(--encre); stroke-width: 1.5px; stroke-dasharray: 3 2; }
+.ch05-glyphe__trait { fill: none; stroke: var(--encre); stroke-width: 1.4px; }
+.ch05-glyphe__fort { fill: none; stroke: var(--encre); stroke-width: 2.6px; }
+
+/* détail : dessin + fiche */
+.ch05-detail { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(17em, 1fr); gap: 1.2em clamp(20px, 2.8vw, 48px); align-items: start; border-top: var(--filet); padding-top: 0.8em; }
+.ch05-dessin-cadre { display: grid; gap: 0.6em; min-width: 0; }
+.ch05-reglages { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10em, 13.5em); gap: 0.6em 1.6em; align-items: end; min-height: 4.6em; }
+.ch05-reglages__comparer { grid-column: 2; }
+.ch05-reglages .pl-choix__option { min-height: 40px; }
+.ch05-dessin { position: relative; height: clamp(360px, 40vw, 580px); min-width: 0; }
+.ch05-dessin svg { display: block; position: absolute; inset: 0; }
+
+.ch05-fiche { display: grid; gap: 0.75em; min-width: 0; }
+.ch05-fiche__famille { display: flex; align-items: center; gap: 0.45em; color: var(--gris); }
+.ch05-fiche__titre { margin: 0; font-size: clamp(24px, 2vw, 36px); line-height: 1.08; font-weight: 300; letter-spacing: -0.008em; }
+.ch05-fiche__titre i { font-style: normal; font-weight: 800; font-stretch: 86%; margin-right: 0.15em; }
+.ch05-fiche__norme, .ch05-fiche__emprunte { font-size: var(--fs-p); color: var(--gris); line-height: 1.35; }
+.ch05-enregistre { display: grid; gap: 0.15em; border-top: var(--filet); padding-top: 0.4em; }
+.ch05-enregistre__valeur { font-size: clamp(20px, 1.65vw, 30px); line-height: 1.15; font-weight: 720; font-stretch: 90%; letter-spacing: -0.005em; overflow-wrap: anywhere; }
+.ch05-enregistre__precision { font-size: var(--fs-p); line-height: 1.35; }
+.ch05-rubrique { display: grid; gap: 0.15em; border-top: 1px solid var(--encre); padding-top: 0.35em; min-width: 0; }
+.ch05-rubrique p:last-child { font-size: var(--fs-p); line-height: 1.45; }
+.ch05-rubriques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8em clamp(20px, 2.8vw, 48px); }
+
+/* ── dessin : primitives propres */
+.ch05-graticule { fill: none; stroke: var(--encre); stroke-width: 0.9px; stroke-dasharray: 10 4 2 4; }
+.ch05-quadrillage { fill: none; stroke: var(--encre); stroke-width: 0.8px; opacity: 0.55; }
+.ch05-quadrillage--tirete { stroke-dasharray: 7 4; }
+.ch05-cadre { fill: none; stroke: var(--encre); stroke-width: 1px; }
+.ch05-arbre-mesure { fill: none; stroke: var(--encre); stroke-width: 2px; }
+.ch05-grain-derive { fill: none; stroke: var(--info); stroke-width: 0.8px; opacity: 0.55; }
+.ch05-troncon { fill: none; stroke: var(--encre); stroke-width: 1.5px; stroke-dasharray: 2 3; }
+.ch05-lot-voisin { fill: none; stroke: var(--gris); stroke-width: 0.8px; stroke-dasharray: 4 3; }
+.ch05-vecteur { stroke: var(--encre); stroke-width: 2px; }
+.ch05-allee-reference { fill: none; stroke: var(--encre); stroke-width: 3px; stroke-linejoin: round; }
+.ch05-decalage { fill: none; stroke: var(--encre); stroke-width: 1.5px; stroke-dasharray: 5 3; }
+.ch05-carroyage { fill: none; stroke: var(--encre); stroke-width: 0.8px; opacity: 0.5; }
+.ch05-tronc { fill: none; stroke: var(--gris); stroke-width: 3px; }
+.ch05-couronne { fill: none; stroke: var(--gris); stroke-width: 1.3px; stroke-dasharray: 3 3; }
+.ch05-rappel-derive { fill: none; stroke: var(--info); stroke-width: 1px; stroke-dasharray: 3 4; }
+.ch05-rue-bord { fill: none; stroke: var(--gris); stroke-linecap: butt; }
+.ch05-rue-fond { fill: none; stroke: #fff; stroke-linecap: butt; }
+.ch05-prolonge { fill: none; stroke: var(--info); stroke-width: 2px; }
+.ch05-loupe__cadre { fill: #fff; stroke: var(--encre); stroke-width: 1.5px; }
+.ch05-loupe__mire { fill: none; stroke: var(--encre); stroke-width: 1px; }
+
+/* ── adaptations */
+@media (max-width: 1100px) {
+  .ch05-detail { grid-template-columns: minmax(0, 1fr); }
+  .ch05-rubriques { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .ch05-familles__deux { grid-template-columns: minmax(0, 1fr); row-gap: 0.9em; }
+  .ch05-familles__deux::before { display: none; }
+  .ch05-particuliers { grid-template-columns: minmax(0, 1fr); }
+  .ch05-particuliers .ch05-meca { grid-template-columns: 2em 1.6em minmax(0, 1fr); }
+  .ch05-particuliers .ch05-meca small { grid-column: 3; }
+  .ch05-reglages { grid-template-columns: minmax(0, 1fr); }
+  .ch05-reglages__comparer { grid-column: 1; }
+  .ch05-dessin { height: clamp(320px, 92vw, 460px); }
+}
+
+/* ── présentation (non utilisée dans le parcours, mais la figure reste lisible) */
+.ch05--projete { height: 100%; overflow: auto; }

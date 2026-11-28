@@ -1,0 +1,107 @@
+/* Figures des chapitres 9 et 10 — préfixe .ch09- (outils communs) ; voir aussi ch10.css.
+   Encre noire = données ; gris = contexte ; --info = information produite, toujours doublée
+   d’un tireté, d’une forme ou d’un mot. Grains, jamais d’aplats. */
+
+/* ── outils communs */
+.ch09-rappel { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+.ch09-grain-info { fill: none; stroke: var(--info); stroke-width: 1px; opacity: 0.75; }
+.ch09-marque { stroke: #fff; stroke-width: 1.5px; }
+.ch09-marque--creuse { fill: #fff; stroke: var(--info); stroke-width: 2px; }
+.ch09-trait-tirete { stroke-dasharray: 6 4; }
+.ch09-italique { font-style: italic; }
+svg tspan.pl-derive-texte, svg text .pl-derive-texte { fill: var(--info); }
+
+/* ── Fig. ch09-qualite */
+.ch09-q { position: relative; display: grid; grid-template-columns: minmax(15em, 20em) minmax(0, 1fr); grid-template-areas: "controles plan" "controles table"; gap: 1.1em clamp(16px, 2.2vw, 36px); align-items: start; }
+.ch09-q__controles { grid-area: controles; border: 0; margin: 0; padding: 0; min-width: 0; display: grid; }
+.ch09-q__controles legend { padding: 0; margin-bottom: 0.45em; }
+.ch09-q__probleme { display: grid; gap: 0.1em; }
+.ch09-q__probleme .pl-curseur { padding: 0 0 0.3em 1.8em; font-size: var(--fs-p); }
+.ch09-q__probleme .pl-bascule__texte b { font-size: var(--fs-p); }
+.ch09-q__element { font-style: italic; }
+.ch09-q__actions { border-top: 1px solid var(--encre); padding-top: 0.2em; }
+.ch09-q__plan { grid-area: plan; position: relative; height: clamp(360px, 44vw, 600px); min-width: 0; }
+.ch09-q__plan svg { display: block; overflow: visible; }
+.ch09-q__table { grid-area: table; min-width: 0; }
+.ch09-q__table caption { caption-side: top; text-align: left; padding: 0 0 0.4em; color: var(--encre); font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; }
+.ch09-q__table thead th.ch09-groupe { border-bottom: 0; }
+.ch09-q__table thead tr + tr th { border-top: 1px solid var(--encre); }
+.ch09-q__table td, .ch09-q__table th { padding-right: 0.8em; }
+.ch09-q__id { min-width: 44px; min-height: 36px; border: 1px solid var(--encre); background: #fff; font-weight: 800; font-stretch: 88%; padding: 0 0.6em; }
+.ch09-q__id[aria-pressed="true"] { background: var(--encre); color: #fff; }
+.ch09-q__change { font-weight: 760; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.ch09-q__bilan { margin-top: 0.6em; font-weight: 700; font-size: var(--fs-p); }
+.ch09-bande { stroke: none; }
+.ch09-bande-bord { fill: none; stroke: var(--info); stroke-width: 1px; stroke-dasharray: 2 4; }
+.ch09-incertitude { fill: none; stroke: var(--encre); stroke-width: 1.4px; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.ch09-arbre { cursor: pointer; outline: none; }
+.ch09-cible { fill: transparent; stroke: none; }
+.ch09-arbre:focus-visible .ch09-cible { stroke: var(--encre); stroke-width: 2px; stroke-dasharray: 3 3; }
+.ch09-fantome__point { fill: #fff; stroke: var(--gris); stroke-width: 1.6px; }
+.ch09-annexe text { fill: var(--gris); }
+@media (max-width: 1200px) {
+  .ch09-q { grid-template-areas: "controles plan" "table table"; }
+}
+@media (max-width: 900px) {
+  .ch09-q { grid-template-columns: minmax(0, 1fr); grid-template-areas: "plan" "controles" "table"; }
+  .ch09-q__plan { height: clamp(320px, 88vw, 560px); }
+}
+/* présentation : le plan, puis la table réduite aux conclusions */
+.ch09-q--pres { height: 100%; grid-template-columns: minmax(0, 1fr) minmax(15em, 40%); grid-template-areas: "plan table"; grid-template-rows: minmax(0, 1fr); gap: clamp(12px, 2cqw, 40px); }
+.ch09-q--pres .ch09-q__plan { height: 100%; }
+.ch09-q--pres .ch09-q__table { align-self: center; overflow: visible; }
+.ch09-q--pres .pl-tableau { font-size: var(--fs); }
+.ch09-q--pres .pl-tableau thead th { font-size: var(--fs-p); white-space: normal; }
+.ch09-q--pres .ch09-q__bilan { font-size: var(--fs); }
+
+/* ── Fig. ch09-chaine */
+.ch09-c { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(18em, 25em); grid-template-areas: "plan notions" "couches couches"; gap: 1.2em clamp(16px, 2.4vw, 40px); align-items: start; }
+.ch09-c__plan { grid-area: plan; height: clamp(340px, 38vw, 520px); min-width: 0; }
+.ch09-c__plan svg { display: block; overflow: visible; }
+.ch09-c__notions { grid-area: notions; list-style: none; display: grid; counter-reset: notion; }
+.ch09-c__notion { border-top: 1px solid var(--encre); }
+.ch09-c__notion button { display: grid; grid-template-columns: 1.7em minmax(0, 1fr); gap: 0 0.5em; width: 100%; min-height: 44px; padding: 0.4em 0 0.45em; border: 0; background: none; text-align: left; line-height: 1.22; }
+.ch09-c__notion button > i { font-style: normal; font-weight: 800; font-stretch: 86%; font-size: 1.15em; line-height: 1.05; }
+.ch09-c__notion b { display: block; font-weight: 700; }
+.ch09-c__notion small { display: block; font-size: var(--fs-p); color: var(--gris); }
+.ch09-c__notion[data-choisie] { border-top: 5px solid var(--encre); }
+.ch09-c__notion[data-choisie] b { font-weight: 800; }
+.ch09-c__notion button:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+.ch09-c__statut { display: block; margin-top: 0.15em; font-size: var(--fs-p); font-weight: 600; }
+.ch09-c__statut[data-statut="etablie"], .ch09-c__statut[data-statut="hypothese"] { color: var(--info); }
+.ch09-c__statut[data-statut="non"] { color: var(--gris); }
+.ch09-c__statut svg { width: 0.8em; height: 0.8em; margin-right: 0.35em; vertical-align: -0.02em; overflow: visible; }
+.ch09-c__statut rect { fill: none; stroke: currentColor; stroke-width: 2px; }
+.ch09-c__statut path { fill: currentColor; stroke: none; }
+.ch09-c__notion[data-masquee] .ch09-c__statut { visibility: hidden; }
+.ch09-c__limite { list-style: none; border-top: 3px solid var(--encre); padding: 0.35em 0 0.5em; font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; }
+.ch09-c__limite[data-masquee] { visibility: hidden; }
+.ch09-c__couches { grid-area: couches; display: grid; gap: 1em; min-width: 0; }
+.ch09-c__couche caption { caption-side: top; text-align: left; padding: 0 0 0.35em; color: var(--encre); font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; }
+.ch09-c__couche th[data-absent], .ch09-c__couche td[data-absent] { color: var(--gris); font-style: italic; }
+.ch09-c__couche thead th[data-absent] { text-decoration: underline dashed 1.5px; text-underline-offset: 0.3em; }
+.ch09-c__couche thead th[data-requis] { border-top: 5px solid var(--encre); }
+.ch09-c__couche thead th[data-requis][data-absent] { border-top: 5px dashed var(--gris); }
+.ch09-c__couche td[data-requis] { font-weight: 700; }
+.ch09-c__requis { font-size: var(--fs-p); line-height: 1.4; max-width: 70ch; }
+.ch09-c__requis b { font-weight: 700; }
+@media (max-width: 900px) {
+  .ch09-c { grid-template-columns: minmax(0, 1fr); grid-template-areas: "notions" "plan" "couches"; }
+  .ch09-c__plan { height: clamp(300px, 80vw, 480px); }
+}
+.ch09-c--pres { height: 100%; grid-template-columns: minmax(0, 1fr) minmax(14em, 36%); grid-template-areas: "plan notions"; grid-template-rows: minmax(0, 1fr); align-items: center; }
+.ch09-c--pres .ch09-c__plan { height: 100%; }
+.ch09-c--pres .ch09-c__notion button { min-height: 0; padding: 0.3em 0 0.35em; cursor: default; }
+.ch09-c--pres .ch09-c__notion small { display: none; }
+@container scene (max-width: 900px) {
+  .ch09-q--pres, .ch09-c--pres { grid-template-columns: minmax(0, 1fr); grid-template-areas: "plan" "table"; grid-template-rows: minmax(0, 1fr) auto; }
+  .ch09-c--pres { grid-template-areas: "plan" "notions"; }
+}
+.ch09-c__autre-point { fill: #fff; stroke: var(--gris); stroke-width: 1.6px; }
+/* un problème non introduit n’est pas « barré » : il est simplement inactif */
+.ch09-q .pl-bascule[aria-pressed="false"] .pl-bascule__texte b { text-decoration: none; font-weight: 560; }
+.ch09-q .pl-bascule[aria-pressed="true"] .pl-bascule__texte b { font-weight: 760; }
+.ch09-q .pl-bascule:hover .pl-bascule__texte b { text-decoration: underline; text-decoration-thickness: 2px; }
+.ch09-grain-info--leger { opacity: 0.5; stroke-width: 0.9px; }
+.ch09-q__change--pres { display: block; font-size: var(--fs-p); color: var(--encre); }
+.ch09-q--pres .pl-tableau td { white-space: nowrap; }
