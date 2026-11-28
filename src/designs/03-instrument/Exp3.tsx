@@ -1,0 +1,237 @@
+/**
+ * Expérience 3 — cinq plaques sur le lit, une sonde qui lit à travers.
+ * Chaque plaque (couche) se monte, se retire et se dose ; la sonde ne lit que les plaques montées.
+ */
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { COORD, COUCHES, EXPERIENCES, GENRE_LIEU, NOTIONS_COUCHES, distanceLisible, dms, metres, nb, type CoucheId } from "../../core/content";
+import { REGION, cellule, chemin, cheminEau, grilleRelief, lieuProche, planEau, region, relief, riviereProche, routeProche, stationProche, stations, vue, type Vue } from "../../core/geo";
+import { depuisPlan, type EN } from "../../core/geodesy";
+import { useCouches } from "../../core/hooks";
+import { Table, useLit, type Echelle, type Rail } from "./Table";
+import { EchelleGraphique, Lecture } from "./Pieces";
+import { Station, etiquettesLieux } from "./Cartes";
+import { borne, couvrir, pasMetres } from "./outils";
+
+const COURT: Record<CoucheId, string> = { relief: "Relief", eau: "Hydrographie", routes: "Routes", lieux: "Lieux", stations: "Stations" };
+const NATURE: Record<CoucheId, string> = { relief: "matriciel · cellules de 300 m", eau: "vectoriel · polygones et lignes", routes: "vectoriel · lignes", lieux: "vectoriel · points", stations: "vectoriel · points" };
+
+export function Exp3({ e }: { e: number }) {
+  const { etat, basculer, opacite } = useCouches();
+  const [sonde, setSonde] = useState<EN>(COORD);
+  const [refTable, lit] = useLit(e, 1, 1);
+  const l = Math.max(1, lit.l), h = Math.max(1, lit.h);
+  const emprise = useMemo(() => couvrir(REGION, l, h), [l, h]);
+  const v = useMemo(() => vue(emprise, l, h, "contain"), [emprise, l, h]);
+  const o = (id: CoucheId) => (etat[id].visible ? etat[id].opacite : 0);
+
+  const pas = pasMetres(v.k, 96 * e);
+  const ech = (axe: "E" | "N"): Echelle => ({ ton: "blanc", titre: `${axe} · NAD83 (SCRS) / UTM 19N`, court: `${axe} · NAD83`, de: (u) => u, vers: (val) => val, ...pas, texte: (val) => nb(val) });
+  const marge = 10 / v.k;
+  const b = { xmin: Math.ceil(emprise.xmin + marge), xmax: Math.floor(emprise.xmax - marge), ymin: Math.ceil(emprise.ymin + marge), ymax: Math.floor(emprise.ymax - marge) };
+  const haut: Rail = { echelles: [ech("E")], curseur: { u: sonde.E, lecture: `E ${nb(sonde.E)}`, nom: "Abscisse E de la sonde", valeurTexte: `${nb(sonde.E)} mètres`, min: b.xmin, max: b.xmax, pas: 100, grandPas: 5000, surChange: (u) => setSonde((s) => ({ ...s, E: Math.round(u) })) } };
+  const gauche: Rail = { echelles: [ech("N")], curseur: { u: sonde.N, lecture: `N ${nb(sonde.N)}`, nom: "Ordonnée N de la sonde", valeurTexte: `${nb(sonde.N)} mètres`, min: b.ymin, max: b.ymax, pas: 100, grandPas: 5000, surChange: (u) => setSonde((s) => ({ ...s, N: Math.round(u) })) } };
+
+  // ── la sonde : une lecture par plaque, à la verticale de l’aiguille
+  const geo = depuisPlan(sonde);
+  const c = cellule(sonde.E, sonde.N);
+  const eau = planEau(sonde.E, sonde.N);
+  const riv = riviereProche(sonde.E, sonde.N);
+  const rt = routeProche(sonde.E, sonde.N);
+  const li = lieuProche(sonde.E, sonde.N, 3);
+  const st = stationProche(sonde.E, sonde.N);
+  const voisines = useMemo(() => {
+    if (!c) return null;
+    const out: (number | null)[] = [];
+    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
+      const i = c.i + di, j = c.j + dj;
+      out.push(i < 0 || j < 0 || i >= relief.nx || j >= relief.ny ? null : relief.altitudes[j * relief.nx + i]);
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c?.i, c?.j]);
+  const cel = c ? { x: v.x(REGION.xmin + c.i * relief.pas), y: v.y(REGION.ymax - c.j * relief.pas), t: relief.pas * v.k } : null;
+  const retiree = <span className="i-retiree">plaque retirée</span>;
+
+  return (
+    <>
+      <header className="i-tete">
+        <h1>{EXPERIENCES[3].titre}</h1>
+      </header>
+
+      <div className="i-zone">
+        <Table
+          refTable={refTable}
+          lit={lit}
+          e={e}
+          axeX={[emprise.xmin, emprise.xmax]}
+          axeY={[emprise.ymin, emprise.ymax]}
+          haut={haut}
+          gauche={gauche}
+          surLit={(ux, uy) => setSonde({ E: Math.round(borne(ux, b.xmin, b.xmax)), N: Math.round(borne(uy, b.ymin, b.ymax)) })}
+          fond={<Teintes v={v} l={l} h={h} opacite={o("relief")} />}
+          etiquette={`Carte de la région de Québec en cinq couches superposées. Plaques montées : ${COUCHES.filter((k) => etat[k.id].visible).map((k) => k.nom).join(", ") || "aucune"}.`}
+        >
+          {() => (
+            <>
+              <Plaques v={v} e={e} relief={o("relief")} eau={o("eau")} routes={o("routes")} lieux={o("lieux")} stations={o("stations")} />
+              {cel && etat.relief.visible && <rect className="i-cellule" x={cel.x} y={cel.y} width={cel.t} height={cel.t} />}
+              <EchelleGraphique v={v} e={e} />
+            </>
+          )}
+        </Table>
+      </div>
+
+      <div className="i-regl i-regl--plaques" role="group" aria-label="Plaques, du fond vers le dessus">
+        {COUCHES.map((k, n) => {
+          const s = etat[k.id];
+          const pc = Math.round(s.opacite * 100);
+          return (
+            <div key={k.id} className="i-plaque" data-montee={s.visible || undefined}>
+              <span className="i-cap i-plaque__nom"><span aria-hidden="true">{n + 1}</span> {COURT[k.id]}</span>
+              <output>{s.visible ? `${pc}\u00a0%` : "retirée"}</output>
+              <button type="button" role="switch" className="i-inter" aria-checked={s.visible} aria-label={`Plaque ${k.nom}`} onClick={() => basculer(k.id)}>
+                <span />
+              </button>
+              <input type="range" min={0} max={100} step={5} value={pc} disabled={!s.visible} aria-label={`Densité de la plaque ${k.nom}`} aria-valuetext={`${pc} %`} onChange={(ev) => opacite(k.id, Number(ev.target.value) / 100)} />
+            </div>
+          );
+        })}
+      </div>
+
+      <section className="i-lect" aria-label="Lectures de la sonde et notice">
+        <div className="i-reglage i-reglage--sonde">
+          <span className="i-cap">Sonde · NAD83 (SCRS) / UTM 19N</span>
+          <p><span aria-hidden="true">E</span> {metres(sonde.E)}</p>
+          <p><span aria-hidden="true">N</span> {metres(sonde.N)}</p>
+          <small>{dms(geo.lat, "lat")} · {dms(geo.lon, "lon")}</small>
+        </div>
+        <dl className="i-lectures i-lectures--sonde">
+          <Lecture nom={<>Stations <i>{NATURE.stations}</i></>} note={etat.stations.visible ? `niveau ${nb(st.station.niveau, 2)} m · à ${distanceLisible(st.distance)}` : undefined}>
+            {etat.stations.visible ? st.station.nom : retiree}
+          </Lecture>
+          <Lecture nom={<>Lieux habités <i>{NATURE.lieux}</i></>} note={etat.lieux.visible ? `${GENRE_LIEU[li.lieu.genre]}${li.lieu.population ? ` · ${nb(li.lieu.population)} hab.` : ""} · à ${distanceLisible(li.distance)}` : undefined}>
+            {etat.lieux.visible ? li.lieu.nom : retiree}
+          </Lecture>
+          <Lecture nom={<>Réseau routier <i>{NATURE.routes}</i></>} note={etat.routes.visible && rt ? `${rt.route.classe}${rt.route.ref ? ` ${rt.route.ref}` : ""} · à ${distanceLisible(rt.distance)}` : undefined}>
+            {etat.routes.visible && rt ? rt.route.nom : retiree}
+          </Lecture>
+          <Lecture nom={<>Hydrographie <i>{NATURE.eau}</i></>} note={etat.eau.visible && riv ? `${riv.riviere.nom.replace(/^R/, "r")} à ${distanceLisible(riv.distance)}` : undefined}>
+            {etat.eau.visible ? (eau ? eau.nom ?? "Plan d’eau" : "Terre ferme") : retiree}
+          </Lecture>
+          <Lecture nom={<>Relief <i>{NATURE.relief}</i></>} note={etat.relief.visible && c ? `cellule colonne ${c.i + 1}, rangée ${c.j + 1}` : undefined}>
+            {etat.relief.visible && c ? `${nb(c.altitude)} m` : retiree}
+          </Lecture>
+        </dl>
+        {etat.relief.visible && voisines && (
+          <div className="i-loupe">
+            <span className="i-cap">Altitudes des 25 cellules voisines (m)</span>
+            <div className="i-loupe__grille" role="img" aria-label={`Matrice de 5 par 5 cellules autour de la sonde ; cellule centrale : ${c ? nb(c.altitude) : ""} mètres.`}>
+              {voisines.map((a, n) => (
+                <span key={n} data-centre={n === 12 || undefined}>{a == null ? "·" : nb(a)}</span>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="i-notice">
+          <p>{NOTIONS_COUCHES.superposition}</p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** Les plaques vectorielles (et les courbes de niveau), mémorisées par vue ; seule l’opacité change. */
+const Plaques = memo(function Plaques({ v, e, relief: oRelief, eau, routes, lieux, stations: oStations }: { v: Vue; e: number; relief: number; eau: number; routes: number; lieux: number; stations: number }) {
+  const d = useMemo(
+    () => ({
+      c50: chemin(relief.courbes.filter((k) => k.h % 100 !== 0).flatMap((k) => k.lignes), v),
+      c100: chemin(relief.courbes.filter((k) => k.h % 100 === 0).flatMap((k) => k.lignes), v),
+      eau: cheminEau(v),
+      riv: chemin(region.rivieres.filter((r) => r.nom).flatMap((r) => r.lignes), v),
+      auto: chemin(region.routes.filter((r) => r.classe === "autoroute").flatMap((r) => r.lignes), v),
+      princ: chemin(region.routes.filter((r) => r.classe === "principale").flatMap((r) => r.lignes), v),
+    }),
+    [v],
+  );
+  const noms = useMemo(() => etiquettesLieux(v, e, 3), [v, e]);
+  return (
+    <g className="i-fond">
+      {oRelief > 0 && (
+        <g opacity={oRelief}>
+          <path className="i-courbe" d={d.c50} />
+          <path className="i-courbe i-courbe--maitresse" d={d.c100} />
+        </g>
+      )}
+      {eau > 0 && (
+        <g opacity={eau}>
+          <path className="i-eau" d={d.eau} fillRule="evenodd" />
+          <path className="i-riv" d={d.riv} />
+        </g>
+      )}
+      {routes > 0 && (
+        <g opacity={routes}>
+          <path className="i-route i-route--princ" d={d.princ} />
+          <path className="i-route i-route--auto" d={d.auto} />
+        </g>
+      )}
+      {lieux > 0 && (
+        <g className="i-lieux" fontSize={13 * e} opacity={lieux}>
+          {noms.map((t) => (
+            <g key={t.nom}>
+              <rect x={t.x - 2.5 * e} y={t.y - 2.5 * e} width={5 * e} height={5 * e} />
+              <text x={t.x + 7 * e} y={t.y + 4.5 * e} className={t.rang <= 2 ? "i-lieux__grand" : undefined}>{t.nom}</text>
+            </g>
+          ))}
+        </g>
+      )}
+      {oStations > 0 && (
+        <g opacity={oStations}>
+          {stations.map((s) => (
+            <Station key={s.id} v={v} e={e} id={s.id} valeur nom={false} ancre={s.id === "vieux-quebec" || s.id === "saint-francois" ? "fin" : "debut"} />
+          ))}
+        </g>
+      )}
+    </g>
+  );
+});
+
+// ── le relief en teintes plates : une image d’un pixel par cellule, agrandie sans lissage
+let imageRelief: HTMLCanvasElement | null = null;
+function teintes(): HTMLCanvasElement {
+  if (imageRelief) return imageRelief;
+  const g = grilleRelief(1);
+  const c = document.createElement("canvas");
+  c.width = g.nx;
+  c.height = g.ny;
+  const ctx = c.getContext("2d")!;
+  const img = ctx.createImageData(g.nx, g.ny);
+  for (let n = 0; n < g.nx * g.ny; n++) {
+    const classe = Math.min(15, Math.max(0, Math.floor(g.v[n] / 50))); // classes de 50 m, comme les courbes
+    const gris = 26 + classe * 5.2;
+    img.data[n * 4] = gris + 1;
+    img.data[n * 4 + 1] = gris;
+    img.data[n * 4 + 2] = gris - 1 + (classe === 0 ? 5 : 0);
+    img.data[n * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  imageRelief = c;
+  return c;
+}
+
+function Teintes({ v, l, h, opacite }: { v: Vue; l: number; h: number; opacite: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c || l < 2 || h < 2) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.round(l * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext("2d")!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, l, h);
+    const [x0, y0] = v.pt(REGION.xmin, REGION.ymax), [x1, y1] = v.pt(REGION.xmax, REGION.ymin);
+    ctx.drawImage(teintes(), x0, y0, x1 - x0, y1 - y0);
+  }, [v, l, h]);
+  return <canvas ref={ref} className="i-teintes" style={{ width: l, height: h, opacity: opacite }} aria-hidden="true" />;
+}

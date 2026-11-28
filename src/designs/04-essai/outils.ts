@@ -1,0 +1,107 @@
+/** Outils propres à l’essai défilant : interpolation pilotée par le défilement, caméra, tracés mémorisés. */
+import { REGION, PORT, region, port, vue, chemin, cheminEau, cheminPolygones, type Emprise, type Vue } from "../../core/geo";
+import { nb } from "../../core/content";
+
+export const borne = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** Interpolation géométrique : pour les tailles et les échelles (zoom perçu comme régulier). */
+export const lerpGeo = (a: number, b: number, t: number) => a * Math.pow(b / a, t);
+/** Progression 0 → 1 de t entre a et b, adoucie aux deux bouts. */
+export function pl(t: number, a: number, b: number): number {
+  const x = borne((t - a) / (b - a));
+  return x * x * (3 - 2 * x);
+}
+
+export const TEINTES = {
+  brume: "#e8ebe7",
+  eau: "#557069",
+  eauProfonde: "#48625d",
+  fond: "#2e4a4b",
+  vase: "#b7aa95",
+  pierre: "#3b3f3e",
+  encre: "#14201f",
+  ecume: "#fbfdfa",
+  vert: "#1c7a55",
+  rouge: "#c5362c",
+};
+
+const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+/** Mélange de deux teintes (#rrggbb). */
+export function melange(c1: string, c2: string, t: number): string {
+  const a = hex(c1), b = hex(c2);
+  return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], borne(t)))).join(" ")})`;
+}
+
+// ───────────────────────────────────────────── le « monde » : tracés calculés une seule fois
+// Les couches sont tracées une fois en mètres (origine : coin nord-ouest de la région) ;
+// la caméra n’est qu’une transformation appliquée au groupe. Rien n’est recalculé au défilement.
+const MONDE = vue(REGION, REGION.xmax - REGION.xmin, REGION.ymax - REGION.ymin);
+
+let memo: ReturnType<typeof construire> | null = null;
+function construire() {
+  return {
+    eau: cheminEau(MONDE),
+    rivieres: chemin(region.rivieres.filter((r) => r.nom).flatMap((r) => r.lignes), MONDE),
+    ruisseaux: chemin(region.rivieres.filter((r) => !r.nom).flatMap((r) => r.lignes), MONDE),
+    autoroutes: chemin(region.routes.filter((r) => r.classe === "autoroute").flatMap((r) => r.lignes), MONDE),
+    principales: chemin(region.routes.filter((r) => r.classe === "principale").flatMap((r) => r.lignes), MONDE),
+    traverse: chemin(region.traverse.flatMap((t) => t.lignes), MONDE),
+    portEau: cheminPolygones(port.eau, MONDE),
+    portBati: chemin(port.batiments, MONDE, true),
+    portRues: chemin([...port.rues.principale, ...port.rues.collectrice], MONDE),
+    portRuelles: chemin(port.rues.locale, MONDE),
+    portCadre: { x: MONDE.x(PORT.xmin), y: MONDE.y(PORT.ymax), l: PORT.xmax - PORT.xmin, h: PORT.ymax - PORT.ymin },
+    regionCadre: { x: 0, y: 0, l: REGION.xmax - REGION.xmin, h: REGION.ymax - REGION.ymin },
+  };
+}
+export const traces = () => (memo ??= construire());
+
+/** Transformation SVG qui place le « monde » selon une vue. */
+export const transfoMonde = (v: Vue) => `translate(${v.x(REGION.xmin).toFixed(2)} ${v.y(REGION.ymax).toFixed(2)}) scale(${v.k.toPrecision(7)})`;
+
+/** Emprise large de `largeurM` mètres dans laquelle `p` apparaît à (ax·W, ay·H). */
+export function empriseAncree(p: { x: number; y: number }, largeurM: number, W: number, H: number, ax: number, ay: number): Emprise {
+  const h = (largeurM * H) / W;
+  return { xmin: p.x - ax * largeurM, xmax: p.x + (1 - ax) * largeurM, ymax: p.y + ay * h, ymin: p.y - (1 - ay) * h };
+}
+
+export const largeurVue = (e: Emprise) => e.xmax - e.xmin;
+
+/** Vue d’ensemble de la région, adaptée au format de la scène. */
+export function empriseRegion(W: number, H: number): Emprise {
+  const portrait = W / H < 0.95;
+  return empriseAncree({ x: 332000, y: 5190400 }, portrait ? 60000 : 72000, W, H, portrait ? 0.56 : 0.5, portrait ? 0.66 : 0.5);
+}
+
+/** Opacité du détail portuaire (bâti, quais) selon la largeur de terrain visible. */
+export const detailPort = (largeurM: number) => 1 - pl(Math.log(largeurM), Math.log(3200), Math.log(7500));
+
+const RONDS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
+/** Échelle graphique : la plus grande longueur ronde qui tient dans `maxPx`. */
+export function echelleGraphique(k: number, maxPx: number): { m: number; px: number; texte: string } {
+  let m = RONDS[0];
+  for (const r of RONDS) if (r * k <= maxPx) m = r;
+  return { m, px: m * k, texte: m < 1000 ? `${nb(m)} m` : `${nb(m / 1000)} km` };
+}
+
+/** Point où la droite passant par p, de direction d, coupe x = X (ou y = Y). */
+export const coupeX = (p: [number, number], d: [number, number], X: number): [number, number] => [X, p[1] + ((X - p[0]) / d[0]) * d[1]];
+export const coupeY = (p: [number, number], d: [number, number], Y: number): [number, number] => [p[0] + ((Y - p[1]) / d[1]) * d[0], Y];
+
+/** Heure décimale → « 1 h 56 ». */
+export function heure(h: number): string {
+  let hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+  if (mm === 60) { hh += 1; mm = 0; }
+  return mm === 0 ? `${hh} h` : `${hh} h ${String(mm).padStart(2, "0")}`;
+}
+
+/** Longueur du palier final (en hauteurs de scène) pendant lequel le dernier pas reste en place. */
+export const PALIER = 0.8;
+
+export interface PropsChapitre {
+  /** Position dans le chapitre, en pas (0 = premier pas en place ; au-delà du dernier pas : palier). */
+  t: number;
+  /** Taille de la scène en pixels CSS. */
+  W: number;
+  H: number;
+}

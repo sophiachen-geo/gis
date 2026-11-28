@@ -48,20 +48,20 @@ export const MODULE = {
   titre: "Les données à référence spatiale",
   sousTitre: "et leur exploitation dans un système d’information géographique (SIG)",
   public: "Géomatique, niveau collégial",
-  avertissement: "Niveaux d’eau : valeurs d’exemple à des fins pédagogiques. Positions, distances et transformations : calculées (grille NTv2 de RNCan).",
+  avertissement: "Niveaux d’eau : valeurs d’exemple à des fins pédagogiques. Positions, distances et transformations : calculées (grille NTv2 de RNCan).",
 };
 
 export type NumExperience = 1 | 2 | 3;
 export const EXPERIENCES: Record<NumExperience, { titre: string; accroche: string; idee: string }> = {
   1: {
     titre: "Une valeur prend son sens",
-    accroche: "4,38 — de quoi parle-t-on ?",
+    accroche: "4,38 — de quoi parle-t-on ?",
     idee: "Une valeur ne devient une donnée à référence spatiale qu’une fois décrite, datée, localisée et rattachée à un système de référence.",
   },
   2: {
     titre: "Mêmes coordonnées, deux endroits",
     accroche: "Les mêmes chiffres peuvent désigner deux positions.",
-    idee: "Des coordonnées ne sont pas une position : elles sont une position dans un système de référence.",
+    idee: "Des coordonnées ne sont pas une position : elles sont une position dans un système de référence.",
   },
   3: {
     titre: "Une carte, des couches",
@@ -116,17 +116,17 @@ const V = MESURE.valeurTexte;
 export const ETAPES: Etape[] = [
   {
     id: "valeur",
-    question: "Que vaut ce nombre ?",
+    question: "Que vaut ce nombre ?",
     ajout: "Une valeur",
     fragment: V,
     concept: "Valeur brute",
     composante: "aucune",
-    explication: "Un nombre seul. Une note ? Un prix ? Une distance ? Rien ne permet de le dire.",
+    explication: "Un nombre seul. Une note ? Un prix ? Une distance ? Rien ne permet de le dire.",
     lecture: V,
   },
   {
     id: "unite",
-    question: "Combien de quoi ?",
+    question: "Combien de quoi ?",
     ajout: "L’unité",
     fragment: "m",
     concept: "Unité de mesure",
@@ -136,47 +136,47 @@ export const ETAPES: Etape[] = [
   },
   {
     id: "grandeur",
-    question: "Qu’est-ce qui est mesuré ?",
+    question: "Qu’est-ce qui est mesuré ?",
     ajout: "La grandeur",
     fragment: "niveau d’eau",
     concept: "Attribut (composante descriptive)",
     composante: "descriptive",
     explication: "C’est une hauteur d’eau, lue au-dessus du zéro des cartes. La valeur décrit maintenant un phénomène.",
-    lecture: `Niveau d’eau : ${V}${INSEC}m`,
+    lecture: `Niveau d’eau : ${V}${INSEC}m`,
   },
   {
     id: "temps",
-    question: "Quand ?",
+    question: "Quand ?",
     ajout: "La date et l’heure",
     fragment: `14 mai 2024, 7${INSEC}h${INSEC}30`,
     concept: "Composante temporelle",
     composante: "temporelle",
     explication: "À Québec, le fleuve monte et descend deux fois par jour. Sans date ni heure, la mesure ne se compare à aucune autre.",
-    lecture: `Niveau d’eau : ${V}${INSEC}m, le 14 mai 2024 à 7${INSEC}h${INSEC}30`,
+    lecture: `Niveau d’eau : ${V}${INSEC}m, le 14 mai 2024 à 7${INSEC}h${INSEC}30`,
   },
   {
     id: "lieu",
-    question: "Où ?",
+    question: "Où ?",
     ajout: "Un nom de lieu",
     fragment: "station Vieux-Québec",
     concept: "Référence spatiale indirecte",
     composante: "spatiale",
     explication: "Un toponyme situe la mesure pour qui connaît l’endroit. Un logiciel, lui, ne sait pas encore où la dessiner.",
-    lecture: `Niveau d’eau : ${V}${INSEC}m, le 14 mai 2024 à 7${INSEC}h${INSEC}30, station Vieux-Québec`,
+    lecture: `Niveau d’eau : ${V}${INSEC}m, le 14 mai 2024 à 7${INSEC}h${INSEC}30, station Vieux-Québec`,
   },
   {
     id: "coordonnees",
-    question: "Où, exactement ?",
+    question: "Où, exactement ?",
     ajout: "Des coordonnées",
     fragment: `${degres(stationVQ.lat, "lat")}, ${degres(stationVQ.lon, "lon")}`,
-    concept: "Référence spatiale directe — géométrie : un point",
+    concept: "Référence spatiale directe — géométrie : un point",
     composante: "spatiale",
-    explication: "Une latitude et une longitude fixent la position. La mesure possède maintenant une géométrie : un point.",
-    lecture: `Niveau d’eau : ${V}${INSEC}m, le 14 mai 2024 à 7${INSEC}h${INSEC}30, station Vieux-Québec (${degres(stationVQ.lat, "lat")}, ${degres(stationVQ.lon, "lon")})`,
+    explication: "Une latitude et une longitude fixent la position. La mesure possède maintenant une géométrie : un point.",
+    lecture: `Niveau d’eau : ${V}${INSEC}m, le 14 mai 2024 à 7${INSEC}h${INSEC}30, station Vieux-Québec (${degres(stationVQ.lat, "lat")}, ${degres(stationVQ.lon, "lon")})`,
   },
   {
     id: "scr",
-    question: "Par rapport à quoi ?",
+    question: "Par rapport à quoi ?",
     ajout: "Le système de référence",
     fragment: "NAD83 (SCRS) · EPSG:4617",
     concept: "Système de référence spatiale",
@@ -186,7 +186,7 @@ export const ETAPES: Etape[] = [
   },
   {
     id: "contexte",
-    question: "Et autour ?",
+    question: "Et autour ?",
     ajout: "Le voisinage",
     fragment: `${stations.length} stations le long du fleuve`,
     concept: "Donnée à référence spatiale",
@@ -236,8 +236,8 @@ export const AUTRES_SENS: { texte: string; elimineA: EtapeId }[] = [
   { texte: "4,38 km — un trajet à vélo", elimineA: "unite" },
   { texte: "4,38 m — la hauteur d’une girafe", elimineA: "grandeur" },
   { texte: "4,38 m — la largeur d’une rue", elimineA: "grandeur" },
-  { texte: "4,38 m d’eau — hier à marée basse ?", elimineA: "temps" },
-  { texte: "4,38 m d’eau — à Neuville ? à Lauzon ?", elimineA: "lieu" },
+  { texte: "4,38 m d’eau — hier à marée basse ?", elimineA: "temps" },
+  { texte: "4,38 m d’eau — à Neuville ? à Lauzon ?", elimineA: "lieu" },
 ];
 
 // ═════════════════════════════════════════════ EXPÉRIENCE 2 — les systèmes
@@ -258,7 +258,7 @@ export interface LectureDef {
   ou: string;
 }
 export const LECTURES: LectureDef[] = [
-  { id: "A", scr: "UTM19_NAD83", titre: "Le système dans lequel la station a été levée", cause: "référence", ou: "Sur le quai, au pied du cap Diamant : c’est la station." },
+  { id: "A", scr: "UTM19_NAD83", titre: "Le système dans lequel la station a été levée", cause: "référence", ou: "Sur le quai, au pied du cap Diamant : c’est la station." },
   { id: "B", scr: "UTM19_NAD27", titre: "Même projection, autre référentiel géodésique", cause: "référentiel", ou: "Sur la terre ferme, près de la place de Paris. Un marégraphe à sec." },
   { id: "C", scr: "MTM7_NAD83", titre: "Même référentiel, autre projection", cause: "projection", ou: "Dans les collines des Appalaches, loin du fleuve." },
 ];
@@ -312,9 +312,9 @@ export const NOTIONS_SCR = {
   referentiel:
     "Un référentiel géodésique (datum) fixe la taille, la forme et la position de l’ellipsoïde sur lequel on mesure latitudes et longitudes. NAD27 et NAD83 n’ont ni le même ellipsoïde ni la même origine.",
   projection:
-    "Une projection fixe la manière de mettre l’ellipsoïde à plat : méridien central, faux est, facteur d’échelle. UTM et MTM sont deux Mercator transverses réglées différemment.",
+    "Une projection fixe la manière de mettre l’ellipsoïde à plat : méridien central, faux est, facteur d’échelle. UTM et MTM sont deux Mercator transverses réglées différemment.",
   lecon: "Des coordonnées sans système de référence sont une donnée incomplète.",
-  sig: "Dans un SIG : définir (assigner) un système ne change pas les chiffres mais change l’endroit ; reprojeter change les chiffres mais conserve l’endroit.",
+  sig: "Dans un SIG : définir (assigner) un système ne change pas les chiffres mais change l’endroit ; reprojeter change les chiffres mais conserve l’endroit.",
   echelle: "À petite échelle, 224 m tiennent dans l’épaisseur d’un trait. À l’échelle d’un quai, c’est la différence entre le fleuve et la terre ferme.",
 };
 
@@ -346,7 +346,7 @@ export const COUCHES: Couche[] = [
     nom: "Relief",
     modele: "matriciel",
     geometrie: "cellules",
-    description: `Modèle numérique de terrain : une grille de ${relief.nx} × ${relief.ny} cellules de ${relief.pas} m. Chaque cellule porte une altitude.`,
+    description: `Modèle numérique de terrain : une grille de ${relief.nx} × ${relief.ny} cellules de ${relief.pas} m. Chaque cellule porte une altitude.`,
     nb: relief.nx * relief.ny,
     unite: "cellules",
     champs: [{ nom: "altitude", type: "réel", exemple: "98 m" }],
@@ -357,7 +357,7 @@ export const COUCHES: Couche[] = [
     nom: "Hydrographie",
     modele: "vectoriel",
     geometrie: "polygones",
-    description: "Le fleuve et les lacs sont des polygones ; les rivières, des lignes.",
+    description: "Le fleuve et les lacs sont des polygones ; les rivières, des lignes.",
     nb: region.eau.length + region.rivieres.filter((r) => r.nom).length,
     unite: "entités",
     champs: [
@@ -372,7 +372,7 @@ export const COUCHES: Couche[] = [
     nom: "Réseau routier",
     modele: "vectoriel",
     geometrie: "lignes",
-    description: "Autoroutes et routes principales : des lignes qui portent un numéro et une classe.",
+    description: "Autoroutes et routes principales : des lignes qui portent un numéro et une classe.",
     nb: region.routes.filter((r) => r.classe !== "secondaire").length,
     unite: "entités",
     champs: [
@@ -388,7 +388,7 @@ export const COUCHES: Couche[] = [
     nom: "Lieux habités",
     modele: "vectoriel",
     geometrie: "points",
-    description: "Villes, arrondissements et villages : des points qui portent un nom.",
+    description: "Villes, arrondissements et villages : des points qui portent un nom.",
     nb: region.lieux.filter((l) => l.rang <= 3).length,
     unite: "entités",
     champs: [
@@ -403,7 +403,7 @@ export const COUCHES: Couche[] = [
     nom: "Stations de niveau d’eau",
     modele: "vectoriel",
     geometrie: "points",
-    description: "Les mesures de l’expérience 1 : des points qui portent une valeur, une date et une heure.",
+    description: "Les mesures de l’expérience 1 : des points qui portent une valeur, une date et une heure.",
     nb: stations.length,
     unite: "entités",
     champs: [
@@ -423,7 +423,7 @@ export const GENRE_LIEU: Record<string, string> = { state_capital: "capitale", c
 export const ligneStation = (s: Station) => ({ station: s.nom, niveau_m: nb(s.niveau, 2), date_heure: "2024-05-14 07:30", rive: s.rive });
 
 export const NOTIONS_COUCHES = {
-  vectoriel: "Mode vectoriel : des points, des lignes et des polygones décrits par leurs sommets, chacun relié à une ligne d’une table d’attributs.",
-  matriciel: "Mode matriciel : une grille régulière de cellules ; chaque cellule porte une seule valeur.",
+  vectoriel: "Mode vectoriel : des points, des lignes et des polygones décrits par leurs sommets, chacun relié à une ligne d’une table d’attributs.",
+  matriciel: "Mode matriciel : une grille régulière de cellules ; chaque cellule porte une seule valeur.",
   superposition: "Les couches se superposent parce qu’elles partagent le même système de référence. C’est ce qui permet de les interroger ensemble.",
 };
