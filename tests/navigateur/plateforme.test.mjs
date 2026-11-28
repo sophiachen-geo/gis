@@ -144,10 +144,15 @@ test("définitions officielles : citées avec leur source dans le schéma, le gl
   assert.match(await g.page.textContent("#terme-donnee-reference-spatiale .pl-officielle"), /ISO 19109:2015, art\. 4\.13/);
   await verifierPropre(g.page, g.erreurs);
   await g.fermer();
-  // cadre québécois : les extraits de loi, avec leur source
+  // Québec et Canada : références officielles et extraits de loi, avec leur source
   const q = await ouvrir("page/quebec", { largeur: 390, hauteur: 844 });
   assert.ok((await q.page.locator(".pl-citation").count()) >= 10);
   assert.match(await q.page.textContent("main"), /Loi sur les arpenteurs-géomètres, RLRQ, c\. A-23, art\. 34/);
+  const texteQ = await q.page.textContent("main");
+  assert.match(texteQ, /L\.R\.C\. \(1985\), ch\. P-21, art\. 3/);
+  assert.match(texteQ, /Base de données toponymiques du Canada/);
+  assert.match(texteQ, /NAD83 \(SCRS\) \/ MTM fuseau 7/);
+  assert.doesNotMatch(texteQ, /drone|aéronef/i);
   await verifierPropre(q.page, q.erreurs);
   await q.fermer();
 });

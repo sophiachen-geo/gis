@@ -86,14 +86,6 @@ export const OFFICIELLES = {
     url: "https://www.legisquebec.gouv.qc.ca/fr/document/lc/CCQ-1991",
     ref: "ccq",
   },
-  "petit-aeronef-telepilote": {
-    terme: "petit aéronef télépiloté",
-    texte: "Aéronef télépiloté dont la masse opérationnelle est d’au moins 250 g (0,55 livre) et d’au plus 25 kg (55 livres).",
-    langue: "fr",
-    source: "Règlement de l’aviation canadien, DORS/96-433, art. 101.01",
-    url: "https://laws-lois.justice.gc.ca/fra/reglements/DORS-96-433/",
-    ref: "rac",
-  },
 } satisfies Record<string, DefinitionOfficielle>;
 
 export type IdOfficielle = keyof typeof OFFICIELLES;

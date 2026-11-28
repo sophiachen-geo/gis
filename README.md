@@ -27,7 +27,7 @@ imagerie et figures sont dans le dépôt.
 | --- | --- |
 | `#/` | Accueil : objectifs, choix du mode |
 | `#/presenter/1` | La présentation : 13 diapositives imagées, environ 6 min 40 s |
-| `#/page/quebec` | Le cadre québécois : lois et règlements à connaître, extraits exacts |
+| `#/page/quebec` | Québec et Canada : les références spatiales officielles (coordonnées, lot, adresse, nom de lieu) et leurs règles, extraits exacts |
 | `#/notes` | Vue des notes de l’enseignant (dans une autre fenêtre, synchronisée) |
 | `#/chapitre/1` … `#/chapitre/10` | Mode exploration |
 | `#/glossaire`, `#/references`, `#/resume` | Ressources ; `#/resume` est le résumé imprimable |
@@ -50,10 +50,10 @@ défile jamais seule : chaque clic révèle l’étape suivante. Les notions cl�
 | 6 | Où, quoi, quand + métadonnées d’un relevé GNSS | la borne et sa fiche · métadonnées (ISO 19115) |
 | 7 | Représenter : point, ligne, polygone, raster, nuage de points | cinq photos et leurs symboles |
 | 8 | Un SIG superpose des couches ; au même lieu, chaque couche répond | pile de 5 couches réelles de la région de Québec · couche (ISO 19128) |
-| 9 | **Ce que la loi encadre** : arpenteur-géomètre, numéro de lot, rive, toponymie, renseignements personnels, drones, licences | 7 règles, chacune avec sa loi et son article |
+| 9 | **Ce que la loi encadre** (Québec et Canada) : arpenteur-géomètre, numéro de lot, rive, toponymie, adresse et localisation des personnes, licences | 7 règles, chacune avec sa loi et son article |
 | 10 | À vous : le garage empiète-t-il sur la rive de 10 m ? | plan d’un terrain riverain fictif, zone tampon · rive (RLRQ, c. Q-2, r. 0.1, art. 4) |
 | 11 | Garder l’esprit critique : exactitude (chiffres du MRNF), date, système, compétence légale | photo « Your GPS is wrong » · précision de position (ISO 19116) |
-| 12 | Retour au schéma ; liens vers le module détaillé, le cadre québécois, le glossaire | diagramme complet |
+| 12 | Retour au schéma ; liens vers le module détaillé, la page Québec et Canada, le glossaire | diagramme complet |
 | 13 | **Les définitions officielles** : 14 notions, citées avec leur source | liste de référence |
 
 Code des couleurs, partout : **noir = données**, **bleu = référence spatiale (« où »)**,
@@ -111,7 +111,7 @@ toucher au code des figures.
 src/modules/drs/contenu/
   diaporama.ts        la présentation : les 13 diapos, leurs textes et les notes de l’enseignant
   definitions-officielles.ts  les définitions officielles, citées mot pour mot (normes ISO, lois)
-  quebec.ts           la page « Cadre québécois » : extraits exacts des lois et règlements
+  quebec.ts           la page « Québec et Canada » : références officielles et extraits exacts
   riverain.ts         le terrain riverain fictif de la diapo « rive »
   ch01.ts … ch10.ts   un fichier par chapitre : textes, exercices, résumé
   glossaire.ts        les définitions (une entrée par notion)
@@ -204,9 +204,14 @@ rédaction et de dessin sont dans `docs/guide-module.md`.
 - **Lois et règlements** : textes consolidés de LégisQuébec (Loi sur les arpenteurs-géomètres,
   Code civil du Québec, Règlement sur les activités dans des milieux humides, hydriques et
   sensibles, Charte de la langue française, Loi sur la protection des renseignements personnels
-  dans le secteur privé) et de Lois et règlements du Canada (Règlement de l’aviation canadien) ;
-  fiches du MRNF sur Données Québec (réseau géodésique, données GNSS, Référentiel québécois des
-  adresses). Consultés le 28 novembre 2026 ; seule la version en vigueur fait foi.
+  dans le secteur privé) et de Lois et règlements du Canada (Loi sur la protection des
+  renseignements personnels, art. 3) ; fiches officielles de Données Québec (MRNF : réseau
+  géodésique, données GNSS, Référentiel québécois des adresses, Adresses Québec ; Commission de
+  toponymie : toponymes officiels) et du Portail du gouvernement ouvert (RNCan : Base de données
+  toponymiques du Canada, cadastre de Wendake ; Licence du gouvernement ouvert – Canada).
+  Consultés le 28 novembre 2026 ; seule la version en vigueur fait foi. Les pages de RNCan sur
+  le SCRS et le CGVD2013 n’ont pas pu être lues : ces faits sont énoncés, sans citation, avec
+  un lien. Codes EPSG vérifiés dans la base PROJ.
 - Police Archivo : SIL Open Font License (via Fontsource). Fonds de carte : © les contributeurs
   d’OpenStreetMap (ODbL) ; relief : tuiles Terrarium (RNCan, SRTM).
 
@@ -224,6 +229,6 @@ rédaction et de dessin sont dans `docs/guide-module.md`.
   municipalité, son code géographique et sa population au recensement de 2021 sont réels. Les
   règles citées, elles, sont réelles.
 - Les chapitres du mode exploration gardent leur scénario d’origine (la cour d’école et ses
-  arbres) ; la présentation et la page « Cadre québécois » portent les exemples de pratique
+  arbres) ; la présentation et la page « Québec et Canada » portent les exemples de pratique
   québécoise.
 

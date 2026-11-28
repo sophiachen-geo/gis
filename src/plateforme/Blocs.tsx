@@ -124,7 +124,7 @@ function UnBloc({ bloc }: { bloc: Bloc }): ReactNode {
     case "tableau":
       return (
         <div className="pl-tableau-cadre">
-          <table className="pl-tableau">
+          <table className={bloc.empile ? "pl-tableau pl-tableau--empile" : "pl-tableau"}>
             {bloc.legende && (
               <caption>
                 <Txt texte={bloc.legende} />
@@ -148,7 +148,7 @@ function UnBloc({ bloc }: { bloc: Bloc }): ReactNode {
                         <Txt texte={c} />
                       </th>
                     ) : (
-                      <td key={j}>
+                      <td key={j} data-titre={bloc.empile ? bloc.entetes[j] : undefined}>
                         <Txt texte={c} />
                       </td>
                     ),

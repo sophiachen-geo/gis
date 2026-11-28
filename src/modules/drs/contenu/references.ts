@@ -164,7 +164,7 @@ export const REFERENCES: Reference[] = [
     url: "https://www.btb.termiumplus.gc.ca/",
     usage: "Équivalents français et anglais des termes de géomatique.",
   },
-  // ── définitions officielles et cadre québécois (consultés le 28 novembre 2026)
+  // ── définitions officielles, cadre québécois et canadien (consultés le 28 novembre 2026)
   {
     id: "isotc211-mlgt",
     categorie: "terminologie",
@@ -215,11 +215,11 @@ export const REFERENCES: Reference[] = [
     usage: "Informer au préalable la personne quand une technologie permet de la localiser.",
   },
   {
-    id: "rac",
+    id: "lrc-p21",
     categorie: "loi",
-    notice: "*Règlement de l’aviation canadien*, DORS/96-433, art. 101.01 et partie IX (systèmes d’aéronefs télépilotés), notamment art. 901.53 à 901.55 et 901.62 à 901.64. Lois et règlements du Canada, consulté le 28 novembre 2026.",
-    url: "https://laws-lois.justice.gc.ca/fra/reglements/DORS-96-433/",
-    usage: "Certificat de pilote obligatoire pour utiliser un drone de 250 g à 25 kg (opérations de base ou avancées).",
+    notice: "*Loi sur la protection des renseignements personnels*, L.R.C. (1985), ch. P-21, art. 3 (définition de « renseignements personnels »). Lois et règlements du Canada, consulté le 28 novembre 2026.",
+    url: "https://laws-lois.justice.gc.ca/fra/lois/P-21/",
+    usage: "Pour les institutions fédérales, l’adresse d’un individu identifiable est un renseignement personnel.",
   },
   {
     id: "donneesquebec-licence",
@@ -248,5 +248,68 @@ export const REFERENCES: Reference[] = [
     notice: "Gouvernement du Québec, ministère des Ressources naturelles et des Forêts. *Référentiel québécois des adresses* (RQA), Données Québec, licence CC BY 4.0, fiche mise à jour le 23 novembre 2026.",
     url: "https://www.donneesquebec.ca/recherche/dataset/referentiel-quebecois-des-adresses",
     usage: "Les adresses municipales géolocalisées du Québec, mises à jour chaque mois : base du géocodage.",
+  },
+  {
+    id: "mrnf-adresses-quebec",
+    categorie: "donnees",
+    notice: "Gouvernement du Québec, ministère des Ressources naturelles et des Forêts. *Adresses Québec* (géobase routière et service de géocodage), Données Québec, licence CC BY 4.0, fiche mise à jour le 23 novembre 2026.",
+    url: "https://www.donneesquebec.ca/recherche/dataset/adresses-quebec",
+    usage: "Réseau routier, odonymes officiels et adresses par tranches et par points ; géocodeur.",
+  },
+  {
+    id: "ctq-toponymes",
+    categorie: "donnees",
+    notice: "Commission de toponymie du Québec. *Toponymes officiels*, Données Québec, licence CC BY 4.0.",
+    url: "https://www.donneesquebec.ca/recherche/dataset/toponymes-officiels",
+    usage: "Les noms de lieux officiels du Québec, sauf les odonymes.",
+  },
+  {
+    id: "rncan-bdtc",
+    categorie: "donnees",
+    notice: "Ressources naturelles Canada. *Toponymes canadiens* (extrait de la Base de données toponymiques du Canada, BDTC), Portail du gouvernement ouvert, Licence du gouvernement ouvert – Canada.",
+    url: "https://ouvert.canada.ca/data/fr/dataset/e27c6eba-3c5d-4051-9db2-082dc6411c2c",
+    usage: "Répertoire national des noms géographiques officiels, avec les coordonnées de chaque entité.",
+  },
+  {
+    id: "rncan-cadastre-wendake",
+    categorie: "donnees",
+    notice: "Ressources naturelles Canada. *Information cadastrale pour la réserve indienne du Village des Hurons Wendake No 7*, Portail du gouvernement ouvert, Licence du gouvernement ouvert – Canada.",
+    url: "https://ouvert.canada.ca/data/fr/dataset/4cef3f2d-df20-4b9b-8cdb-2e498063142e",
+    usage: "Canevas cadastral d’une Terre du Canada voisine de Québec, compilé à partir des Archives d’arpentage des Terres du Canada.",
+  },
+  {
+    id: "lgo-canada",
+    categorie: "donnees",
+    notice: "Gouvernement du Canada. *Licence du gouvernement ouvert – Canada*.",
+    url: "https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada",
+    usage: "Réutilisation des données fédérales, même commerciale, à condition de reconnaître la source.",
+  },
+  {
+    id: "rncan-scrs",
+    categorie: "documentation",
+    notice: "Ressources naturelles Canada, Levés géodésiques du Canada. *À propos du Système canadien de référence spatiale*.",
+    url: "https://natural-resources.canada.ca/science-data/science-research/geomatics/geodetic-reference-systems/canadian-spatial-reference-system-csrs",
+    usage: "Le SCRS et son référentiel NAD83 (SCRS).",
+  },
+  {
+    id: "rncan-cgvd2013",
+    categorie: "documentation",
+    notice: "Ressources naturelles Canada, Levés géodésiques du Canada. *Mises à jour du système de référence spatiale* (CGVD2013, Système canadien de référence altimétrique de 2013).",
+    url: "https://natural-resources.canada.ca/science-data/science-research/geomatics/geodetic-reference-systems/spatial-reference-system-updates",
+    usage: "Le référentiel altimétrique canadien, qui a remplacé le CGVD28.",
+  },
+  {
+    id: "rncan-modernisation",
+    categorie: "documentation",
+    notice: "Ressources naturelles Canada, Levés géodésiques du Canada. *Canadian Spatial Reference System (CSRS) modernization*.",
+    url: "https://natural-resources.canada.ca/science-data/science-research/geomatics/geodetic-reference-systems/canadian-spatial-reference-system-csrs-modernization",
+    usage: "Remplacement prévu de NAD83 (SCRS) par un nouveau référentiel.",
+  },
+  {
+    id: "epsg",
+    categorie: "documentation",
+    notice: "IOGP. *EPSG Geodetic Parameter Dataset* (registre des systèmes de coordonnées de référence). Codes vérifiés dans la base PROJ.",
+    url: "https://epsg.org/",
+    usage: "Codes des systèmes à déclarer dans le SIG : 4617, 2949, 2950, 2960, 32198, 3347, 6647, 4267.",
   },
 ];

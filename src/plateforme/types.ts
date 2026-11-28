@@ -49,7 +49,7 @@ export type Bloc =
   | { type: "figure"; figure: string; numero: string; titre: string; legende?: string; donnees?: unknown; nature?: "simulation" | "illustration" | "donnees-fictives" }
   | { type: "plusLoin"; titre: string; blocs: Bloc[] }
   | { type: "exercice"; exercice: Exercice }
-  | { type: "tableau"; entetes: string[]; lignes: string[][]; legende?: string }
+  | { type: "tableau"; entetes: string[]; lignes: string[][]; legende?: string; /** Sur petit écran, chaque ligne devient une fiche (en-têtes répétés). */ empile?: boolean }
   /** Extrait officiel (loi, règlement, norme), cité mot pour mot. */
   | { type: "citation"; texte: string; source: string; url?: string; titre?: string }
   /** Définition officielle citée (norme, loi), avec sa source. */
