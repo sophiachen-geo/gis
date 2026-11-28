@@ -73,7 +73,7 @@
 }
 .d-essai .d-essai__pas-i--immerge ::selection { color: var(--encre); background: var(--ecume); }
 /* Encre cernée de brume : l’étiquette de carte, lisible sur la terre comme sur l’eau. */
-.d-essai .d-essai__pas-i--halo { -webkit-text-stroke: 5px var(--brume); paint-order: stroke fill; }
+.d-essai .d-essai__pas-i--halo { -webkit-text-stroke: 4px var(--brume); paint-order: stroke fill; }
 @supports not (paint-order: stroke fill) {
   .d-essai .d-essai__pas-i--halo { -webkit-text-stroke: 0; text-shadow: 0 0 2px var(--brume), 2px 0 0 var(--brume), -2px 0 0 var(--brume), 0 2px 0 var(--brume), 0 -2px 0 var(--brume); }
 }
@@ -101,36 +101,44 @@
 .d-essai .d-essai__avous :is(button, a) { pointer-events: auto; }
 .d-essai .d-essai__phrase { margin: 0 0 0.7em; font-size: calc(var(--t-dit) * 0.82); line-height: 1.4; font-weight: 500; text-wrap: pretty; }
 .d-essai .d-essai__phrase--donnee { font-weight: 400; }
+/* Les mots actifs. Le cerne de brume recouvrirait un soulignement de texte : on trace donc une bordure. */
 .d-essai .d-essai__mot,
 .d-essai .d-essai__bouton {
   appearance: none;
+  position: relative;
   padding: 0;
   border: 0;
+  border-bottom: 0.085em solid currentColor;
+  border-radius: 0;
   background: none;
   color: inherit;
   font: inherit;
+  font-weight: 650;
+  line-height: 1.12;
   letter-spacing: inherit;
+  text-align: inherit;
   cursor: pointer;
   -webkit-text-stroke: inherit;
   paint-order: stroke fill;
-  text-decoration: underline;
-  text-decoration-thickness: 0.085em;
-  text-underline-offset: 0.16em;
-  font-weight: 700;
 }
 .d-essai .d-essai__mot:hover,
-.d-essai .d-essai__bouton:hover { text-decoration-thickness: 0.16em; }
+.d-essai .d-essai__bouton:hover { border-bottom-width: 0.16em; }
 .d-essai .d-essai__mot:focus-visible,
 .d-essai .d-essai__bouton:focus-visible,
-.d-essai .d-essai__repere button:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 4px; border-radius: 1px; }
-.d-essai .d-essai__mot[aria-pressed="false"] { color: var(--encre-2); font-weight: 400; text-decoration: line-through; text-decoration-thickness: 0.085em; }
+.d-essai .d-essai__repere button:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 4px; }
+/* couche retirée : mot biffé, plus maigre */
+.d-essai .d-essai__mot[aria-pressed="false"] { color: var(--encre-2); font-weight: 400; border-bottom-color: transparent; }
+.d-essai .d-essai__mot[aria-pressed="false"]::after { content: ""; position: absolute; left: -0.08em; right: -0.08em; top: 58%; border-top: 0.085em solid currentColor; }
 .d-essai .d-essai__bouton { font-size: var(--t-expl); }
 /* Les trois composantes d’une donnée : trois soulignés (jamais la couleur seule). */
-.d-essai .d-essai__mot--aucune { text-decoration: none; font-weight: 800; }
-.d-essai .d-essai__mot--descriptive, .d-essai .d-essai__cle--descriptive { text-decoration-line: underline; text-decoration-style: solid; }
-.d-essai .d-essai__mot--temporelle, .d-essai .d-essai__cle--temporelle { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 0.13em; }
-.d-essai .d-essai__mot--spatiale, .d-essai .d-essai__cle--spatiale { text-decoration-line: underline; text-decoration-style: double; }
-.d-essai .d-essai__cle { font-style: italic; text-underline-offset: 0.16em; }
+.d-essai .d-essai__mot--aucune { border-bottom-color: transparent; font-weight: 800; }
+.d-essai .d-essai__mot--descriptive, .d-essai .d-essai__cle--descriptive { border-bottom: 0.085em solid currentColor; }
+.d-essai .d-essai__mot--temporelle, .d-essai .d-essai__cle--temporelle { border-bottom: 0.13em dotted currentColor; }
+.d-essai .d-essai__mot--spatiale, .d-essai .d-essai__cle--spatiale { border-bottom: 0.26em double currentColor; }
+.d-essai .d-essai__cle { font-style: italic; }
+.d-essai .d-essai__lie { white-space: nowrap; }
+.d-essai .d-essai__alinea { display: block; margin-top: 0.55em; }
+.d-essai .d-essai__alinea b { font-weight: 700; }
 
 .d-essai .d-essai__releve { margin: 0.2em 0 0.9em; display: grid; gap: 0.5em; }
 .d-essai .d-essai__releve dt { font-size: var(--t-notion); font-style: italic; line-height: 1.25; }
@@ -173,10 +181,10 @@
 .d-essai .d-essai__relief { image-rendering: pixelated; }
 .d-essai .d-essai__route { fill: none; stroke: var(--pierre); stroke-linejoin: round; }
 .d-essai .d-essai__route--2 { stroke: #646b69; stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.d-essai .d-essai__carroyage line { stroke: var(--encre); stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.d-essai .d-essai__carroyage line { stroke: var(--encre); stroke-opacity: 0.55; stroke-width: 0.7px; vector-effect: non-scaling-stroke; }
 .d-essai .d-essai__feuille { fill: none; stroke: var(--encre); stroke-width: 1px; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
 
-.d-essai .d-essai__etq { fill: var(--encre); stroke: var(--brume); stroke-width: 4.5px; stroke-linejoin: round; paint-order: stroke fill; }
+.d-essai .d-essai__etq { fill: var(--encre); stroke: var(--brume); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke fill; }
 .d-essai .d-essai__etq--nu, .d-essai .d-essai__ligne { stroke-linejoin: round; paint-order: stroke fill; }
 .d-essai .d-essai__etq--it { font-style: italic; }
 .d-essai .d-essai__etq--lieu { font-style: italic; font-weight: 500; letter-spacing: 0.09em; }
@@ -215,7 +223,7 @@
 /* éléments manipulables de la scène */
 .d-essai .d-essai__zone, .d-essai .d-essai__prise-zone { fill: transparent; stroke: transparent; stroke-width: 2px; }
 .d-essai .d-essai__prise--active { cursor: grab; touch-action: none; outline: none; }
-.d-essai .d-essai__prise--active:active { cursor: grabbing; }
+.d-essai .d-essai__prise--tenue { cursor: grabbing; }
 .d-essai .d-essai__prise--active:hover .d-essai__prise-zone { stroke: var(--encre); stroke-dasharray: 2 5; }
 .d-essai .d-essai__prise--active:focus-visible .d-essai__prise-zone { stroke: var(--encre); stroke-width: 2.5px; }
 .d-essai .d-essai__entite { outline: none; cursor: default; }

@@ -7,7 +7,7 @@
  */
 import { useId, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from "react";
 import { COUCHES, NOTIONS_COUCHES, distanceLisible, metres, nb, type CoucheId } from "../../core/content";
-import { REGION, cellule, chemin, cheminEau, grilleRelief, lieuProche, planEau, region, routeProche, stationProche, stationVQ, stations, vue, type Vue } from "../../core/geo";
+import { REGION, chemin, cheminEau, grilleRelief, lieuProche, planEau, region, routeProche, stationProche, stationVQ, stations, vue, type Vue } from "../../core/geo";
 import { pasClavier, useCouches, useGlisser, useTaille } from "../../core/hooks";
 import { Cap, EchelleGraphique, Nord, TitreVue, Txt, borne, matriceAxo, type Tailles } from "./outils";
 
@@ -29,7 +29,7 @@ function dessinCouche(id: CoucheId, v: Vue, ep: number, etiquettes: boolean, tMi
       for (let i = 0; i < g.nx; i++) {
         const z = g.v[j * g.nx + i];
         const o = z < 10 ? 0 : z < 50 ? 0.2 : z < 100 ? 0.38 : z < 200 ? 0.56 : z < 350 ? 0.76 : 0.96;
-        cases.push(<rect key={j * g.nx + i} x={v.x(REGION.xmin + i * g.pas)} y={v.y(REGION.ymax - j * g.pas)} width={c} height={c} fill="#f6f4ec" fillOpacity={o} stroke="#111110" strokeOpacity={0.3} strokeWidth={0.5} vectorEffect={ns} />);
+        cases.push(<rect key={j * g.nx + i} x={v.x(REGION.xmin + i * g.pas)} y={v.y(REGION.ymax - j * g.pas)} width={c} height={c} fill="#f6f4ec" fillOpacity={o} stroke="#111110" strokeOpacity={0.42} strokeWidth={0.5} vectorEffect={ns} />);
       }
     return <g>{cases}</g>;
   }
@@ -99,6 +99,7 @@ export function Exp3({ t }: { t: Tailles }) {
     return { Hd, h0, w0, dzMax, cx, cyBase, hp: hPlan(h0), zoneW };
   }, [t.compact, Wd, dim.hauteur, haut, hTitre]);
   const dz = G.dzMax * ecl;
+  const pasCell = grilleRelief(FACTEUR).pas;
 
   const vA = useMemo(() => vue(REGION, Math.round(G.w0), Math.round(G.h0), "contain"), [G.w0, G.h0]);
   const contenus = useMemo(() => Object.fromEntries(COUCHES.map((c) => [c.id, dessinCouche(c.id, vA, t.ep, false, t.min)])) as Record<CoucheId, ReactNode>, [vA, t.ep, t.min]);
@@ -140,13 +141,15 @@ export function Exp3({ t }: { t: Tailles }) {
 
   // ── la lecture à travers les couches
   const lecture = useMemo(() => {
-    const c = cellule(pos.E, pos.N);
+    const g = grilleRelief(FACTEUR);
+    const ci = Math.floor((pos.E - REGION.xmin) / g.pas), cj = Math.floor((REGION.ymax - pos.N) / g.pas);
+    const c = ci >= 0 && cj >= 0 && ci < g.nx && cj < g.ny ? { altitude: g.v[cj * g.nx + ci] } : null;
     const e = planEau(pos.E, pos.N);
     const r = routeProche(pos.E, pos.N);
     const l = lieuProche(pos.E, pos.N, 3);
     const s = stationProche(pos.E, pos.N);
     return {
-      relief: c ? `altitude ${nb(c.altitude)}${INSEC}m` : "hors de la grille",
+      relief: c ? `altitude moyenne ${nb(c.altitude)}${INSEC}m, cellule de ${nb(g.pas / 1000, 1)}${INSEC}km` : "hors de la grille",
       eau: e ? (e.nom ?? "plan d’eau sans nom") : "hors de l’eau",
       routes: r ? `${r.route.nom}, à ${distanceLisible(r.distance)}` : "—",
       lieux: `${l.lieu.nom}, à ${distanceLisible(l.distance)}`,
@@ -218,6 +221,11 @@ export function Exp3({ t }: { t: Tailles }) {
               {p.visible && (
                 <g transform={p.M.css} clipPath={`url(#c${uid}${p.id})`} opacity={couches.etat[p.id].opacite}>
                   {contenus[p.id]}
+                </g>
+              )}
+              {p.visible && p.id === "relief" && (
+                <g transform={p.M.css}>
+                  <rect x={vA.x(REGION.xmin + Math.floor((pos.E - REGION.xmin) / pasCell) * pasCell)} y={vA.y(REGION.ymax - Math.floor((REGION.ymax - pos.N) / pasCell) * pasCell)} width={pasCell * vA.k} height={pasCell * vA.k} fill="none" stroke="#111110" strokeWidth={2.4 * t.ep} vectorEffect="non-scaling-stroke" />
                 </g>
               )}
               {/* quelques noms, écrits droit par-dessus le plan */}

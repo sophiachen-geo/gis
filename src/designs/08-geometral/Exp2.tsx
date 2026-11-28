@@ -314,6 +314,15 @@ export function Exp2({ t }: { t: Tailles }) {
               <Bulle x={Math.min(P83.x, P27.x) - t.min * 2.2} y={Math.min(P83.y, P27.y) - t.min * 1.6} n={3} t={t} />
               <Txt x={P83.x - 11} y={P83.y + t.lab * 1.25} taille={t.lab} gras={600} ancre="end" fond>GRS 80</Txt>
               {k > 1 && <Txt x={P27.x + 11} y={P27.y - 9} taille={t.lab} gras={600} fond>Clarke 1866</Txt>}
+              {k > 1 && !t.compact && (
+                <g>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.2)} taille={t.min}>ici, les deux surfaces</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.2) + t.min * 1.25} taille={t.min}>se suivent : NAD27 est</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.2) + t.min * 2.5} taille={t.min}>ajusté à l’Amérique du Nord</Txt>
+                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.2)} taille={t.min} ancre="end">à l’opposé du globe,</Txt>
+                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.2) + t.min * 1.25} taille={t.min} ancre="end">elles s’écartent</Txt>
+                </g>
+              )}
               {/* titre de la vue et annonce de l’exagération */}
               <TitreVue
                 x={0}
@@ -336,7 +345,7 @@ export function Exp2({ t }: { t: Tailles }) {
               <circle cx={B.x} cy={B.y} r={6.5 * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={2.2 * t.ep} />
               <Plaque x={B.x + 14} y={B.y - t.lab * 0.5} texte="B · lue en NAD27" t={t} />
               <g>
-                <rect x={Math.max(A.x, B.x) + 16} y={(A.y + B.y) / 2 - t.cote * 1.35} width={t.cote * 9.6} height={t.cote * 1.95 + t.min * 1.5} fill="#b9b7af" stroke="#111110" strokeWidth={0.9} />
+                <rect x={Math.max(A.x, B.x) + 16} y={(A.y + B.y) / 2 - t.cote * 1.35} width={t.min * 16.5} height={t.cote * 1.95 + t.min * 1.5} fill="#b9b7af" stroke="#111110" strokeWidth={0.9} />
                 <text x={Math.max(A.x, B.x) + 26} y={(A.y + B.y) / 2 + t.cote * 0.3} fontSize={t.cote * 1.6} fontWeight={600} className="geo-chiffres">{distanceLisible(Lc.B.ecart)}</text>
                 <text x={Math.max(A.x, B.x) + 26} y={(A.y + B.y) / 2 + t.cote * 0.3 + t.min * 1.45} fontSize={t.min} className="geo-chiffres">
                   + {nb(Lc.B.dN, 0)}{INSEC}m nord · + {nb(Lc.B.dE, 0)}{INSEC}m est
@@ -367,7 +376,7 @@ export function Exp2({ t }: { t: Tailles }) {
               <Plaque x={xb(Lc.C.x) + 13} y={yS + t.lab * 1.9} texte="C · lue en MTM 7" t={t} />
               <circle cx={xb(Lc.A.x)} cy={yS} r={6.5 * t.ep} fill="#111110" />
               <Plaque x={xb(Lc.A.x) - 13} y={yS - t.lab * 1.1} texte="A · lue en UTM 19" t={t} ancre="end" />
-              {!t.compact && <TitreVue x={0} y={L.hHaut - t.min * 2.6} titre="Coupe le long du parallèle" sous="de la station aux deux méridiens centraux · distances en vraie grandeur, courbure négligée" t={t} />}
+              {!t.compact && <TitreVue x={0} y={L.hHaut - t.min * 2.6} titre="Coupe le long du parallèle" sous="de la station aux deux méridiens centraux · vraie grandeur" t={t} />}
               <EchelleGraphique x={Wd - 2} y={L.hHaut - t.min * 0.6} pxParUnite={kBande * 1000} pas={10} n={2} unite="km" t={t} droite />
               {/* rappel vers le plan, et C hors de la feuille */}
               <line x1={xb(Lc.A.x)} y1={yS + 8} x2={A.x} y2={A.y - 8} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="6 4" />

@@ -238,6 +238,7 @@
 .d-anatomie .an-plaque { fill: #fff; stroke: var(--an-s); stroke-width: 1; }
 .d-anatomie .an-carte__scr[data-fil-on] .an-plaque { fill: color-mix(in srgb, var(--an-s) 13%, #fff); }
 .d-anatomie .an-cote { fill: none; stroke: var(--an-encre); stroke-width: 1; stroke-dasharray: 5 3; }
+.d-anatomie .an-fleche { fill: none; stroke: var(--an-encre); stroke-width: 1.2; }
 .d-anatomie .an-piste { fill: none; stroke: var(--an-gris); stroke-width: 0.9; stroke-dasharray: 1.5 3; }
 .d-anatomie .an-grille path { fill: none; stroke: #d4d4d4; stroke-width: 0.7; }
 .d-anatomie .an-grille text { font: 400 var(--an-fs-p) "IBM Plex Mono", monospace; fill: var(--an-gris); paint-order: stroke; stroke: #fff; stroke-width: 4px; }

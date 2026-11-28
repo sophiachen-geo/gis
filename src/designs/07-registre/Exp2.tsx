@@ -77,10 +77,18 @@ function graduer(r: Repere, v: Vue, dep: Pt, W: number, H: number, petit: number
   return { signes, rot: (-Math.atan2(r.c, r.a) * 180) / Math.PI, cote };
 }
 
-function Plaque({ signes, rot, cote, petit, classe }: { signes: Signe[]; rot: number; cote: "debut" | "fin"; petit: number; classe: string }) {
+/**
+ * Une plaque s’imprime en deux passes : une réserve blanche qui dégage les caractères des
+ * trames (eau, bâti), puis l’encre, en surimpression — c’est elle qui fonce quand les deux
+ * plaques tombent en registre. Les étiquettes de règle, toujours seules, ne se multiplient pas.
+ */
+function Plaque({ signes, rot, cote, petit, encre, passe }: { signes: Signe[]; rot: number; cote: "debut" | "fin"; petit: number; encre: "bleu" | "rouge"; passe: "reserve" | "encre" | "etiquettes" }) {
+  const classe = passe === "reserve" ? "d-registre__reserve" : passe === "encre" ? `d-registre__${encre}` : `d-registre__${encre}-net d-registre__halo`;
   return (
     <g className={classe} style={{ fontVariantNumeric: "tabular-nums" }}>
       {signes.map((s) => {
+        const etiquette = s.genre === "ligne" || s.genre === "colonne";
+        if (etiquette !== (passe === "etiquettes")) return null;
         const tr = `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${(s.genre === "numV" ? rot - 90 : rot).toFixed(3)})`;
         if (s.genre === "croix") return <text key={s.cle} transform={tr} textAnchor="middle" y={petit * 0.72} fontSize={petit * 2.2} style={{ fontWeight: 400 }}>+</text>;
         if (s.genre === "ligne") return <text key={s.cle} transform={tr} y={-petit * 0.95} textAnchor={cote === "debut" ? "start" : "end"} fontSize={petit * 1.15} style={{ fontWeight: 900, letterSpacing: "0.04em" }}>{s.txt}</text>;
@@ -281,18 +289,28 @@ export function Exp2({ u, reduit }: PageProps) {
       >
         {v && bleue && rouge && (
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-            <Bati v={v} W={W} H={H} petit={petit} id={uid + "bati"} />
-            <Eau v={v} W={W} H={H} petit={petit} id={uid + "eau"} />
+            {/* les trames s’arrêtent avant la tête et le pied de la plaque, réservés aux étiquettes */}
+            <clipPath id={uid + "champ"}>
+              <rect x={0} y={petit * 1.9} width={W} height={Math.max(0, H - petit * 3.8)} />
+            </clipPath>
+            <g clipPath={`url(#${uid}champ)`}>
+              <Bati v={v} W={W} H={H} petit={petit} id={uid + "bati"} />
+              <Eau v={v} W={W} H={H} petit={petit} id={uid + "eau"} />
+            </g>
             <g className="d-registre__halo" fontSize={petit * 1.1} style={{ letterSpacing: "0.14em" }}>
               <text x={v.x(331760)} y={v.y(5186330)} textAnchor="middle" style={{ fontWeight: 800 }}>CAP DIAMANT</text>
               <text x={v.x(L.B.x) - petit * 2.2} y={v.y(L.B.y) + petit * 0.4} textAnchor="end" style={{ fontWeight: 800 }}>PLACE DE PARIS</text>
             </g>
-            <Plaque signes={bleue.signes} rot={bleue.rot} cote={bleue.cote} petit={petit} classe="d-registre__bleu" />
-            <Plaque signes={rouge.signes} rot={rouge.rot} cote={rouge.cote} petit={petit} classe="d-registre__rouge" />
+            <Plaque {...bleue} petit={petit} encre="bleu" passe="reserve" />
+            <Plaque {...rouge} petit={petit} encre="rouge" passe="reserve" />
+            <Plaque {...bleue} petit={petit} encre="bleu" passe="encre" />
+            <Plaque {...rouge} petit={petit} encre="rouge" passe="encre" />
+            <Plaque {...bleue} petit={petit} encre="bleu" passe="etiquettes" />
+            <Plaque {...rouge} petit={petit} encre="rouge" passe="etiquettes" />
 
             {/* la cote : des points de conduite et un nombre, le long de l’écart */}
             {bDedans && dPx > cCote * 6 && (
-              <text className="d-registre__halo" transform={`translate(${(pA.x + pB.x) / 2} ${(pA.y + pB.y) / 2}) rotate(${ang})`} textAnchor="middle" y={cCote * 0.36} fontSize={cCote} style={{ fontWeight: 900 }}>
+              <text className="d-registre__halo" transform={`translate(${(pA.x + pB.x) / 2} ${(pA.y + pB.y) / 2}) rotate(${ang})`} textAnchor="middle" y={cCote * 1.5} fontSize={cCote} style={{ fontWeight: 900 }}>
                 {"· ".repeat(nPoints)} {distanceLisible(dReste)} {" ·".repeat(nPoints)}
               </text>
             )}

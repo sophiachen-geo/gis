@@ -9,9 +9,7 @@ import { REGION, region, stations, relief, grilleRelief, vue, altitude, planEau,
 import { SCR } from "../../core/geodesy";
 import { useCouches } from "../../core/hooks";
 import { pl, traces, transfoMonde, empriseRegion, echelleGraphique, type PropsChapitre } from "./outils";
-import { Echelle, ListePas, type PasDef } from "./pieces";
-
-const typo = (s: string) => s.replace(/'/g, "’");
+import { Echelle, ListePas, StationValeur, typo, type PasDef } from "./pieces";
 
 const PAS: PasDef[] = [
   { dit: "Videz la carte. Il reste une feuille, et un système de référence.", notion: SCR.UTM19_NAD83.nom, texte: "Un quadrillage de 10 km : tout ce qui viendra se poser ici sera exprimé dans ce même système." },
@@ -53,10 +51,9 @@ function imageRelief(facteur: number): string {
   return c.toDataURL("image/png");
 }
 
-const NOMMES = new Set(["Québec", "Lévis", "Beauport", "Charlesbourg", "Sainte-Foy", "L'Ancienne-Lorette", "Château-Richer", "Saint-Henri", "Beaumont", "Stoneham", "Shannon", "Saint-Jean-Chrysostome", "Sainte-Anne-de-Beaupré", "Saint-Augustin-de-Desmaures"]);
+const NOMMES = new Set(["Québec", "Lévis", "Beauport", "Charlesbourg", "Sainte-Foy", "L'Ancienne-Lorette", "Château-Richer", "Saint-Henri", "Beaumont", "Saint-Jean-Chrysostome", "Sainte-Anne-de-Beaupré", "Saint-Augustin-de-Desmaures"]);
 const A_GAUCHE = new Set(["Sainte-Foy", "L'Ancienne-Lorette", "Québec", "Saint-Augustin-de-Desmaures", "Sainte-Anne-de-Beaupré"]);
 const LIEUX = region.lieux.filter((l) => l.rang <= 3);
-const COTE: Record<string, "start" | "end"> = { neuville: "start", "saint-nicolas": "start", "vieux-quebec": "end", lauzon: "start", "saint-francois": "end" };
 
 type Cible = { genre: "lieu"; lieu: Lieu } | { genre: "station"; station: Station } | { genre: "point"; x: number; y: number } | null;
 
@@ -75,7 +72,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H }: PropsChapitre) {
   const actif = t > DERNIER - 0.45;
   const vu = (id: CoucheId) => (actif && !couches.etat[id].visible ? 0 : 1);
 
-  const oGrille = 0.3 + 0.7 * (1 - pl(tv, 0.35, 0.8)) + 0.45 * pl(tv, 5.5, 5.95) * (1 - pl(tv, 6.5, 6.95));
+  const oGrille = 0.42 + 0.58 * (1 - pl(tv, 0.35, 0.8)) + 0.4 * pl(tv, 5.5, 5.95) * (1 - pl(tv, 6.5, 6.95));
   const oRelief = pl(tv, 0.32, 0.5) * vu("relief");
   const resolution = actif ? 1 : tv < 0.56 ? 8 : tv < 0.7 ? 4 : tv < 0.84 ? 2 : 1;
   const oEauTrait = pl(tv, 1.3, 1.55), oEau = pl(tv, 1.45, 1.9) * vu("eau");
@@ -170,7 +167,7 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H }: PropsChapitre) {
               </text>
             ))}
             {!portrait &&
-              grille.N.filter((_, i) => i % 2 === 0).map((N) => (
+              grille.N.filter((N, i) => i % 2 === 0 && v.y(N) < H * 0.86).map((N) => (
                 <text key={N} x={W - 0.012 * W} y={v.y(N) - 5} textAnchor="end" fontSize={fs * 0.9} className="d-essai__etq d-essai__etq--it">
                   {metres(N)} N
                 </text>
@@ -181,7 +178,9 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H }: PropsChapitre) {
             <g opacity={oLieux}>
               {LIEUX.map((l) => {
                 const [x, y] = v.pt(l.x, l.y);
-                const nomme = NOMMES.has(l.nom) && !(portrait && l.rang > 2);
+                // Pas de nom sous la colonne de texte : le point reste, l’étiquette s’efface.
+                const sousTexte = portrait ? y < 0.42 * H : x < 0.46 * W && y < 0.5 * H;
+                const nomme = NOMMES.has(l.nom) && !(portrait && l.rang > 2) && !sousTexte;
                 const g = A_GAUCHE.has(l.nom);
                 return (
                   <g key={l.nom} {...prop({ genre: "lieu", lieu: l }, `${typo(l.nom)}, ${GENRE_LIEU[l.genre]}`)}>
@@ -202,19 +201,10 @@ export const Chapitre3 = memo(function Chapitre3({ t, W, H }: PropsChapitre) {
             <g opacity={oStations}>
               {stations.map((s) => {
                 const [x, y] = v.pt(s.x, s.y);
-                const g = COTE[s.id] === "end";
                 return (
                   <g key={s.id} {...prop({ genre: "station", station: s }, `Station ${typo(s.nom)}, ${nb(s.niveau, 2)} mètres`)}>
                     <rect x={x - rPoint * 3.4} y={y - 6 * uR - 4} width={rPoint * 6.8} height={6 * uR + rPoint * 3} className="d-essai__zone" />
-                    <line x1={x} y1={y} x2={x} y2={y - 6 * uR} className="d-essai__mire" />
-                    <line x1={x} y1={y} x2={x} y2={y - s.niveau * uR} className="d-essai__mire d-essai__mire--eau" />
-                    <circle cx={x} cy={y} r={rPoint * 1.25} className={"d-essai__point" + (cible?.genre === "station" && cible.station === s ? " d-essai__point--vu" : "")} />
-                    <text x={x + (g ? -1 : 1) * rPoint * 2.6} y={y - s.niveau * uR + 0.34 * fsVal} textAnchor={COTE[s.id]} fontSize={fsVal} className="d-essai__etq d-essai__etq--valeur">
-                      {nb(s.niveau, 2)}
-                      <tspan className="d-essai__etq--unite" dx={fsVal * 0.22}>
-                        m
-                      </tspan>
-                    </text>
+                    <StationValeur id={s.id} niveau={s.niveau} x={x} y={y} uR={uR} r={rPoint * 1.25} taille={fsVal} tailleNom={fs} vu={cible?.genre === "station" && cible.station === s} />
                   </g>
                 );
               })}

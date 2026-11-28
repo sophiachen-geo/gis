@@ -360,6 +360,7 @@ function Rendu2({ calc }: { calc: OpCalc[] }) {
           {cote && (
             <g>
               <path className="an-cote" d={`M${sx} ${sy}L${cx} ${cy}`} />
+              {loin && <path className="an-fleche" transform={`translate(${cx} ${cy}) rotate(${(Math.atan2(cy - sy, cx - sx) * 180) / Math.PI})`} d="M-22 -6L-10 0L-22 6" />}
               <text className="an-txt an-txt--halo an-txt--fort" x={(sx + cx) / 2 + (loin ? 0 : fs * 0.8)} y={(sy + cy) / 2 + (loin ? -fs * 0.7 : fs * 0.35)} textAnchor={loin ? "middle" : "start"}>
                 {distanceLisible(cur.ecart)}
               </text>

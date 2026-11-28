@@ -83,6 +83,7 @@
 .d-registre__rouge-net { fill: var(--rouge); }
 /* réserve blanche autour d’un mot posé sur d’autres mots */
 .d-registre__halo { paint-order: stroke fill; stroke: var(--papier); stroke-width: calc(var(--petit) * 0.34); stroke-linejoin: round; }
+.d-registre svg .d-registre__reserve text { fill: var(--papier); stroke: var(--papier); stroke-width: calc(var(--petit) * 0.36); stroke-linejoin: round; }
 .d-registre__halo-fin { paint-order: stroke fill; stroke: var(--papier); stroke-width: calc(var(--petit) * 0.22); stroke-linejoin: round; }
 
 .d-registre svg { display: block; overflow: visible; user-select: none; -webkit-user-select: none; }
@@ -165,7 +166,7 @@
 .d-registre__folio { margin-top: 0.3em; font-size: var(--petit); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 
 /* ── gabarit commun aux pages */
-.d-registre__p { position: absolute; inset: 0; display: grid; padding: var(--marge); column-gap: 3cqw; row-gap: 1.3cqh; }
+.d-registre__p { position: absolute; inset: 0; display: grid; padding: var(--marge); column-gap: 3cqw; row-gap: 1.8cqh; }
 .d-registre__tete {
   grid-area: titre;
   display: grid;
