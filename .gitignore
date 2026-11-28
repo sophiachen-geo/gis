@@ -4,3 +4,4 @@ scripts/.cache
 scripts/tmp
 *.log
 .DS_Store
+dist-hors-ligne

@@ -1,15 +1,16 @@
-# Les données à référence spatiale — exploration de design
+# Les données à référence spatiale et leur exploitation dans un contexte de SIG
 
-Huit directions créatives pour un module interactif de géomatique (niveau collégial, Québec).
-Chaque direction est un prototype fonctionnel qui met en scène le même contenu d’exemple :
+Module interactif de géomatique pour le collégial (Québec), en français. Il suit une seule
+progression, de la **donnée** à l’**information** : un nombre isolé (12) devient une donnée
+à référence spatiale, un SIG la relie à d’autres données par l’espace, une analyse produit une
+information nouvelle, et l’on juge cette information.
 
-1. une valeur — 4,38 — qui prend son sens (unité, grandeur, date, lieu, coordonnées, système de référence) ;
-2. une même paire de coordonnées lue dans deux systèmes, qui désigne deux endroits (224 m d’écart) ;
-3. une carte de la région de Québec dont les cinq couches se commandent une à une.
+Identité visuelle : « Grammaire de l’espace » (implantations et variables visuelles de
+Jacques Bertin), avec les outils d’inspection de « SIG déconstruit » redessinés dans ce langage.
+Une convention ne change jamais : **encre noire = données**, **encre rouge = information
+produite** par l’interprétation ou l’analyse.
 
-Aucune direction n’est retenue : la galerie sert à choisir.
-
-## Lancer la galerie
+## Démarrer
 
 ```bash
 npm install
@@ -19,106 +20,125 @@ npm install
 npm run dev
 ```
 
-Puis ouvrir <http://localhost:5173/>. Aucun réseau n’est nécessaire une fois les dépendances
-installées : polices, fond de carte et relief sont dans le dépôt.
+Ouvrir <http://localhost:5173/>. Aucun service externe n’est appelé : polices, données et figures
+sont dans le dépôt.
 
 | Adresse | Contenu |
 | --- | --- |
-| `#/` | La galerie : huit directions, captures, fiche critique, tableau comparatif |
-| `#/d/<direction>/<1–3>` | Un prototype, sur l’expérience 1, 2 ou 3 |
-| `#/duo/<a>/<b>/<1–3>` | Deux prototypes côte à côte |
-| `#/revue` | Revue de direction artistique : avant / après, direction par direction |
+| `#/` | Accueil : objectifs, choix du mode |
+| `#/presenter/1` | Mode présentation (parcours guidé, projeté) |
+| `#/notes` | Vue des notes de l’enseignant (dans une autre fenêtre, synchronisée) |
+| `#/chapitre/1` … `#/chapitre/10` | Mode exploration |
+| `#/glossaire`, `#/references`, `#/resume` | Ressources ; `#/resume` est le résumé imprimable |
+| `galerie.html` | La galerie des huit directions de design (exploration préalable) |
 
-Directions : `atlas`, `laboratoire`, `territoire`, `cabinet`, `sig`, `carnet`, `essai`, `grammaire`.
-Ajouter `?nu` avant le `#` masque la barre de comparaison (projection, captures).
+### Mode présentation (6 à 7 minutes)
 
-### Comparer rapidement
+Le parcours commence par les objectifs et n’avance jamais seul. L’enseignant contrôle chaque
+révélation.
 
 | Touche | Effet |
 | --- | --- |
-| `1` – `8` | changer de direction (en gardant l’expérience courante) |
-| `Maj` + `1` – `3` | changer d’expérience |
-| `,` et `.` | direction précédente, suivante |
-| `D` | deux directions côte à côte |
-| `F` | masquer ou afficher la barre (projection) |
-| `G` | revenir à la galerie |
+| `→`, `Espace`, `Page↓` | étape ou révélation suivante |
+| `←`, `Page↑` | précédente |
+| `Début`, `Fin` | première, dernière étape |
+| `F` | plein écran |
+| `N` | notes de l’enseignant (panneau) ; le bouton « Fenêtre des notes » ouvre la vue des notes |
+| `T` | chronomètre (temps écoulé, temps prévu) ; `R` le remet à zéro |
+| `Échap` | rend la main au diaporama quand une figure a le focus |
 
-## Les huit directions
+Les télécommandes de présentation (Page↑ / Page↓) fonctionnent même pendant qu’on manipule une
+figure.
 
-| # | Direction | Dossier | En une phrase |
-| --- | --- | --- | --- |
-| 1 | Atlas vivant | `src/designs/01-atlas` | Planche d’atlas ; la carte-index est la navigation |
-| 2 | Laboratoire spatial | `src/designs/03-instrument` | Coordinatographe : on règle des coordonnées sur des règles gravées |
-| 3 | Anatomie du territoire | `src/designs/08-geometral` | Plan, coupe et axonométrie reliés par des lignes de rappel |
-| 4 | Cabinet de géomatique | `src/designs/02-musee` | Trois salles, une question au mur, un objet du métier |
-| 5 | SIG déconstruit | `src/designs/06-anatomie` | Couches, table, canevas et chaîne de rendu, reliés par un fil |
-| 6 | Carnet de terrain | `src/designs/05-carnet` | Carnet d’arpenteur : on note, on saisit, on numérise des calques |
-| 7 | Essai visuel | `src/designs/04-essai` | Récit défilant : la valeur est la ligne d’eau de la page |
-| 8 | Grammaire de l’espace | `src/designs/07-registre` | Point, ligne, zone, cellule ; relations tracées |
+## Livrables
 
-Les noms de dossiers et les préfixes CSS (`d-musee`, `d-registre`…) datent de la première
-version ; les intitulés et les adresses suivent le brief.
-La version typographique d’origine de la direction 8 (« Hors registre ») est dans
-l’historique git, au commit `142791c`.
+| Commande | Résultat |
+| --- | --- |
+| `npm run dev` | version de développement |
+| `npm run build` | version de production dans `dist/` (module et galerie) ; `npm run preview` la sert |
+| `npm run hors-ligne` | `dist-hors-ligne/module-hors-ligne.html` : **un seul fichier**, qui s’ouvre par double-clic, sans serveur ni réseau |
+| `#/resume` | résumé d’apprentissage imprimable (bouton « Imprimer ou enregistrer en PDF ») |
+| `npm test` | tests des calculs géométriques (`node --test`, sans dépendance) |
+| `npm run test:navigateur` | tests des composants interactifs dans Chromium (serveur de développement lancé ; `BASE=…` pour une autre adresse) |
 
-## Architecture
+## Modifier le contenu pédagogique
+
+Le contenu est séparé de l’affichage et des calculs. Un enseignant peut modifier les textes sans
+toucher au code des figures.
 
 ```
-src/core/      logique et contenu partagés (aucun style)
-  geodesy.ts   Mercator transverse (Krüger), NAD27 ↔ NAD83 (extrait de la grille NTv2)
-  geo.ts       fond géographique, vues plan → écran, analyse spatiale (la « sonde »)
-  content.ts   contenu pédagogique en français, formats typographiques
-  hooks.ts     glisser-déposer, clavier, couches, mouvement réduit
-  data/        géométries et relief cuits (voir scripts/build-geodata.mjs)
-src/app/       coquille neutre : galerie, barre de comparaison, duo, revue
-src/designs/   un dossier par direction ; chacun ne dépend que de src/core
-docs/          contrat des prototypes, brief du module complet, planches
-scripts/       fabrication des données, vérifications, captures, audit
+src/modules/drs/contenu/
+  ch01.ts … ch10.ts   un fichier par chapitre : textes, exercices, résumé, étapes de présentation
+  glossaire.ts        les définitions (une entrée par notion)
+  references.ts       les références bibliographiques (vérifiées)
+  site.ts             le site fictif commun : école, arbres, identifiants, repère local
 ```
 
-`docs/contrat-prototypes.md` décrit ce que chaque prototype doit respecter (forme, contenu,
-accessibilité, projection).
+Chaque chapitre exporte un objet `chapitre` :
 
-## Vérifications
-
-```bash
-npm run build
+```ts
+export const chapitre: Chapitre = {
+  numero: 2,
+  titre: "Donnée ou information ?",
+  question: "…",               // question directrice
+  objectifs: [1],              // objectifs servis
+  blocs: [ … ],                // le texte du chapitre, dans l’ordre
+  resume: [ … ],               // points du résumé imprimable
+  presentation: [ … ],         // étapes du parcours guidé issues de ce chapitre
+};
 ```
 
-```bash
-node scripts/check-geodesy.mjs
+**Blocs** : `texte`, `intertitre`, `liste`, `definition`, `retenir`, `note` (dans la marge),
+`figure`, `plusLoin` (matière avancée repliée), `exercice` (choix multiples avec une rétroaction
+par option), `tableau`.
+
+**Balisage du texte** : `**gras**`, `*italique*`, `[[id-du-terme]]` ou `[[id|texte affiché]]`
+(lien vers le glossaire, avec la définition en infobulle), `[ref:id]` (renvoi numéroté à une
+référence).
+
+**Étape de présentation** : `titre`, `texte` (une ligne au plus) ou `elements` (lignes révélées
+une à une), `figure` (identifiant et données), `revelations`, `notes` (ce que dit l’enseignant),
+`duree` (secondes). La somme des durées s’affiche dans la vue des notes.
+
+**Figures** : un bloc `figure` désigne une figure par son identifiant (`ch08-labo`…) et lui
+passe ses `donnees` (scénario, textes, consignes). Les textes des figures se modifient donc
+dans `contenu/`, pas dans le code. La propriété `nature` signale une simulation, une illustration
+conceptuelle ou des données fictives.
+
+Typographie française : apostrophe ’, guillemets « », espace insécable avant « : » et devant les
+unités, espace fine insécable avant « ; ? ! », virgule décimale.
+
+## Architecture (réutilisable pour d’autres modules)
+
+```
+src/plateforme/      le moteur des modules : types, présentation, exploration, ressources,
+                     composants d’interface, plan de coordonnées, styles (jetons)
+src/geometrie/       calculs purs et testés : distances, zones tampons, intersections,
+                     relations spatiales, changement de repère, réseau, distribution
+src/core/geodesy.ts  géodésie réelle (Mercator transverse, NAD27 ↔ NAD83 par la grille NTv2)
+src/modules/drs/     ce module : contenu/ (textes et données), figures/ (composants), module.ts
+tests/               tests des calculs ; tests/navigateur/ : tests des interactions
+docs/                brief du module, guide de rédaction, contrat des prototypes, revue
 ```
 
-```bash
-node scripts/check-content.mjs
-```
+Un nouveau module de géomatique crée `src/modules/<nom>/` avec son `module.ts` (un `ModuleDef`),
+son contenu et ses figures, puis le passe à `<AppModule module={…}>` dans `src/main.tsx`.
+La plateforme, la géométrie et l’identité visuelle se réutilisent telles quelles. Les règles de
+rédaction et de dessin sont dans `docs/guide-module.md`.
 
-```bash
-node scripts/audit.mjs
-```
+## Exploration de design (étape précédente)
 
-```bash
-npm run capture
-```
+- `galerie.html` : les huit directions proposées, avec la revue avant / après.
+- `design-templates/` : les huit directions sous forme de modèles indépendants et réutilisables,
+  avec leur catalogue (`design-templates/README.md`).
 
-- `check-geodesy` compare la géodésie maison à des valeurs de référence PROJ 9.8 (écart
-  millimétrique pour les projections, centimétrique pour le changement de référentiel).
-- `audit` mesure la taille réelle des textes à 1920 × 1080 (serveur de développement lancé).
-- `capture` refait les 48 captures de la galerie (bureau 1440 × 900, projection 1920 × 1080) ;
-  il lui faut Playwright et Chromium, et le serveur de développement lancé.
-- `npm run geodata` refabrique le fond de carte à partir des tuiles (réseau nécessaire).
+## Données, sources et licences
 
-## Données et limites
-
-- **Niveaux d’eau : valeurs d’exemple**, plausibles mais non mesurées. Positions, distances et
-  transformations sont calculées.
-- Fond de carte : © les contributeurs d’OpenStreetMap (ODbL). Relief : tuiles Terrarium
-  (RNCan, SRTM). Changement de référentiel : extrait de la grille NTv2 nationale (RNCan).
-- NAD83 d’origine et NAD83 (SCRS) sont confondus (écart inférieur au mètre au Québec).
-- Les prototypes sont conçus pour 1440 × 900 et 1920 × 1080 ; ils restent utilisables sur
-  tablette et téléphone, avec des compromis notés dans la galerie.
-
-## Étape suivante
-
-Le brief du module complet est consigné dans `docs/brief-module-complet.md`. Il s’exécute une
-fois la direction choisie.
+- **Données fictives** : le site de l’école, ses arbres, ses mesures, son adresse et son numéro de
+  lot. Les systèmes de référence (NAD83 (SCRS), MTM fuseau 7, UTM fuseau 19N) et tous les
+  calculs sont réels. Les simulations sont simplifiées et l’indiquent.
+- Références : voir `#/references` (vérifiées : Penn State, GIS&T Body of Knowledge,
+  Goodchild 1992, ISO 19111, 19112, 19148, 19115-1, 19157-1, spécifications de formats,
+  terminologie OQLF et TERMIUM Plus).
+- Police Archivo : SIL Open Font License (via Fontsource). Fond de carte de la galerie :
+  © les contributeurs d’OpenStreetMap (ODbL) ; relief : tuiles Terrarium (RNCan, SRTM).
