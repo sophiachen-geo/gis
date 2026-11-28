@@ -27,6 +27,7 @@ const DERNIER_VISUEL = PAS.length - 1;
 
 const H_BASSE = MAREE.heurePleineMer - 6.21; // basse mer précédente (demi-période de l’onde d’exemple)
 const HEURES = [0, 2, 4, 6];
+const HEURES_ETROIT = [0, 2, 4];
 const ESP = 30; // espace entre « 4,38 » et « m », pour un corps de 100 px
 const COMPOSANTE: Record<string, string> = { aucune: "valeur", descriptive: "descriptive", temporelle: "temporelle", spatiale: "spatiale" };
 
@@ -222,12 +223,14 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, allerPas }: P
                   <text transform={`translate(${v.pt(349300, 5191050).join(" ")}) rotate(-27)`} fontSize={fsNom} textAnchor="middle" className="d-essai__etq--eau">
                     la marée remonte le fleuve
                   </text>
-                  <text transform={`translate(${v.pt(349000, 5197800).join(" ")}) rotate(-33)`} fontSize={fsNom} textAnchor="middle" className="d-essai__etq d-essai__etq--lieu">
-                    île d’Orléans
-                  </text>
+                  {!L.portrait && (
+                    <text transform={`translate(${v.pt(349000, 5197800).join(" ")}) rotate(-33)`} fontSize={fsNom} textAnchor="middle" className="d-essai__etq d-essai__etq--lieu">
+                      île d’Orléans
+                    </text>
+                  )}
                   {stations.map((s) => {
                     const [x, y] = v.pt(s.x, s.y);
-                    return <StationValeur key={s.id} id={s.id} nom={s.nom} niveau={s.niveau} x={x} y={y} uR={uR} r={rPoint * 0.62} taille={S3} tailleNom={fsNom} sansValeur={s.id === stationVQ.id} />;
+                    return <StationValeur key={s.id} id={s.id} nom={L.portrait ? s.nom.replace(/ \(.*\)/, "") : s.nom} niveau={s.niveau} x={x} y={y} uR={uR} r={rPoint * 0.62} taille={S3} tailleNom={fsNom} sansValeur={s.id === stationVQ.id} />;
                   })}
                 </g>
               )}
@@ -282,7 +285,7 @@ export const Chapitre1 = memo(function Chapitre1({ t: tBrut, W, H, allerPas }: P
               {cCourbe > 0 && (
                 <g>
                   <path d={fixes.courbe} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - cCourbe} className="d-essai__maree" />
-                  {HEURES.map((h) => (
+                  {(L.portrait ? HEURES_ETROIT : HEURES).map((h) => (
                     <g key={h} opacity={pl(cCourbe * 7.5, h - 0.4, h + 0.4)}>
                       <line x1={xH(h)} y1={L.yZero} x2={xH(h)} y2={L.yZero + 7} stroke={TEINTES.ecume} strokeWidth={1.5} />
                       <text x={xH(h)} y={L.yZero + 7 + L.fs * 1.05} textAnchor="middle" fontSize={L.fs} className="d-essai__etq--eau">

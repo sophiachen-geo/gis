@@ -179,7 +179,7 @@ export function Exp3({ t }: { t: Tailles }) {
   };
 
   // ── le petit plan orienté au nord (colonne des notes)
-  const wP = Math.max(200, dimPlan.largeur || 320), hP = wP / 1.5;
+  const wP = Math.max(200, Math.min(dimPlan.largeur || 320, t.compact ? 9999 : t.H * 0.36)), hP = wP / 1.5;
   const vS = useMemo(() => vue(REGION, Math.round(wP), Math.round(hP), "contain"), [wP, hP]);
   const contenusPlan = useMemo(() => Object.fromEntries(COUCHES.map((c) => [c.id, dessinCouche(c.id, vS, t.ep * 0.8, false, t.min)])) as Record<CoucheId, ReactNode>, [vS, t.ep, t.min]);
   const glisserPlan = useGlisser(({ x, y: yy }) => {
@@ -321,7 +321,10 @@ export function Exp3({ t }: { t: Tailles }) {
                 <button type="button" aria-pressed={couches.etat[id].visible} onClick={() => couches.basculer(id)}>
                   <span className="geo-case-x" aria-hidden="true" />
                   <b>{c.nom}</b>
-                  <small>{MODELE[id]}{t.compact && couches.etat[id].visible ? ` — ${lecture[id]}` : ""}</small>
+                  <small>
+                    {MODELE[id]}
+                    {t.compact && couches.etat[id].visible && <em>{lecture[id]}</em>}
+                  </small>
                 </button>
               </li>
             );

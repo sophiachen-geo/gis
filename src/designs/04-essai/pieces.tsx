@@ -136,7 +136,7 @@ export function StationValeur({
   vu?: boolean;
   sansValeur?: boolean;
 }) {
-  const e = placeValeur(id, x, y, uR, niveau, taille, tailleNom, r);
+  const e = placeValeur(id, x, y, uR, niveau, taille, nom ? tailleNom : tailleNom * 0.2, r);
   return (
     <>
       <line x1={x} y1={y} x2={x} y2={y - 6 * uR} className="d-essai__mire" />

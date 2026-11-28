@@ -60,5 +60,5 @@ export const AXE_AVAL = (de = 338500, a = 363500) => axeFleuve(suite(de, a, 2500
 export function tient(pts: [number, number][], v: Vue, n: number, corps: number, interlettre: number): boolean {
   let l = 0;
   for (let i = 0; i < pts.length - 1; i++) l += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) * v.k;
-  return l > n * corps * (0.5 + interlettre) + corps;
+  return l > n * corps * (0.45 + interlettre);
 }

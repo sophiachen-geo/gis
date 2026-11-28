@@ -14,15 +14,17 @@ export type Ancre = "ligne" | "colonne" | "centre";
 
 interface Ctx {
   actif: string | null;
+  /** Clé survolée ou atteinte au clavier (prioritaire sur la clé épinglée). */
+  survol: string | null;
   survoler: (c: string | null) => void;
   epingler: (c: string | null) => void;
 }
-const FilCtx = createContext<Ctx>({ actif: null, survoler: () => {}, epingler: () => {} });
+const FilCtx = createContext<Ctx>({ actif: null, survol: null, survoler: () => {}, epingler: () => {} });
 
 export function FilProvider({ children }: { children: ReactNode }) {
   const [survol, setSurvol] = useState<string | null>(null);
   const [epingle, setEpingle] = useState<string | null>(null);
-  const v = useMemo(() => ({ actif: survol ?? epingle, survoler: setSurvol, epingler: setEpingle }), [survol, epingle]);
+  const v = useMemo(() => ({ actif: survol ?? epingle, survol, survoler: setSurvol, epingler: setEpingle }), [survol, epingle]);
   return <FilCtx.Provider value={v}>{children}</FilCtx.Provider>;
 }
 
@@ -74,7 +76,7 @@ interface Trace {
 
 /** Calque du fil. `racine` : l'élément `.d-anatomie` ; `corps` : le sous-arbre observé. */
 export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null>; corps: RefObject<HTMLDivElement | null> }) {
-  const { actif } = useContext(FilCtx);
+  const { actif, survol, survoler } = useContext(FilCtx);
   const [trace, setTrace] = useState<Trace | null>(null);
   const dernier = useRef("");
 
@@ -87,6 +89,12 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
         setTrace(t);
       }
     };
+    // Un élément survolé a pu disparaître sans émettre « pointerleave » (changement d'expérience,
+    // clé retirée) : on rend alors la main à la clé épinglée.
+    if (el && survol && !el.querySelector(`[data-fil="${CSS.escape(survol)}"]`)) {
+      survoler(null);
+      return;
+    }
     if (!el || !actif || el.clientWidth <= 1180) return poser(null);
     const r0 = el.getBoundingClientRect();
     const candidats: Element[] = Array.from(el.querySelectorAll(`[data-fil="${CSS.escape(actif)}"]`));
@@ -160,7 +168,7 @@ export function Fil({ racine, corps }: { racine: RefObject<HTMLDivElement | null
       else d += `M${f(sx)} ${f(sy)}V${f(sy + g)}H${f(ex - g)}V${f(ey)}H${f(ex)}`;
     }
     poser({ d, bouts, nature: arrets.find((a) => a.nature)?.nature ?? null });
-  }, [actif, racine]);
+  }, [actif, survol, survoler, racine]);
 
   useLayoutEffect(() => {
     calculer();

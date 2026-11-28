@@ -222,7 +222,7 @@
 .d-instrument .i-regl--plaques { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding-left: 0; padding-right: 0; }
 .d-instrument .i-plaque { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "nom nom val" "inter dens dens"; align-items: center; gap: calc(5px * var(--e)) calc(12px * var(--e)); padding: 0 calc(16px * var(--e)); border-left: 1px solid var(--filet); }
 .d-instrument .i-plaque:first-child { border-left: 0; }
-.d-instrument .i-plaque__nom { grid-area: nom; color: var(--sourd); white-space: nowrap; }
+.d-instrument .i-plaque__nom { grid-area: nom; min-width: 0; color: var(--sourd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .d-instrument .i-plaque__nom span { font-family: "B612 Mono", monospace; margin-right: 0.3em; }
 .d-instrument .i-plaque[data-montee] .i-plaque__nom { color: var(--blanc); font-weight: 700; }
 .d-instrument .i-inter { grid-area: inter; position: relative; width: calc(48px * var(--e)); height: calc(26px * var(--e)); min-height: 26px; padding: 0; border: 1px solid var(--blanc); background: none; cursor: pointer; }
@@ -238,7 +238,7 @@
 
 /* ───────────── écrans moyens */
 @container scene (max-width: 1240px) {
-  .d-instrument .i-regl { gap: calc(16px * var(--e)); }
+  .d-instrument .i-regl { gap: calc(8px * var(--e)) calc(18px * var(--e)); flex-wrap: wrap; }
   .d-instrument .i-plaque { padding: 0 10px; gap: 5px 8px; }
   .d-instrument .i-plaque output { display: none; }
   .d-instrument .i-plaque { grid-template-areas: "nom nom nom" "inter dens dens"; }
@@ -259,6 +259,7 @@
   .d-instrument .i-lect { border-left: 0; overflow: visible; padding: 16px; }
 }
 @container scene (max-width: 520px) {
+  .d-instrument .i-plaque output { display: none; }
   .d-instrument .i-crans__regle button { padding-left: 8px; padding-right: 8px; }
   .d-instrument .i-afficheur--xl { font-size: 68px; }
 }

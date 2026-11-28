@@ -37,7 +37,7 @@
 .d-geometral .geo-corps { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 27.5cqw, 540px); }
 .d-geometral .geo-dessin { position: relative; min-width: 0; min-height: 0; margin: clamp(6px, 0.8cqw, 16px); }
 .d-geometral .geo-dessin > svg { position: absolute; left: 0; top: 0; }
-.d-geometral .geo-notes { min-height: 0; overflow-y: auto; border-left: 1px solid var(--encre); padding: clamp(12px, 1.25cqw, 26px); display: flex; flex-direction: column; gap: clamp(8px, 0.85cqw, 16px); scrollbar-width: thin; scrollbar-color: var(--encre) transparent; }
+.d-geometral .geo-notes { min-height: 0; overflow-y: auto; border-left: 1px solid var(--encre); padding: clamp(12px, 1.25cqw, 26px); display: flex; flex-direction: column; gap: clamp(8px, 0.72cqw, 12px); scrollbar-width: thin; scrollbar-color: var(--encre) transparent; }
 
 /* ───────────── notes (colonne de droite) */
 .d-geometral .geo-n-rang { margin: 0; font-size: var(--t-lab); font-weight: 500; text-transform: uppercase; letter-spacing: 0.13em; display: flex; align-items: center; gap: 0.6em; }
@@ -81,12 +81,13 @@
 
 /* nomenclature des couches */
 .d-geometral .geo-nomen { list-style: none; margin: 0; padding: 0; border-top: calc(2.2px * var(--ep, 1)) solid var(--encre); }
-.d-geometral .geo-nomen button { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 0.75em; padding: 0.42em 0; background: none; border: 0; border-bottom: 1px solid var(--encre); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.d-geometral .geo-nomen button { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 0.75em; padding: 0.3em 0; background: none; border: 0; border-bottom: 1px solid var(--encre); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .d-geometral .geo-nomen .geo-case-x { grid-row: span 2; width: 1.35em; height: 1.35em; border: 1.5px solid var(--encre); position: relative; font-size: var(--t-lect); }
 .d-geometral .geo-nomen button[aria-pressed="true"] .geo-case-x::before, .d-geometral .geo-nomen button[aria-pressed="true"] .geo-case-x::after { content: ""; position: absolute; left: 50%; top: -8%; width: 1.6px; height: 116%; background: var(--encre); transform: rotate(45deg); }
 .d-geometral .geo-nomen button[aria-pressed="true"] .geo-case-x::after { transform: rotate(-45deg); }
 .d-geometral .geo-nomen b { font-size: var(--t-lect); font-weight: 500; line-height: 1.1; }
-.d-geometral .geo-nomen small { font-size: var(--t-min); text-transform: uppercase; letter-spacing: 0.1em; }
+.d-geometral .geo-nomen small { font-size: var(--t-min); text-transform: uppercase; letter-spacing: 0.1em; line-height: 1.25; }
+.d-geometral .geo-nomen small em { display: block; font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 600; }
 .d-geometral .geo-nomen button[aria-pressed="false"] b { text-decoration: line-through; text-decoration-thickness: 1px; }
 
 .d-geometral .geo-coord { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0 0.7em; align-items: baseline; font-variant-numeric: tabular-nums lining-nums; }
@@ -164,7 +165,8 @@
 .d-geometral--compact .geo-case--vues button i { display: none; }
 @container scene (max-width: 520px) {
   .d-geometral--compact .geo-case--vues .geo-case__champ { display: none; }
-  .d-geometral--compact .geo-case h1 { font-size: 17px; letter-spacing: 0.05em; }
+  .d-geometral--compact .geo-case h1 { font-size: 15px; letter-spacing: 0.05em; }
+  .d-geometral--compact .geo-case--dessin { padding-right: 6px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .d-geometral .geo-bouton, .d-geometral .geo-case--vues button { transition: background-color 0.12s, color 0.12s; }

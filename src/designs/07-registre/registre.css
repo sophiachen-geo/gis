@@ -32,16 +32,11 @@
 .d-registre *,
 .d-registre *::before,
 .d-registre *::after { box-sizing: border-box; }
-.d-registre p,
-.d-registre h2,
-.d-registre ol,
-.d-registre ul,
-.d-registre dl,
-.d-registre dd { margin: 0; padding: 0; }
-.d-registre ol,
-.d-registre ul { list-style: none; }
-.d-registre b { font-weight: 900; }
-.d-registre button {
+/* remises à zéro sans poids (:where), pour que les classes de la page gardent la main */
+.d-registre :where(p, h2, ol, ul, dl, dd) { margin: 0; padding: 0; }
+.d-registre :where(ol, ul) { list-style: none; }
+.d-registre :where(b) { font-weight: 900; }
+.d-registre :where(button) {
   font: inherit;
   font-stretch: inherit;
   letter-spacing: inherit;
@@ -135,8 +130,8 @@
 .d-registre[data-reduit] .d-registre__geant span { transition: none; }
 
 .d-registre__ours { padding: calc(var(--marge) * 1.6); display: flex; flex-direction: column; justify-content: flex-end; gap: 1.2cqh; max-width: 100cqw; }
-.d-registre__ours p { max-width: 62ch; }
-.d-registre__ours-titre { font-size: 9cqw; line-height: 0.86; font-weight: 900; font-stretch: 62%; letter-spacing: -0.01em; max-width: none !important; }
+.d-registre__ours :where(p) { max-width: 62ch; }
+.d-registre__ours-titre { font-size: 9cqw; line-height: 0.86; font-weight: 900; font-stretch: 62%; letter-spacing: -0.01em; max-width: none; }
 
 /* ── le plan de la feuille : la navigation */
 .d-registre__plan { position: absolute; top: var(--marge); right: var(--marge); z-index: 5; text-align: right; }
@@ -241,7 +236,7 @@
 }
 .d-registre__gauche { grid-area: gauche; display: flex; flex-direction: column; min-height: 0; }
 .d-registre__axe { font-size: var(--petit); font-weight: 650; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.2; }
-.d-registre__geant { position: relative; margin: 0.02em 0 0.1em !important; font-size: 8.5cqw; line-height: 0.86; font-weight: 900; font-stretch: 62%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.d-registre__geant { position: relative; margin: 0.02em 0 0.1em; font-size: 8.5cqw; line-height: 0.86; font-weight: 900; font-stretch: 62%; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .d-registre__geant span { display: block; }
 .d-registre__geant span + span { position: absolute; left: 0; top: 0; transition: transform 0.35s var(--mouvement); }
 .d-registre__encres { margin-top: 1.2cqh; display: grid; gap: 0.9cqh; }
@@ -257,12 +252,13 @@
 /* ─────────────────────────────────────────── page III */
 .d-registre__p3 {
   grid-template-columns: minmax(0, 1fr) clamp(240px, 26cqw, 540px);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: "titre titre" "scene colophon" "pied pied";
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "titre titre" "scene colophon";
 }
-.d-registre__carte { display: flex; align-items: flex-start; justify-content: flex-start; }
+.d-registre__carte { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+.d-registre__legende { margin-top: calc(var(--petit) * 0.5); font-size: var(--petit); font-stretch: 85%; line-height: 1.3; }
 .d-registre__carte-cadre { flex: none; cursor: crosshair; }
-.d-registre__couches { display: flex; flex-direction: column; gap: 1.15cqh; }
+.d-registre__couches { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 1cqh; max-height: 78cqh; }
 .d-registre__couches button { display: block; width: 100%; }
 .d-registre__mot { display: block; font-size: clamp(20px, 1.95cqw, 44px); line-height: 1.02; font-weight: 800; font-stretch: 100%; transition: font-weight 0.3s; }
 .d-registre__sous { display: block; font-size: var(--petit); font-stretch: 85%; line-height: 1.25; font-weight: 420; }

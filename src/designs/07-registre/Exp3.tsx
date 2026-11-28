@@ -26,7 +26,7 @@ interface CoucheProps { v: Vue; petit: number; uid: string }
 
 // ───────────────────────────────────────────── relief : une matrice de nombres
 function facteurRelief(v: Vue, petit: number) { return relief.pas * 8 * v.k >= petit * 1.9 ? 8 : relief.pas * 16 * v.k >= petit * 1.9 ? 16 : 32; }
-const graisseAlt = (alt: number) => Math.round(100 + 800 * borne(alt / 620, 0, 1));
+const graisseAlt = (alt: number) => Math.round(100 + 800 * Math.pow(borne(alt / 640, 0, 1), 1.25));
 
 const Relief = memo(function Relief({ v, petit }: CoucheProps) {
   const g = grilleRelief(facteurRelief(v, petit));
@@ -53,7 +53,7 @@ const Relief = memo(function Relief({ v, petit }: CoucheProps) {
 
 // ───────────────────────────────────────────── eau : des noms découpés par les rives
 const Eau = memo(function Eau({ v, petit, uid }: CoucheProps) {
-  const c = petit * 1.02, interligne = c * 1.42;
+  const c = petit * 1.02, interligne = c * 1.16;
   const fleuve = region.eau[0];
   const dFleuve = useMemo(() => chemin(fleuve.anneaux, v, true), [v, fleuve]);
   const cx = v.largeur / 2, cy = v.hauteur / 2, diag = Math.hypot(v.largeur, v.hauteur);
@@ -82,7 +82,7 @@ const Eau = memo(function Eau({ v, petit, uid }: CoucheProps) {
       }
       gardes.forEach((l, k) => {
         const px = longueur(l) * v.k, nom = minuscule(r.nom) + "      ";
-        out.push({ cle: r.nom + k, d: cheminDoux(sensLecture(adoucir(l, 700, 3)), v), txt: nom.repeat(Math.max(1, Math.round(px / (c * 0.5 * nom.length)))) });
+        out.push({ cle: r.nom + k, d: cheminDoux(sensLecture(adoucir(l, 1300, 3)), v), txt: nom.repeat(Math.max(1, Math.round(px / (c * 0.5 * nom.length)))) });
       });
     }
     return out;
@@ -97,7 +97,7 @@ const Eau = memo(function Eau({ v, petit, uid }: CoucheProps) {
       </defs>
       <g className="d-registre__bleu">
         <g clipPath={`url(#${uid}fl)`}>
-          <g transform={`rotate(${-AXE} ${cx} ${cy})`} style={{ fontWeight: 500 }}>
+          <g transform={`rotate(${-AXE} ${cx} ${cy})`} style={{ fontWeight: 600 }}>
             {lignesFleuve.map((k) => (
               <text key={k} x={cx - diag / 2 - ((k * 4.3) % 10.2) * c} y={cy - diag / 2 + k * interligne} xmlSpace="preserve">{motif.repeat(rep)}</text>
             ))}
@@ -137,17 +137,19 @@ const Routes = memo(function Routes({ v, petit, uid }: CoucheProps) {
       const gardes: Trace[] = [];
       for (const l of r.lignes.slice().sort((a, b) => longueur(b) - longueur(a))) {
         const lg = longueur(l);
-        if (lg < (num ? 2200 : 2600)) break;
-        // les deux chaussées d’une autoroute donneraient deux textes superposés : on n’en garde qu’une
-        const m = Math.floor(l.length / 4) * 2, q = Math.floor(l.length / 8) * 2;
-        if (gardes.some((gd) => distanceTrace(l[m], l[m + 1], gd) < 260 && distanceTrace(l[q], l[q + 1], gd) < 260)) continue;
+        if (lg < (num ? 2600 : 3000)) break;
+        // les deux chaussées d’une autoroute donneraient deux textes superposés : on écarte
+        // toute ligne dont l’essentiel longe déjà une ligne retenue
+        let proches = 0, total = 0;
+        for (let i = 0; i < l.length; i += 4) { total++; if (gardes.some((gd) => distanceTrace(l[i], l[i + 1], gd) < 420)) proches++; }
+        if (total && proches / total > 0.45) continue;
         gardes.push(l);
       }
       gardes.forEach((l, k) => {
         const px = longueur(l) * v.k;
-        const motif = num ? r.ref + "  ·  " : "·";
-        const n = num ? Math.max(1, Math.round(px / (petit * (r.ref.length * 0.62 + 2.3)))) : Math.max(2, Math.floor(px / (petit * 0.82)));
-        out.push({ cle: r.nom + r.ref + k, d: cheminDoux(sensLecture(adoucir(l, num ? 600 : 500, 2)), v), txt: motif.repeat(n), num });
+        const motif = num ? r.ref + "    ·    " : "·";
+        const n = num ? Math.max(1, Math.round(px / (petit * (r.ref.length * 0.62 + 3.6)))) : Math.max(2, Math.floor(px / (petit * 1.25)));
+        out.push({ cle: r.nom + r.ref + k, d: cheminDoux(sensLecture(adoucir(l, num ? 1400 : 900, 3)), v), txt: num ? motif.repeat(n).trimEnd().replace(/·$/, "").trimEnd() : motif.repeat(n), num });
       });
     }
     return out;
@@ -157,11 +159,11 @@ const Routes = memo(function Routes({ v, petit, uid }: CoucheProps) {
       <defs>{lignes.map((l, k) => <path key={k} id={uid + "rt" + k} d={l.d} />)}</defs>
       {lignes.map((l, k) =>
         l.num ? (
-          <text key={k} dy={petit * 0.36} className="d-registre__halo-fin" fontSize={petit * 1.08} xmlSpace="preserve" style={{ fontWeight: 900, fontVariantNumeric: "tabular-nums" }}>
+          <text key={k} dy={petit * 0.36} className="d-registre__halo-fin" fontSize={petit * 1.1} xmlSpace="preserve" style={{ fontWeight: 900, fontStretch: "112%", fontVariantNumeric: "tabular-nums" }}>
             <textPath href={`#${uid}rt${k}`} startOffset={petit * 0.8}>{l.txt}</textPath>
           </text>
         ) : (
-          <text key={k} dy={petit * 0.3} style={{ fontWeight: 800, letterSpacing: "0.5em" }}>
+          <text key={k} dy={petit * 0.3} style={{ fontWeight: 600, letterSpacing: "0.92em" }}>
             <textPath href={`#${uid}rt${k}`}>{l.txt}</textPath>
           </text>
         ),
@@ -175,11 +177,16 @@ interface Etiquette { cle: string; txt: string; x: number; y: number; ancre: "st
 interface Boite { x0: number; y0: number; x1: number; y1: number }
 const croise = (a: Boite, b: Boite) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 
+/**
+ * Compose les valeurs des stations puis les noms de lieux. Un mot commence (ou finit) là où
+ * se trouve ce qu’il nomme ; s’il gêne un mot plus important, il passe sous le point, et un
+ * nom de troisième rang qui ne trouve aucune place est laissé de côté.
+ */
 function composer(v: Vue, petit: number) {
   const prises: Boite[] = [];
   const boite = (x: number, y: number, w: number, h: number, ancre: Etiquette["ancre"]): Boite => {
     const x0 = ancre === "start" ? x : ancre === "end" ? x - w : x - w / 2;
-    return { x0: x0 - 2, x1: x0 + w + 2, y0: y - h, y1: y + h * 0.22 };
+    return { x0: x0 - 3, x1: x0 + w + 3, y0: y - h - 1, y1: y + h * 0.2 + 1 };
   };
   const cStation = petit * 1.75;
   const vals = stations.map((s) => {
@@ -192,22 +199,25 @@ function composer(v: Vue, petit: number) {
   for (const l of region.lieux) {
     if (l.rang > 3) continue;
     const cap = l.rang <= 2;
-    const cps = l.rang === 1 ? petit * 2.7 : l.rang === 2 ? petit * 1.95 : petit * (1 + 0.42 * Math.sqrt((l.population ?? 0) / 80000));
-    const graisse = l.rang === 1 ? 900 : l.rang === 2 ? 800 : 620, chasse = l.rang === 1 ? 112 : l.rang === 2 ? 100 : 82;
+    const cps = l.rang === 1 ? petit * 2.5 : l.rang === 2 ? petit * 1.9 : petit * (1 + 0.42 * Math.sqrt((l.population ?? 0) / 80000));
+    const graisse = l.rang === 1 ? 900 : l.rang === 2 ? 800 : 640, chasse = l.rang === 1 ? 112 : l.rang === 2 ? 100 : 82;
     const w = l.nom.length * cps * (cap ? 0.7 : 0.53) * (chasse / 100) * (cap ? 1.06 : 1);
+    const h = cps * 0.76;
     const x = v.x(l.x), y = v.y(l.y);
-    const essais: Etiquette["ancre"][] = l.rang === 1 ? ["end", "start"] : ["start", "end", "middle"];
-    let choisi: Etiquette["ancre"] | null = null;
-    for (const a of essais) {
-      const b = boite(x, y, w, cps * 0.76, a);
+    const essais: { a: Etiquette["ancre"]; dy: number }[] = l.rang === 1
+      ? [{ a: "end", dy: 0 }, { a: "start", dy: 0 }]
+      : [{ a: "start", dy: 0 }, { a: "end", dy: 0 }, { a: "start", dy: h + 3 }, { a: "end", dy: h + 3 }, { a: "middle", dy: h + 3 }, { a: "middle", dy: -3 }];
+    let choisi: { a: Etiquette["ancre"]; dy: number } | null = null;
+    for (const e of essais) {
+      const b = boite(x, y + e.dy, w, h, e.a);
       if (b.x0 < 2 || b.x1 > v.largeur - 2 || b.y0 < 2 || b.y1 > v.hauteur - 2) continue;
       if (prises.some((p) => croise(p, b))) continue;
-      choisi = a;
+      choisi = e;
       prises.push(b);
       break;
     }
-    if (!choisi) { if (l.rang > 2) continue; choisi = essais[0]; prises.push(boite(x, y, w, cps * 0.76, choisi)); }
-    noms.push({ cle: l.nom, txt: cap ? l.nom.toLocaleUpperCase("fr") : l.nom, x, y, ancre: choisi, corps: cps, graisse, chasse, capitales: cap, lieu: l });
+    if (!choisi) { if (l.rang > 2) continue; choisi = essais[0]; prises.push(boite(x, y, w, h, choisi.a)); }
+    noms.push({ cle: l.nom, txt: cap ? l.nom.toLocaleUpperCase("fr") : l.nom, x, y: y + choisi.dy, ancre: choisi.a, corps: cps, graisse, chasse, capitales: cap, lieu: l });
   }
   return { vals, noms, cStation };
 }
@@ -252,8 +262,9 @@ export function Exp3({ u }: PageProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [curseur, setCurseur] = useState({ E: stationVQ.x, N: stationVQ.y });
 
-  // la carte occupe le plus grand rectangle 3:2 de la scène
-  const k = Wb > 0 ? Math.min(Wb / (REGION.xmax - REGION.xmin), Hb / (REGION.ymax - REGION.ymin)) : 0;
+  // la carte occupe le plus grand rectangle 3:2 de la scène, moins deux lignes de légende
+  const reserve = petit * 3.1;
+  const k = Wb > 0 ? Math.max(0, Math.min(Wb / (REGION.xmax - REGION.xmin), (Hb - reserve) / (REGION.ymax - REGION.ymin))) : 0;
   const W = (REGION.xmax - REGION.xmin) * k, H = (REGION.ymax - REGION.ymin) * k;
   const v = useMemo(() => (W > 10 ? vue(REGION, W, H, "contain") : null), [W, H]);
   const compo = useMemo(() => (v ? composer(v, petit) : null), [v, petit]);
@@ -283,11 +294,12 @@ export function Exp3({ u }: PageProps) {
     const geo = depuisPlan({ E, N });
     return { f, g, ci, cj, alt: Math.round(g.v[cj * g.nx + ci]), eau, riv, route, lieu, st, geo };
   }, [curseur, v, petit]);
+  const g0 = lu.g;
   const lieuLu = etat.lieux.visible && lu.lieu.distance < 2600 ? lu.lieu.lieu.nom : null;
   const stationLue = etat.stations.visible && lu.st.distance < 2600 ? lu.st.station.id : null;
 
   const note: Record<CoucheId, { valeur: string; detail: string }> = {
-    relief: { valeur: `${lu.alt < 0 ? "−" + -lu.alt : lu.alt} m`, detail: `cellule colonne ${lu.ci + 1}, rangée ${lu.cj + 1} — moyenne de ${nb(lu.f * lu.f)} cellules de ${relief.pas} m` },
+    relief: { valeur: `${lu.alt < 0 ? "−" + -lu.alt : lu.alt} m`, detail: `colonne ${lu.ci + 1}, rangée ${lu.cj + 1} de ${g0.nx} × ${g0.ny} nombres — chacun est la moyenne de ${nb(lu.f * lu.f)} cellules de ${relief.pas} m` },
     eau: lu.eau
       ? { valeur: lu.eau.nom ?? "plan d’eau sans nom", detail: `polygone — ${nb(lu.eau.km2, lu.eau.km2 < 10 ? 2 : 0)} km² dans le cadre` }
       : lu.riv && lu.riv.distance < 1500
@@ -301,7 +313,6 @@ export function Exp3({ u }: PageProps) {
   };
   const g = lu.g;
   const cx = v ? v.x(curseur.E) : 0, cy = v ? v.y(curseur.N) : 0;
-  const sousRelief = `${nb(g.nx * g.ny)} nombres — ${nb(relief.nx * relief.ny)} cellules de ${relief.pas} m, moyennées par ${nb(lu.f * lu.f)}`;
 
   return (
     <div className="d-registre__p d-registre__p3">
@@ -333,15 +344,18 @@ export function Exp3({ u }: PageProps) {
               {/* le point de lecture, et la cellule qu’il désigne */}
               <g className="d-registre__halo" pointerEvents="none">
                 {etat.relief.visible && (
-                  <text x={v.x(REGION.xmin + (lu.ci + 0.5) * g.pas)} y={v.y(REGION.ymax - (lu.cj + 0.5) * g.pas) + petit * 0.5} textAnchor="middle" fontSize={petit * 1.45} style={{ fontWeight: 900, fontStretch: "70%", fontVariantNumeric: "tabular-nums" }}>
+                  <text x={v.x(REGION.xmin + (lu.ci + 0.5) * g.pas)} y={v.y(REGION.ymax - (lu.cj + 0.5) * g.pas) + petit * 0.36} textAnchor="middle" fontSize={petit} style={{ fontWeight: 900, fontStretch: "100%", fontVariantNumeric: "tabular-nums", textDecoration: "underline" }}>
                     {lu.alt < 0 ? "−" + -lu.alt : lu.alt}
                   </text>
                 )}
-                <text x={cx} y={cy + petit * 0.86} textAnchor="middle" fontSize={petit * 2.5} style={{ fontWeight: 300 }}>+</text>
+                <text x={cx} y={cy + petit * 0.76} textAnchor="middle" fontSize={petit * 2.2} style={{ fontWeight: 500 }}>+</text>
               </g>
             </svg>
           </div>
         )}
+        <p className="d-registre__legende" style={{ maxWidth: W || undefined }}>
+          {NOTIONS_COUCHES.vectoriel} {ATTRIBUTION}
+        </p>
       </div>
 
       <div className="d-registre__colophon d-registre__colophon3">
@@ -351,7 +365,7 @@ export function Exp3({ u }: PageProps) {
               <button type="button" aria-pressed={etat[c.id].visible} data-couche={c.id} onClick={() => basculer(c.id)}>
                 <span className="d-registre__mot">{c.nom}</span>
                 <span className="d-registre__sous">
-                  {c.modele}, {c.geometrie} — {c.id === "relief" ? sousRelief : SOUS[c.id]}
+                  {c.id === "relief" ? NOTIONS_COUCHES.matriciel : <>{c.modele}, {c.geometrie} — {SOUS[c.id]}</>}
                 </span>
               </button>
               <p className="d-registre__lu" data-masque={etat[c.id].visible ? undefined : ""}>
@@ -374,13 +388,6 @@ export function Exp3({ u }: PageProps) {
         </p>
       </div>
 
-      <div className="d-registre__pied">
-        <p>{NOTIONS_COUCHES.matriciel}</p>
-        <p>{NOTIONS_COUCHES.vectoriel}</p>
-        <p>
-          <b>{NOTIONS_COUCHES.superposition}</b> <small>{ATTRIBUTION}</small>
-        </p>
-      </div>
     </div>
   );
 }

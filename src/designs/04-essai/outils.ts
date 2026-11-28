@@ -70,11 +70,11 @@ export const largeurVue = (e: Emprise) => e.xmax - e.xmin;
 /** Vue d’ensemble de la région, adaptée au format de la scène. */
 export function empriseRegion(W: number, H: number): Emprise {
   const portrait = W / H < 0.95;
-  return empriseAncree({ x: 332000, y: 5190400 }, portrait ? 60000 : 72000, W, H, portrait ? 0.56 : 0.5, portrait ? 0.66 : 0.5);
+  return empriseAncree({ x: 332000, y: 5190400 }, portrait ? 77000 : 72000, W, H, portrait ? 0.53 : 0.5, portrait ? 0.68 : 0.5);
 }
 
 /** Opacité du détail portuaire (bâti, quais) selon la largeur de terrain visible. */
-export const detailPort = (largeurM: number) => 1 - pl(Math.log(largeurM), Math.log(3200), Math.log(7500));
+export const detailPort = (largeurM: number) => 1 - pl(Math.log(largeurM), Math.log(1750), Math.log(3700));
 
 const RONDS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
 /** Échelle graphique : la plus grande longueur ronde qui tient dans `maxPx`. */

@@ -112,7 +112,7 @@ export function Exp2({ e }: { e: number }) {
           {() => (
             <>
               {ech === 0 ? <FondPort v={v} e={e} /> : <FondRegion v={v} e={e} fin={ech === 1} noms={ech === 1 ? 3 : 2} />}
-              <Station v={v} e={e} id="vieux-quebec" nom={ech === 0} ancre="fin" bas />
+              <Station v={v} e={e} id="vieux-quebec" nom={ech === 0 && l > 520} ancre="fin" bas />
               <EchelleGraphique v={v} e={e} />
             </>
           )}

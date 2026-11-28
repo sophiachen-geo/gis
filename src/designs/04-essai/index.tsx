@@ -178,7 +178,7 @@ export default function Essai({ exp, surExp }: DesignProps) {
           {n === 1 && (
             <>
               <h1 className="d-essai__titre">
-                <b>{MODULE.titre}</b> {MODULE.sousTitre}
+                <b>{MODULE.titre}</b> <span>{MODULE.sousTitre}</span>
               </h1>
               <p className="d-essai__defiler" aria-hidden="true">
                 Faites défiler <span>↓</span>

@@ -27,7 +27,7 @@ export default function Instrument({ exp, surExp }: DesignProps) {
   const [ref, t] = useTaille<HTMLDivElement>();
   // Facteur d’échelle de la gravure : 1 au bureau (1440 × 900), 1,3 en projection (1920 × 1080),
   // 0,9 sur un projecteur 1280 × 720 (même taille relative). En colonne unique (écran étroit) : 1.
-  const e = t.largeur > 860 ? Math.min(1.3, Math.max(0.9, Math.min(t.largeur / 1440, t.hauteur / 800))) : 1;
+  const e = t.largeur > 860 ? Math.min(1.3, Math.max(0.9, Math.min(Math.max(1, t.largeur / 1440), t.hauteur / 800))) : 1;
   return (
     <div className="d-instrument" ref={ref} style={{ "--e": e } as CSSProperties}>
       <Bague exp={exp} surExp={surExp} />

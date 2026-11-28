@@ -40,6 +40,7 @@ export function Exp1({ t }: { t: Tailles }) {
   const [ref, dim] = useTaille<HTMLDivElement>();
   const uid = useId().replace(/:/g, "");
   const E = ETAPES[etape];
+  const B = !t.compact; // repères numérotés : seulement quand il y a la place
 
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
@@ -76,12 +77,12 @@ export function Exp1({ t }: { t: Tailles }) {
     let y = 0;
     const plan = { x: margeG, y: margeH, w: Wd - margeG - 2, h: Wd * 0.56 };
     if (etape >= 4) y = plan.y + plan.h + hTitre + 18;
-    const s = Wd / 25;
+    const s = Wd / 17.5;
     const sec = { y0: y, y1: y + (ZMAX - ZMIN) * s };
     y = sec.y1 + hTitre + 14;
     const axo = { x: 1, y, w: Wd - 2, h: Wd * 0.74 };
     if (etape >= 7) y += axo.h + 6;
-    return { H: y, plan, sec, s, xG: Wd * 0.42, axo };
+    return { H: y, plan, sec, s, xG: Wd * 0.36, axo };
   }, [t.compact, dim.hauteur, Wd, hTitre, margeG, margeH, etape]);
 
   const { s, xG } = L;
@@ -92,7 +93,7 @@ export function Exp1({ t }: { t: Tailles }) {
   const niveau = etape >= 3 ? maree(heure) : VALEUR;
   const mDroite = (Wd - xG) / s;
   const mGauche = -xG / s;
-  const xCote = sx(t.compact ? 5.2 : 9.5);
+  const xCote = sx(t.compact ? 3.4 : 9.5);
   const surEau = etape >= 2;
 
   // ── la coupe
@@ -153,7 +154,7 @@ export function Exp1({ t }: { t: Tailles }) {
                   <g>
                     <line x1={L.plan.x} y1={pyS} x2={xSt} y2={pyS} stroke="#111110" strokeWidth={0.7 * t.ep} strokeDasharray="5 4" />
                     <line x1={xSt} y1={L.plan.y} x2={xSt} y2={pyS} stroke="#111110" strokeWidth={0.7 * t.ep} strokeDasharray="5 4" />
-                    <Txt x={L.plan.x + 8} y={pyS - 7} taille={t.lab} gras={600} fond chiffres>
+                    <Txt x={L.plan.x + 8} y={t.compact ? pyS + t.lab + 5 : pyS - 7} taille={t.lab} gras={600} fond chiffres>
                       {degres(stationVQ.lat, "lat")}
                     </Txt>
                     <Txt x={xSt + 8} y={L.plan.y + t.lab + 6} taille={t.lab} gras={600} fond chiffres>
@@ -205,13 +206,13 @@ export function Exp1({ t }: { t: Tailles }) {
               )}
               {etape >= 6 && (
                 <>
-                  <Note x={L.plan.x + 8} y={L.plan.y + 8} lignes={["Référence horizontale", "NAD83 (SCRS) · EPSG:4617"]} t={t} n={7} actif={etape === 6} />
+                  <Note x={L.plan.x + 8} y={L.plan.y + 8} lignes={["Référence horizontale", "NAD83 (SCRS) · EPSG:4617"]} t={t} n={B ? 7 : undefined} actif={etape === 6} />
                 </>
               )}
               <TitreVue x={L.plan.x} y={L.plan.y + L.plan.h + t.cote + 12} titre="Plan de situation" sous={t.compact ? "Vieux-Port de Québec" : "Vieux-Port de Québec · fond OpenStreetMap"} t={t} />
               <EchelleGraphique x={L.plan.x + L.plan.w} y={L.plan.y + L.plan.h + t.min + 16} pxParUnite={kPlan} pas={50} n={2} unite="m" t={t} droite />
-              <Bulle x={L.plan.x + 17 * t.cote * 0.78 + t.min * 1.6} y={L.plan.y + L.plan.h + t.cote + 6} n={5} t={t} actif={etape === 4} />
-              {etape >= 5 && <Bulle x={L.plan.x + 8 + t.lab * 7.6} y={pyS - 7 - t.lab * 0.36} n={6} t={t} actif={etape === 5} />}
+              {B && <Bulle x={L.plan.x + 17 * t.cote * 0.78 + t.min * 1.6} y={L.plan.y + L.plan.h + t.cote + 6} n={5} t={t} actif={etape === 4} />}
+              {B && etape >= 5 && <Bulle x={L.plan.x + 8 + t.lab * 7.6} y={pyS - 7 - t.lab * 0.36} n={6} t={t} actif={etape === 5} />}
             </g>
           )}
 
@@ -244,7 +245,7 @@ export function Exp1({ t }: { t: Tailles }) {
                 {Array.from({ length: 8 }, (_, m) => (
                   <g key={m}>
                     <line x1={sx(-0.34)} y1={zy(m)} x2={sx(0)} y2={zy(m)} stroke="#f6f4ec" strokeWidth={1.2} />
-                    <text x={sx(-MUR * 0.62)} y={zy(m) + t.min * 0.35} fontSize={Math.min(t.min, MUR * s * 0.62)} fontWeight={500} textAnchor="middle" style={{ fill: "#f6f4ec" }} className="geo-chiffres">
+                    <text x={sx(-MUR * 0.62)} y={zy(m) + t.min * 0.35} fontSize={t.min} fontWeight={500} textAnchor="middle" style={{ fill: "#f6f4ec" }} className="geo-chiffres">
                       {m}
                     </text>
                   </g>
@@ -256,7 +257,7 @@ export function Exp1({ t }: { t: Tailles }) {
                 </g>
                 {/* surface de l’eau et son symbole de niveau */}
                 <line x1={sx(0.44)} y1={zy(niveau)} x2={Wd} y2={zy(niveau)} stroke="#111110" strokeWidth={1.1 * t.ep} />
-                <g transform={`translate(${sx(t.compact ? 10.5 : 20)} ${zy(niveau)})`}>
+                <g transform={`translate(${sx(t.compact ? 9.4 : 20)} ${zy(niveau)})`}>
                   <path d="M0 0 L-6.5 -10.5 L6.5 -10.5 Z" fill="#f6f4ec" stroke="#111110" strokeWidth={1.2} />
                   <path d="M-6 4.5 H6 M-3.6 8.5 H3.6" stroke="#111110" strokeWidth={1.1} />
                 </g>
@@ -267,12 +268,12 @@ export function Exp1({ t }: { t: Tailles }) {
                 <line x1={sx(0.6)} y1={zy(MAREE.pleineMer)} x2={Wd} y2={zy(MAREE.pleineMer)} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="7 4" />
                 <line x1={sx(0.6)} y1={zy(MAREE.basseMer)} x2={Wd} y2={zy(MAREE.basseMer)} stroke="#111110" strokeWidth={0.8 * t.ep} strokeDasharray="7 4" />
                 <Txt x={Wd - 8} y={zy(MAREE.pleineMer) - 8} taille={t.min} ancre="end" fond chiffres>
-                  pleine mer {nb(MAREE.pleineMer, 2)}{INSEC}m · {heureTexte(MAREE.heurePleineMer)}
+                  {t.compact ? "PM" : "pleine mer"} {nb(MAREE.pleineMer, 2)}{INSEC}m{t.compact ? "" : ` · ${heureTexte(MAREE.heurePleineMer)}`}
                 </Txt>
                 <Txt x={Wd - 8} y={zy(MAREE.basseMer) - 8} taille={t.min} ancre="end" fond="eau" chiffres>
-                  basse mer {nb(MAREE.basseMer, 2)}{INSEC}m · {heureTexte(MAREE.heurePleineMer + 6.21)}
+                  {t.compact ? "BM" : "basse mer"} {nb(MAREE.basseMer, 2)}{INSEC}m{t.compact ? "" : ` · ${heureTexte(MAREE.heurePleineMer + 6.21)}`}
                 </Txt>
-                <Txt x={sx(t.compact ? 10.5 : 20) + 13} y={zy(niveau) - 11 - (Math.abs(niveau - MAREE.pleineMer) < 0.7 ? t.min * 1.5 : 0)} taille={t.lab} gras={600} fond chiffres>
+                <Txt x={sx(t.compact ? 9.4 : 20) + 13} y={zy(niveau) - 11 - (Math.abs(niveau - MAREE.pleineMer) < 0.7 ? t.min * 1.5 : 0)} taille={t.lab} gras={600} fond chiffres>
                   {heureTexte(heure)}
                 </Txt>
               </g>
@@ -288,7 +289,7 @@ export function Exp1({ t }: { t: Tailles }) {
             )}
             {etape >= 6 && (
               <>
-                <Note x={8} y={zy(0) + 9} lignes={["Référence verticale", "hauteurs comptées depuis", "le zéro des cartes"]} t={t} n={7} actif={etape === 6} />
+                <Note x={8} y={zy(0) + 9} lignes={t.compact ? ["Réf. verticale", "zéro des cartes"] : ["Référence verticale", "hauteurs comptées depuis", "le zéro des cartes"]} t={t} n={B ? 7 : undefined} actif={etape === 6} />
               </>
             )}
           </g>
@@ -304,10 +305,10 @@ export function Exp1({ t }: { t: Tailles }) {
           ) : (
             <Cote x1={xCote} y1={zy(0)} x2={xCote} y2={zy(niveau)} texte={cotePrincipale} t={t} taille={etape === 1 ? t.hero * 1.75 : t.hero} gras={etape === 1 ? 400 : 500} ecartTexte={t.hero * (etape === 1 ? 0.45 : 0.3)} lourd halo={surEau ? "eau" : "carton"} />
           )}
-          <Bulle x={xCote - t.min * 1.5} y={yMilieu} n={1} t={t} actif={etape === 0} />
-          {etape >= 1 && <Bulle x={xCote - t.min * 1.5} y={zy(niveau) + t.min * 1.6} n={2} t={t} actif={etape === 1} />}
-          {etape >= 2 && <Bulle x={sx(0.44) + t.min * 1.3} y={zy(6.35)} n={3} t={t} actif={etape === 2} />}
-          {etape >= 3 && <Bulle x={sx(t.compact ? 10.5 : 20) - t.min * 1.5} y={zy(niveau) - t.min * 1.9} n={4} t={t} actif={etape === 3} />}
+          {B && <Bulle x={xCote - t.min * 1.5} y={yMilieu} n={1} t={t} actif={etape === 0} />}
+          {B && etape >= 1 && <Bulle x={xCote - t.min * 1.5} y={zy(niveau) + t.min * 1.6} n={2} t={t} actif={etape === 1} />}
+          {B && etape >= 2 && <Bulle x={sx(0.44) + t.min * 1.3} y={zy(6.35)} n={3} t={t} actif={etape === 2} />}
+          {B && etape >= 3 && <Bulle x={sx(t.compact ? 10.5 : 20) - t.min * 1.5} y={zy(niveau) - t.min * 1.9} n={4} t={t} actif={etape === 3} />}
 
           {/* titre de la coupe, repères A et A′, échelle */}
           {etape >= 2 && (
@@ -357,7 +358,7 @@ export function Exp1({ t }: { t: Tailles }) {
               </g>
               <Txt x={M.pt(w0 - h0 * 0.1, h0 * 0.68)[0] + 7} y={M.pt(w0 - h0 * 0.1, h0 * 0.68)[1] + 2} taille={t.min} gras={600}>N</Txt>
               <TitreVue x={L.axo.x} y={L.axo.y + L.axo.h - hTitre + t.cote + 12} titre="Axonométrie" sous={`cinq stations, ${heureTexte(7.5)} · hauteurs d’eau exagérées`} t={t} />
-              <Bulle x={L.axo.x + t.cote * 9.6} y={L.axo.y + L.axo.h - hTitre + t.cote + 6} n={8} t={t} actif={etape === 7} />
+              {B && <Bulle x={L.axo.x + t.cote * 9.6} y={L.axo.y + L.axo.h - hTitre + t.cote + 6} n={8} t={t} actif={etape === 7} />}
             </g>
           )}
         </svg>

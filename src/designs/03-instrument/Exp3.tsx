@@ -88,7 +88,7 @@ export function Exp3({ e }: { e: number }) {
           return (
             <div key={k.id} className="i-plaque" data-montee={s.visible || undefined}>
               <span className="i-cap i-plaque__nom"><span aria-hidden="true">{n + 1}</span> {COURT[k.id]}</span>
-              <output>{s.visible ? `${pc}\u00a0%` : "retirée"}</output>
+              <output>{s.visible ? `${pc}\u00a0%` : "—"}</output>
               <button type="button" role="switch" className="i-inter" aria-checked={s.visible} aria-label={`Plaque ${k.nom}`} onClick={() => basculer(k.id)}>
                 <span />
               </button>
@@ -124,7 +124,7 @@ export function Exp3({ e }: { e: number }) {
         </dl>
         {etat.relief.visible && voisines && (
           <div className="i-loupe">
-            <span className="i-cap">Altitudes des 25 cellules voisines (m)</span>
+            <span className="i-cap">Altitudes des 25 cellules voisines, en mètres</span>
             <div className="i-loupe__grille" role="img" aria-label={`Matrice de 5 par 5 cellules autour de la sonde ; cellule centrale : ${c ? nb(c.altitude) : ""} mètres.`}>
               {voisines.map((a, n) => (
                 <span key={n} data-centre={n === 12 || undefined}>{a == null ? "·" : nb(a)}</span>

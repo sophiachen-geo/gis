@@ -187,7 +187,7 @@
 .d-anatomie .an-table--journal tr[aria-current="true"] td:first-child { box-shadow: inset 4px 0 0 var(--an-encre); font-weight: 600; }
 
 .d-anatomie .an-table--attributs { width: 100%; }
-.d-anatomie .an-table--attributs td, .d-anatomie .an-table--attributs th { white-space: normal; }
+.d-anatomie .an-table--attributs td, .d-anatomie .an-table--attributs th { white-space: normal; padding-inline: 0.42em; }
 .d-anatomie .an-table--attributs td:not(:first-child), .d-anatomie .an-table--attributs th { white-space: nowrap; }
 .d-anatomie .an-table--attributs tbody tr { cursor: pointer; }
 .d-anatomie .an-table--attributs tbody tr:hover td { background: #f3f3f3; }

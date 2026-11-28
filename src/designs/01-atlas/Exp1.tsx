@@ -35,7 +35,7 @@ export function Exp1() {
   const rivieres = useMemo(() => (v ? chemin(region.rivieres.filter((r) => r.nom).flatMap((r) => r.lignes), v) : ""), [v]);
   const axes = useMemo(() => {
     if (!v) return [] as { id: string; d: string }[];
-    return [{ id: "at-axe1-amont", pts: AXE_AMONT(307000, 327000) }, { id: "at-axe1-aval", pts: AXE_AVAL() }]
+    return [{ id: "at-axe1-amont", pts: AXE_AMONT(304500, 327000) }, { id: "at-axe1-aval", pts: AXE_AVAL() }]
       .filter((a) => tient(a.pts, v, 20, u * 1.4, 0.26))
       .map((a) => ({ id: a.id, d: courbe(a.pts, v) }));
   }, [v, u]);

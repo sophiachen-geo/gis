@@ -71,7 +71,7 @@ export function Exp2({ t }: { t: Tailles }) {
     }
     const R = (Wd - 30) / 2;
     const hHaut = R + t.min * 5.4;
-    const plan = { x: 1, y: hHaut + 26, w: Wd - 2, h: Wd * 0.7 };
+    const plan = { x: 1, y: hHaut + hTitre + t.cote * 1.4 + 22, w: Wd - 2, h: Wd * 0.7 };
     return { H: plan.y + plan.h + hTitre + 8, hHaut, R, ox: Wd / 2, oy: hHaut - t.min * 1.6, plan, sur: { w: Wd } };
   }, [t.compact, t.min, dim.hauteur, Wd, hTitre]);
   const { R, ox, oy } = L;
@@ -312,15 +312,15 @@ export function Exp2({ t }: { t: Tailles }) {
               <circle cx={P27.x} cy={P27.y} r={5.5 * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={2 * t.ep} />
               <circle cx={P83.x} cy={P83.y} r={5.5 * t.ep} fill="#111110" />
               <Bulle x={Math.min(P83.x, P27.x) - t.min * 2.2} y={Math.min(P83.y, P27.y) - t.min * 1.6} n={3} t={t} />
-              <Txt x={P83.x - 11} y={P83.y + t.lab * 1.25} taille={t.lab} gras={600} ancre="end" fond>GRS 80</Txt>
+              <Txt x={P83.x - 16} y={P83.y + t.lab * 1.5} taille={t.lab} gras={600} ancre="end" fond>GRS 80</Txt>
               {k > 1 && <Txt x={P27.x + 11} y={P27.y - 9} taille={t.lab} gras={600} fond>Clarke 1866</Txt>}
               {k > 1 && !t.compact && (
                 <g>
-                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.2)} taille={t.min}>ici, les deux surfaces</Txt>
-                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.2) + t.min * 1.25} taille={t.min}>se suivent : NAD27 est</Txt>
-                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.2) + t.min * 2.5} taille={t.min}>ajusté à l’Amérique du Nord</Txt>
-                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.2)} taille={t.min} ancre="end">à l’opposé du globe,</Txt>
-                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.2) + t.min * 1.25} taille={t.min} ancre="end">elles s’écartent</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36)} taille={t.min}>ici, les deux surfaces</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36) + t.min * 1.25} taille={t.min}>se suivent : NAD27 est</Txt>
+                  <Txt x={X(GRS80.a * 0.8)} y={Y(GRS80.a * 0.36) + t.min * 2.5} taille={t.min}>ajusté à l’Amérique du Nord</Txt>
+                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.36)} taille={t.min} ancre="end">à l’opposé du globe,</Txt>
+                  <Txt x={X(-GRS80.a * 0.86)} y={Y(GRS80.a * 0.36) + t.min * 1.25} taille={t.min} ancre="end">elles s’écartent</Txt>
                 </g>
               )}
               {/* titre de la vue et annonce de l’exagération */}
@@ -328,7 +328,7 @@ export function Exp2({ t }: { t: Tailles }) {
                 x={0}
                 y={t.compact ? oy + t.cote * 1.7 : oy + t.min * 0.4}
                 titre="Coupe méridienne"
-                sous={k === 1 ? "à l’échelle (× 1) : les deux tracés se confondent dans l’épaisseur du trait" : `figure schématique · écarts de forme et de centre exagérés × ${nb(k)}`}
+                sous={k === 1 ? (t.compact ? "à l’échelle : les deux tracés se confondent" : "à l’échelle (× 1) : les deux tracés se confondent dans l’épaisseur du trait") : t.compact ? `schématique · écarts exagérés × ${nb(k)}` : `figure schématique · écarts de forme et de centre exagérés × ${nb(k)}`}
                 t={t}
               />
               {/* report sur le plan */}
@@ -344,10 +344,10 @@ export function Exp2({ t }: { t: Tailles }) {
               <Cote x1={A.x} y1={A.y} x2={B.x} y2={B.y} t={t} lourd />
               <circle cx={B.x} cy={B.y} r={6.5 * t.ep} fill="#f6f4ec" stroke="#111110" strokeWidth={2.2 * t.ep} />
               <Plaque x={B.x + 14} y={B.y - t.lab * 0.5} texte="B · lue en NAD27" t={t} />
-              <g>
-                <rect x={Math.max(A.x, B.x) + 16} y={(A.y + B.y) / 2 - t.cote * 1.35} width={t.min * 16.5} height={t.cote * 1.95 + t.min * 1.5} fill="#b9b7af" stroke="#111110" strokeWidth={0.9} />
-                <text x={Math.max(A.x, B.x) + 26} y={(A.y + B.y) / 2 + t.cote * 0.3} fontSize={t.cote * 1.6} fontWeight={600} className="geo-chiffres">{distanceLisible(Lc.B.ecart)}</text>
-                <text x={Math.max(A.x, B.x) + 26} y={(A.y + B.y) / 2 + t.cote * 0.3 + t.min * 1.45} fontSize={t.min} className="geo-chiffres">
+              <g transform={`translate(${Math.min(Math.max(A.x, B.x) + 16, Wd - t.min * 16.5 - 3)} ${(A.y + B.y) / 2 - t.cote * 1.35})`}>
+                <rect x={0} y={0} width={t.min * 16.5} height={t.cote * 1.95 + t.min * 1.5} fill="#b9b7af" stroke="#111110" strokeWidth={0.9} />
+                <text x={10} y={t.cote * 1.65} fontSize={t.cote * 1.6} fontWeight={600} className="geo-chiffres">{distanceLisible(Lc.B.ecart)}</text>
+                <text x={10} y={t.cote * 1.65 + t.min * 1.45} fontSize={t.min} className="geo-chiffres">
                   + {nb(Lc.B.dN, 0)}{INSEC}m nord · + {nb(Lc.B.dE, 0)}{INSEC}m est
                 </text>
               </g>

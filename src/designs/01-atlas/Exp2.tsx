@@ -275,7 +275,7 @@ export function Exp2() {
             </g>
           )}
           <Symbole x={geom.A[0]} y={geom.A[1]} r={r} encre="var(--noir)" />
-          <text className="at-nompoint" x={geom.A[0] + u * 1.3} y={geom.A[1] + (fusion ? -u * 1.1 : u * 1.55)} fontSize={u * 1.12}>
+          <text className="at-nompoint" x={geom.A[0] + u * 1.3} y={geom.A[1] + (fusion || second === "C" ? -u * 1.1 : u * 1.55)} fontSize={u * 1.12}>
             <tspan className="at-nompoint__id">{fusion ? "A · B" : "A"}</tspan> {fusion ? "confondus à cette échelle" : "lu en NAD83"}
           </text>
 

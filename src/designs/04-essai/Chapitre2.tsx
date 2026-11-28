@@ -53,7 +53,7 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
   const T = traces();
   const portrait = W / H < 0.95;
   const fs = Math.max(13, Math.min(26, (portrait ? 0.036 : 0.0122) * W));
-  const sB = Math.max(26, (portrait ? 0.09 : 0.034) * W); // taille des bouées
+  const sB0 = Math.max(26, (portrait ? 0.09 : 0.034) * W); // taille des bouées
   const refSvg = useRef<SVGSVGElement | null>(null);
 
   // ── les caméras
@@ -63,7 +63,7 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
       region: empriseRegion(W, H),
       pres: empriseAncree(milieu, portrait ? 640 : 1000, W, H, portrait ? 0.45 : 0.66, portrait ? 0.66 : 0.52),
       loin: empriseAncree(REF.A, (REF.C.x - REF.A.x) / (portrait ? 0.7 : 0.54), W, H, portrait ? 0.14 : 0.35, portrait ? 0.68 : 0.72),
-      port: empriseAncree(stationVQ, portrait ? 760 : 1400, W, H, portrait ? 0.4 : 0.62, portrait ? 0.72 : 0.6),
+      port: empriseAncree(stationVQ, portrait ? 760 : 1400, W, H, portrait ? 0.42 : 0.62, portrait ? 0.84 : 0.6),
     };
   }, [W, H, portrait]);
 
@@ -113,8 +113,9 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
   const [ax, ay] = v.pt(L.A.x, L.A.y);
   const [bx, by] = v.pt(L.B.x, L.B.y);
   const [cx, cy] = v.pt(REF.C.x, REF.C.y);
+  const sB = sB0 * (1 - 0.4 * horsCarte); // plus petites quand la carte entière tient à l’écran
   const ecartPx = Math.hypot(bx - ax, by - ay);
-  const oSepare = pl(ecartPx, sB * 1.5, sB * 3) * (1 - horsCarte);
+  const oSepare = pl(ecartPx, sB0 * 1.5, sB0 * 3) * (1 - horsCarte);
   const oTriangle = pl(tv, 2.45, 2.9) * (1 - pl(tv, 3.3, 3.5)) * (portrait ? 0 : 1);
   const oLoin = pl(tv, 3.7, 3.98) * (1 - pl(tv, 4.3, 4.5));
   const ech = echelleGraphique(v.k, W * (portrait ? 0.3 : 0.16));
@@ -244,10 +245,10 @@ export const Chapitre2 = memo(function Chapitre2({ t, W, H }: PropsChapitre) {
           {/* étiquettes courtes */}
           {court > 0 && (
             <g opacity={court * oSepare}>
-              <text x={bx + sB * 0.62} y={by - sB * 0.62} fontSize={fs * 1.1} className="d-essai__etq d-essai__etq--fort">
+              <text x={xEtq(bx)} y={by - sB * 0.62} textAnchor="end" fontSize={fs * 1.1} className="d-essai__etq d-essai__etq--fort">
                 {SCR.UTM19_NAD27.datumNom}
               </text>
-              <text x={ax + sB * 0.62} y={ay - sB * 0.62} fontSize={fs * 1.1} className="d-essai__etq d-essai__etq--fort">
+              <text x={xEtq(ax)} y={ay - sB * 0.62} textAnchor="end" fontSize={fs * 1.1} className="d-essai__etq d-essai__etq--fort">
                 {SCR.UTM19_NAD83.datumNom}
               </text>
             </g>
