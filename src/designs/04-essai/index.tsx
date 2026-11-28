@@ -78,7 +78,9 @@ export default function Essai({ exp, surExp }: DesignProps) {
       visee.current = null;
       if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
       const cible = ev.target as HTMLElement | null;
-      if (cible && cible !== r && cible.closest("button, a, input, select, textarea, [role='slider']") && ev.key !== "PageDown" && ev.key !== "PageUp") return;
+      // Hors de l’essai (barre de la galerie, par exemple) : ne rien intercepter.
+      if (cible && cible !== document.body && cible !== document.documentElement && !r.contains(cible)) return;
+      if (cible && cible !== r && cible.closest?.("button, a, input, select, textarea, [role='slider']") && ev.key !== "PageDown" && ev.key !== "PageUp") return;
       const sens = ev.key === "PageDown" || ev.key === "ArrowRight" || (ev.key === " " && !ev.shiftKey) ? 1 : ev.key === "PageUp" || ev.key === "ArrowLeft" || (ev.key === " " && ev.shiftKey) ? -1 : 0;
       if (!sens) return;
       const h = r.clientHeight;
@@ -95,13 +97,13 @@ export default function Essai({ exp, surExp }: DesignProps) {
     r.addEventListener("scroll", surDefilement, { passive: true });
     r.addEventListener("wheel", liberer, { passive: true });
     r.addEventListener("touchstart", liberer, { passive: true });
-    r.addEventListener("keydown", surTouche);
+    window.addEventListener("keydown", surTouche);
     return () => {
       cancelAnimationFrame(raf);
       r.removeEventListener("scroll", surDefilement);
       r.removeEventListener("wheel", liberer);
       r.removeEventListener("touchstart", liberer);
-      r.removeEventListener("keydown", surTouche);
+      window.removeEventListener("keydown", surTouche);
     };
   }, [lire, refRacine]);
 

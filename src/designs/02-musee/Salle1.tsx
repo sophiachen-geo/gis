@@ -61,6 +61,9 @@ function Echelle({ a }: { a: Pose }) {
     <svg viewBox="0 0 360 480" role="img" aria-label={`Échelle limnimétrique fixée à un quai, index sur ${MESURE.valeurTexte} : ${decrit}.`}>
       {/* le quai (terre) */}
       <path d="M0 74H150V480H0Z" className="d-musee__terre" />
+      <text x="67" y="462" textAnchor="middle" className="d-musee__gravure">
+        quai
+      </text>
 
       {/* 2 — la grandeur : l’eau, le fond, le zéro des cartes */}
       {a("grandeur") && (
