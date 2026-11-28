@@ -109,3 +109,5 @@ button, select, input { font: inherit; color: inherit; }
 .rev-paire figcaption { margin-top: 6px; font-size: 13.5px; color: #333; }
 .rev-reste { margin: 16px 0 0; font-size: 14.5px; max-width: 95ch; }
 @media (max-width: 900px) { .rev-transversal dl { grid-template-columns: 1fr; } .rev-points { table-layout: auto; } .rev-points thead { display: none; } .rev-points td { display: block; border-top: 0; padding: 2px 0; } .rev-points tr { display: block; border-top: 1px solid #111; padding: 8px 0; } .rev-paire__images { grid-template-columns: 1fr; } }
+
+.gal-tete__revue { grid-column: 1 / -1; margin: 8px 0 0; font-size: 16px; font-weight: 600; }

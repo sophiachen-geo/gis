@@ -36,7 +36,10 @@ export function Galerie() {
         </h1>
         <p className="gal-tete__intro">
           Huit directions, le même contenu : une valeur — <b>4,38</b> — qui prend son sens, deux systèmes de coordonnées qui placent les mêmes chiffres à deux endroits, une carte dont les couches se
-          commandent une à une. Chaque prototype fonctionne ; aucun n’est retenu.
+          commandent une à une. Chaque prototype fonctionne ; aucun n’est retenu. Le contenu est provisoire : c’est la direction qui se choisit ici.
+        </p>
+        <p className="gal-tete__revue">
+          <a href="#/revue">Revue de direction artistique : avant / après →</a>
         </p>
         <dl className="gal-touches">
           <div>

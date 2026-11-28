@@ -15,7 +15,10 @@ export const typo = (s: string) =>
     .replace(/ :/g, " :")
     .replace(/« /g, "« ")
     .replace(/ »/g, " »")
-    .replace(/'/g, "’");
+    .replace(/'/g, "’")
+    // un nombre ne se sépare ni de son unité ni du signe « × »
+    .replace(/(\d) (m|km|h)(?![\wÀ-ÿ])/g, "$1\u00a0$2")
+    .replace(/ × /g, "\u00a0×\u00a0");
 const soigner = (n: ReactNode) => (typeof n === "string" ? typo(n) : n);
 
 export interface Pose {

@@ -214,7 +214,29 @@ export const REVUE: Record<string, RevueDirection> = {
     ancien: "essai",
     avantNom: "La marée monte",
     constat: "La plus aboutie visuellement, mais son rythme était celui d’un gabarit : le même bloc de texte à trois niveaux, au même endroit, à chaque étape.",
-    points: [],
+    points: [
+      {
+        probleme: "Titre gras, notion en petit italique, paragraphe : le même bloc dans le même coin à chaque étape.",
+        pourquoi: "Un gabarit de récit défilant, et le contraire de la promesse : les concepts devaient apparaître là où ils deviennent nécessaires.",
+        correction: "Une seule phrase de récit par étape, placée selon la scène. Chaque notion est une note reliée par un filet à ce qui l’appelle : la graduation de la mire, le zéro des cartes, l’axe des heures, le toponyme, le croisement du graticule, le point douteux.",
+      },
+      {
+        probleme: "Texte posé sur des cartes chargées, détouré par un halo de brume.",
+        pourquoi: "Un pansement, fragile en projection.",
+        correction: "Plus aucun halo : le sujet est décalé, le texte repose sur le fleuve et son encre change exactement à la ligne d’eau ou au rivage. Au chapitre III, la carte est une feuille encadrée à côté du texte.",
+      },
+      {
+        probleme: "Relief beige au chapitre III.",
+        pourquoi: "La palette d’une autre publication : trois chapitres, deux lumières.",
+        correction: "Le relief va de la brume à la pierre ; les trois chapitres se lisent comme un seul lieu.",
+      },
+      {
+        probleme: "La ligne d’eau — l’idée la plus forte — ne durait que quelques étapes.",
+        pourquoi: "Le niveau de la page, la courbe de marée et la mire n’étaient pas liés.",
+        correction: "Le défilement joue la marée de 0 h à 7 h 30 : le niveau de la page, la courbe et la mire sortent de la même fonction. Puis l’horizon monte jusqu’à remplir la page, et le plan émerge. Le doute sur la latitude et la longitude a sa propre étape, avec un zoom où les 36 m se voient.",
+      },
+    ],
+    reste: "Sur téléphone les notes se replient sous la phrase (terme, puis définition) ; la première transition du chapitre III est lourde en rendu logiciel ; quelques notes perdent le sujet grammatical de la phrase commune.",
   },
   grammaire: {
     ancien: "registre",

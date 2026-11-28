@@ -30,9 +30,9 @@ export const POSES = {
     1: (p) => fois(p, /Étape suivante/, 3),
   },
   essai: {
-    1: (p) => defiler(p, 3.1),
-    2: (p) => defiler(p, 2.6),
-    3: (p) => defiler(p, 40),
+    1: (p) => defiler(p, 3.0),
+    2: (p) => defiler(p, 3.0),
+    3: (p) => defiler(p, 6.0),
   },
   carnet: {
     1: (p) => fois(p, /Noter la suite/, 7, 420),

@@ -91,8 +91,8 @@
 }
 
 /* ───────────── les notes : un terme, sa définition, un filet, un fil vers ce qu’il désigne */
-.d-essai .d-essai__note { position: absolute; z-index: 3; margin: 0; padding: 0.42em 0 0; font-size: var(--t-expl); line-height: 1.36; color: var(--encre); pointer-events: none; text-wrap: pretty; }
-.d-essai .d-essai__note--pied { padding: 0 0 0.5em; }
+.d-essai .d-essai__note { position: absolute; z-index: 3; margin: 0; padding: 0.42em 0 0 0.5em; font-size: var(--t-expl); line-height: 1.36; color: var(--encre); pointer-events: none; text-wrap: pretty; }
+.d-essai .d-essai__note--pied { padding: 0 0 0.5em 0.5em; }
 .d-essai .d-essai__note--clair { color: var(--ecume); }
 .d-essai .d-essai__note b { display: block; font-weight: 700; line-height: 1.25; margin-bottom: 0.14em; }
 .d-essai .d-essai__fil { z-index: 2; pointer-events: none; }

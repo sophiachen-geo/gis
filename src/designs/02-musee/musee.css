@@ -321,7 +321,7 @@
 .d-musee__sol { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--sol-h); padding: calc(var(--u) * 1.3) var(--marge) 0; display: flex; align-items: center; gap: calc(var(--u) * 2.2); color: #111; --focus: #111; pointer-events: none; }
 /* la ligne du méridien, incrustée dans le sol */
 .d-musee__sol::before { content: ""; position: absolute; left: 0; right: 0; top: calc(50% + var(--u) * 0.65); height: calc(var(--u) * 0.5); margin-top: calc(var(--u) * -0.25); background: #111; }
-.d-musee__meridien { position: relative; flex: none; margin: 0; padding: calc(var(--u) * 0.25) calc(var(--u) * 0.9) calc(var(--u) * 0.25) 0; background: var(--sol-c); display: grid; line-height: 1.1; transition: background-color 0.5s; }
+.d-musee__meridien { position: relative; flex: none; margin: 0 0 0 calc(var(--u) * -0.9); padding: calc(var(--u) * 0.25) calc(var(--u) * 0.9); background: var(--sol-c); display: grid; line-height: 1.1; transition: background-color 0.5s; }
 .d-musee__meridien span { font-size: var(--t-petit); font-weight: 500; }
 .d-musee__meridien b { font-size: var(--t-lecture); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .d-musee__parcours { position: relative; list-style: none; margin: 0; padding: 0; flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 1.5); }
