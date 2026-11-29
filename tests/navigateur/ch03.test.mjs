@@ -120,6 +120,7 @@ test("laboratoire : prédiction, deux modes, origines (glisser et clavier), sél
   assert.equal(await lues(), "(19 ; 18)");
 
   // origine du repère 2 au glisser : coordonnées = position − origine
+  await origine(2).scrollIntoViewIfNeeded();
   const b = await origine(2).boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
@@ -146,6 +147,7 @@ test("laboratoire : prédiction, deux modes, origines (glisser et clavier), sél
 
   // repère 1 au glisser, lecture dans le repère 1 : la donnée enregistrée change, l’arbre ne bouge pas
   await choisir("0");
+  await origine(1).scrollIntoViewIfNeeded(); // la figure pleine largeur peut dépasser la hauteur de l’écran
   const b1 = await origine(1).boundingBox();
   await page.mouse.move(b1.x + b1.width / 2, b1.y + b1.height / 2);
   await page.mouse.down();

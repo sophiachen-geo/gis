@@ -95,15 +95,19 @@ svg .pl-masque { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-li
 .pl-derive-zone { fill: none; stroke: var(--info); stroke-width: 1.8px; stroke-dasharray: 8 5; }
 
 /* ── figure */
-.pl-figure { display: grid; gap: 0.6em; }
+.pl-figure { display: grid; gap: 0.8em; }
 .pl-figure__corps { min-width: 0; }
-.pl-figure figcaption { display: grid; gap: 0.25em; border-top: var(--filet); padding-top: 0.55em; }
-.pl-fig--nature { color: var(--gris); letter-spacing: 0.09em; }
-.pl-figure__legende { font-size: var(--fs-p); line-height: 1.4; max-width: 70ch; }
+.pl-figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 1em; padding-top: 0.2em; }
+.pl-figure figcaption .pl-fig:first-child { font-weight: 720; }
+.pl-fig--nature { color: var(--gris); letter-spacing: 0.09em; padding: 0.1em 0.6em; border-radius: 999px; background: var(--surface); }
+.pl-figure__legende { flex-basis: 100%; font-size: var(--fs-p); line-height: 1.45; max-width: 80ch; color: var(--gris); }
+/* les traits de contexte (gris, décoratifs) ne captent pas le pointeur, sauf s’ils font partie d’une cible */
+.pl-figure .pl-contexte { pointer-events: none; }
+.pl-figure [role="button"] .pl-contexte { pointer-events: visiblePainted; }
 .pl-manquant { padding: 3em 1em; border: 1px dashed var(--pale); color: var(--gris); text-align: center; }
 
 /* ── boutons */
-.pl-bouton { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; min-height: 44px; padding: 0.35em 1em; border: var(--filet); background: #fff; font-size: var(--fs-p); font-weight: 600; letter-spacing: 0.02em; line-height: 1.15; text-align: center; }
+.pl-bouton { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; min-height: 44px; padding: 0.35em 1.1em; border: var(--filet); border-radius: var(--rayon-petit); background: #fff; font-size: var(--fs-p); font-weight: 650; letter-spacing: 0.02em; line-height: 1.15; text-align: center; }
 .pl-bouton:hover:not(:disabled) { background: var(--encre); color: #fff; }
 .pl-bouton:disabled { border-color: var(--pale); color: var(--gris); cursor: default; }
 .pl-bouton[aria-pressed="true"] { background: var(--encre); color: #fff; }
@@ -181,22 +185,34 @@ svg .pl-masque { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-li
 .pl-retroaction { font-weight: 600; }
 
 /* ── exercice */
-.pl-exercice { display: grid; gap: 0.6em; padding: 1em 0 1.2em; border-top: var(--filet); border-bottom: var(--filet); }
-.pl-exercice__question { font-weight: 700; line-height: 1.35; }
+/* encadré « exercice » : fond --surface-forte, options sur cartes blanches ; deux colonnes sur grand écran */
+.pl-exercice { display: grid; gap: 0.7em; align-items: start; padding: clamp(16px, 2vw, 30px); border-radius: var(--rayon); background: var(--surface-forte); }
+.pl-exercice > .pl-capitales:first-child { justify-self: start; padding: 0.2em 0.8em; border-radius: 999px; background: var(--encre); color: #fff; font-weight: 700; }
+.pl-exercice__mise { line-height: 1.45; }
+.pl-exercice__question { font-weight: 720; font-size: 1.08em; line-height: 1.35; }
 .pl-exercice__consigne { font-weight: 400; color: var(--gris); }
-.pl-exercice__options { list-style: none; display: grid; }
-.pl-exercice__options li { border-top: 1px solid var(--encre); }
-.pl-exercice__options button { display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 0 0.6em; align-items: start; width: 100%; min-height: 44px; padding: 0.45em 0; border: 0; background: none; text-align: left; line-height: 1.35; }
+.pl-exercice__options { list-style: none; display: grid; gap: 0.45em; }
+.pl-exercice__options li { border-radius: var(--rayon-petit); background: #fff; }
+.pl-exercice__options button { display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 0 0.6em; align-items: start; width: 100%; min-height: 44px; padding: 0.6em 0.85em; border: 1.5px solid transparent; border-radius: var(--rayon-petit); background: none; text-align: left; line-height: 1.35; }
+.pl-exercice__options button:hover:not(:disabled) { border-color: var(--pale); }
+.pl-exercice__options li[data-pris] button { border-color: var(--encre); }
 .pl-exercice__options button:disabled { cursor: default; color: var(--encre); }
+@media (min-width: 1100px) {
+  .pl-exercice { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); column-gap: clamp(24px, 3vw, 56px); }
+  .pl-exercice > * { grid-column: 1; }
+  .pl-exercice > .pl-exercice__options { grid-column: 2; grid-row: 1 / span 4; }
+  .pl-exercice > .pl-exercice__actions { grid-column: 2; grid-row: 5; }
+  .pl-exercice > .pl-exercice__explication { grid-column: 2; grid-row: 6; }
+}
 .pl-exercice__options svg { width: 1.2em; height: 1.2em; margin-top: 0.1em; }
 .pl-exercice__options svg rect, .pl-exercice__options svg circle, .pl-exercice__options svg path { fill: none; stroke: var(--encre); stroke-width: 1.6px; }
 .pl-exercice__options svg circle.pl-plein { fill: var(--encre); stroke: none; }
 .pl-exercice__options li[data-pris] button { font-weight: 700; }
-.pl-exercice__retro { margin: 0 0 0.6em 1.8em; padding-left: 0.8em; border-left: 3px solid var(--encre); font-size: var(--fs-p); line-height: 1.45; }
-.pl-exercice__options li[data-juste="non"] .pl-exercice__retro { border-left-style: dotted; }
+.pl-exercice__retro { margin: 0 0.85em 0.7em 2.65em; padding: 0.45em 0.75em; border-radius: var(--rayon-petit); background: var(--surface); font-size: var(--fs-p); line-height: 1.45; }
+.pl-exercice__options li[data-juste="non"] .pl-exercice__retro { background: none; outline: 1.5px dashed var(--gris); outline-offset: -1.5px; }
 .pl-exercice__actions { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; }
 .pl-exercice__bilan { font-weight: 700; }
-.pl-exercice__explication { font-size: var(--fs-p); line-height: 1.45; }
+.pl-exercice__explication { font-size: var(--fs-p); line-height: 1.45; padding: 0.7em 0.9em; border-radius: var(--rayon-petit); background: rgba(255, 255, 255, 0.7); }
 
 /* ── composantes d’une donnée (outil d’inspection) */
 .pl-glyphe { flex: none; vertical-align: -0.22em; }
@@ -205,18 +221,24 @@ svg .pl-masque { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-li
 .pl-composante span { font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; }
 
 /* ── tableau (table d’attributs) */
+/* tableau : une seule ligne forte (sous l’en-tête), rangées en fonds alternés plutôt qu’en filets */
 .pl-tableau-cadre { overflow-x: auto; }
-.pl-tableau { border-collapse: collapse; width: 100%; font-size: var(--fs-p); line-height: 1.35; }
-.pl-tableau caption { text-align: left; caption-side: bottom; padding-top: 0.5em; color: var(--gris); }
-.pl-tableau th, .pl-tableau td { text-align: left; vertical-align: top; padding: 0.4em 0.9em 0.4em 0; border-top: 1px solid var(--encre); }
-.pl-tableau thead th { border-top: var(--filet); font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; white-space: nowrap; }
+.pl-tableau { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--fs-p); line-height: 1.38; }
+.pl-tableau caption { text-align: left; caption-side: bottom; padding-top: 0.6em; color: var(--gris); }
+.pl-tableau th, .pl-tableau td { text-align: left; vertical-align: top; padding: 0.5em 0.9em; border: 0; }
+.pl-tableau thead th { border-bottom: var(--filet); font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; white-space: nowrap; }
+.pl-tableau tbody tr:nth-child(even) > * { background: var(--surface); }
+.pl-tableau tbody tr:nth-child(even) > :first-child { border-radius: var(--rayon-petit) 0 0 var(--rayon-petit); }
+.pl-tableau tbody tr:nth-child(even) > :last-child { border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0; }
 .pl-tableau tbody th { font-weight: 700; }
 .pl-tableau tr[aria-selected="true"] td, .pl-tableau tr[aria-selected="true"] th { box-shadow: inset 0 -3px 0 var(--encre); font-weight: 760; }
 .pl-tableau td.pl-num, .pl-tableau th.pl-num { text-align: right; }
 .pl-tableau .pl-derive-cellule { color: var(--info); font-weight: 700; }
 @media (max-width: 640px) {
   .pl-tableau--empile thead { display: none; }
-  .pl-tableau--empile tr { display: block; border-top: var(--filet); padding: 0.5em 0 0.6em; }
-  .pl-tableau--empile tbody th, .pl-tableau--empile td { display: block; border-top: 0; padding: 0.15em 0; }
+  .pl-tableau--empile tbody { display: grid; gap: 0.6em; }
+  .pl-tableau--empile tr { display: block; padding: 0.7em 0.9em 0.8em; border-radius: var(--rayon); background: var(--surface); }
+  .pl-tableau--empile tbody tr:nth-child(even) > * { background: none; }
+  .pl-tableau--empile tbody th, .pl-tableau--empile td { display: block; padding: 0.15em 0; }
   .pl-tableau--empile td::before { content: attr(data-titre); display: block; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gris); margin-top: 0.35em; }
 }
