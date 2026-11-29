@@ -64,7 +64,7 @@
 
 /* ── cartes (listes « **Terme** — explication ») */
 .pl-carte { display: grid; align-content: start; gap: .35em; padding: 1em 1.1em 1.1em; border-radius: var(--rayon); background: var(--surface); line-height: 1.42; }
-.pl-carte::before { content: ""; width: 2.2em; height: 4px; border-radius: 2px; background: var(--ton); margin-bottom: .25em; }
+.pl-carte::before { content: ""; width: 2.2em; height: 4px; border-radius: 2px; background: var(--encre); margin-bottom: .25em; } /* neutre : la carte classe un contenu, sa couleur ne doit pas lui prêter un sens */
 .pl-carte__titre { font-size: var(--fs-h3); font-weight: 760; font-stretch: 92%; line-height: 1.15; }
 .pl-carte__texte { font-size: .96em; }
 .pl-cartes[data-ordonnee] .pl-carte { grid-template-columns: auto minmax(0, 1fr); column-gap: .7em; }

@@ -109,8 +109,8 @@ svg text.pl-sig-texte, .pl-sig-texte { fill: var(--sig); color: var(--sig); }
 /* ── figure */
 .pl-figure { display: grid; gap: 0.8em; }
 .pl-figure__corps { min-width: 0; }
-.pl-figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 1em; padding-top: 0.2em; }
-.pl-figure figcaption .pl-fig:first-child { font-weight: 720; }
+.pl-figure > figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 1em; padding-top: 0.2em; }
+.pl-figure > figcaption .pl-fig:first-child { font-weight: 720; }
 .pl-fig--nature { color: var(--gris); letter-spacing: 0.09em; padding: 0.1em 0.6em; border-radius: 999px; background: var(--surface); }
 .pl-figure__legende { flex-basis: 100%; font-size: var(--fs-p); line-height: 1.45; max-width: 80ch; color: var(--gris); }
 /* les traits de contexte (gris, décoratifs) ne captent pas le pointeur, sauf s’ils font partie d’une cible */
