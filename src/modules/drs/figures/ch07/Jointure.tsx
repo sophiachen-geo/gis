@@ -9,12 +9,12 @@ import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FigureProps } from "../../../../plateforme/types";
 import { Choix, Curseur } from "../../../../plateforme/ui";
 import { repere, Motifs, Echelle, Cote } from "../../../../plateforme/plan";
-import { useTaille, corps } from "../../../../plateforme/interactions";
+import { useTaille } from "../../../../plateforme/interactions";
 import { nb, m } from "../../../../plateforme/format";
 import { tamponRect } from "../../../../geometrie/plan.ts";
 import { ARBRES_7, BATIMENTS, ESSENCES, COLONNES, TERRAIN_7, ETIQUETTE_ARBRE } from "./donnees.ts";
 import { colonnesCommunes, requeteEssence, requeteProximite, jointureEssences, jointurePlusProche, jointureDenombrement, distanceArbreBatiment } from "./analyse.ts";
-import { useAncres, centre, remplir, RectPlan, Etiquette, placeEtiquette, activable, cheminPolygone, type Boite } from "./commun";
+import { useAncres, centre, remplir, RectPlan, Etiquette, placeEtiquette, activable, cheminPolygone, type Boite, corps7 } from "./commun";
 import "./ch07.css";
 
 export type Operation = "requete-attributaire" | "requete-spatiale" | "jointure-attributaire" | "jointure-spatiale";
@@ -83,7 +83,7 @@ export function Jointure({ donnees: d, mode, revelation }: FigureProps<DonneesJo
   const ancres = useAncres(racine, large);
   const [cadre, taillePlan] = useTaille<HTMLDivElement>();
   const lp = taillePlan.largeur;
-  const fs = pres ? Math.max(20, corps(largeur * 1.3, mode)) : corps(largeur, mode);
+  const fs = pres ? Math.max(20, corps7(largeur * 1.3, mode)) : corps7(largeur, mode);
   const marges = { g: 12, d: 12, h: 12, b: fs * 2.6 };
   const hNaturelle = Math.min(large ? Infinity : 470, Math.max(240, (lp - marges.g - marges.d) * 0.8 + marges.h + marges.b));
   // présentation compacte (1280 × 720) : le plan occupe exactement sa rangée de grille, au-dessus de la table B

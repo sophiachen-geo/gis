@@ -76,6 +76,8 @@ export function Valeur({ donnees: d, mode, revelation }: FigureProps<ValeurDonne
   const [ref, { largeur: W, hauteur: H }] = useTaille<HTMLDivElement>();
   const pret = W > 60 && H > 60;
   const phrase = d.etapes[e].phrase;
+  /** Les champs ajoutés à l’étape « localisation » relèvent de la référence spatiale (bleu). */
+  const etapeLieu = d.etapes.findIndex((x) => /locali/i.test(x.nom));
 
   return (
     <div className="ch02-valeur" data-mode={mode} data-etat={e}>
@@ -93,7 +95,7 @@ export function Valeur({ donnees: d, mode, revelation }: FigureProps<ValeurDonne
             {d.champs
               .filter((c) => c.etape <= e)
               .map((c) => (
-                <div key={c.nom} data-nouveau={c.etape === e || undefined}>
+                <div key={c.nom} data-nouveau={c.etape === e || undefined} data-ton={c.etape === etapeLieu ? "reference" : undefined}>
                   <dt>{c.nom}</dt>
                   <dd>
                     <Txt texte={c.valeur} />
@@ -167,7 +169,7 @@ function Dessin({ d, e, W, H, pres }: { d: ValeurDonnees; e: number; W: number; 
           {d.libelles.plan}
         </text>
         <Quadrillage r={r} pas={10} />
-        <g className="ch02-anime" opacity={e >= 5 ? 1 : 0}>
+        <g className="ch02-anime ch02-origine" opacity={e >= 5 ? 1 : 0}>
           <Axes r={r} pas={pasP} fs={fs} longueurX={emp.xmax - 1} longueurY={emp.ymax - 1} />
           <path d={`M${ox} ${oy - sb}L${ox + sb * 0.87} ${oy + sb * 0.5}L${ox - sb * 0.87} ${oy + sb * 0.5}Z`} className="pl-creux" />
           <circle cx={ox} cy={oy} r={fs * 0.13} className="pl-plein" />

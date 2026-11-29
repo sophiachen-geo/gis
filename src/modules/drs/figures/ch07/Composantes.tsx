@@ -8,12 +8,12 @@ import { useState } from "react";
 import type { FigureProps } from "../../../../plateforme/types";
 import { Choix } from "../../../../plateforme/ui";
 import { repere, Motifs, Echelle } from "../../../../plateforme/plan";
-import { useTaille, corps } from "../../../../plateforme/interactions";
+import { useTaille } from "../../../../plateforme/interactions";
 import { nb } from "../../../../plateforme/format";
 import { pointLePlusProcheRect, type Rect } from "../../../../geometrie/plan.ts";
 import { ARBRES_7, BATIMENTS, COLONNES } from "./donnees.ts";
 import { distanceArbreBatiment } from "./analyse.ts";
-import { useAncres, RectPlan, Etiquette } from "./commun";
+import { useAncres, RectPlan, Etiquette, corps7 } from "./commun";
 import "./ch07.css";
 
 export type Cible = "geometrie" | "table" | "plan" | "attributs" | "derive" | "donnees" | "structure";
@@ -43,7 +43,7 @@ export function Composantes({ donnees: d, mode }: FigureProps<DonneesComposantes
   const large = largeur >= 1100;
   const ancres = useAncres(racine, large);
   const [cadre, tp] = useTaille<HTMLDivElement>();
-  const fs = corps(largeur, mode);
+  const fs = corps7(largeur, mode);
   const ecole = BATIMENTS[0];
   const extrait = ARBRES_7.filter((a) => EXTRAIT.includes(a.id));
 

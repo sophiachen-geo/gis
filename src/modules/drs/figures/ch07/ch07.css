@@ -1,4 +1,7 @@
-/* Chapitre 7 — figures « dans un SIG ». Sélecteurs préfixés .ch07-, jetons de la plateforme. */
+/* Chapitre 7 — figures « dans un SIG ». Sélecteurs préfixés .ch07-, jetons de la plateforme.
+   Code de couleur : ce que le SIG met en relation (jointure, prédicat, clé commune, opération) en
+   violet ; le résultat produit (sélection, colonne calculée) en rouge ; les données en noir. Pas de
+   filets entre les lignes : des rangées alternées et des encadrés. */
 
 /* ═════════════ éléments communs */
 .ch07-plan { display: block; overflow: visible; }
@@ -14,21 +17,23 @@
 .ch07-table-titre { display: flex; gap: 0.6em; align-items: baseline; }
 .ch07-table { font-variant-numeric: tabular-nums; }
 .ch07-table thead th { text-transform: none; letter-spacing: 0; font-weight: 700; font-stretch: 88%; }
-.ch07-table th, .ch07-table td { padding: 0.3em 0.55em 0.3em 0; }
+.ch07-table th, .ch07-table td { padding: 0.3em 0.55em 0.3em 0; border-top: 0; }
+.ch07-table thead th { border-bottom: 2px solid var(--encre); color: var(--gris); }
+.ch07-table tbody tr:nth-child(even) > * { background: var(--surface); }
+.ch07-table th:first-child, .ch07-table td:first-child { padding-left: 0.45em; }
 .ch07-table td.pl-derive-cellule, .ch07-table td[data-colonne="date"] { white-space: nowrap; }
 .ch07-table tbody th { font-weight: 700; }
-.ch07-table th.pl-derive-cellule { border-top-style: dashed; border-top-color: var(--info); }
-.ch07-table td.pl-derive-cellule { border-top-style: dashed; border-top-color: var(--info); }
+/* colonne calculée : information (rouge), sur fond rouge pâle ; l’en-tête porte aussi le signe « + » */
+.ch07-table th.pl-derive-cellule { color: var(--info); border-bottom-color: var(--info); }
+.ch07-table tbody td.pl-derive-cellule { background: var(--info-pale); }
 .ch07-ligne-bouton { display: inline-block; min-width: 2.2em; min-height: 30px; margin: -0.3em 0; padding: 0.3em 0; border: 0; background: none; font: inherit; font-weight: 700; text-align: left; text-decoration: underline dotted 1.5px; text-underline-offset: 0.2em; white-space: nowrap; }
 .ch07-ligne-bouton:hover { text-decoration-style: solid; }
 .ch07-table tr[data-inspecte] > th { box-shadow: inset 4px 0 0 var(--encre); padding-left: 0.6em; }
 .ch07-table tr[data-inspecte] > * { font-weight: 760; }
 /* résultat d’une requête (sélection) : information produite → accent, doublé d’un soulignement épais */
-.ch07-table tr[aria-selected="true"] > td, .ch07-table tr[aria-selected="true"] > th { color: var(--info); box-shadow: inset 0 -3px 0 var(--info); font-weight: 760; }
-.ch07-table tr[aria-selected="true"][data-inspecte] > th { box-shadow: inset 4px 0 0 var(--encre), inset 0 -3px 0 var(--info); }
-.ch07-table [data-cache] { visibility: hidden; border-top-color: transparent; }
+.ch07-table tr[aria-selected="true"] > td, .ch07-table tr[aria-selected="true"] > th { color: var(--info); background: var(--info-pale); font-weight: 760; }
+.ch07-table [data-cache] { visibility: hidden; }
 .ch07-table-bloc[data-inactif] { color: var(--gris); }
-.ch07-table-bloc[data-inactif] .ch07-table th, .ch07-table-bloc[data-inactif] .ch07-table td { border-top-color: var(--pale); }
 
 .ch07-legende { list-style: none; display: grid; gap: 0.2em; font-size: var(--fs-p); line-height: 1.3; color: var(--gris); }
 .ch07-legende li { display: flex; gap: 0.5em; align-items: center; }
@@ -42,20 +47,25 @@
 
 .ch07-matrice { border: 0; margin: 0; padding: 0; min-width: 0; }
 .ch07-matrice legend { padding: 0; margin-bottom: 0.35em; }
-.ch07-matrice__grille { display: grid; grid-template-columns: minmax(6.5em, 0.75fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 1em; border-bottom: 1px solid var(--encre); }
+/* la matrice des jointures : un encadré violet (opérations du SIG), sans filets */
+.ch07-matrice__grille { display: grid; grid-template-columns: minmax(6.5em, 0.75fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0.2em 0.8em; padding: 0.5em 0.8em 0.6em; border-radius: var(--rayon-petit); background: var(--sig-pale); }
 .ch07-matrice__tete { display: grid; align-content: start; gap: 0.1em; padding: 0.35em 0; font-size: var(--fs-p); line-height: 1.2; }
-.ch07-matrice__tete b { text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; }
+.ch07-matrice__tete b { text-transform: uppercase; letter-spacing: 0.09em; font-weight: 680; color: var(--sig); }
 .ch07-matrice__tete small { color: var(--gris); font-size: var(--fs-p); }
-.ch07-matrice__tete--ligne { border-top: 1px solid var(--encre); }
+.ch07-matrice .pl-choix__option[data-choisi] { background: #fff; box-shadow: inset 0 0 0 2px var(--sig); }
+.ch07-matrice .pl-choix__option:hover { background: rgba(255, 255, 255, 0.6); }
 .ch07-matrice__case b { font-weight: 500; }
 .ch07-matrice__case[data-choisi] b { font-weight: 760; }
 
-.ch07-resultat { display: grid; gap: 0.25em; border-top: var(--filet); padding-top: 0.45em; }
-.ch07-expression { font-weight: 700; font-stretch: 92%; line-height: 1.3; }
-.ch07-resultat__texte { font-weight: 700; line-height: 1.3; }
+/* l’opération (violet), puis ce qu’elle produit (rouge) */
+.ch07-resultat { display: grid; gap: 0.35em; padding: 0.7em 0.9em 0.8em; border-radius: var(--rayon-petit); background: var(--sig-pale); }
+.ch07-resultat > .pl-capitales { color: var(--sig); font-weight: 700; }
+.ch07-expression { font-weight: 720; font-stretch: 92%; line-height: 1.3; color: var(--sig); }
+.ch07-resultat__texte { font-weight: 720; line-height: 1.3; color: var(--info); }
 .ch07-resultat__texte::before { content: "→ "; }
 
-.ch07-communes { display: flex; flex-wrap: wrap; gap: 0.15em 1.6em; align-items: baseline; margin: 0; padding: 0.35em 0; border-top: 1px solid var(--encre); border-bottom: 1px solid var(--encre); font-size: var(--fs-p); }
+.ch07-communes { display: flex; flex-wrap: wrap; gap: 0.15em 1.6em; align-items: baseline; margin: 0; padding: 0.45em 0.8em; border-radius: var(--rayon-petit); background: var(--sig-pale); font-size: var(--fs-p); }
+.ch07-communes dt { color: var(--sig); font-weight: 680; }
 .ch07-communes dd { margin: 0; }
 .ch07-communes b { font-weight: 760; }
 .ch07-communes:not([data-visible]) { visibility: hidden; }
@@ -102,9 +112,10 @@
 .ch07-sig { position: relative; display: grid; gap: 1.2em; }
 .ch07-sig__grille { display: grid; gap: 1.4em; }
 .ch07-sig[data-disposition="large"] .ch07-sig__grille { grid-template-columns: minmax(0, 0.78fr) minmax(0, 2fr) minmax(0, 0.78fr); grid-template-areas: ". haut ." "gauche centre droite" ". bas ."; column-gap: clamp(32px, 3.6vw, 64px); row-gap: 2.2em; align-items: center; }
-.ch07-sig__centre { display: grid; gap: 0.5em; min-width: 0; padding: 0.5em 0 0.7em; border-top: var(--filet); border-bottom: var(--filet); }
+/* au centre, les données à référence spatiale (fond neutre) ; autour, les composantes du SIG (violet) */
+.ch07-sig__centre { display: grid; gap: 0.5em; min-width: 0; padding: 0.7em 0.75em 0.8em; border-radius: var(--rayon); background: var(--donnee-pale); transition: box-shadow 0.15s; }
 .ch07-sig__centre caption { caption-side: top; padding: 0 0 0.3em; color: var(--encre); font-weight: 600; }
-.ch07-sig__donnees { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 1.2em; align-items: start; }
+.ch07-sig__donnees { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); gap: 0.9em; align-items: start; }
 @media (max-width: 600px) { .ch07-sig__donnees { grid-template-columns: minmax(0, 1fr); } }
 .ch07-sig__plan { min-width: 0; }
 .ch07-sig__groupe { min-width: 0; }
@@ -113,7 +124,8 @@
 .ch07-sig[data-disposition="large"] .ch07-sig__groupe--droite { grid-area: droite; }
 .ch07-sig[data-disposition="large"] .ch07-sig__groupe--bas { grid-area: bas; }
 .ch07-sig[data-disposition="large"] .ch07-sig__groupe--gauche { grid-area: gauche; }
-.ch07-sig__groupe h4 { margin: 0 0 0.4em; padding-bottom: 0.25em; border-bottom: 1.5px solid currentColor; }
+.ch07-sig__groupe { padding: 0.7em 0.85em 0.8em; border-radius: var(--rayon-petit); background: var(--sig-pale); transition: background-color 0.15s; }
+.ch07-sig__groupe h4 { margin: 0 0 0.45em; color: var(--sig); font-weight: 720; }
 .ch07-sig__groupe ul { list-style: none; display: grid; gap: 0.7em; }
 .ch07-sig[data-disposition="large"] .ch07-sig__groupe--haut ul, .ch07-sig[data-disposition="large"] .ch07-sig__groupe--bas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7em 1.6em; }
 .ch07-sig[data-disposition="large"] .ch07-sig__groupe--gauche { text-align: right; }
@@ -121,12 +133,12 @@
 .ch07-sig__groupe li b { font-weight: 760; }
 .ch07-sig__groupe li span { font-size: var(--fs-p); }
 .ch07-sig__groupe li small { font-size: var(--fs-p); color: var(--gris); font-style: italic; }
-.ch07-sig__groupe:not([data-actif]) { color: var(--gris); }
-.ch07-sig__groupe:not([data-actif]) h4 { border-bottom-color: var(--pale); }
+.ch07-sig__groupe:not([data-actif]) { color: var(--gris); background: var(--surface); }
+.ch07-sig__groupe:not([data-actif]) h4 { color: var(--gris); }
 .ch07-sig .pl-tableau-cadre[data-cible-active], .ch07-sig svg[data-cible-active], .ch07-sig th[data-cible-active] { outline: 2px solid var(--encre); outline-offset: 3px; }
-.ch07-sig tbody[data-cible-active] > tr > * { font-weight: 760; box-shadow: inset 0 -2px 0 var(--encre); }
+.ch07-sig tbody[data-cible-active] > tr > * { font-weight: 760; }
 .ch07-sig td.pl-derive-cellule[data-cible-active] { box-shadow: inset 0 -2px 0 var(--info); }
-.ch07-sig .ch07-sig__centre[data-cible-active] { border-top-width: 5px; border-bottom-width: 5px; }
+.ch07-sig .ch07-sig__centre[data-cible-active] { box-shadow: inset 0 0 0 2.5px var(--encre); }
 .ch07-sig g[data-cible-active] circle { stroke: var(--encre); stroke-width: 7px; stroke-opacity: 0.25; }
 .ch07-sig[data-disposition="compacte"] .ch07-sig__grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .ch07-sig[data-disposition="compacte"] .ch07-sig__centre { grid-column: 1 / -1; }
@@ -135,14 +147,14 @@
 /* ═════════════ ch07-couches */
 .ch07-couches { position: relative; display: grid; gap: 1.4em; }
 .ch07-couches[data-disposition="large"] { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(40px, 5vw, 96px); align-items: start; }
-.ch07-couches__titre { padding-bottom: 0.3em; border-bottom: var(--filet); margin-bottom: 0.2em; }
+.ch07-couches__titre { margin-bottom: 0.35em; font-weight: 720; }
 .ch07-couches__stockage ul { list-style: none; display: grid; gap: 0.9em; }
 .ch07-couches[data-disposition="large"] .ch07-couches__stockage ul { padding-left: 22px; }
 .ch07-couches__stockage li { display: grid; gap: 0.05em; line-height: 1.3; }
 .ch07-couches__stockage li b { font-weight: 760; font-stretch: 92%; }
 .ch07-couches__stockage li span, .ch07-couches__stockage li small { font-size: var(--fs-p); }
 .ch07-couches__stockage li small { color: var(--gris); font-style: italic; }
-.ch07-couches__stockage li[data-derive] { border-top: 1px dashed var(--info); padding-top: 0.4em; }
+.ch07-couches__stockage li[data-derive] { padding: 0.45em 0.7em 0.5em; border-radius: var(--rayon-petit); background: var(--info-pale); color: var(--info); }
 .ch07-couches__liste { display: grid; }
 .ch07-couches__liste .pl-bascule__texte small { color: var(--gris); }
 .ch07-couches__liste .pl-bascule__echantillon { width: 2.8em; height: 1.6em; }

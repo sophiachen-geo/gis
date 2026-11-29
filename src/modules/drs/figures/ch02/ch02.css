@@ -1,7 +1,7 @@
 /* Chapitre 2 — Fig. 2.1 « Une valeur prend son sens ». Sélecteurs préfixés .ch02-. */
 
 .ch02-valeur { display: grid; gap: 0.9em; min-width: 0; }
-.ch02-valeur__plan { position: relative; min-width: 0; height: clamp(440px, 46vw, 640px); }
+.ch02-valeur__plan { position: relative; min-width: 0; height: clamp(400px, 36vw, 580px); }
 @media (max-width: 700px) { .ch02-valeur__plan { height: 620px; } }
 .ch02-valeur__plan svg { position: absolute; inset: 0; display: block; overflow: visible; }
 
@@ -22,27 +22,30 @@
 .ch02-valeur__phrase { font-size: clamp(22px, 1.9vw, 34px); font-weight: 300; line-height: 1.15; letter-spacing: -0.005em; min-height: 2.3em; text-wrap: balance; }
 .ch02-valeur__phrase[data-question] { font-weight: 760; font-stretch: 92%; }
 .ch02-valeur__enregistrement { display: grid; gap: 0.25em; }
-.ch02-champs { display: flex; flex-wrap: wrap; margin: 0; border-top: var(--filet); min-height: 3.2em; }
-.ch02-champs > div { display: grid; align-content: start; gap: 0.1em; padding: 0.45em 1.4em 0.35em 0; position: relative; }
-.ch02-champs > div + div { padding-left: 0.8em; border-left: 1px solid var(--pale); }
-.ch02-champs dt { font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; white-space: nowrap; }
-.ch02-champs dd { margin: 0; font-weight: 700; font-stretch: 92%; font-size: 1.05em; white-space: nowrap; }
-/* le champ qui vient d’apparaître : trait fort au-dessus (même signe que l’étape courante) */
-.ch02-champs > div[data-nouveau]::before { content: ""; position: absolute; left: 0; right: 0.6em; top: -5px; height: 5px; background: var(--encre); }
-.ch02-champs > div + div[data-nouveau]::before { left: 0.8em; }
+/* chaque champ est une case de l’enregistrement : fond pâle ; les champs de localisation sont bleus
+   (référence spatiale) ; le champ qui vient d’apparaître est cerné d’encre */
+.ch02-champs { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0; min-height: 3.6em; }
+.ch02-champs > div { display: grid; align-content: start; gap: 0.1em; padding: 0.45em 0.85em 0.5em; border-radius: var(--rayon-petit); background: var(--donnee-pale); position: relative; }
+.ch02-champs > div[data-ton="reference"] { background: var(--reference-pale); color: var(--reference); }
+.ch02-champs dt { font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; white-space: nowrap; color: var(--gris); }
+.ch02-champs > div[data-ton="reference"] dt { color: var(--reference); }
+.ch02-champs dd { margin: 0; font-weight: 720; font-stretch: 92%; font-size: 1.15em; white-space: nowrap; }
+.ch02-champs > div[data-nouveau] { box-shadow: inset 0 0 0 2px currentColor; }
 
 /* étroit : l’axe des états ne garde que ses numéros (la phrase nomme l’état) ; champs sur deux colonnes */
 @media (max-width: 700px) {
   .ch02-valeur .pl-etapes li button span { display: none; }
-  .ch02-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 0; }
-  .ch02-champs > div, .ch02-champs > div + div { padding: 0.4em 0.6em 0.3em 0; border-left: 0; border-top: 1px solid var(--encre); }
-  .ch02-champs > div + div[data-nouveau]::before { left: 0; }
+  .ch02-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ch02-champs dd { white-space: normal; }
 }
 
-/* l’information : encre d’accent, doublée du mot « Information » et d’un filet tireté */
-.ch02-valeur__information { color: var(--info); font-weight: 600; line-height: 1.35; min-height: 2.7em; padding-left: 0.8em; border-left: 3px dashed var(--info); }
-.ch02-valeur__information .pl-capitales { margin-right: 0.4em; }
+/* l’information : encadré rouge pâle, doublé du mot « Information » en pastille */
+.ch02-valeur__information { color: var(--info); font-weight: 640; line-height: 1.4; min-height: 2.7em; padding: 0.7em 1em 0.75em; border-radius: var(--rayon-petit); background: var(--info-pale); }
+.ch02-valeur__information .pl-capitales { display: inline-block; margin-right: 0.5em; padding: 0.1em 0.6em; border-radius: 999px; background: var(--info); color: #fff; font-weight: 700; }
+/* l’origine du repère local (borne B-0) : la référence spatiale du plan, en bleu */
+.ch02-origine .pl-creux { stroke: var(--reference); }
+.ch02-origine .pl-plein { fill: var(--reference); }
+.ch02-origine text { fill: var(--reference); }
 .ch02-valeur__information:not([data-visible]) { visibility: hidden; }
 
 /* ── présentation : la figure remplit la scène ; l’enregistrement devient une colonne (inspecteur) */
@@ -53,9 +56,7 @@
 .ch02-valeur[data-mode="presentation"] .ch02-valeur__phrase { grid-column: 1; grid-row: 2; font-size: calc(var(--fs) * 1.45); min-height: 2.3em; }
 .ch02-valeur[data-mode="presentation"] .ch02-valeur__information { grid-column: 1; grid-row: 3; min-height: 1.4em; font-size: var(--fs); }
 .ch02-valeur[data-mode="presentation"] .ch02-champs { flex-direction: column; flex-wrap: nowrap; }
-.ch02-valeur[data-mode="presentation"] .ch02-champs > div { padding: 0.3em 0 0.25em; border-left: 0; border-top: 1px solid var(--pale); }
-.ch02-valeur[data-mode="presentation"] .ch02-champs > div:first-child { border-top: 0; }
-.ch02-valeur[data-mode="presentation"] .ch02-champs > div[data-nouveau]::before { left: -0.7em; right: auto; top: 0.3em; bottom: 0.25em; width: 5px; height: auto; }
+.ch02-valeur[data-mode="presentation"] .ch02-champs > div { padding: 0.3em 0.5em 0.25em; }
 .ch02-valeur[data-mode="presentation"] .ch02-champs dd { font-size: 1em; white-space: normal; }
 /* scène étroite : le titre en capitales espacées ne doit pas être coupé par la colonne */
 .ch02-valeur[data-mode="presentation"] .ch02-valeur__enregistrement > .pl-capitales { letter-spacing: 0.06em; overflow-wrap: anywhere; }

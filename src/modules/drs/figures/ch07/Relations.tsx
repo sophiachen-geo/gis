@@ -8,12 +8,12 @@ import { useState, type ReactNode } from "react";
 import type { FigureProps } from "../../../../plateforme/types";
 import { Etapes, Choix, Lecture } from "../../../../plateforme/ui";
 import { repere, Motifs, Axes, Cote } from "../../../../plateforme/plan";
-import { useTaille, corps } from "../../../../plateforme/interactions";
+import { useTaille } from "../../../../plateforme/interactions";
 import { nb, m, couple } from "../../../../plateforme/format";
 import { pointLePlusProcheRect, aireRect, type Point } from "../../../../geometrie/plan.ts";
 import { ARBRES_7, BATIMENTS, SECTEURS, RESEAU, TERRAIN_7, CENTRE_ECOLE, ORIGINE_RESEAU, DESTINATIONS, ETIQUETTE_ARBRE } from "./donnees.ts";
 import { distanceArbreBatiment, direction, secteursContenant, secteursIntersectes, voisinage, pointDeContact, limiteCommune, itineraire, plusProchesVoisins, indicePlusProcheVoisin } from "./analyse.ts";
-import { remplir, RectPlan, Etiquette, placeEtiquette, activable } from "./commun";
+import { remplir, RectPlan, Etiquette, placeEtiquette, activable, corps7 } from "./commun";
 import "./ch07.css";
 
 export type Relation = "localisation" | "distance" | "direction" | "proximite" | "inclusion" | "intersection" | "adjacence" | "connectivite" | "distribution";
@@ -48,7 +48,7 @@ export function Relations({ donnees: d, mode }: FigureProps<DonneesRelations>) {
 
   const [racine, { largeur }] = useTaille<HTMLDivElement>();
   const [cadre, t] = useTaille<HTMLDivElement>();
-  const fs = corps(largeur, mode);
+  const fs = corps7(largeur, mode);
   const fsAxe = pres ? Math.max(fs, 19.6) : Math.max(fs, 16.5);
   const marges = { g: fsAxe * 2.3, d: fs * 1.2, h: fs * 1.6, b: fsAxe * 2.2 };
   const lp = t.largeur;
