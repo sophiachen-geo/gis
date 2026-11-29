@@ -4,12 +4,13 @@
 
 /* ── registre des cas */
 .ch04-registre { display: grid; gap: 0.35em; }
-.ch04-registre ol { list-style: none; display: grid; border-top: var(--filet); counter-reset: none; }
-.ch04-registre li { border-bottom: 1px solid var(--pale); }
-.ch04-registre button { display: grid; grid-template-columns: 1.7em minmax(0, 1fr) auto; align-items: baseline; gap: 0 0.4em; width: 100%; min-height: 44px; padding: 0.35em 0.2em 0.35em 0.55em; border: 0; border-left: 5px solid transparent; background: none; text-align: left; font-size: var(--fs-p); line-height: 1.2; }
+/* registre : des rangées en pastilles, sans filets ; le cas courant sur fond soutenu */
+.ch04-registre ol { list-style: none; display: grid; gap: 2px; counter-reset: none; }
+.ch04-registre button { display: grid; grid-template-columns: 1.7em minmax(0, 1fr) auto; align-items: baseline; gap: 0 0.4em; width: 100%; min-height: 42px; padding: 0.35em 0.5em 0.35em 0.6em; border: 0; border-radius: var(--rayon-petit); background: none; text-align: left; font-size: var(--fs-p); line-height: 1.2; transition: background-color 0.15s; }
+.ch04-registre button:hover { background: var(--surface); }
 .ch04-registre button i { font-style: normal; font-weight: 760; font-stretch: 88%; }
 .ch04-registre button:hover .ch04-registre__titre { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
-.ch04-registre button[aria-current] { border-left-color: var(--encre); font-weight: 700; }
+.ch04-registre button[aria-current] { background: var(--surface-forte); font-weight: 760; }
 .ch04-registre__marque { display: inline-flex; align-items: center; gap: 0.3em; align-self: center; }
 .ch04-registre__marque small { font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.06em; color: var(--gris); font-weight: 560; }
 .ch04-registre__bilan { font-size: var(--fs-p); color: var(--gris); }
@@ -19,21 +20,21 @@
 
 /* ── le cas */
 .ch04-cas { container-type: inline-size; container-name: ch04cas; display: grid; gap: 1.1em; min-width: 0; }
-.ch04-cas__tete { display: grid; gap: 0.15em; border-top: var(--filet); padding-top: 0.5em; }
-.ch04-cas__tete h4 { margin: 0; font-size: clamp(20px, 1.5vw, 28px); line-height: 1.15; font-weight: 300; letter-spacing: -0.005em; }
+.ch04-cas__tete { display: grid; gap: 0.15em; }
+.ch04-cas__tete h4 { margin: 0; font-size: clamp(24px, 1.9vw, 36px); line-height: 1.1; font-weight: 300; letter-spacing: -0.005em; }
 .ch04-cas__haut { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.2em clamp(18px, 2.4vw, 40px); align-items: start; }
 @container ch04cas (max-width: 700px) { .ch04-cas__haut { grid-template-columns: minmax(0, 1fr); } }
 
 /* la donnée telle qu’enregistrée : du texte brut, des balises, des matrices */
-.ch04-specimen { display: grid; gap: 0.4em; border-left: var(--filet); padding: 0.1em 0 0.2em 0.9em; min-width: 0; }
+/* la donnée telle qu’enregistrée : une fiche de fichier, sur fond neutre */
+.ch04-specimen { display: grid; gap: 0.45em; padding: 0.75em 0.95em 0.85em; border-radius: var(--rayon-petit); background: var(--donnee-pale); min-width: 0; }
 .ch04-specimen__fichier { font-size: var(--fs-p); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; color: var(--gris); overflow-wrap: anywhere; }
 .ch04-brut { margin: 0; font-family: var(--police); font-size: 1.02em; font-weight: 520; font-stretch: 92%; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .ch04-specimen__deux { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6em 1.1em; align-items: start; }
 @container ch04cas (max-width: 460px) { .ch04-specimen__deux { grid-template-columns: minmax(0, 1fr); } }
 .ch04-balises { display: grid; font-size: var(--fs-p); line-height: 1.3; margin: 0; }
-.ch04-balises div { display: grid; grid-template-columns: fit-content(58%) minmax(0, 1fr); gap: 0 0.9em; padding: 0.22em 0; border-top: 1px solid var(--pale); }
+.ch04-balises div { display: grid; grid-template-columns: fit-content(58%) minmax(0, 1fr); gap: 0 0.9em; padding: 0.2em 0; }
 .ch04-specimen[data-type="raster"] .ch04-specimen__deux { grid-template-columns: minmax(0, 1fr); }
-.ch04-balises div:first-child { border-top-color: var(--encre); }
 .ch04-balises dt { font-weight: 640; font-stretch: 92%; overflow-wrap: anywhere; }
 .ch04-balises dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ch04-matrice { display: grid; gap: 0.3em; justify-items: start; font-size: var(--fs-p); color: var(--gris); }
@@ -48,15 +49,21 @@
 .ch04-question__actions { display: flex; flex-wrap: wrap; gap: 0.5em 1.2em; align-items: center; }
 
 /* la rétroaction */
-.ch04-retro { display: grid; gap: 0.45em; border-left: 3px solid var(--encre); padding: 0.1em 0 0.1em 0.9em; max-width: 62em; }
-.ch04-retro[data-verdict="non"] { border-left-style: dotted; }
+.ch04-retro { display: grid; gap: 0.45em; padding: 0.75em 1em 0.85em; border-radius: var(--rayon-petit); background: var(--surface); max-width: 62em; }
 .ch04-retro b { font-weight: 760; }
 .ch04-retro__pourquoi { font-size: var(--fs-p); line-height: 1.45; }
 .ch04-retro__pourquoi .pl-capitales { margin-right: 0.4em; }
 
 /* ── la chaîne de référence : une ligne, quatre stations */
-.ch04-chaine-cadre { display: grid; gap: 0.5em; border-top: 1px solid var(--encre); padding-top: 0.5em; }
+/* la chaîne de référence : un encadré ; ce qui désigne le lieu et le système ou la source qui le
+   résout relèvent de la référence spatiale (bleu) ; le lieu calculé est une information (rouge) */
+.ch04-chaine-cadre { display: grid; gap: 0.5em; padding: 0.8em 1em 0.9em; border-radius: var(--rayon-petit); background: var(--surface); }
 .ch04-chaine-cadre__titre { color: var(--gris); }
+.ch04-chaine > .ch04-station:nth-child(2):not([data-etat="absent"]) .ch04-noeud,
+.ch04-chaine > .ch04-station:nth-child(3):not([data-etat="absent"]) .ch04-noeud { background: var(--reference); }
+.ch04-chaine > .ch04-station:nth-child(2):not([data-etat="absent"]) .ch04-station__titre,
+.ch04-chaine > .ch04-station:nth-child(3):not([data-etat="absent"]) .ch04-station__titre { color: var(--reference); }
+.ch04-chaine > .ch04-station[data-etat="hypothese"]:nth-child(n+2) .ch04-noeud { background: #fff; border-color: var(--reference); }
 .ch04-chaine { list-style: none; display: grid; align-content: start; grid-template-columns: minmax(4.2em, 0.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.55fr); padding-top: 1.5em; }
 .ch04-station { position: relative; display: grid; grid-template-rows: auto auto 1fr; align-content: start; min-width: 0; padding-right: 1.1em; }
 .ch04-rail { position: relative; display: flex; align-items: center; height: 22px; margin-right: -1.1em; }
@@ -95,7 +102,7 @@
 .ch04-chaine-vide__texte { font-size: var(--fs-p); color: var(--gris); }
 
 .ch04-hypothese { display: grid; gap: 0.4em; max-width: 46em; margin-top: 0.4em; }
-.ch04-hypothese__texte { font-size: var(--fs-p); line-height: 1.45; border-left: 1.5px dashed var(--encre); padding-left: 0.8em; }
+.ch04-hypothese__texte { font-size: var(--fs-p); line-height: 1.45; padding: 0.5em 0.8em; border-radius: var(--rayon-petit); background: #fff; }
 
 /* chaîne verticale : présentation, et cadres étroits */
 .ch04-chaine--verticale { grid-template-columns: minmax(0, 1fr); padding-top: 0.3em; }
@@ -129,7 +136,7 @@
 
 @media (max-width: 900px) {
   .ch04 { grid-template-columns: minmax(0, 1fr); }
-  .ch04-registre ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1em; }
+  .ch04-registre ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0.4em; }
 }
 @media (max-width: 520px) {
   .ch04-registre ol { grid-template-columns: minmax(0, 1fr); }
@@ -139,7 +146,7 @@
 .ch04--projete { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: 0.8em; height: 100%; }
 .ch04-projete__question { font-weight: 760; font-stretch: 92%; font-size: 1.25em; line-height: 1.2; }
 .ch04-projete__cas { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(16px, 2cqw, 40px); min-height: 0; }
-.ch04-projete__cas > li { display: grid; grid-template-rows: auto auto minmax(0, 1fr); align-content: start; gap: 0.6em; min-width: 0; min-height: 0; border-top: var(--filet); padding-top: 0.45em; }
+.ch04-projete__cas > li { display: grid; grid-template-rows: auto auto minmax(0, 1fr); align-content: start; gap: 0.6em; min-width: 0; min-height: 0; padding: 0.6em 0.8em; border-radius: var(--rayon-petit); background: var(--surface); }
 .ch04-projete__titre { font-weight: 700; line-height: 1.2; }
 .ch04-projete__titre i { font-style: normal; font-weight: 800; font-stretch: 86%; margin-right: 0.3em; }
 .ch04--projete .ch04-specimen { font-size: var(--fs-p); }

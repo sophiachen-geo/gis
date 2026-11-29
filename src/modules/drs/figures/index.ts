@@ -1,4 +1,5 @@
 /** Registre des figures du module : identifiant → composant. Chaque chapitre enregistre les siennes. */
+import "./figures.css";
 import type { FigureComposant } from "../../../plateforme/types";
 import { FIGURES_CH02 } from "./ch02";
 import { FIGURES_CH03 } from "./ch03";

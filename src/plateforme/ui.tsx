@@ -283,8 +283,10 @@ export function ExerciceChoix({ exercice }: { exercice: TypeExerciceChoix }) {
 // ───────────────────────────────────────────── composantes d’une donnée (outil d’inspection)
 
 /**
- * Les six composantes d’une donnée à référence spatiale, codées par la FORME (variable de
- * Bertin pour les catégories), jamais par la couleur : chaque glyphe dessine ce qu’il désigne.
+ * Les six composantes d’une donnée à référence spatiale, codées d’abord par la FORME (chaque
+ * glyphe dessine ce qu’il désigne), doublée de la couleur de sens du cours (plateforme.css) :
+ * bleu pour la référence spatiale et la géométrie, noir pour les attributs et le temps, gris pour
+ * les métadonnées et la qualité.
  */
 export type TypeComposante = "reference" | "geometrie" | "attributs" | "temps" | "metadonnees" | "qualite";
 export const COMPOSANTES: Record<TypeComposante, { lettre: string; nom: string }> = {

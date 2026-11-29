@@ -1,15 +1,24 @@
 /* Chapitre 6 — inspecteur, laboratoire de représentation, explorateur de formats.
-   Identité « Grammaire de l’espace » : noir = données, gris = contexte, accent = information
-   calculée (toujours doublée d’un texte « calculé », d’un signe ou d’un trait). Aucun aplat,
-   aucune pastille : crochets, filets, grains, valeurs de gris. */
+   Code de couleur du cours : noir = données (attributs, temps), bleu = référence spatiale et
+   géométrie située, gris = métadonnées et qualité, rouge = information calculée (toujours
+   doublée d’un texte « calculé »). Les sections se séparent par des cartes à fond pâle et par
+   l’espace, plus par des filets ; les crochets du jeu de données et les lignes de rappel restent. */
 
 /* ═════════════ commun */
 .ch06-fils { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
-.ch06-rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1em 0.5em; border-top: 1px solid var(--encre); padding-top: 0.15em; }
-.ch06-rangee__titre { min-width: 8.5em; }
-.ch06-composante-bouton, .ch06-choix-texte { display: inline-flex; align-items: center; min-height: 44px; padding: 0.1em 0.5em; border: 0; border-bottom: 3px solid transparent; background: none; font-size: var(--fs-p); font-weight: 560; line-height: 1.15; }
-.ch06-composante-bouton[aria-pressed="true"], .ch06-choix-texte[aria-pressed="true"] { border-bottom-color: var(--encre); font-weight: 760; }
-.ch06-composante-bouton:hover, .ch06-choix-texte:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.ch06-rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em 0.4em; }
+.ch06-rangee__titre { min-width: 8.5em; color: var(--gris); }
+/* composantes et entités : des pastilles ; la composante choisie prend le fond de sa couleur */
+.ch06-composante-bouton, .ch06-choix-texte { display: inline-flex; align-items: center; min-height: 40px; padding: 0.15em 0.8em; border: 1.5px solid transparent; border-radius: 999px; background: var(--surface); font-size: var(--fs-p); font-weight: 560; line-height: 1.15; transition: background-color 0.15s; }
+.ch06-composante-bouton:hover, .ch06-choix-texte:hover { background: var(--surface-forte); }
+.ch06-composante-bouton[aria-pressed="true"] { border-color: currentColor; background: #fff; font-weight: 760; }
+.ch06-composante-bouton[aria-pressed="true"]:has(.pl-composante[data-type="reference"]),
+.ch06-composante-bouton[aria-pressed="true"]:has(.pl-composante[data-type="geometrie"]) { background: var(--reference-pale); border-color: var(--reference); }
+.ch06-composante-bouton[aria-pressed="true"]:has(.pl-composante[data-type="attributs"]),
+.ch06-composante-bouton[aria-pressed="true"]:has(.pl-composante[data-type="temps"]) { background: var(--donnee-pale); border-color: var(--donnee); }
+.ch06-composante-bouton[aria-pressed="true"]:has(.pl-composante[data-type="metadonnees"]),
+.ch06-composante-bouton[aria-pressed="true"]:has(.pl-composante[data-type="qualite"]) { background: var(--surface-forte); border-color: var(--gris); }
+.ch06-choix-texte[aria-pressed="true"] { background: var(--encre); color: #fff; font-weight: 720; }
 .ch06-bouton-cellule { border: 0; background: none; padding: 0.1em 0.3em; min-width: 28px; min-height: 28px; font: inherit; font-weight: 700; text-decoration: underline dotted 1.5px; text-underline-offset: 0.2em; }
 .ch06-calcule { font-size: var(--fs-p); color: var(--gris); font-style: italic; font-weight: 400; }
 .ch06-paires { display: grid; margin: 0; }
@@ -29,7 +38,7 @@
 .ch06-anat [data-attenue] { opacity: 0.34; transition: opacity 0.15s; }
 
 /* le jeu de données : deux crochets qui enferment tout */
-.ch06-jeu { position: relative; display: grid; gap: 1em; padding: 0.8em clamp(12px, 1.7vw, 28px) 0.9em; border-left: 2.5px solid var(--encre); border-right: 2.5px solid var(--encre); }
+.ch06-jeu { position: relative; display: grid; gap: 1.1em; padding: 0.8em clamp(12px, 1.7vw, 28px) 0.9em; border-left: 2.5px solid var(--encre); border-right: 2.5px solid var(--encre); }
 .ch06-crochet { position: absolute; width: 18px; height: 2.5px; background: var(--encre); }
 .ch06-crochet--hg { top: 0; left: -2.5px; }
 .ch06-crochet--hd { top: 0; right: -2.5px; }
@@ -41,19 +50,29 @@
 .ch06-jeu:not([data-revele]) .ch06-crochet { visibility: hidden; }
 .ch06-niveau-jeu[aria-hidden="true"] { visibility: hidden; }
 
-.ch06-jeu__tete { display: grid; gap: 0.45em; padding-bottom: 0.8em; border-bottom: 1.5px solid var(--encre); }
-.ch06-jeu__pied { display: grid; gap: 0.6em; padding-top: 0.8em; border-top: 1.5px solid var(--encre); }
+/* métadonnées (haut) et qualité (bas) : ce qui décrit le jeu entier, sur fond neutre */
+.ch06-jeu__tete { display: grid; gap: 0.6em; padding: 0.8em 1em 0.9em; border-radius: var(--rayon-petit); background: var(--surface); }
+.ch06-jeu__pied { display: grid; gap: 0.7em; padding: 0.8em 1em 0.9em; border-radius: var(--rayon-petit); background: var(--surface); }
 .ch06-jeu__titre { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15em 0.7em; margin: 0; }
 .ch06-jeu__titre > b { font-weight: 760; font-size: var(--fs); }
 .ch06-jeu__titre .pl-composante b { font-size: var(--fs); }
-.ch06-meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5em, 1fr)); gap: 0 1.6em; margin: 0; }
-.ch06-meta > div { border-top: 1px solid var(--encre); padding: 0.25em 0 0.35em; }
-.ch06-meta dt { text-transform: uppercase; letter-spacing: 0.09em; font-weight: 560; }
-.ch06-meta dd { margin: 0; line-height: 1.35; }
-.ch06-meta > div[data-allume] { border-top-width: 3.5px; padding-top: 0.15em; }
+.ch06-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5em; margin: 0; }
+.ch06-meta > div[data-aussi="reference"] { background: var(--reference-pale); }
+.ch06-meta > div[data-aussi="reference"] dt { color: var(--reference); }
+.ch06-meta > div { padding: 0.45em 0.7em 0.55em; border-radius: 6px; background: #fff; transition: box-shadow 0.15s; }
+.ch06-meta dt { text-transform: uppercase; letter-spacing: 0.09em; font-weight: 640; color: var(--gris); }
+.ch06-meta dd { margin: 0.1em 0 0; line-height: 1.35; }
+.ch06-meta > div[data-allume] { box-shadow: inset 0 0 0 2px var(--encre); }
 .ch06-meta > div[data-allume] dd { font-weight: 700; }
 
+.ch06-jeu { container-type: inline-size; container-name: jeu; }
 .ch06-jeu__corps { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(16px, 2.4vw, 40px); align-items: start; }
+/* grand écran : la fiche passe en deux colonnes (référence et géométrie | attributs et temps) */
+@container jeu (min-width: 1180px) {
+  .ch06-jeu__corps { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); }
+  .ch06-fiche { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0.7em; }
+  .ch06-fiche > .ch06-fiche__lieu, .ch06-fiche > .ch06-fiche__nom, .ch06-fiche > .ch06-fiche__hors { grid-column: 1 / -1; }
+}
 .ch06-plan-cadre { min-width: 0; }
 .ch06-plan { width: 100%; min-width: 0; }
 .ch06-plan svg { display: block; overflow: visible; }
@@ -68,28 +87,39 @@
 .ch06-sommet[data-fort] rect { stroke-width: 2.8px; }
 .ch06-origine[data-allume] path { stroke-width: 3px; }
 
-.ch06-fiche { display: grid; gap: 0.5em; min-width: 0; }
+.ch06-fiche { display: grid; gap: 0.6em; min-width: 0; align-content: start; }
 .ch06-fiche__lieu { color: var(--gris); }
-.ch06-fiche__nom { margin: -0.15em 0 0; font-size: clamp(22px, 1.7vw, 30px); font-weight: 300; line-height: 1.1; }
-.ch06-section { display: grid; gap: 0.2em; border-top: 1px solid var(--encre); padding-top: 0.3em; }
-.ch06-section h5 { margin: 0; font-size: var(--fs-p); }
-.ch06-section h5 .pl-composante b { font-size: 1.15em; }
+.ch06-fiche__nom { margin: -0.15em 0 0.1em; font-size: clamp(26px, 2.1vw, 40px); font-weight: 300; line-height: 1.05; }
+/* une carte par composante, teintée de son sens : bleu (référence, géométrie), gris pâle (attributs, temps) */
+.ch06-section { display: grid; gap: 0.3em; padding: 0.7em 0.9em 0.8em; border-radius: var(--rayon-petit); background: var(--donnee-pale); transition: opacity 0.15s; }
+.ch06-section[data-composante="reference"], .ch06-section[data-composante="geometrie"] { background: var(--reference-pale); }
+.ch06-section h5 { margin: 0 0 0.1em; font-size: var(--fs-p); }
+.ch06-section h5 .pl-composante b { font-size: 1.25em; }
+.ch06-section h5 .pl-composante span { font-weight: 720; }
 .ch06-section__def { color: var(--gris); margin: 0; }
 .ch06-section__texte { margin: 0; line-height: 1.4; }
 .ch06-section__texte[data-sans-temps] { font-weight: 600; }
 .ch06-section__formule { display: block; font-size: var(--fs-p); color: var(--gris); font-weight: 400; }
 .ch06-sommets { width: auto; min-width: 16em; }
 .ch06-sommets caption { caption-side: top; padding: 0 0 0.2em; text-align: left; color: var(--gris); }
-.ch06-sommets td, .ch06-sommets th { padding: 0.15em 1.2em 0.15em 0; }
+.ch06-sommets td, .ch06-sommets th { padding: 0.15em 1.2em 0.15em 0; border-top: 0; }
+.ch06-sommets thead th { border-top: 0; color: var(--gris); }
 .ch06-sommets tbody tr { cursor: default; }
-.ch06-fiche__hors { margin: 0.2em 0 0; padding-top: 0.4em; border-top: 1px dashed var(--gris); color: var(--gris); line-height: 1.4; }
+.ch06-fiche__hors { margin: 0.1em 0 0; padding: 0 0.2em; color: var(--gris); line-height: 1.4; }
 .ch06-fiche__hors .pl-composante { color: var(--encre); vertical-align: -0.1em; }
 
 .ch06-table { display: grid; gap: 0.35em; min-width: 0; }
 .ch06-table__titre { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2em 0.6em; margin: 0; }
 .ch06-table thead th .pl-glyphe { margin-right: 0.15em; }
 .ch06-ligne-cliquable { cursor: pointer; }
-.ch06-ligne-cliquable:hover td { box-shadow: inset 0 -1px 0 var(--encre); }
+.ch06-ligne-cliquable:hover > * { background: var(--surface-forte); }
+/* tables d’attributs, de qualité et de fichier : pas de filets entre les lignes, des rangées alternées */
+.ch06-table .pl-tableau th, .ch06-table .pl-tableau td, .ch06-qualite th, .ch06-qualite td, .ch06-table-fichier th, .ch06-table-fichier td { border-top: 0; }
+.ch06-table .pl-tableau thead th, .ch06-qualite thead th, .ch06-table-fichier thead th { border-bottom: 2px solid var(--encre); color: var(--gris); }
+.ch06-table .pl-tableau tbody tr:nth-child(even) > *, .ch06-table-fichier tbody tr:nth-child(even) > * { background: var(--surface); }
+.ch06-qualite tbody tr:nth-child(even) > * { background: #fff; }
+.ch06-table .pl-tableau tbody tr[aria-selected="true"] > * { background: var(--reference-pale); box-shadow: none; }
+.ch06-table .pl-tableau th:first-child, .ch06-table .pl-tableau td:first-child, .ch06-qualite th:first-child, .ch06-qualite td:first-child, .ch06-table-fichier th:first-child, .ch06-table-fichier td:first-child { padding-left: 0.5em; }
 .ch06-wkt { font-stretch: 88%; white-space: nowrap; }
 
 .ch06-usages .pl-choix__option b { font-weight: 560; }
@@ -104,6 +134,7 @@
 
 @media (max-width: 900px) {
   .ch06-jeu__corps { grid-template-columns: minmax(0, 1fr); }
+  .ch06-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ch06-usages .pl-choix--horizontal .pl-choix__options { grid-auto-flow: row; }
 }
 @media (max-width: 560px) {
@@ -132,13 +163,13 @@
 .ch06-repr__haut { max-width: 26em; }
 .ch06-repr__panneaux { display: grid; gap: clamp(16px, 2.6vw, 44px); }
 .ch06-repr__panneaux[data-deux] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.ch06-panneau { display: grid; gap: 0.55em; align-content: start; min-width: 0; border-top: var(--filet); padding-top: 0.45em; }
+.ch06-panneau { display: grid; gap: 0.6em; align-content: start; min-width: 0; padding: 0.8em 0.9em 0.9em; border-radius: var(--rayon-petit); background: var(--surface); }
 .ch06-repr-choix { display: grid; gap: 0.1em; }
-.ch06-repr-famille { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); align-items: center; gap: 0 0.5em; border-bottom: 1px solid var(--pale); }
-.ch06-repr-famille > div { display: flex; flex-wrap: wrap; gap: 0 0.2em; }
-.ch06-repr-bouton { display: inline-flex; align-items: center; gap: 0.3em; min-height: 42px; padding: 0.1em 0.4em; border: 0; border-bottom: 3px solid transparent; background: none; font-size: var(--fs-p); font-weight: 560; line-height: 1.1; }
-.ch06-repr-bouton[aria-checked="true"] { border-bottom-color: var(--encre); font-weight: 760; }
-.ch06-repr-bouton:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.ch06-repr-famille { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); align-items: center; gap: 0.2em 0.5em; padding: 0.15em 0; }
+.ch06-repr-famille > div { display: flex; flex-wrap: wrap; gap: 0.3em; }
+.ch06-repr-bouton { display: inline-flex; align-items: center; gap: 0.3em; min-height: 40px; padding: 0.1em 0.7em 0.1em 0.45em; border: 1.5px solid transparent; border-radius: 999px; background: #fff; font-size: var(--fs-p); font-weight: 560; line-height: 1.1; }
+.ch06-repr-bouton:hover { border-color: var(--pale); }
+.ch06-repr-bouton[aria-checked="true"] { border-color: var(--encre); font-weight: 760; }
 .ch06-glyphe-repr { width: 1.75em; height: 1.25em; flex: none; }
 .ch06-panneau__param { min-height: 4.6em; }
 .ch06-sans-param { margin: 0; display: grid; gap: 0.2em; padding-top: 0.2em; }
@@ -157,7 +188,8 @@
 .ch06-faces path { fill: #fff; stroke: var(--encre); stroke-width: 0.65px; stroke-linejoin: round; }
 .ch06-faces path.ch06-face-contexte { stroke: var(--gris); stroke-dasharray: 3 3; }
 .ch06-fiche-repr, .ch06-mesures dl { display: grid; margin: 0; }
-.ch06-fiche-repr > div, .ch06-mesures dl > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 0 0.9em; padding: 0.28em 0; border-top: 1px solid var(--encre); align-items: baseline; }
+.ch06-fiche-repr > div, .ch06-mesures dl > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 0 0.9em; padding: 0.25em 0; align-items: baseline; }
+.ch06-fiche-repr dt, .ch06-mesures dt { color: var(--gris); }
 .ch06-fiche-repr dd, .ch06-mesures dd { margin: 0; line-height: 1.4; }
 .ch06-mesures { display: grid; gap: 0.2em; }
 .ch06-mesures dt { color: var(--gris); }
@@ -174,18 +206,19 @@
 
 /* ═════════════ fig. 6.3 — explorateur de formats */
 .ch06-formats { position: relative; display: grid; gap: 0.75em; font-size: var(--fs-p); }
-.ch06-onglets { display: flex; flex-wrap: wrap; border-bottom: 1.5px solid var(--encre); }
-.ch06-onglet { min-height: 44px; padding: 0.35em 0.9em 0.15em; border: 0; border-bottom: 5px solid transparent; margin-bottom: -1.5px; background: none; font-size: var(--fs-p); font-weight: 560; letter-spacing: 0.03em; }
-.ch06-onglet[aria-selected="true"] { border-bottom-color: var(--encre); font-weight: 780; }
-.ch06-onglet:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+/* onglets : une barre segmentée, l’onglet choisi en encre pleine */
+.ch06-onglets { display: flex; flex-wrap: wrap; gap: 4px; justify-self: start; padding: 4px; border-radius: 22px; background: var(--surface); }
+.ch06-onglet { min-height: 40px; padding: 0.3em 1em; border: 0; border-radius: 999px; background: none; font-size: var(--fs-p); font-weight: 600; letter-spacing: 0.03em; }
+.ch06-onglet[aria-selected="true"] { background: var(--encre); color: #fff; font-weight: 760; }
+.ch06-onglet:hover:not([aria-selected="true"]) { background: var(--surface-forte); }
 .ch06-variantes { max-width: 40em; }
 .ch06-formats__desc { margin: 0; max-width: 70ch; line-height: 1.45; }
 .ch06-formats__corps { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(15em, 1fr); gap: clamp(16px, 2.8vw, 48px); align-items: start; }
 .ch06-fichier { display: grid; gap: 0.7em; min-width: 0; }
-.ch06-fichier__titre { margin: 0; border-bottom: 1px solid var(--encre); padding-bottom: 0.2em; }
+.ch06-fichier__titre { margin: 0; }
 .ch06-bloc { display: grid; gap: 0.25em; min-width: 0; }
 .ch06-bloc__titre { margin: 0; font-weight: 700; font-stretch: 88%; }
-.ch06-code { margin: 0; padding: 0.2em 0 0.2em 0.9em; border-left: 1px solid var(--pale); font-family: var(--police); font-stretch: 92%; font-size: max(var(--fs-p), calc(var(--fs) * 0.9)); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.ch06-code { margin: 0; padding: 0.6em 0.9em; border-radius: var(--rayon-petit); background: var(--surface); font-family: var(--police); font-stretch: 92%; font-size: max(var(--fs-p), calc(var(--fs) * 0.9)); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
 .ch06-jeton { cursor: pointer; border-bottom: 1px dotted var(--gris); }
 .ch06-jeton[data-actif] { border-bottom: 2.5px solid var(--encre); font-weight: 760; }
 .ch06-jeton:focus-visible { outline: 2px solid var(--encre); outline-offset: 1px; }
@@ -203,16 +236,17 @@
 .ch06-pixel-ancre { fill: none; stroke: var(--encre); stroke-width: 2px; stroke-dasharray: 2 2; }
 .ch06-sens { display: grid; gap: 0.3em; min-width: 0; }
 .ch06-sens__consigne { margin: 0; line-height: 1.4; }
-.ch06-annotations { list-style: none; display: grid; margin: 0; padding: 0; }
-.ch06-annotations li { border-top: 1px solid var(--encre); }
-.ch06-annotations li[data-actif] { border-top: 3.5px solid var(--encre); }
-.ch06-annotation { display: flex; align-items: center; gap: 0.5em; width: 100%; min-height: 36px; padding: 0.15em 0; border: 0; background: none; text-align: left; font-size: var(--fs-p); line-height: 1.2; }
+.ch06-annotations { list-style: none; display: grid; gap: 0.2em; margin: 0; padding: 0; }
+.ch06-annotations li { border-radius: var(--rayon-petit); transition: background-color 0.15s; }
+.ch06-annotations li:hover { background: var(--surface); }
+.ch06-annotations li[data-actif] { background: var(--surface-forte); }
+.ch06-annotation { display: flex; align-items: center; gap: 0.5em; width: 100%; min-height: 38px; padding: 0.2em 0.5em; border: 0; background: none; text-align: left; font-size: var(--fs-p); line-height: 1.2; }
 .ch06-annotation b { font-weight: 600; font-stretch: 92%; }
 .ch06-annotations li[data-actif] .ch06-annotation b { font-weight: 780; }
 .ch06-annotation:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
 .ch06-annotation__glyphes { display: inline-flex; gap: 0.15em; min-width: 2.8em; }
-.ch06-annotation__texte { margin: 0; padding: 0 0 0.55em 3.3em; line-height: 1.45; }
-.ch06-meme { display: grid; gap: 0.35em; padding: 0.5em 0 0.6em; border-top: var(--filet); border-bottom: 1px solid var(--encre); }
+.ch06-annotation__texte { margin: 0; padding: 0 0.5em 0.6em 3.8em; line-height: 1.45; }
+.ch06-meme { display: grid; gap: 0.35em; padding: 0.75em 1em 0.85em; border-radius: var(--rayon-petit); background: var(--surface); }
 .ch06-meme__titre { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2em 0.5em; }
 .ch06-meme__stocke { font-stretch: 88%; }
 .ch06-meme__note { margin: 0; color: var(--gris); line-height: 1.4; max-width: 80ch; }

@@ -7,11 +7,11 @@ import { useState } from "react";
 import type { FigureProps } from "../../../../plateforme/types";
 import { Bascule } from "../../../../plateforme/ui";
 import { repere, Motifs, Echelle } from "../../../../plateforme/plan";
-import { useTaille, corps } from "../../../../plateforme/interactions";
+import { useTaille } from "../../../../plateforme/interactions";
 import { nb } from "../../../../plateforme/format";
 import { ARBRES_7, BATIMENTS, ESSENCES, TERRAIN_7, ETIQUETTE_ARBRE } from "./donnees.ts";
 import { requeteEssence, jointurePlusProche } from "./analyse.ts";
-import { useAncres, RectPlan, Etiquette, placeEtiquette } from "./commun";
+import { useAncres, RectPlan, Etiquette, placeEtiquette, corps7 } from "./commun";
 import "./ch07.css";
 
 export type TableId = "arbres" | "batiments" | "essences" | "jointure";
@@ -36,7 +36,7 @@ export function Couches({ donnees: d, mode }: FigureProps<DonneesCouches>) {
   const large = largeur >= 940;
   const ancres = useAncres(racine, large);
   const [cadre, tp] = useTaille<HTMLDivElement>();
-  const fs = corps(largeur, mode);
+  const fs = corps7(largeur, mode);
   const lp = tp.largeur;
   const hp = Math.max(220, Math.min(460, (lp - 16) * 0.8 + 8 + fs * 2.4));
   const r = lp > 0 ? repere(TERRAIN_7, lp, hp, { g: 8, d: 8, h: 8, b: fs * 2.4 }) : null;

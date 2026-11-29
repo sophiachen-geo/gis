@@ -2,6 +2,7 @@
  * Chapitre 7 — outils communs aux figures : ancres mesurées pour les lignes de rappel
  * (table ↔ géométrie), dessin des entités du site, gabarits de texte.
  */
+import { corps } from "../../../../plateforme/interactions";
 import { useCallback, useEffect, useLayoutEffect, useState, type RefObject, type ReactNode, type KeyboardEvent } from "react";
 import type { Repere } from "../../../../plateforme/plan";
 import type { Point, Rect } from "../../../../geometrie/plan.ts";
@@ -114,3 +115,12 @@ export function activable(action: () => void, libelle: string, presse?: boolean)
 
 /** Chemin SVG d’un polygone (liste de points du repère local). */
 export const cheminPolygone = (r: Repere, pts: Point[]) => "M" + pts.map((p) => r.pt(p).map((v) => v.toFixed(1)).join(" ")).join("L") + "Z";
+
+/**
+ * Corps des libellés de plan du chapitre 7 : celui de la plateforme, avec un plancher en
+ * exploration pour que les libellés réduits (0,86 à 0,9 du corps) restent à 13,5 px au moins
+ * sur téléphone.
+ */
+export function corps7(largeur: number, mode: "exploration" | "presentation"): number {
+  return mode === "presentation" ? corps(largeur, mode) : Math.max(corps(largeur, mode), 15.7);
+}
