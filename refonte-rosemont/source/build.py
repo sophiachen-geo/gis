@@ -24,7 +24,8 @@ html = f'''<!DOCTYPE html>
 <link rel="stylesheet" href="./assets/wdth-CC--clA5.css">
 <link rel="stylesheet" href="./assets/module.css">
 <style>{R('schema.css')}
-{R('extra.css')}</style>
+{R('extra.css')}
+{R('cycle.css')}</style>
 </head>
 <body>
 <div id="racine"><div class="pl-doc">
@@ -45,6 +46,7 @@ const ZOOMGRID={R('zoomgrid.json')};
 const CREDITS={json.dumps(credits, ensure_ascii=False)};</script>
 <script>{R('schema.js')}</script>
 <script>{R('map.js')}</script>
+<script>{R('cycle.js')}</script>
 <script>{R('figs.js')}</script>
 <script>{R('content.js')}</script>
 <script>{R('slides.js')}</script>

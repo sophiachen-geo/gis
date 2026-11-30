@@ -1,3 +1,15 @@
+/* IBM Plex Sans et IBM Plex Mono (IBM, SIL Open Font License 1.1 : assets/IBM-Plex-OFL.txt), pour le mini-SIG. */
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(./assets/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:italic;font-weight:400;font-display:swap;src:url(./assets/ibm-plex-mono-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(./assets/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(./assets/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(./assets/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url(./assets/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url(./assets/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+/* mini-SIG dans le cours et la présentation */
+.dz-ms-fig .pl-figure__corps{min-width:0}
+.dz-sl-ms{position:absolute;inset:0;display:grid}
+.dz-sl-ms .ms{border-radius:8px}
 /* Compléments au style de la version précédente (module.css) : mêmes jetons, nouveaux composants. */
 :root{--entete:120px;--esr:var(--sig);--cdr:var(--reference)}
 html{scroll-padding-top:calc(var(--entete) + 16px)}
@@ -473,3 +485,4 @@ body.dz-pres-on{overflow:hidden}
 .dz-etape__schema .sch-slice text{font-family:inherit}
 .dz-etape__schema .sch-slice{max-width:min(100%,calc(var(--ar) * min(560px,62vh)))!important;max-height:none!important;margin:0 auto;height:auto}
 .dz-etape__schema{display:grid;place-items:center}
+@media(max-width:759px){.dz-sl-ms{overflow:auto;display:block}}

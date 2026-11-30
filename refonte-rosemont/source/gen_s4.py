@@ -18,6 +18,7 @@ def section4():
         (4, 'Réutilisation', 'Les grilles évaluent d’un coup les 27 locaux commerciaux de la carte.', 's4-4'),
         (5, 'Décision et action', 'Hors du cours : la SQDC décide, après vérification officielle.', 's4-5')],
         'Fig. 4.1 — L’étape 4 appliquée à Rosemont'))
+    s += pleine(minisig(4))
     # 1 Données dérivées
     s += rangee(inter(1, 'Les données dérivées', 's4-1') +
         p('L’analyse a produit de nouvelles données. Elles sont elles-mêmes des données à référence spatiale : on peut les cartographier, les superposer, les réutiliser.') +

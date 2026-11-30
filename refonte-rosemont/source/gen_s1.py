@@ -16,6 +16,7 @@ def section1():
         (3, 'Information', '« À Montréal, 150 m. » « Le Collège offre l’enseignement collégial. »', 's1-3'),
         (4, 'Formalisation et encodage', 'seuil = 150 ; CODE_UTILISATION = 6823 ; USAGE1 = VACANT.', 's1-4')],
         'Fig. 1.1 — L’étape 1 appliquée à Rosemont'))
+    s += pleine(minisig(1))
 
     # 1 Réalité
     s += rangee(inter(1, 'La réalité', 's1-1') +

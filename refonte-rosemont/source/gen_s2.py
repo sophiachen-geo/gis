@@ -16,6 +16,7 @@ def section2():
         (4, 'Modélisation spatiale', 'Les établissements représentés par leurs terrains : des polygones.', 's2-4'),
         (5, 'Données vectorielles et matricielles', 'Points, lignes, polygones ; une grille de 0,5 m pour les trajets.', 's2-5')],
         'Fig. 2.1 — L’étape 2 appliquée à Rosemont'))
+    s += pleine(minisig(2))
 
     # 1 Donnée : 4 axes
     s += rangee(inter(1, 'Une donnée, quatre axes', 's2-1') +

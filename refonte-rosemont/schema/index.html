@@ -297,8 +297,8 @@ main{max-width:none;margin:0 auto;padding:16px clamp(16px,3vw,40px) 60px}
 .ms-svg .c-axes polyline{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:3 3}
 .ms-svg .c-bld polygon{fill:#d3cfc5}
 .ms-svg .c-lots polygon{stroke-width:2;cursor:pointer}
-.ms-svg .c-lots .l-ESR{fill:url(#ms-h-ESR);stroke:var(--esr)}
-.ms-svg .c-lots .l-CdR{fill:url(#ms-h-CdR);stroke:var(--cdr)}
+.ms-svg .c-lots .l-ESR{stroke:var(--esr)}
+.ms-svg .c-lots .l-CdR{stroke:var(--cdr)}
 .ms-svg .c-lots .sel{stroke-width:3.5}
 .ms-h--ESR line{stroke:var(--esr);stroke-width:.9;opacity:.55}
 .ms-h--CdR line{stroke:var(--cdr);stroke-width:.9;opacity:.55}
@@ -381,6 +381,39 @@ main{max-width:none;margin:0 auto;padding:16px clamp(16px,3vw,40px) 60px}
  .ms-titre{grid-template-columns:minmax(0,1fr)}
  .ms{font-size:14.5px}
 }
+
+/* lecture de l'étape : l'explication à côté de l'écorché (ce qu'on fait, rôle, ce que ça permet, ce qui distingue) */
+.ms-lect{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:var(--ms-filet);background:color-mix(in srgb,var(--t) 5%,#fff)}
+.ms-lect > div{padding:12px 16px 14px;border-bottom:var(--ms-fin)}
+.ms-lect h5{margin:0 0 4px;font:600 12px/1.3 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--t)}
+.ms-lect p{margin:0;font-size:15px;line-height:1.5}
+@media(min-width:760px){.ms-lect{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-lect > div:nth-child(odd){border-right:var(--ms-fin)}}
+@media(min-width:1180px){.ms-lect{grid-template-columns:repeat(4,minmax(0,1fr))}.ms-lect > div{border-bottom:0;border-right:var(--ms-fin)}.ms-lect > div:last-child{border-right:0}}
+
+/* présentation : canevas à gauche, explication et table à droite, tout tient dans la diapositive */
+.ms--compact{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;font-size:14px}
+.ms--compact .ms-cycle button{min-height:44px;padding:7px 10px 8px}
+.ms--compact .ms-titre{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);padding:9px 16px}
+.ms--compact .ms-titre h3{font-size:18px}
+.ms--compact .ms-corps{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:0;border-bottom:var(--ms-filet)}
+.ms--compact .ms-p--canevas{grid-column:auto;border-right:var(--ms-filet);border-bottom:0;grid-template-rows:auto minmax(0,1fr);min-height:0;padding:10px 14px 12px}
+.ms--compact .ms-canevas{min-height:0;display:grid}
+.ms--compact .ms-svg{width:100%;height:100%;min-height:0}
+.ms--compact .ms-droite{display:grid;align-content:start;min-height:0;overflow:auto}
+.ms--compact .ms-lect{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ms--compact .ms-lect > div{border-right:0;border-bottom:var(--ms-fin)}
+.ms--compact .ms-lect > div:nth-child(odd){border-right:var(--ms-fin)}
+.ms--compact .ms-lect p{font-size:14px;line-height:1.42}
+.ms--compact .ms-p--table{border:0;padding:10px 14px 12px}
+.ms--compact .ms-table{font-size:12.5px}
+.ms--compact .ms-barre{grid-template-columns:minmax(0,1fr) auto}
+.ms--compact .ms-barre > *{border-bottom:0;padding:6px 14px;display:grid;align-content:center}
+.ms--compact .ms-barre > :first-child{border-right:var(--ms-fin)}
+@media(max-width:759px){.ms--compact{height:auto;display:block}.ms--compact .ms-corps,.ms--compact .ms-lect{grid-template-columns:minmax(0,1fr)}.ms--compact .ms-p--canevas{border-right:0;border-bottom:var(--ms-filet)}.ms--compact .ms-lect > div:nth-child(odd){border-right:0}}
+/* présentation : le texte suit la taille de la diapositive (projecteur) */
+.ms--compact{font-size:clamp(14px,calc(.82 * var(--u,17px)),19px)}
+.ms--compact .ms-lect p{font-size:1em}.ms--compact .ms-lect h5{font-size:.8em}.ms--compact .ms-table{font-size:.88em}.ms--compact .ms-titre h3{font-size:1.25em}.ms--compact .ms-expr{font-size:1em}
+.ms--compact .ms-cycle button b{font-size:1em}.ms--compact .ms-cycle button small{font-size:.8em}.ms--compact .ms-p h4{font-size:.95em}.ms--compact .ms-p h4 small{font-size:.85em}.ms--compact .ms-msg{font-size:.92em}
 
 .sch .go{font-size:15px}
 </style>
@@ -707,8 +740,9 @@ return `<svg class="sch-svg sch-slice" style="--ar:${ar}" viewBox="${vb}" role="
    Coordonnées de page : x = X − 297 930 ; y = 5 046 900 − Y (NAD83 / MTM 8, en mètres). */
 function MiniSIG(el, M, opts) {
   opts = opts || {};
+  const uid = 'ms' + (MiniSIG.n = (MiniSIG.n || 0) + 1);
   const esc = (s) => String(s);
-  const nb = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const nb = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const P = (a) => a.map((p) => p[0] + ',' + p[1]).join(' ');
   const ring = (r) => 'M' + r.map((p) => p.join(',')).join('L') + 'Z';
   const X0 = 297930, Y0 = 5046900;
@@ -721,27 +755,28 @@ function MiniSIG(el, M, opts) {
   const SRC = { A: 'Adresses ponctuelles', B: 'Adresses ponctuelles', C: 'Occupation commerciale 2024' };
   const VERD = { A: ['oui', 'respecte le critère'], B: ['non', 'trop près du Collège'], C: ['non', 'trop près des deux'] };
   const ETAB = [[259.4, 258.0, 'ESR'], [456.4, 545.9, 'CdR']]; // positions du ministère de l'Éducation
+  const LECTURE = ['Ce qu’on fait', 'Le rôle de la référence spatiale', 'Ce que son exploitation permet', 'Ce qui distingue ces données'];
 
   // ── couches du canevas (coordonnées de page)
   const L = {
     row: () => `<path class="c-row" fill-rule="evenodd" d="${M.row.map((p) => p.map(ring).join('')).join('')}"/>`,
     axes: () => `<g class="c-axes">${M.lines.map(([c, p]) => `<polyline points="${P(p)}"/>`).join('')}</g>`,
     bld: () => `<g class="c-bld">${M.bld.map((b) => `<polygon points="${P(b)}"/>`).join('')}</g>`,
-    lots: () => `<g class="c-lots">${['ESR', 'CdR'].map((s) => `<polygon data-k="${s}" class="l-${s}" points="${P(M.lot[s])}"/>`).join('')}</g>`,
+    lots: () => `<g class="c-lots">${['ESR', 'CdR'].map((s) => `<polygon data-k="${s}" class="l-${s}" fill="url(#${uid}-h-${s})" points="${P(M.lot[s])}"/>`).join('')}</g>`,
     reach: () => `<g class="c-reach">${['ESR', 'CdR'].map((s) => `<path class="r-${s}" fill-rule="evenodd" d="${M.reach[s].map(ring).join('')}"/>`).join('')}</g>`,
     straight: () => `<g class="c-straight">${'ABC'.split('').map((k) => ['ESR', 'CdR'].map((s) => `<line data-k="${k}_${s}" class="s-${s}" x1="${M.cand[k].p[0]}" y1="${M.cand[k].p[1]}" x2="${M.cand[k].near[s][0]}" y2="${M.cand[k].near[s][1]}"/>`).join('')).join('')}</g>`,
     routes: () => `<g class="c-routes">${Object.entries(M.path).map(([k, p]) => `<polyline data-k="${k}" class="p-${k.split('_')[1]}" points="${P(p)}"/>`).join('')}</g>`,
     com: () => `<g class="c-com">${M.com.filter((c) => c.a !== '3585 rue Beaubien E').map((c) => `<circle class="${c.ok ? 'ok' : 'no'}" cx="${c.p[0]}" cy="${c.p[1]}" r="4"><title>${c.a}${c.v ? ' (vacant)' : ''}</title></circle>`).join('')}</g>`,
     meq: () => `<g class="c-meq">${ETAB.map(([x, y, s]) => `<path data-k="${s}" d="M${x} ${y - 8}L${x + 7} ${y + 5}L${x - 7} ${y + 5}Z"/>`).join('')}</g>`,
-    labels: (o) => `<g class="c-lab">${M.labels.map(([n, x, y, a]) => { let r = a; while (r > 90) r -= 180; while (r <= -90) r += 180; return `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" dy="3" style="font-size:${o.fs * 9}px">${n}</text>`; }).join('')}</g>`,
+    labels: (o) => `<g class="c-lab">${M.labels.map(([n, x, y, a]) => { let r = a; while (r > 90) r -= 180; while (r <= -90) r += 180; return `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" dy="3" style="font-size:${o.fs * 10}px">${n}</text>`; }).join('')}</g>`,
     cand: (o) => `<g class="c-cand">${'ABC'.split('').map((k) => { const [x, y] = M.cand[k].p; const v = o.verdict ? VERD[k][0] : ''; return `<g data-k="${k}" data-v="${v}" transform="translate(${x} ${y}) scale(${o.fs})"><circle r="10"/><text y="4.6" text-anchor="middle">${k}</text></g>`; }).join('')}</g>`,
   };
   // graticule MTM 8 : un trait tous les 100 m, étiquettes sur deux bords
   function graticule(vb, fs) {
     const [x, y, w, h] = vb;
     let g = '<g class="c-grat">';
-    for (let X = Math.ceil((x + X0) / 100) * 100; X - X0 <= x + w; X += 100) { const px = X - X0; g += `<line x1="${px}" y1="${y}" x2="${px}" y2="${y + h}"/><text x="${px + 3 * fs}" y="${y + 11 * fs}" style="font-size:${fs * 9}px">${nb(X)}</text>`; }
-    for (let Y = Math.floor((Y0 - y) / 100) * 100; Y0 - Y <= y + h; Y -= 100) { const py = Y0 - Y; g += `<line x1="${x}" y1="${py}" x2="${x + w}" y2="${py}"/><text x="${x + 3 * fs}" y="${py - 3 * fs}" style="font-size:${fs * 9}px">${nb(Y)}</text>`; }
+    for (let X = Math.ceil((x + X0) / 100) * 100; X - X0 <= x + w; X += 100) { const px = X - X0; g += `<line x1="${px}" y1="${y}" x2="${px}" y2="${y + h}"/><text x="${px + 3 * fs}" y="${y + 11 * fs}" style="font-size:${fs * 10}px">${nb(X)}</text>`; }
+    for (let Y = Math.floor((Y0 - y) / 100) * 100; Y0 - Y <= y + h; Y -= 100) { const py = Y0 - Y; g += `<line x1="${x}" y1="${py}" x2="${x + w}" y2="${py}"/><text x="${x + 3 * fs}" y="${py - 3 * fs}" style="font-size:${fs * 10}px">${nb(Y)}</text>`; }
     return g + '</g>';
   }
   // repères numérotés et lignes de rappel (étape 1)
@@ -754,6 +789,12 @@ function MiniSIG(el, M, opts) {
   const E = [
     {
       n: 1, nom: 'Représenter', sous: 'De la réalité aux données', ton: 'var(--encre)',
+      lecture: [
+        'On choisit dans la réalité ce que la loi mesure : les terrains, les adresses, les voies publiques. On réunit huit sources publiques, puis on encode chaque information en données : des champs, des codes, des unités.',
+        'Elle n’est pas encore exploitée. Les jeux contiennent déjà des adresses ou des coordonnées, mais rien ne les relie : le Collège est « 6823 » au rôle d’évaluation et « Collégial » au ministère.',
+        'Rien encore : sans position commune, on ne peut pas dire quelle adresse est près de quel terrain. Un tableur liste les données ; il ne les met pas en relation dans l’espace.',
+        'Une donnée à référence spatiale porte une localisation : une adresse, des coordonnées. Le seuil de 150 m n’en a pas : c’est une valeur, sans position.',
+      ],
       expr: ['mandat', '« 150 m par une voie publique, depuis les limites du terrain »'], exprNote: 'Loi encadrant le cannabis, art. 33',
       couches: {
         t: 'sources retenues', s: 'l’abstraction garde ce que la loi mesure',
@@ -799,6 +840,12 @@ function MiniSIG(el, M, opts) {
     },
     {
       n: 2, nom: 'Localiser et modéliser', sous: 'Des données aux données à référence spatiale', ton: 'var(--reference)',
+      lecture: [
+        'On rattache chaque donnée à une position dans un même système, NAD83 / MTM 8 : directement (X et Y reçus) ou indirectement (une adresse, géocodée). Puis on choisit sa forme : point, polygone ou grille.',
+        'C’est l’étape qui fait d’une donnée une donnée à référence spatiale. Le local C n’est plus seulement « 3585, rue Beaubien Est » : il est à X 298 245, Y 5 046 452.',
+        'Toutes les couches se placent dans le même espace : elles pourront se superposer. Et la forme compte : jusqu’au point du ministère, A serait à 194 m de l’école ; jusqu’aux limites du terrain, à 116 m.',
+        'Des coordonnées n’ont de sens qu’avec leur système. Lus en NAD27, les mêmes nombres tombent à environ 220 m du local C ; dans le fuseau MTM 7, à 234 km.',
+      ],
       expr: ['C', '« 3585, rue Beaubien Est » → X 298 245 · Y 5 046 452'], exprNote: 'NAD83 / MTM 8 · EPSG:32188',
       couches: {
         t: 'liste des couches', s: 'chaque donnée reçoit une position et une forme',
@@ -828,6 +875,12 @@ function MiniSIG(el, M, opts) {
     },
     {
       n: 3, nom: 'Intégrer et exploiter', sous: 'Des données à référence spatiale à leur exploitation dans un SIG', ton: 'var(--sig)',
+      lecture: [
+        'On superpose sept jeux dans un seul système, on convertit ceux qui arrivaient en latitude et longitude, puis on calcule, pour chaque adresse, le trajet le plus court par les voies publiques jusqu’à chaque terrain.',
+        'La position remplace l’identifiant commun qui manque : des jeux de producteurs différents se relient parce qu’ils occupent le même espace.',
+        'Des relations spatiales impossibles dans un tableur : distance, intersection, connectivité. Ici, un trajet qui suit les chaussées, les trottoirs et les intersections, calculé sur une grille de 0,5 m.',
+        'Leur géométrie se calcule. À vol d’oiseau, A est à 116 m de l’école ; par les voies publiques, à 205 m. Une donnée sans position ne permet aucun de ces calculs.',
+      ],
       expr: ['trajet', 'le plus court, de chaque adresse à chaque terrain, par les voies publiques'], exprNote: 'connectivité',
       couches: {
         t: 'liste des couches', s: 'superposées dans un seul SCR',
@@ -858,6 +911,12 @@ function MiniSIG(el, M, opts) {
     },
     {
       n: 4, nom: 'Produire et interpréter', sous: 'De l’exploitation à l’information', ton: 'var(--info)',
+      lecture: [
+        'On compare chaque distance au seuil de 150 m, pour chaque adresse et chaque terrain, et on en tire la réponse au mandat.',
+        'Les résultats sont eux-mêmes des données à référence spatiale : des trajets (des lignes), des zones (des polygones). On peut les cartographier, les vérifier et les réutiliser.',
+        'Répondre : seule A respecte le critère. Réutiliser : les mêmes grilles évaluent d’un coup les 27 locaux commerciaux de la carte ; 17 sont à 150 m ou plus des deux terrains.',
+        'C’est la mesure par les voies publiques, rendue possible par la position, qui change la réponse : à vol d’oiseau, aucune adresse ne passerait.',
+      ],
       expr: ['respecte', 'trajet jusqu’à l’école ≥ 150 m  et  trajet jusqu’au collège ≥ 150 m'], exprNote: 'interprétation',
       couches: {
         t: 'liste des couches', s: 'données dérivées, puis réutilisées',
@@ -887,15 +946,17 @@ function MiniSIG(el, M, opts) {
     },
   ];
 
-  let i = 0, sel = null;
+  let i = Math.min(3, Math.max(0, (opts.etape || 1) - 1)), sel = null;
+  const compact = !!opts.compact;
+  const lien = opts.lien === undefined ? (n) => ({ href: '#etape-' + n, texte: `Voir l’étape ${n} dans le grand schéma →` }) : opts.lien;
   const masques = {};
 
   function canevas(e) {
     // taille du texte et des repères en pixels d'écran, quelle que soit la largeur du canevas
-    const larg = el.clientWidth || 900, dw = innerWidth >= 1180 ? larg * 0.42 : larg - 34;
-    const c = e.canevas, vb = c.vb, fs = vb[2] / Math.max(dw, 280) * (dw < 500 ? 1.15 : 1);
+    const larg = el.clientWidth || 900, dw = compact ? larg * 0.5 : innerWidth >= 1180 ? larg * 0.42 : larg - 34;
+    const c = e.canevas, vb = c.vb, fs = vb[2] / Math.max(dw, 280) * (dw < 500 ? 1.15 : 1) * (compact ? Math.max(1, larg / 1150) : 1);
     const o = { fs, verdict: c.verdict };
-    let s = `<svg class="ms-svg" viewBox="${vb.join(' ')}" role="img" aria-label="Canevas, étape ${e.n} : ${c.s}"><defs><pattern id="ms-h-ESR" class="ms-h ms-h--ESR" patternUnits="userSpaceOnUse" width="${5 * fs}" height="${5 * fs}" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="${5 * fs}"/></pattern><pattern id="ms-h-CdR" class="ms-h ms-h--CdR" patternUnits="userSpaceOnUse" width="${5 * fs}" height="${5 * fs}" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="${5 * fs}"/></pattern></defs>`;
+    let s = `<svg class="ms-svg" viewBox="${vb.join(' ')}" role="img" aria-label="Canevas, étape ${e.n} : ${c.s}"><defs><pattern id="${uid}-h-ESR" class="ms-h ms-h--ESR" patternUnits="userSpaceOnUse" width="${5 * fs}" height="${5 * fs}" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="${5 * fs}"/></pattern><pattern id="${uid}-h-CdR" class="ms-h ms-h--CdR" patternUnits="userSpaceOnUse" width="${5 * fs}" height="${5 * fs}" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="${5 * fs}"/></pattern></defs>`;
     s += `<rect class="c-fond" x="${vb[0] - 50}" y="${vb[1] - 50}" width="${vb[2] + 100}" height="${vb[3] + 100}"/>`;
     if (c.grat) s += graticule(vb, fs);
     c.couches.forEach((k) => { s += `<g data-l="${k}"${masques[e.n + k] ? ' hidden' : ''}>${L[k](o)}</g>`; });
@@ -924,12 +985,27 @@ function MiniSIG(el, M, opts) {
     const ident = e.identifier ? `<dl class="ms-ident"><dt class="ms-ident__t">identifier · entité choisie</dt>${e.identifier(sel).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : '';
     const leg = e.canevas.legende ? `<dl class="ms-ident ms-ident--leg"><dt class="ms-ident__t">légende · la loi, mot à mot</dt>${e.canevas.legende.map(([n, a, b]) => `<div><dt><i class="ms-rond">${n}</i>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : '';
     const barre = e.barre.map(([a, b]) => `<div><span>${a}</span><b>${typeof b === 'function' ? b(sel) : b}</b></div>`).join('');
+    const lecture = `<section class="ms-lect" aria-label="Lecture de l’étape ${e.n}">${e.lecture.map((x, j) => `<div><h5>${LECTURE[j]}</h5><p>${x}</p></div>`).join('')}</section>`;
     el.style.setProperty('--t', e.ton);
+    el.classList.toggle('ms--compact', compact);
+    if (compact) {
+      // présentation : le canevas à gauche, l'explication et la table à droite
+      el.innerHTML = `
+<header class="ms-tete"><p class="ms-nom">SIG déconstruit <span>Rosemont</span></p>
+<nav class="ms-cycle" aria-label="Le cycle, une vue par étape"><ol>${nav}</ol><span class="ms-boucle" aria-hidden="true">↻</span></nav></header>
+<div class="ms-titre"><h3><span>Étape ${e.n}</span> ${e.sous}</h3><p class="ms-expr"><span>${e.expr[0]} =</span> ${e.expr[1]}</p></div>
+<div class="ms-corps"><section class="ms-p ms-p--canevas"><h4><i>3</i> ${e.canevas.t} <small>${e.canevas.s}</small></h4><div class="ms-canevas">${canevas(e)}</div></section>
+<div class="ms-droite">${lecture}<section class="ms-p ms-p--table"><h4><i>2</i> ${t.t} <small>${t.s}</small></h4>${table}</section></div></div>
+<footer class="ms-barre"><p class="ms-msg" data-m="${e.msg[0] === '!' ? 'alerte' : 'ok'}"><b>${e.msg[0]}</b> ${e.msg[1]}</p><div class="ms-pas"><button type="button" data-pas="-1" ${i === 0 ? 'disabled' : ''} aria-label="Étape précédente">‹</button><button type="button" data-pas="1" aria-label="${i === E.length - 1 ? 'Recommencer le cycle' : 'Étape suivante'}">${i === E.length - 1 ? '↻' : '›'}</button></div></footer>`;
+      marquer();
+      return;
+    }
     el.innerHTML = `
 <header class="ms-tete"><p class="ms-nom">SIG déconstruit <span>Rosemont</span></p>
 <nav class="ms-cycle" aria-label="Le cycle, une vue par étape"><ol>${nav}</ol><span class="ms-boucle" title="Le cycle recommence : réutilisation et décision" aria-hidden="true">↻</span></nav>
 <ul class="ms-natures" aria-label="Natures de l’information">${Object.entries(NAT).map(([k, v]) => `<li>${nat(k)}${v}</li>`).join('')}</ul></header>
-<div class="ms-titre"><h3><span>Étape ${e.n}</span> ${e.sous}</h3><p class="ms-expr"><span>${e.expr[0]} =</span> ${e.expr[1]} <small>${e.exprNote}</small></p><a class="ms-schema" href="#etape-${e.n}" data-etape="${e.n}">Voir l’étape ${e.n} dans le grand schéma →</a></div>
+<div class="ms-titre"><h3><span>Étape ${e.n}</span> ${e.sous}</h3><p class="ms-expr"><span>${e.expr[0]} =</span> ${e.expr[1]} <small>${e.exprNote}</small></p>${lien && lien(e.n) ? `<a class="ms-schema" href="${lien(e.n).href}" data-etape="${e.n}">${lien(e.n).texte}</a>` : ''}</div>
+${lecture}
 <div class="ms-corps">
 <section class="ms-p ms-p--couches"><h4><i>1</i> ${e.couches.t} <small>${e.couches.s}</small></h4><ul class="ms-couches">${couches}</ul></section>
 <section class="ms-p ms-p--table"><h4><i>2</i> ${t.t} <small>${t.s}</small></h4>${table}<p class="ms-lecture">${t.lecture}</p></section>
@@ -954,7 +1030,7 @@ function MiniSIG(el, M, opts) {
     const b = ev.target.closest('[data-i]');
     if (b) { i = +b.dataset.i; sel = null; render(); return; }
     const p = ev.target.closest('[data-pas]');
-    if (p) { i = (i + +p.dataset.pas + E.length) % E.length; sel = null; render(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (p) { i = (i + +p.dataset.pas + E.length) % E.length; sel = null; render(); if (!compact) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const cs = ev.target.closest('.ms-case[aria-pressed]:not([disabled])');
     if (cs) { const lk = cs.closest('li').dataset.l; masques[E[i].n + lk] = !masques[E[i].n + lk]; const keep = sel; render(); sel = keep; return; }
     const tr = ev.target.closest('.ms-table tbody tr');
@@ -975,9 +1051,9 @@ function MiniSIG(el, M, opts) {
   });
   el.classList.add('ms');
   render();
-  // le canevas se redessine si la largeur change (rotation, fenêtre)
+  // le canevas se redessine si sa largeur change (fenêtre, rotation, section cachée puis affichée)
   let largeur = el.clientWidth, minuterie = 0;
-  addEventListener('resize', () => { clearTimeout(minuterie); minuterie = setTimeout(() => { if (Math.abs(el.clientWidth - largeur) > 40) { largeur = el.clientWidth; const keep = sel; render(); sel = keep; } }, 200); });
+  if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(minuterie); minuterie = setTimeout(() => { const w = el.clientWidth; if (w && Math.abs(w - largeur) > 40) { largeur = w; const keep = sel; render(); sel = keep; } }, 150); }).observe(el);
   return { aller: (n) => { i = n - 1; sel = null; render(); } };
 }
 

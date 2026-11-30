@@ -37,6 +37,9 @@ $$('[data-slice]').forEach(el=>{
  el.addEventListener('keydown',e=>{const g=e.target.closest('g.n[data-id]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const a=ancreDe(g.dataset.id);if(a)scrollA(a)}});
 });
 
+/* ---------- mini-SIG « SIG déconstruit » : une vue par étape ---------- */
+$$('[data-minisig]').forEach(el=>{const n=+el.dataset.minisig;MiniSIG(el,MAP,{etape:n,lien:k=>k===n?null:{href:'#/section/'+k,texte:`Section ${k} du cours →`}})});
+
 /* ---------- cartes et figures ---------- */
 const LEG_O=`<div class="mp-leg"><span><i class="k-l ESR"></i>${MAPK.ESR}</span><span><i class="k-l CdR"></i>${MAPK.CdR}</span><span class="m-o"><i class="k-b"></i>150 m à vol d’oiseau autour des terrains</span><span class="m-r"><i class="k-r"></i>Voies publiques à moins de 150 m, par le trajet le plus court</span><span class="m-r"><i class="k-p"></i>Trajet le plus court</span><span><i class="k-c"></i>Adresse candidate</span></div>`;
 DRMap($('#carte-intro'),MAP,{layers:['bg','row','bld','lots','buf','labels','lotlab','cand','scale','north'],legend:`<div class="mp-leg"><span><i class="k-l ESR"></i>${MAPK.ESR}</span><span><i class="k-l CdR"></i>${MAPK.CdR}</span><span><i class="k-b"></i>150 m à vol d’oiseau</span><span><i class="k-c"></i>Adresse candidate</span></div>`});

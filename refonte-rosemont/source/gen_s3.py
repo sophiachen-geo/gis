@@ -18,6 +18,7 @@ def section3():
         (2, 'Base de données géographiques', 'Sept couches : voies publiques, axes, bâtiments, terrains, adresses, locaux, établissements.', 's3-2'),
         (3, 'Analyse spatiale', 'Inclusion, distance, intersection, connectivité : le trajet le plus court par les voies publiques.', 's3-3')],
         'Fig. 3.1 — L’étape 3 appliquée à Rosemont'))
+    s += pleine(minisig(3))
     s += rangee(inter('', 'Présence ou exploitation', 's3-0') +
         p('Il faut distinguer la <strong>présence</strong> de données à référence spatiale de leur <strong>exploitation</strong>. Un tableur peut contenir les coordonnées des locaux commerciaux ; il ne sait pas dire lesquels sont à moins de 150 m d’un terrain par les trottoirs. Pire : dans un tableur, le rôle d’évaluation et l’occupation commerciale ne se relient pas. Le rôle écrit « rue Beaubien Est (ANJ+MTL) », l’occupation commerciale « rue Beaubien E » ; aucun identifiant n’est commun.') +
         p('Un SIG relie ces données par ce qu’elles partagent toutes : leur position. Sa particularité est de traiter l’espace comme une dimension de l’analyse.'),

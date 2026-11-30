@@ -127,6 +127,13 @@ def etape_schema(n, items, titre):
             f'<figcaption><span class="pl-fig">{titre}</span><span class="pl-fig pl-fig--nature">Grand schéma · étape {n}</span>'
             f'<span class="pl-figure__legende">La partie du grand schéma que cette section explique, avec ce que chaque élément et chaque processus devient dans l’exemple. Cliquez sur un encadré ou un numéro pour aller à la partie du texte qui en parle.</span></figcaption></figure>')
 
+def minisig(n):
+    """Le mini-SIG « SIG déconstruit » ouvert à l'étape n (cycle.js), avec la lecture de l'étape."""
+    return (f'<figure class="pl-figure dz-ms-fig"><div class="pl-figure__corps"><div class="dz-ms" data-minisig="{n}"></div></div>'
+            f'<figcaption><span class="pl-fig">L’étape {n} dans un SIG, décortiquée</span><span class="pl-fig pl-fig--nature">Données réelles · interactif</span>'
+            f'<span class="pl-figure__legende">Un SIG déconstruit, ouvert à l’étape {n} : 1 la liste des couches, 2 la table d’attributs, 3 le canevas, 4 la chaîne de traitement, 5 la barre d’état. '
+            f'Cliquez une ligne de la table ou une entité du canevas : les deux représentent la même chose. Les onglets parcourent le cycle complet.</span></figcaption></figure>')
+
 def ouverture(surtitre, titre, question, photo_k, pos='', etape_tag=''):
     return (f'<header class="pl-ouverture"><div class="pl-chapitre__tete"><p class="pl-surtitre">{surtitre}</p><h1>{titre}</h1>'
             f'<p class="pl-chapitre__question">{question}</p>{etape_tag}</div>'

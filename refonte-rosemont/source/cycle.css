@@ -91,8 +91,8 @@
 .ms-svg .c-axes polyline{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:3 3}
 .ms-svg .c-bld polygon{fill:#d3cfc5}
 .ms-svg .c-lots polygon{stroke-width:2;cursor:pointer}
-.ms-svg .c-lots .l-ESR{fill:url(#ms-h-ESR);stroke:var(--esr)}
-.ms-svg .c-lots .l-CdR{fill:url(#ms-h-CdR);stroke:var(--cdr)}
+.ms-svg .c-lots .l-ESR{stroke:var(--esr)}
+.ms-svg .c-lots .l-CdR{stroke:var(--cdr)}
 .ms-svg .c-lots .sel{stroke-width:3.5}
 .ms-h--ESR line{stroke:var(--esr);stroke-width:.9;opacity:.55}
 .ms-h--CdR line{stroke:var(--cdr);stroke-width:.9;opacity:.55}
@@ -175,3 +175,36 @@
  .ms-titre{grid-template-columns:minmax(0,1fr)}
  .ms{font-size:14.5px}
 }
+
+/* lecture de l'étape : l'explication à côté de l'écorché (ce qu'on fait, rôle, ce que ça permet, ce qui distingue) */
+.ms-lect{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:var(--ms-filet);background:color-mix(in srgb,var(--t) 5%,#fff)}
+.ms-lect > div{padding:12px 16px 14px;border-bottom:var(--ms-fin)}
+.ms-lect h5{margin:0 0 4px;font:600 12px/1.3 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--t)}
+.ms-lect p{margin:0;font-size:15px;line-height:1.5}
+@media(min-width:760px){.ms-lect{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-lect > div:nth-child(odd){border-right:var(--ms-fin)}}
+@media(min-width:1180px){.ms-lect{grid-template-columns:repeat(4,minmax(0,1fr))}.ms-lect > div{border-bottom:0;border-right:var(--ms-fin)}.ms-lect > div:last-child{border-right:0}}
+
+/* présentation : canevas à gauche, explication et table à droite, tout tient dans la diapositive */
+.ms--compact{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;font-size:14px}
+.ms--compact .ms-cycle button{min-height:44px;padding:7px 10px 8px}
+.ms--compact .ms-titre{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);padding:9px 16px}
+.ms--compact .ms-titre h3{font-size:18px}
+.ms--compact .ms-corps{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:0;border-bottom:var(--ms-filet)}
+.ms--compact .ms-p--canevas{grid-column:auto;border-right:var(--ms-filet);border-bottom:0;grid-template-rows:auto minmax(0,1fr);min-height:0;padding:10px 14px 12px}
+.ms--compact .ms-canevas{min-height:0;display:grid}
+.ms--compact .ms-svg{width:100%;height:100%;min-height:0}
+.ms--compact .ms-droite{display:grid;align-content:start;min-height:0;overflow:auto}
+.ms--compact .ms-lect{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ms--compact .ms-lect > div{border-right:0;border-bottom:var(--ms-fin)}
+.ms--compact .ms-lect > div:nth-child(odd){border-right:var(--ms-fin)}
+.ms--compact .ms-lect p{font-size:14px;line-height:1.42}
+.ms--compact .ms-p--table{border:0;padding:10px 14px 12px}
+.ms--compact .ms-table{font-size:12.5px}
+.ms--compact .ms-barre{grid-template-columns:minmax(0,1fr) auto}
+.ms--compact .ms-barre > *{border-bottom:0;padding:6px 14px;display:grid;align-content:center}
+.ms--compact .ms-barre > :first-child{border-right:var(--ms-fin)}
+@media(max-width:759px){.ms--compact{height:auto;display:block}.ms--compact .ms-corps,.ms--compact .ms-lect{grid-template-columns:minmax(0,1fr)}.ms--compact .ms-p--canevas{border-right:0;border-bottom:var(--ms-filet)}.ms--compact .ms-lect > div:nth-child(odd){border-right:0}}
+/* présentation : le texte suit la taille de la diapositive (projecteur) */
+.ms--compact{font-size:clamp(14px,calc(.82 * var(--u,17px)),19px)}
+.ms--compact .ms-lect p{font-size:1em}.ms--compact .ms-lect h5{font-size:.8em}.ms--compact .ms-table{font-size:.88em}.ms--compact .ms-titre h3{font-size:1.25em}.ms--compact .ms-expr{font-size:1em}
+.ms--compact .ms-cycle button b{font-size:1em}.ms--compact .ms-cycle button small{font-size:.8em}.ms--compact .ms-p h4{font-size:.95em}.ms--compact .ms-p h4 small{font-size:.85em}.ms--compact .ms-msg{font-size:.92em}
