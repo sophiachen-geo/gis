@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Données à référence spatiale : le grand schéma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--encre:#0c0c0c;--gris:#5b5b5b;--surface:#f6f4ef;--reference:#2251c9;--reference-pale:#eef2fc;--entete:0px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font-family:Overpass,system-ui,sans-serif;color:var(--encre);background:#fff;font-size:16px;line-height:1.5}
+.top{max-width:none;margin:0 auto;padding:clamp(20px,3vw,40px) clamp(16px,3vw,40px) 8px}
+h1{font-size:clamp(30px,3.6vw,46px);line-height:1.02;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
+.intro{max-width:72ch;margin:0 0 6px;font-size:17px}
+.top .note{color:var(--gris);font-size:15px;margin:0;max-width:72ch}
+main{max-width:none;margin:0 auto;padding:16px clamp(16px,3vw,40px) 60px}
+/*@@SCHEMA_CSS@@*/
+
+.sch .go{font-size:15px}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>Données à référence spatiale : le grand schéma</h1>
+<p class="intro">Quatre transformations mènent de la réalité à l'information dérivée. <b>Une seule règle : un élément devient l'élément suivant en passant par un processus.</b> Cliquez sur le titre d'une étape, un encadré ou un processus : ses liens restent visibles, le reste s'efface. Basculez sur « L'exemple de Rosemont » pour voir ce que devient chaque encadré.</p>
+<p class="note">Exemple : une succursale de la SQDC près du Collège de Rosemont et de l'École secondaire Rosemont, à Montréal (Loi encadrant le cannabis, art. 33 : 150 m par une voie publique).</p>
+</header>
+<main><div id="schema"></div></main>
+<script>
+/*@@SCHEMA_JS@@*/
+
+window.drs=DRSchema(document.getElementById('schema'),{useHash:true});
+</script>
+</body>
+</html>

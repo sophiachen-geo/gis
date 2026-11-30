@@ -54,3 +54,8 @@ const CREDITS={json.dumps(credits, ensure_ascii=False)};</script>
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cours', 'index.html')
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html) // 1024, 'KB')
+
+# Grand schéma seul : même schema.js et schema.css que le cours
+page = R('schema_page.html').replace('/*@@SCHEMA_JS@@*/', R('schema.js').strip()).replace('/*@@SCHEMA_CSS@@*/', R('schema.css').strip())
+open(os.path.join(HERE, '..', 'schema', 'index.html'), 'w', encoding='utf-8').write(page)
+print('Schema', len(page.encode()) // 1024, 'KB')

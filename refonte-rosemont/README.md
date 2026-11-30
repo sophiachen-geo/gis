@@ -48,10 +48,17 @@ Limites à garder en tête : marges minces (B dépasse 150 m de 8 m pour l'écol
 
 ```bash
 cd refonte-rosemont/source
-python3 build.py   # écrit ../cours/index.html
+python3 build.py   # écrit ../cours/index.html et ../schema/index.html
 ```
 
+Ne jamais modifier `cours/index.html` ni `schema/index.html` à la main : les deux sont réécrits à chaque build. Le schéma seul est assemblé à partir de `source/schema_page.html` avec les mêmes `schema.js` et `schema.css` que le cours, pour que les deux versions ne divergent pas.
+
 `build.py` assemble les sections (`gen_s0.py` à `gen_s5.py`, `gen_res.py`, gabarits dans `gen_parts.py`), le schéma (`schema.js`, `schema.css`), les cartes et figures (`map.js`, `figs.js`, données `map.json` et `zoomgrid.json` en coordonnées de page : x = X − 297 930, y = 5 046 900 − Y), le glossaire et les références (`content.js`), la présentation (`slides.js`) et la logique (`app.js`).
+
+## Publication
+
+- **GitHub Pages** (une fois activé dans Settings → Pages, source : cette branche, dossier racine) : chaque push republie `refonte-rosemont/cours/` et `refonte-rosemont/schema/`. Le fichier `.nojekyll` à la racine du dépôt fait servir les fichiers tels quels.
+- **Artefacts claude.ai** : seulement sur demande. Cours → `bd18a916-1b29-4c74-95bd-79f2e78da551` (`index.html` et `assets/`) ; schéma → `7b7c7c1c-5279-4d3d-ab19-8e2667b8fae9` (`index.html`). Relire la version en ligne avant de republier.
 
 ## Suite possible dans ce dépôt
 
