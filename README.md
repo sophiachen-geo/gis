@@ -1,5 +1,7 @@
 # Cours 1 : Les données à référence spatiale dans un contexte de SIG
 
+> **Nouvelle version de référence (30 novembre 2026) :** voir [`refonte-rosemont/`](refonte-rosemont/README.md). Le cours a été refait autour d'un exemple réel à Rosemont (SQDC, art. 33 de la *Loi encadrant le cannabis*), en six sections, avec le grand schéma intégré. Les artefacts publiés ont été remplacés par cette version.
+
 Module interactif de géomatique pour le collégial (Québec), en français. Il suit une seule
 progression, de la **donnée** à l’**information** : un nombre isolé (12) devient une donnée
 à référence spatiale, un SIG la relie à d’autres données par l’espace, une analyse produit une
