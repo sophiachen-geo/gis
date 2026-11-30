@@ -36,7 +36,7 @@ Réutilisation : les mêmes grilles classent 17 des 27 locaux commerciaux de la 
 
 ## Présentation PowerPoint
 
-`presentation/cours1-donnees-reference-spatiale.pptx` : 18 diapositives, 7 min, construites sur le texte oral de l'enseignante (notes de chaque diapositive, avec la durée et le temps cumulé). Les diapositives donnent les repères : mots-clés, schémas, fil conducteur 1 → 4 en haut à droite. Comme le texte, elles utilisent un **scénario fictif** (deux commerces, une école secondaire ; 100 m à vol d'oiseau, 120 et 240 m par le réseau) et se terminent par un devoir : elles ne reprennent pas les données réelles de Rosemont du cours en ligne. Générateur : `source/pptx/presentation.cjs` (pptxgenjs, react-icons, sharp ; photos et crédits de `cours/assets/`).
+`presentation/cours1-donnees-reference-spatiale.pptx` : mini-cours « Les données à référence spatiale et leur exploitation dans un SIG », 18 diapositives, 7 min. Les notes de chaque diapositive contiennent le discours oral de l'enseignante, mot pour mot, avec la plage de temps (0:00 – 0:25, etc.) et les consignes de jeu (« laisser quelques secondes… »). Les diapositives donnent les repères : la question posée aux étudiants à chaque étape (bulle grise), mots-clés, schémas, fil conducteur 1 → 4 en haut à droite. Comme le discours, elles utilisent un **scénario fictif** (deux commerces, une école secondaire ; 100 m à vol d'oiseau, 120 et 240 m par les voies publiques ; seul B satisfait au critère) et se terminent par un devoir : elles ne reprennent pas les données réelles de Rosemont du cours en ligne. Générateur : `source/pptx/presentation.cjs` (pptxgenjs, react-icons, sharp ; photos et crédits de `cours/assets/`).
 
 ## Données et méthode
 

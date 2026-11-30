@@ -1,4 +1,4 @@
-/* Présentation PowerPoint du cours 1 (7 min), construite sur le texte de l'enseignante.
+/* Présentation PowerPoint du mini-cours (7 min), construite sur le discours oral de l'enseignante.
    Les diapositives donnent les repères (mots-clés, schémas) ; le texte à dire est dans les notes.
    Code de couleur du cours : noir = donnée, bleu = référence spatiale, violet = SIG, rouge = information.
    Scénario et distances fictifs (deux commerces, une école secondaire), comme dans le texte.
@@ -21,7 +21,7 @@ const BLEU = '2251C9', BLEUP = 'EEF2FC', VIO = '6A3D9A', VIOP = 'F3EFFA', ROUGE 
 const RUE = 'E3DED3', BATI = 'D6D2C8';
 const TON = { 0: INK, 1: INK, 2: BLEU, 3: VIO, 4: ROUGE };
 const ETAPES = [['Représenter', 1], ['Localiser et modéliser', 2], ['Intégrer et exploiter', 3], ['Produire et interpréter', 4]];
-const PIED = 'Cours 1 · Les données à référence spatiale dans un contexte de SIG';
+const PIED = 'Mini-cours · Les données à référence spatiale et leur exploitation dans un SIG';
 
 const THEME = {
   name: 'Cours 1 DRS', headFontFace: 'Arial', bodyFontFace: 'Arial',
@@ -43,7 +43,7 @@ async function icone(nom, couleur) {
 async function main() {
   const pres = new pptxgen();
   pres.layout = 'LAYOUT_WIDE'; // 13,33 × 7,5 po
-  pres.title = 'Cours 1 : Les données à référence spatiale dans un contexte de SIG';
+  pres.title = 'Les données à référence spatiale et leur exploitation dans un SIG';
   pres.subject = 'Technologie de la géomatique, niveau collégial';
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 
@@ -122,65 +122,70 @@ async function main() {
     });
   }
 
+  // question posée aux étudiants : le repère de ce que l'on demande à voix haute
+  async function question(s, texte, o) {
+    o = o || {};
+    const x = o.x || 0.6, y = o.y || 1.36, w = o.w || 8.6;
+    boite(s, x, y, w, 0.44, o.fond || SURF2, { rectRadius: 0.22 });
+    await ic(s, 'TbMessageQuestion', x + 0.14, y + 0.07, 0.3, INK);
+    T(s, texte, { x: x + 0.55, y, w: w - 0.7, h: 0.44, fontSize: 14, bold: true, italic: true, valign: 'middle' });
+  }
+
   // ════════════ 1 · titre
   pres.addSection({ title: 'Introduction' });
   let s = pres.addSlide({ masterName: 'SOMBRE', sectionTitle: 'Introduction' });
   s.addImage({ path: img('quebec-aerien-BD8i_aBF.jpg'), x: 0, y: 0, w: 13.333, h: 7.5, sizing: { type: 'cover', w: 13.333, h: 7.5 }, transparency: 55 });
   s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: 8.2, h: 7.5, fill: { color: INK, transparency: 25 }, line: { color: INK, width: 0 } });
   T(s, 'TECHNOLOGIE DE LA GÉOMATIQUE · NIVEAU COLLÉGIAL', { x: 0.8, y: 1.6, w: 7, h: 0.35, fontSize: 12, bold: true, color: 'D6D2C8', charSpacing: 1.5 });
-  s.addText('Cours 1 : Les données à référence spatiale dans un contexte de SIG', { placeholder: 'title' });
-  T(s, [{ text: 'Qu’est-ce qui rend une donnée spatialement référencée ?', options: { breakLine: true } }, { text: 'Qu’est-ce que cela permet dans un SIG ?' }], { x: 0.8, y: 4.75, w: 7, h: 0.9, fontSize: 18, color: BLANC, paraSpaceAfter: 6 });
+  s.addText('Les données à référence spatiale et leur exploitation dans un SIG', { placeholder: 'title' });
+  T(s, 'Mini-cours · 7 minutes · DEC technique en géomatique', { x: 0.8, y: 4.75, w: 7, h: 0.5, fontSize: 18, color: BLANC });
   credit(s, 'Photo : Hayden Soloviev, CC BY 4.0', 8.6, 7.05, 4.4, true);
-  notes(s, '≈ 5 s · total 0:05', 'Deux questions pour tout le cours : qu’est-ce qui confère à une donnée son caractère spatialement référencé ? Et qu’est-ce que cette particularité permet lorsqu’elle est exploitée dans un SIG ?');
+  notes(s, 'avant de commencer', '(Diapositive d’accueil. Passer aussitôt à la diapositive 2 pour lancer le mandat.)');
 
-  // ════════════ 2 · mise en situation
+  // ════════════ 2 · le mandat
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: 'Introduction' });
-  surtitre(s, 'Introduction · mise en situation', INK); fil(s, 0);
+  surtitre(s, 'Introduction · le mandat professionnel', INK); fil(s, 0);
   s.addText('Deux emplacements pour une SQDC', { placeholder: 'title' });
   carte(s, 0.6, 1.95, 1.0, { oiseau: false });
   T(s, 'Scénario fictif · schéma, pas à l’échelle', { x: 0.6, y: 6.4, w: 5.5, h: 0.3, fontSize: 10, color: PALE });
   boite(s, 6.6, 1.95, 6.15, 2.45, SURF);
   T(s, '150 m', { x: 6.95, y: 2.15, w: 2.4, h: 1.0, fontSize: 54, bold: true, color: INK });
-  T(s, [{ text: 'le plus court trajet', options: { bold: true, breakLine: true } }, { text: 'empruntant une voie publique', options: { breakLine: true } }, { text: 'depuis les limites du terrain scolaire' }], { x: 9.35, y: 2.3, w: 3.25, h: 1.1, fontSize: 15 });
-  T(s, 'Critère réglementaire à Montréal · Loi encadrant le cannabis, RLRQ, c. C-5.3, art. 33', { x: 6.95, y: 3.55, w: 5.6, h: 0.6, fontSize: 11, color: GRIS });
+  T(s, [{ text: 'le plus court trajet', options: { bold: true, breakLine: true } }, { text: 'par une voie publique', options: { breakLine: true } }, { text: 'depuis les limites du terrain scolaire' }], { x: 9.35, y: 2.3, w: 3.25, h: 1.1, fontSize: 15 });
+  T(s, 'Distance minimale à Montréal · Loi encadrant le cannabis, RLRQ, c. C-5.3, art. 33', { x: 6.95, y: 3.55, w: 5.6, h: 0.6, fontSize: 11, color: GRIS });
   boite(s, 6.6, 4.6, 6.15, 1.95, INK);
   T(s, 'LA QUESTION', { x: 6.95, y: 4.8, w: 5.5, h: 0.3, fontSize: 11, bold: true, color: 'CFCAC0', charSpacing: 1.5 });
-  T(s, 'De quelles données avons-nous besoin pour répondre à ce mandat, et qu’est-ce qui caractérise ces données ?', { x: 6.95, y: 5.15, w: 5.5, h: 1.25, fontSize: 19, bold: true, color: BLANC });
-  notes(s, '≈ 15 s · total 0:20', 'Situation professionnelle : évaluer deux emplacements potentiels pour une SQDC, à proximité d’une école secondaire, à Montréal.\nLe critère réglementaire : 150 mètres, selon le plus court trajet empruntant une voie publique, depuis les limites du terrain scolaire.\nLa question : de quelles données avons-nous besoin pour répondre à ce mandat, et qu’est-ce qui caractérise ces données ?');
+  T(s, 'De quelles données auriez-vous besoin pour réaliser ce mandat ?', { x: 6.95, y: 5.15, w: 5.5, h: 1.25, fontSize: 21, bold: true, color: BLANC });
+  notes(s, '0:00 – 0:25', '« Imaginez que vous êtes techniciens en géomatique et que la SQDC vous demande d’évaluer deux emplacements potentiels à Montréal, à proximité d’une école secondaire.\n\nLa loi impose une distance minimale de 150 mètres, mesurée selon le plus court trajet par une voie publique depuis les limites du terrain scolaire.\n\nDe quelles données auriez-vous besoin pour réaliser ce mandat ? »\n\n(Laisser quelques secondes pour les réponses.)');
 
-  // ════════════ 3 · deux questions, précours, objectifs
+  // ════════════ 3 · objectifs
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: 'Introduction' });
   surtitre(s, 'Introduction · précours et objectifs', INK); fil(s, 0);
-  s.addText('Deux questions pour tout le cours', { placeholder: 'title' });
-  boite(s, 0.6, 1.95, 6.0, 1.75, BLEUP);
-  rond(s, 'Q1', 0.85, 2.2, 0.62, BLEU, BLANC, 15);
-  T(s, 'Qu’est-ce qui confère à une donnée son caractère spatialement référencé ?', { x: 1.65, y: 2.17, w: 4.75, h: 1.4, fontSize: 19, bold: true, color: BLEU });
-  boite(s, 6.75, 1.95, 6.0, 1.75, VIOP);
-  rond(s, 'Q2', 7.0, 2.2, 0.62, VIO, BLANC, 15);
-  T(s, 'Qu’est-ce que cette particularité permet lorsqu’elle est exploitée dans un SIG ?', { x: 7.8, y: 2.17, w: 4.75, h: 1.4, fontSize: 19, bold: true, color: VIO });
-  T(s, 'LIEN AVEC LE PRÉCOURS', { x: 0.6, y: 4.0, w: 6, h: 0.3, fontSize: 11, bold: true, color: GRIS, charSpacing: 1.5 });
+  s.addText('Aujourd’hui, nous allons apprendre à', { placeholder: 'title' });
+  const objectifs = [['Distinguer', 'une donnée d’une information', INK, SURF], ['Reconnaître', 'ce qui confère à une donnée sa référence spatiale', BLEU, BLEUP], ['Identifier', 'ses modes de référencement et de représentation', BLEU, BLEUP], ['Expliquer', 'comment cette particularité est exploitée dans un SIG', VIO, VIOP]];
+  objectifs.forEach(([v, t, c, f], i) => {
+    const x = 0.6 + (i % 2) * 6.15, y = 1.95 + Math.floor(i / 2) * 1.75;
+    boite(s, x, y, 6.0, 1.55, f);
+    rond(s, i + 1, x + 0.3, y + 0.3, 0.55, c, BLANC, 16);
+    T(s, v, { x: x + 1.1, y: y + 0.25, w: 4.7, h: 0.45, fontSize: 21, bold: true, color: c });
+    T(s, t, { x: x + 1.1, y: y + 0.72, w: 4.7, h: 0.7, fontSize: 16 });
+  });
+  T(s, 'RETOUR SUR LE QUESTIONNAIRE PRÉCOURS', { x: 0.6, y: 5.6, w: 6, h: 0.3, fontSize: 11, bold: true, color: GRIS, charSpacing: 1.5 });
   [['Donnée', INK], ['Information', ROUGE], ['Référence spatiale', BLEU], ['SIG', VIO]].forEach(([t, c], i) => {
-    const x = 0.6 + i * 1.5;
-    boite(s, x, 4.4, 1.38, 0.62, SURF);
-    T(s, t, { x: x + 0.08, y: 4.4, w: 1.22, h: 0.62, fontSize: 13, bold: true, color: c, align: 'center', valign: 'middle' });
+    const x = 0.6 + i * 3.06;
+    boite(s, x, 5.98, 2.9, 0.62, SURF);
+    T(s, t, { x, y: 5.98, w: 2.9, h: 0.62, fontSize: 14, bold: true, color: c, align: 'center', valign: 'middle' });
   });
-  T(s, 'OBJECTIFS D’APPRENTISSAGE', { x: 6.75, y: 4.0, w: 6, h: 0.3, fontSize: 11, bold: true, color: GRIS, charSpacing: 1.5 });
-  [['Distinguer', 'une donnée à référence spatiale d’une donnée qui n’en a pas'], ['Décrire', 'comment elle est constituée : axes, référencement, SCR, modèles'], ['Expliquer', 'ce que cette particularité permet dans un SIG']].forEach(([v, t], i) => {
-    rond(s, i + 1, 6.75, 4.42 + i * 0.72, 0.42, INK, BLANC, 13);
-    T(s, [{ text: v + ' ', options: { bold: true } }, { text: t }], { x: 7.35, y: 4.42 + i * 0.72, w: 5.4, h: 0.62, fontSize: 14, valign: 'middle' });
-  });
-  T(s, 'L’exemple de la SQDC illustre ces deux questions : ce n’est pas un cours sur l’analyse de réseau ni sur la réglementation.', { x: 0.6, y: 5.45, w: 5.9, h: 0.9, fontSize: 13, italic: true, color: GRIS });
-  notes(s, '≈ 15 s · total 0:35', 'Nous consacrerons l’essentiel du cours à deux questions : qu’est-ce qui confère à une donnée son caractère spatialement référencé ? Et qu’est-ce que cette particularité permet lorsqu’elle est exploitée dans un SIG ?\nLien avec les questions du précours : les données, l’information, la référence spatiale et les SIG.\nLes objectifs d’apprentissage : distinguer, décrire, expliquer.\nL’exemple de la SQDC sert à illustrer ces deux questions, sans devenir un cours sur l’analyse de réseau ou la réglementation.');
+  notes(s, '0:25 – 0:45', '« Ce mandat nous permettra de revenir sur les notions abordées dans votre questionnaire précours. Aujourd’hui, nous allons apprendre à :\n• distinguer une donnée d’une information ;\n• reconnaître ce qui confère à une donnée sa référence spatiale ;\n• identifier ses modes de référencement et de représentation ;\n• expliquer comment cette particularité est exploitée dans un SIG. »');
 
   // ════════════ 4 · grand schéma
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: 'Introduction' });
   surtitre(s, 'Introduction · fil conducteur', INK); fil(s, 0);
-  s.addText('Le grand schéma situe notre objet d’étude', { placeholder: 'title' });
+  s.addText('Le grand schéma, fil conducteur', { placeholder: 'title' });
   const noeuds = [['Réalité', INK, BLANC], ['Données', INK, BLANC], ['Données à référence spatiale', BLEU, BLEUP], ['Exploitation dans un SIG', VIO, VIOP], ['Information', ROUGE, ROUGEP]];
   noeuds.forEach(([t, c, f], i) => {
-    const x = 0.6 + i * 2.5, larg = 2.0;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 3.0, w: larg, h: 1.2, fill: { color: f }, line: { color: c, width: i === 2 ? 3.5 : 1.75 }, rectRadius: 0.12 });
-    T(s, t, { x: x + 0.1, y: 3.0, w: larg - 0.2, h: 1.2, fontSize: i === 2 ? 16 : 15, bold: true, color: c, align: 'center', valign: 'middle' });
+    const x = 0.6 + i * 2.5, larg = 2.0, coeur = i === 2 || i === 3;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 3.0, w: larg, h: 1.2, fill: { color: coeur ? c : f }, line: { color: c, width: coeur ? 0 : 1.75 }, rectRadius: 0.12 });
+    T(s, t, { x: x + 0.1, y: 3.0, w: larg - 0.2, h: 1.2, fontSize: 15, bold: true, color: coeur ? BLANC : c, align: 'center', valign: 'middle' });
     if (i < 4) {
       const [nom, n] = ETAPES[i];
       trait(s, x + larg + 0.04, 3.6, x + 2.46, 3.6, { color: TON[n], width: 2, fleche: true });
@@ -188,93 +193,75 @@ async function main() {
       T(s, nom, { x: x + 1.65, y: 4.35, w: 1.2, h: 0.7, fontSize: 11, bold: true, color: TON[n], align: 'center' });
     }
   });
-  T(s, 'OBJET D’ÉTUDE', { x: 5.6, y: 2.55, w: 2.0, h: 0.3, fontSize: 11, bold: true, color: BLEU, align: 'center', charSpacing: 1.5 });
+  trait(s, 5.6, 2.65, 10.1, 2.65, { color: INK, width: 1.25 }); trait(s, 5.6, 2.65, 5.6, 2.85, { color: INK, width: 1.25 }); trait(s, 10.1, 2.65, 10.1, 2.85, { color: INK, width: 1.25 });
+  T(s, 'LE CŒUR DE LA SÉANCE', { x: 6.35, y: 2.25, w: 3.0, h: 0.3, fontSize: 11.5, bold: true, color: INK, align: 'center', charSpacing: 1.5 });
   boite(s, 0.6, 5.45, 12.15, 0.95, SURF);
-  T(s, [{ text: 'Le cours porte sur les données à référence spatiale. ', options: { bold: true } }, { text: 'Le reste du processus (décision, connaissances, autres boucles) sert à situer cet objet : il ne sera pas approfondi.' }], { x: 0.85, y: 5.45, w: 11.7, h: 0.95, fontSize: 15, valign: 'middle' });
-  notes(s, '≈ 10 s · total 0:45', 'Le grand schéma est notre fil conducteur. Il sert à situer notre objet d’étude, les données à référence spatiale, dans un processus plus large : de la réalité aux données, des données aux données à référence spatiale, de leur exploitation dans un SIG à l’information. Les quatre étapes structurent le cours.');
+  T(s, [{ text: 'Une version simplifiée du processus général. ', options: { bold: true } }, { text: 'Il reste visible tout au long du cours ; on zoome successivement sur chaque étape (en haut à droite).' }], { x: 0.85, y: 5.45, w: 11.7, h: 0.95, fontSize: 15, valign: 'middle' });
+  notes(s, 'transition, 2 à 3 s', '(Sans texte : montrer le grand schéma, version simplifiée du processus général. Les deux blocs colorés, les données à référence spatiale et leur exploitation dans un SIG, sont le cœur de la séance. Il reste visible en haut à droite de chaque diapositive.)');
 
   // ════════════ 5 · section 1 : réalité, abstraction, acquisition
   pres.addSection({ title: '1 · De la réalité aux données' });
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '1 · De la réalité aux données' });
   surtitre(s, '1 · De la réalité aux données', INK); fil(s, 1);
   s.addText('Réalité, abstraction, acquisition', { placeholder: 'title' });
-  T(s, 'Comprendre ce que représente une donnée et comment elle est produite.', { x: 0.6, y: 1.55, w: 8.6, h: 0.35, fontSize: 14, italic: true, color: GRIS });
-  const col = (x, titre, def, iconNom) => { boite(s, x, 2.05, 3.95, 4.7, SURF); T(s, titre, { x: x + 0.3, y: 2.25, w: 3.4, h: 0.45, fontSize: 20, bold: true }); T(s, def, { x: x + 0.3, y: 2.75, w: 3.4, h: 0.95, fontSize: 12.5, color: GRIS }); };
+  await question(s, '« Avons-nous besoin de tout représenter ? »');
+  const col = (x, titre, def) => { boite(s, x, 2.05, 3.95, 4.7, SURF); T(s, titre, { x: x + 0.3, y: 2.25, w: 3.4, h: 0.45, fontSize: 20, bold: true }); T(s, def, { x: x + 0.3, y: 2.75, w: 3.4, h: 0.95, fontSize: 12.5, color: GRIS }); };
   col(0.6, 'Réalité', 'Les objets, phénomènes et relations qui existent indépendamment de leur représentation.');
   s.addImage({ path: img('frontenac-Dq72NKGc.jpg'), x: 0.9, y: 3.7, w: 3.35, h: 1.7, sizing: { type: 'cover', w: 3.35, h: 1.7 } });
-  T(s, 'Bâtiments, commerces, école, terrains, rues, arbres, infrastructures, personnes', { x: 0.9, y: 5.55, w: 3.35, h: 0.8, fontSize: 13 });
+  T(s, 'Bâtiments, rues, arbres, personnes…', { x: 0.9, y: 5.55, w: 3.35, h: 0.8, fontSize: 13 });
   credit(s, 'Photo : Allen McGregor, CC BY 2.0', 0.9, 6.38, 3.35);
-  col(4.69, 'Abstraction', 'Sélectionner les éléments et caractéristiques pertinents selon un objectif.');
+  col(4.69, 'Abstraction', 'Sélectionner les éléments pertinents selon l’objectif.');
   await ic(s, 'TbCheck', 4.99, 3.78, 0.32, VERT);
-  T(s, [{ text: 'On retient', options: { bold: true, breakLine: true } }, { text: 'emplacements commerciaux, limites du terrain scolaire, voies publiques et leurs connexions' }], { x: 5.4, y: 3.75, w: 3.0, h: 1.3, fontSize: 13 });
+  T(s, [{ text: 'On retient', options: { bold: true, breakLine: true } }, { text: 'les commerces, le terrain scolaire, les voies publiques' }], { x: 5.4, y: 3.75, w: 3.0, h: 1.3, fontSize: 13 });
   await ic(s, 'TbX', 4.99, 5.22, 0.32, ROUGE);
-  T(s, [{ text: 'On écarte', options: { bold: true, breakLine: true } }, { text: 'couleur des bâtiments, nombre d’élèves, matériaux de construction' }], { x: 5.4, y: 5.19, w: 3.0, h: 1.2, fontSize: 13 });
-  col(8.78, 'Acquisition', 'Obtenir les données par observation, mesure ou collecte.');
+  T(s, [{ text: 'On écarte', options: { bold: true, breakLine: true } }, { text: 'la couleur des bâtiments, le nombre d’élèves, les matériaux' }], { x: 5.4, y: 5.19, w: 3.0, h: 1.2, fontSize: 13 });
+  col(8.78, 'Acquisition', 'Obtenir l’information par observation, mesure ou collecte.');
   s.addImage({ path: img('gnss-CUUqMEdc.jpg'), x: 9.08, y: 3.7, w: 3.35, h: 1.7, sizing: { type: 'cover', w: 3.35, h: 1.7 } });
-  T(s, 'Relevés GNSS · données cadastrales · données municipales · réglementation', { x: 9.08, y: 5.55, w: 3.35, h: 0.8, fontSize: 13 });
+  T(s, 'Relevés GNSS · données cadastrales · données municipales', { x: 9.08, y: 5.55, w: 3.35, h: 0.8, fontSize: 13 });
   credit(s, 'Photo : SweetCanadianMullet, CC BY 4.0', 9.08, 6.38, 3.35);
-  notes(s, '≈ 30 s · total 1:15', 'Section 1 : comprendre ce que représente une donnée et comment elle est produite.\nLa réalité : l’ensemble des objets, phénomènes et relations qui existent indépendamment de leur représentation. Notre quartier comprend des bâtiments, des commerces, une école, des terrains, des rues, des arbres, des infrastructures et des personnes.\nL’abstraction : la sélection des éléments et des caractéristiques pertinents en fonction d’un objectif. Pour notre mandat, nous retenons les emplacements commerciaux, les limites du terrain scolaire, les voies publiques et leurs connexions. Nous écartons la couleur des bâtiments, le nombre d’élèves et les matériaux de construction.\nL’acquisition : l’obtention des données par observation, mesure ou collecte. Relevés GNSS, données cadastrales, données municipales et consultation de la réglementation.');
+  notes(s, '0:45 – 1:20', '« Commençons par notre quartier. Dans la réalité, il existe une multitude d’éléments : des bâtiments, des rues, des arbres, des personnes…\n\nAvons-nous besoin de tout représenter ?\n\nNon. Nous sélectionnons les éléments pertinents : les commerces, le terrain scolaire et les voies publiques. C’est ce qu’on appelle l’abstraction.\n\nNous procédons ensuite à l’acquisition de l’information, par exemple à partir de relevés GNSS, de données cadastrales ou municipales. »');
 
   // ════════════ 6 · information → donnée
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '1 · De la réalité aux données' });
   surtitre(s, '1 · De la réalité aux données', INK); fil(s, 1);
-  s.addText('De l’information aux données', { placeholder: 'title' });
-  [['Information', 'Contenu porteur de sens dans un contexte donné.', ROUGE], ['Donnée', 'Représentation conventionnelle de l’information, pour la stocker, la transmettre ou la traiter.', INK], ['Formalisation et encodage', 'Définir des conventions, puis inscrire l’information sous une forme exploitable.', GRIS]].forEach(([t, d, c], i) => {
-    const y = 1.95 + i * 1.3;
-    boite(s, 0.6, y, 4.3, 1.15, SURF);
-    T(s, t, { x: 0.85, y: y + 0.14, w: 3.9, h: 0.35, fontSize: 15, bold: true, color: c });
-    T(s, d, { x: 0.85, y: y + 0.5, w: 3.9, h: 0.6, fontSize: 12.5, color: GRIS });
-  });
-  const ligne = (a, b) => [{ text: a, options: { color: INK } }, { text: b, options: { fontFace: 'Courier New', bold: true, color: INK } }];
-  s.addTable([
-    [{ text: 'Information', options: { bold: true, color: ROUGE, fill: { color: BLANC } } }, { text: 'Donnée', options: { bold: true, color: INK, fill: { color: BLANC } } }],
-    ligne('L’établissement est une école secondaire.', 'type = secondaire'),
-    ligne('La rue est une voie publique.', 'statut = public'),
-    ligne('La distance minimale applicable est de 150 mètres.', 'seuil = 150 ; unité : m'),
-    ligne('Le commerce A possède une superficie de 200 m².', 'superficie = 200 ; unité : m²'),
-  ], { x: 5.2, y: 1.95, w: 7.55, colW: [4.35, 3.2], fontSize: 14, rowH: 0.62, valign: 'middle', border: { type: 'solid', pt: 0.75, color: 'D6D2C8' }, margin: [0.06, 0.12, 0.06, 0.12] });
-  boite(s, 5.2, 5.4, 7.55, 1.3, BLEUP);
-  await ic(s, 'TbMapPin', 5.45, 5.62, 0.45, BLEU);
-  T(s, [{ text: 'Décrire n’est pas situer. ', options: { bold: true, color: BLEU } }, { text: 'Connaître les caractéristiques des commerces et de l’école ne suffit pas : il faut aussi leur localisation et leur configuration spatiale.' }], { x: 6.1, y: 5.5, w: 6.45, h: 1.1, fontSize: 14, valign: 'middle' });
-  notes(s, '≈ 30 s · total 1:45', 'L’information : un contenu porteur de sens dans un contexte donné. La donnée : la représentation conventionnelle de l’information, qui permet son stockage, sa transmission ou son traitement. La formalisation et l’encodage : définir des conventions et inscrire l’information sous une forme exploitable. Par exemple : « l’établissement est une école secondaire » devient type = secondaire ; la distance minimale de 150 mètres devient seuil = 150, unité : m.\nTransition : ces données décrivent les éléments de notre réalité, mais elles ne permettent pas nécessairement de les situer. Pour notre mandat, il faut aussi connaître leurs localisations et leur configuration spatiale.');
+  s.addText('De l’information à la donnée', { placeholder: 'title' });
+  await question(s, '« Comment rendre cette information exploitable ? »');
+  boite(s, 0.6, 2.05, 5.45, 2.55, ROUGEP);
+  T(s, 'INFORMATION', { x: 0.9, y: 2.25, w: 5, h: 0.3, fontSize: 11.5, bold: true, color: ROUGE, charSpacing: 1.5 });
+  T(s, 'Ce commerce possède une superficie de 200 m².', { x: 0.9, y: 2.65, w: 4.9, h: 1.2, fontSize: 22, bold: true });
+  T(s, 'Contenu porteur de sens dans un contexte donné.', { x: 0.9, y: 3.95, w: 4.9, h: 0.5, fontSize: 12.5, color: GRIS });
+  trait(s, 6.15, 3.32, 6.95, 3.32, { color: INK, width: 2.5, fleche: true });
+  T(s, 'formaliser et encoder', { x: 5.95, y: 3.45, w: 1.2, h: 0.5, fontSize: 10, color: GRIS, align: 'center' });
+  boite(s, 7.05, 2.05, 5.7, 2.55, SURF);
+  T(s, 'DONNÉE', { x: 7.35, y: 2.25, w: 5, h: 0.3, fontSize: 11.5, bold: true, color: INK, charSpacing: 1.5 });
+  T(s, [{ text: 'superficie = 200', options: { breakLine: true } }, { text: 'unité = m²' }], { x: 7.35, y: 2.65, w: 5.1, h: 1.2, fontSize: 26, bold: true, fontFace: 'Courier New' });
+  T(s, 'Représentation conventionnelle de l’information, qui permet son stockage et son traitement.', { x: 7.35, y: 3.95, w: 5.1, h: 0.5, fontSize: 12.5, color: GRIS });
+  boite(s, 0.6, 4.95, 12.15, 1.75, BLEUP);
+  await ic(s, 'TbMapPinOff', 0.9, 5.35, 0.6, BLEU);
+  T(s, [{ text: '« Est-ce que je sais où il se trouve ? »', options: { bold: true, italic: true, breakLine: true } }, { text: 'Non : il manque une composante essentielle, ', options: {} }, { text: 'sa référence spatiale.', options: { bold: true, color: BLEU } }], { x: 1.75, y: 4.95, w: 10.8, h: 1.75, fontSize: 18, valign: 'middle', paraSpaceAfter: 4 });
+  notes(s, '1:20 – 1:45', '« Cette information doit être formalisée et encodée pour devenir une donnée exploitable. »\n\n(Montrer : « Ce commerce possède une superficie de 200 m² » → superficie = 200, unité = m².)\n\n« Une donnée est donc une représentation conventionnelle de l’information, permettant notamment son stockage et son traitement.\n\nMais maintenant que je connais la superficie du commerce, est-ce que je sais où il se trouve ?\n\nNon. Il nous manque une composante essentielle : sa référence spatiale. »');
 
-  // ════════════ 7 · section 2 : quatre axes
+  // ════════════ 7 · section 2 A : ce que chaque référence ajoute
   pres.addSection({ title: '2 · Des données aux DRS' });
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '2 · Des données aux DRS' });
   surtitre(s, '2 · Des données aux données à référence spatiale · section principale', BLEU); fil(s, 2);
-  s.addText('Une donnée, quatre axes', { placeholder: 'title' });
-  s.addText('Donnée\nun commerce', { isTextBox: true, shape: pres.shapes.OVAL, x: 5.42, y: 3.2, w: 2.5, h: 2.1, fill: { color: INK }, line: { color: INK, width: 0 }, color: BLANC, bold: true, fontSize: 17, align: 'center', valign: 'middle', margin: 0 });
-  [['Contenu', 'Que représente-t-elle ?', 'Un commerce', 0.6, 1.95, INK], ['Référencement', 'Selon quels repères ou conventions ?', 'Coordonnées, unité de mesure, date', 8.15, 1.95, BLEU], ['Représentation', 'Sous quelle forme ?', 'Point, tableau, polygone', 0.6, 4.6, INK], ['Documentation', 'Que savons-nous sur cette donnée ?', 'Source, précision, date d’acquisition', 8.15, 4.6, INK]].forEach(([t, q, e, x, y, c]) => {
-    boite(s, x, y, 4.6, 1.95, c === BLEU ? BLEUP : SURF);
-    T(s, t, { x: x + 0.3, y: y + 0.2, w: 4.0, h: 0.45, fontSize: 20, bold: true, color: c });
-    T(s, q, { x: x + 0.3, y: y + 0.7, w: 4.0, h: 0.4, fontSize: 14, italic: true, color: GRIS });
-    T(s, e, { x: x + 0.3, y: y + 1.15, w: 4.0, h: 0.6, fontSize: 15 });
-  });
-  trait(s, 5.2, 2.92, 5.75, 3.45, { color: PALE }); trait(s, 8.15, 2.92, 7.6, 3.45, { color: PALE }); trait(s, 5.2, 5.57, 5.75, 5.05, { color: PALE }); trait(s, 8.15, 5.57, 7.6, 5.05, { color: PALE });
-  T(s, 'Pas des étapes : quatre propriétés d’une même donnée', { x: 5.35, y: 1.95, w: 2.65, h: 0.95, fontSize: 13, bold: true, color: GRIS, align: 'center' });
-  notes(s, '≈ 20 s · total 2:05', 'Section 2, la section principale : comprendre ce qui distingue ces données, comment elles sont constituées et comment elles représentent l’espace. C’est le zoom sur le bloc « Données » du grand schéma.\nUne donnée se caractérise selon quatre axes complémentaires : le contenu (que représente-t-elle ? un commerce), le référencement (selon quels repères ou conventions ? coordonnées, unité de mesure, date), la représentation (sous quelle forme ? point, tableau, polygone) et la documentation (que savons-nous sur cette donnée ? source, précision, date d’acquisition). Ces axes ne sont pas des étapes successives : ce sont des propriétés d’une même donnée.');
-
-  // ════════════ 8 · les références d'une donnée
-  s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '2 · Des données aux DRS' });
-  surtitre(s, '2 · Des données aux données à référence spatiale', BLEU); fil(s, 2);
-  s.addText('Ce que chaque référence ajoute', { placeholder: 'title' });
+  s.addText('Qu’est-ce qu’une référence spatiale ?', { placeholder: 'title' });
+  await question(s, '« 100 : que représente cette donnée ? »');
   const marches = [
-    ['100', 'Valeur numérique', INK], ['100 m', 'Unité de mesure', INK], ['100 m vers le nord', 'Direction spatiale', BLEU], ['100 m au nord du point A', 'Repère spatial relatif', BLEU],
-    ['100 m au nord d’un point géoréférencé', 'Ancrage géographique, si la direction est définie', BLEU], ['À cette position, le 28 novembre 2026', 'Référence temporelle', VERT], ['Commerce A situé à cette position', 'Identification et contenu sémantique', INK],
+    ['100', 'Valeur numérique', INK, true], ['100 m', 'Unité de mesure', INK, true], ['100 m vers le nord', 'Direction', BLEU, true], ['100 m au nord du point A', 'Repère spatial relatif', BLEU, true],
+    ['100 m au nord du point A géoréférencé', 'Ancrage géographique', BLEU, true], ['…le 28 novembre 2026', 'Référence temporelle', VERT, false], ['Commerce A, à cette position', 'Identification et contenu', GRIS, false],
   ];
-  marches.forEach(([v, e, c], i) => {
-    const y = 1.85 + i * 0.66, x = 0.6 + i * 0.32;
-    boite(s, x, y, 4.75, 0.56, c === BLEU ? BLEUP : c === VERT ? 'EAF3EE' : SURF);
-    T(s, v, { x: x + 0.18, y, w: 4.5, h: 0.56, fontSize: 15, bold: true, color: INK, valign: 'middle' });
-    T(s, e, { x: x + 4.9, y, w: 9.8 - (x + 4.9), h: 0.56, fontSize: 12.5, color: c, bold: c !== INK, valign: 'middle' });
+  marches.forEach(([v, e, c, dit], i) => {
+    const y = 2.0 + i * 0.64, x = 0.6 + i * 0.32;
+    boite(s, x, y, 4.75, 0.54, dit ? (c === BLEU ? BLEUP : SURF) : BLANC, dit ? {} : { line: { color: 'D6D2C8', width: 1, dashType: 'dash' } });
+    T(s, v, { x: x + 0.18, y, w: 4.5, h: 0.54, fontSize: 15, bold: dit, color: dit ? INK : GRIS, valign: 'middle' });
+    T(s, e, { x: x + 4.9, y, w: 9.8 - (x + 4.9), h: 0.54, fontSize: 13, color: c, bold: dit && c !== INK, valign: 'middle' });
   });
-  boite(s, 10.0, 1.85, 2.75, 4.5, SURF);
-  T(s, [{ text: 'Combinables indépendamment', options: { bold: true, breakLine: true } }, { text: 'Une donnée peut avoir une référence temporelle sans référence spatiale, ou les deux à la fois.' }], { x: 10.2, y: 2.05, w: 2.35, h: 2.75, fontSize: 13.5 });
-  T(s, [{ text: 'bleu', options: { bold: true, color: BLEU } }, { text: ' : ce qui situe dans l’espace' }], { x: 10.2, y: 5.25, w: 2.4, h: 0.45, fontSize: 12, color: GRIS });
-  T(s, [{ text: 'vert', options: { bold: true, color: VERT } }, { text: ' : ce qui situe dans le temps' }], { x: 10.2, y: 5.72, w: 2.4, h: 0.45, fontSize: 12, color: GRIS });
-  notes(s, '≈ 30 s · total 2:35', 'Une référence est un repère ou une convention qui permet de situer ou d’interpréter une donnée. Partons de 100 : une valeur numérique. 100 m : une unité de mesure. 100 m vers le nord : une direction spatiale. 100 m au nord du point A : un repère spatial relatif. 100 m au nord d’un point géoréférencé : un ancrage géographique, si la direction est définie. À cette position, le 28 novembre 2026 : une référence temporelle. Commerce A situé à cette position : identification et contenu sémantique.\nCes composantes sont combinables indépendamment : une donnée peut posséder une référence temporelle sans référence spatiale, ou posséder les deux simultanément.');
+  boite(s, 10.0, 2.0, 2.75, 4.4, SURF);
+  T(s, [{ text: 'En ajoutant des références,', options: { bold: true, breakLine: true } }, { text: 'on interprète la valeur, puis on la rattache à une localisation.', options: { breakLine: true } }, { text: ' ', options: { breakLine: true } }, { text: 'En pointillé : d’autres références possibles, combinables (le temps, l’identification).', options: { color: GRIS, fontSize: 12 } }], { x: 10.2, y: 2.2, w: 2.35, h: 4.0, fontSize: 14 });
+  notes(s, '1:45 – 2:20', '« Prenons une donnée très simple : 100. Que représente-t-elle ? Pour l’instant, nous ne le savons pas. »\n\n(Montrer la progression : 100 → 100 m → 100 m vers le nord → 100 m au nord du point A → point A géoréférencé.)\n\n« En ajoutant progressivement des références, nous pouvons interpréter cette valeur, puis la rattacher à une localisation. »\n\n(Les lignes en pointillé, temps et identification, restent en appui visuel : mention rapide ou aucune.)');
 
-  // ════════════ 9 · définition des DRS, propriété spatiale ≠ référence spatiale
+  // ════════════ 8 · définition des DRS, propriété spatiale ≠ référence spatiale
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '2 · Des données aux DRS' });
   surtitre(s, '2 · Des données aux données à référence spatiale', BLEU); fil(s, 2);
   s.addText('Donnée à référence spatiale', { placeholder: 'title' });
@@ -283,208 +270,231 @@ async function main() {
   T(s, 'Donnée dont la localisation est définie, directement ou indirectement, dans un espace de référence.', { x: 0.9, y: 2.52, w: 4.7, h: 1.5, fontSize: 18, bold: true, color: BLANC });
   boite(s, 0.6, 4.3, 5.2, 1.5, BLEUP);
   T(s, 'DONNÉE GÉOGRAPHIQUE', { x: 0.9, y: 4.45, w: 4.7, h: 0.3, fontSize: 11.5, bold: true, color: BLEU, charSpacing: 1 });
-  T(s, 'Une DRS dont la localisation est rattachée à la Terre.', { x: 0.9, y: 4.8, w: 4.7, h: 0.9, fontSize: 16, bold: true, color: BLEU });
+  T(s, 'Une DRS dont l’espace de référence est rattaché à la Terre.', { x: 0.9, y: 4.8, w: 4.7, h: 0.9, fontSize: 16, bold: true, color: BLEU });
   const oui = { text: 'Oui', options: { bold: true, color: BLEU, align: 'center' } }, non = { text: 'Non', options: { bold: true, color: ROUGE, align: 'center' } };
   s.addTable([
-    [{ text: 'Donnée', options: { bold: true } }, { text: 'Propriété spatiale', options: { bold: true, align: 'center' } }, { text: 'Localisation géographique', options: { bold: true, align: 'center' } }],
-    ['Commerce de 200 m²', oui, non].map((c) => (typeof c === 'string' ? { text: c } : c)),
+    [{ text: 'Donnée', options: { bold: true } }, { text: 'Propriété spatiale', options: { bold: true, align: 'center' } }, { text: 'Localisation', options: { bold: true, align: 'center' } }],
+    [{ text: 'Commerce de 200 m²', options: { bold: true } }, oui, non],
     [{ text: 'Route de 300 m de longueur' }, oui, non],
-    [{ text: 'Commerce situé à une adresse municipale' }, oui, oui],
-    [{ text: 'Commerce localisé par des coordonnées géoréférencées' }, oui, oui],
-  ], { x: 6.15, y: 1.95, w: 6.6, colW: [3.5, 1.45, 1.65], fontSize: 14, rowH: 0.62, valign: 'middle', border: { type: 'solid', pt: 0.75, color: 'D6D2C8' }, margin: [0.06, 0.12, 0.06, 0.12] });
+    [{ text: 'Commerce situé à une adresse' }, oui, oui],
+    [{ text: 'Commerce localisé par des coordonnées' }, oui, oui],
+  ], { x: 6.15, y: 1.95, w: 6.6, colW: [3.6, 1.5, 1.5], fontSize: 14, rowH: 0.62, valign: 'middle', border: { type: 'solid', pt: 0.75, color: 'D6D2C8' }, margin: [0.06, 0.12, 0.06, 0.12] });
   boite(s, 6.15, 5.3, 6.6, 1.4, SURF);
-  T(s, [{ text: 'Une grandeur spatiale n’est pas une référence spatiale. ', options: { bold: true } }, { text: 'Connaître la superficie d’un commerce ne dit pas où il se trouve.' }], { x: 6.4, y: 5.3, w: 6.15, h: 1.4, fontSize: 15, valign: 'middle' });
-  notes(s, '≈ 30 s · total 3:05', 'Donnée à référence spatiale : donnée dont la localisation est définie, directement ou indirectement, dans un espace de référence. Donnée géographique : donnée à référence spatiale dont la localisation est rattachée à la Terre.\nDistinguer une propriété spatiale d’une référence spatiale : un commerce de 200 m² ou une route de 300 m ont une propriété spatiale, mais pas de localisation. Un commerce situé à une adresse ou localisé par des coordonnées géoréférencées a les deux. Une grandeur spatiale ne constitue pas nécessairement une référence spatiale : connaître la superficie d’un commerce ne nous permet pas de savoir où il se trouve.');
+  T(s, [{ text: 'Attention : ', options: { bold: true, color: ROUGE } }, { text: '200 m² décrit une propriété spatiale, mais ne localise pas le commerce. Son adresse ou ses coordonnées, oui.' }], { x: 6.4, y: 5.3, w: 6.15, h: 1.4, fontSize: 15, valign: 'middle' });
+  notes(s, '2:20 – 2:50', '« Une donnée à référence spatiale est une donnée dont la localisation est définie, directement ou indirectement, dans un espace de référence. Lorsque cet espace est rattaché à la Terre, on parle de donnée géographique.\n\nAttention : une superficie de 200 mètres carrés décrit une propriété spatiale, mais ne localise pas le commerce. Son adresse ou ses coordonnées, en revanche, permettent de le situer. »');
 
-  // ════════════ 10 · modes de référencement, SCR
+  // ════════════ 9 · section 2 B : référencer, SCR
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '2 · Des données aux DRS' });
   surtitre(s, '2 · Des données aux données à référence spatiale', BLEU); fil(s, 2);
-  s.addText('Quatre façons de situer une donnée', { placeholder: 'title' });
-  const modes = [['TbCurrentLocation', 'Par coordonnées', 'Position du commerce mesurée par GNSS'], ['TbTag', 'Par identifiants géographiques', 'Adresse du commerce, identifiant cadastral du terrain scolaire'], ['TbTarget', 'Par rapport à un repère', 'Position du commerce relativement à une intersection connue'], ['TbRoad', 'Par référencement linéaire', 'Position d’un élément le long d’une voie identifiée']];
+  s.addText('Comment référencer une donnée ?', { placeholder: 'title' });
+  const modes = [['TbCurrentLocation', 'Des coordonnées', 'Position du commerce mesurée par GNSS'], ['TbTag', 'Une adresse', 'L’adresse civique du commerce'], ['TbLayoutGrid', 'Un numéro de lot', 'L’identifiant cadastral du terrain scolaire'], ['TbRoad', 'Une position le long d’une route', 'Le référencement linéaire']];
   for (let i = 0; i < 4; i++) {
     const [nm, t, e] = modes[i], x = 0.6 + i * 3.08;
-    boite(s, x, 1.95, 2.92, 2.75, BLEUP);
+    boite(s, x, 1.95, 2.92, 2.6, BLEUP);
     s.addShape(pres.shapes.OVAL, { x: x + 0.3, y: 2.2, w: 0.75, h: 0.75, fill: { color: BLEU }, line: { color: BLEU, width: 0 } });
     await ic(s, nm, x + 0.44, 2.34, 0.47, BLANC);
-    T(s, t, { x: x + 0.3, y: 3.1, w: 2.4, h: 0.65, fontSize: 15.5, bold: true, color: BLEU });
-    T(s, e, { x: x + 0.3, y: 3.78, w: 2.4, h: 0.85, fontSize: 13, color: INK });
+    T(s, t, { x: x + 0.3, y: 3.1, w: 2.4, h: 0.65, fontSize: 16, bold: true, color: BLEU });
+    T(s, e, { x: x + 0.3, y: 3.78, w: 2.4, h: 0.65, fontSize: 13, color: INK });
   }
-  boite(s, 0.6, 4.95, 12.15, 1.75, INK);
-  T(s, 'SYSTÈME DE COORDONNÉES DE RÉFÉRENCE (SCR)', { x: 0.95, y: 5.12, w: 7, h: 0.3, fontSize: 11.5, bold: true, color: 'CFCAC0', charSpacing: 1 });
-  T(s, 'Le cadre qui permet d’interpréter les coordonnées et de les rattacher à un espace de référence.', { x: 0.95, y: 5.45, w: 6.8, h: 1.1, fontSize: 17, bold: true, color: BLANC });
-  T(s, [{ text: 'X = ?   Y = ?', options: { fontFace: 'Courier New', bold: true, fontSize: 22, breakLine: true } }, { text: 'Deux nombres ne suffisent pas : sans leur système, impossible de situer ni de comparer.', options: { fontSize: 13 } }], { x: 8.15, y: 5.2, w: 4.4, h: 1.35, color: BLANC });
-  notes(s, '≈ 25 s · total 3:30', 'Les modes de référencement spatial. Par coordonnées : la position du commerce mesurée par GNSS. Par identifiants géographiques : l’adresse du commerce ou l’identifiant cadastral du terrain scolaire. Par rapport à un repère : la position du commerce relativement à une intersection connue. Par référencement linéaire : la position d’un élément le long d’une voie identifiée.\nLe système de coordonnées de référence, le SCR : le cadre qui permet d’interpréter les coordonnées et de les rattacher à un espace de référence. Deux valeurs X et Y ne suffisent pas nécessairement à déterminer une localisation ; connaître leur système de référence permet de situer et de comparer correctement les éléments représentés.');
+  boite(s, 0.6, 4.8, 12.15, 1.9, INK);
+  T(s, '« Deux coordonnées X et Y suffisent-elles pour situer le commerce ? »', { x: 0.95, y: 4.98, w: 6.9, h: 0.75, fontSize: 16, bold: true, italic: true, color: 'CFCAC0' });
+  T(s, [{ text: 'Il faut le système de coordonnées de référence (SCR) ', options: { bold: true } }, { text: 'pour interpréter correctement ces coordonnées.' }], { x: 0.95, y: 5.72, w: 6.9, h: 0.85, fontSize: 16, color: BLANC });
+  T(s, [{ text: 'X = ?   Y = ?', options: { fontFace: 'Courier New', bold: true, fontSize: 26, breakLine: true } }, { text: 'sans leur système : impossible de situer ni de comparer', options: { fontSize: 13 } }], { x: 8.2, y: 5.05, w: 4.35, h: 1.45, color: BLANC });
+  notes(s, '2:50 – 3:15', '« Plusieurs méthodes sont possibles : des coordonnées, une adresse, un numéro de lot cadastral ou encore une position le long d’une route.\n\nToutefois, si je vous donne uniquement deux coordonnées X et Y, pouvez-vous nécessairement situer le commerce ?\n\nIl faut connaître le système de coordonnées de référence, qui permet d’interpréter correctement ces coordonnées. »');
 
-  // ════════════ 11 · modèles de représentation
+  // ════════════ 10 · section 2 C : représenter (vectoriel, matriciel)
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '2 · Des données aux DRS' });
   surtitre(s, '2 · Des données aux données à référence spatiale', BLEU); fil(s, 2);
-  s.addText('Vectoriel ou matriciel', { placeholder: 'title' });
-  // vectoriel
-  boite(s, 0.6, 1.95, 3.1, 2.9, SURF);
-  T(s, 'Vectoriel', { x: 0.85, y: 2.08, w: 2.6, h: 0.4, fontSize: 17, bold: true });
-  T(s, 'points, lignes, polygones', { x: 0.85, y: 2.47, w: 2.6, h: 0.3, fontSize: 12, color: GRIS });
-  s.addShape(pres.shapes.OVAL, { x: 0.95, y: 3.15, w: 0.24, h: 0.24, fill: { color: INK }, line: { color: INK, width: 0 } });
-  trait(s, 1.0, 4.55, 1.35, 3.95, { color: INK, width: 2.5 }); trait(s, 1.35, 3.95, 1.7, 4.3, { color: INK, width: 2.5 }); trait(s, 1.7, 4.3, 2.0, 3.85, { color: INK, width: 2.5 });
-  s.addShape(pres.shapes.PENTAGON, { x: 2.15, y: 3.85, w: 1.15, h: 0.8, fill: { color: BLEUP }, line: { color: BLEU, width: 2 } });
-  // matriciel
-  boite(s, 3.85, 1.95, 3.1, 2.9, SURF);
-  T(s, 'Matriciel', { x: 4.1, y: 2.08, w: 2.6, h: 0.4, fontSize: 17, bold: true });
-  T(s, 'grille de cellules qui portent des valeurs', { x: 4.1, y: 2.47, w: 2.7, h: 0.3, fontSize: 12, color: GRIS });
-  s.addImage({ path: img('ville-s2-D4Ggpz4s.jpg'), x: 4.1, y: 2.95, w: 2.6, h: 1.55, sizing: { type: 'cover', w: 2.6, h: 1.55 } });
-  for (let i = 1; i < 8; i++) trait(s, 4.1 + i * 0.325, 2.95, 4.1 + i * 0.325, 4.5, { color: BLANC, width: 0.5 });
-  for (let j = 1; j < 5; j++) trait(s, 4.1, 2.95 + j * 0.31, 6.7, 2.95 + j * 0.31, { color: BLANC, width: 0.5 });
-  credit(s, 'Sentinel-2 : EOX IT Services, données Copernicus, CC BY 4.0', 3.85, 4.53, 3.0);
-  // définitions
-  [['Modélisation spatiale', 'représentation abstraite des objets, phénomènes et relations dans l’espace'], ['Géométrie', 'position, forme ou étendue d’une entité'], ['Attribut', 'caractéristique descriptive associée à une entité']].forEach(([t, d], i) => {
-    T(s, [{ text: t + ' : ', options: { bold: true } }, { text: d }], { x: 0.6, y: 5.05 + i * 0.55, w: 6.35, h: 0.5, fontSize: 13.5 });
+  s.addText('Comment représenter cette réalité ?', { placeholder: 'title' });
+  const formes = [['Points', 'Emplacements commerciaux'], ['Lignes', 'Réseau de voies publiques'], ['Polygones', 'Terrain de l’école'], ['Raster', 'Image aérienne']];
+  formes.forEach(([t, d], i) => {
+    const x = 0.6 + i * 3.08, mat = i === 3;
+    boite(s, x, 1.95, 2.92, 3.25, mat ? SURF : BLEUP);
+    T(s, t, { x: x + 0.3, y: 2.12, w: 2.4, h: 0.45, fontSize: 20, bold: true, color: mat ? INK : BLEU });
+    T(s, d, { x: x + 0.3, y: 2.57, w: 2.4, h: 0.4, fontSize: 13.5 });
+    const cx = x + 0.3, cy = 3.15;
+    if (i === 0) [[0.5, 0.5], [1.4, 0.25], [1.9, 1.15], [0.9, 1.35]].forEach(([dx, dy]) => s.addShape(pres.shapes.OVAL, { x: cx + dx, y: cy + dy, w: 0.26, h: 0.26, fill: { color: INK }, line: { color: INK, width: 0 } }));
+    if (i === 1) { trait(s, cx + 0.2, cy + 1.6, cx + 0.9, cy + 0.6, { color: INK, width: 3 }); trait(s, cx + 0.9, cy + 0.6, cx + 1.6, cy + 1.1, { color: INK, width: 3 }); trait(s, cx + 1.6, cy + 1.1, cx + 2.25, cy + 0.2, { color: INK, width: 3 }); trait(s, cx + 0.9, cy + 0.6, cx + 1.1, cy + 0.05, { color: INK, width: 3 }); }
+    if (i === 2) s.addShape(pres.shapes.PENTAGON, { x: cx + 0.35, y: cy + 0.2, w: 1.7, h: 1.4, fill: { color: BLANC }, line: { color: BLEU, width: 2.5 } });
+    if (i === 3) {
+      s.addImage({ path: img('ville-s2-D4Ggpz4s.jpg'), x: cx, y: cy, w: 2.32, h: 1.7, sizing: { type: 'cover', w: 2.32, h: 1.7 } });
+      for (let k = 1; k < 7; k++) trait(s, cx + k * 0.331, cy, cx + k * 0.331, cy + 1.7, { color: BLANC, width: 0.5 });
+      for (let k = 1; k < 5; k++) trait(s, cx, cy + k * 0.34, cx + 2.32, cy + k * 0.34, { color: BLANC, width: 0.5 });
+    }
   });
-  s.addTable([
-    [{ text: 'Réalité représentée', options: { bold: true } }, { text: 'Modèle', options: { bold: true } }, { text: 'Attributs possibles', options: { bold: true } }],
-    [{ text: 'Commerces' }, { text: 'Points', options: { bold: true, color: BLEU } }, { text: 'Identifiant, adresse, superficie' }],
-    [{ text: 'Terrain scolaire' }, { text: 'Polygone', options: { bold: true, color: BLEU } }, { text: 'Lot, catégorie d’établissement' }],
-    [{ text: 'Voies publiques' }, { text: 'Lignes', options: { bold: true, color: BLEU } }, { text: 'Longueur, statut' }],
-    [{ text: 'Photographie aérienne' }, { text: 'Raster', options: { bold: true, color: BLEU } }, { text: 'Valeurs radiométriques' }],
-  ], { x: 7.25, y: 1.95, w: 5.5, colW: [1.95, 1.2, 2.35], fontSize: 13.5, rowH: 0.7, valign: 'middle', border: { type: 'solid', pt: 0.75, color: 'D6D2C8' }, margin: [0.05, 0.1, 0.05, 0.1] });
-  notes(s, '≈ 25 s · total 3:55', 'Les modèles de représentation spatiale. La modélisation spatiale : une représentation abstraite des objets, phénomènes et relations dans l’espace. La géométrie représente la position, la forme ou l’étendue d’une entité ; l’attribut, une caractéristique descriptive associée à une entité.\nModèle vectoriel : des points, des lignes et des polygones. Modèle matriciel : une grille de cellules contenant des valeurs. Les commerces en points (identifiant, adresse, superficie), le terrain scolaire en polygone (lot, catégorie d’établissement), les voies publiques en lignes (longueur, statut), une photographie aérienne en raster (valeurs radiométriques).');
+  credit(s, 'Image Sentinel-2 : EOX IT Services, données Copernicus, CC BY 4.0', 6.75, 5.22, 6.0);
+  boite(s, 0.6, 5.55, 9.0, 1.15, BLEU);
+  T(s, [{ text: 'Vectoriel : ', options: { bold: true } }, { text: 'point · ligne · polygone, avec des attributs descriptifs' }], { x: 0.9, y: 5.55, w: 8.5, h: 1.15, fontSize: 17, color: BLANC, valign: 'middle' });
+  boite(s, 9.75, 5.55, 3.0, 1.15, INK);
+  T(s, [{ text: 'Matriciel : ', options: { bold: true } }, { text: 'grille de cellules' }], { x: 9.95, y: 5.55, w: 2.7, h: 1.15, fontSize: 16, color: BLANC, valign: 'middle' });
+  notes(s, '3:15 – 3:40', '« Maintenant que nous pouvons localiser nos éléments, comment allons-nous les représenter ? »\n\n(Points : emplacements commerciaux. Lignes : réseau de voies publiques. Polygones : terrain de l’école. Raster : image aérienne.)\n\n« Le modèle vectoriel représente notamment les entités par des géométries auxquelles sont associés des attributs descriptifs. Le modèle matriciel représente l’espace par une grille de cellules contenant des valeurs. »');
 
-  // ════════════ 12 · une réalité, trois représentations
+  // ════════════ 11 · une même école, trois représentations
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '2 · Des données aux DRS' });
   surtitre(s, '2 · Des données aux données à référence spatiale', BLEU); fil(s, 2);
   s.addText('Une même école, trois représentations', { placeholder: 'title' });
-  const reps = [['Un point', 'la position de l’établissement'], ['Le polygone du bâtiment', 'son emprise au sol'], ['Le polygone du terrain', 'ses limites : celles que vise la réglementation']];
+  await question(s, '« Laquelle de ces représentations convient à notre mandat ? »');
+  const reps = [['Un point', 'la position de l’établissement'], ['Le polygone du bâtiment', 'son emprise au sol'], ['Le polygone du terrain', 'ses limites : celles que vise la loi']];
   reps.forEach(([t, d], i) => {
     const x = 0.6 + i * 4.1, bon = i === 2;
-    boite(s, x, 1.95, 3.85, 3.3, bon ? BLEUP : SURF, bon ? { line: { color: BLEU, width: 2.5 } } : {});
-    s.addShape(pres.shapes.RECTANGLE, { x: x + 0.55, y: 2.25, w: 2.75, h: 1.85, fill: { color: BLANC }, line: { color: bon ? BLEU : 'C9C5BC', width: bon ? 2.5 : 1, dashType: bon ? 'solid' : 'dash' } });
-    if (i === 0) s.addShape(pres.shapes.OVAL, { x: x + 1.78, y: 3.03, w: 0.3, h: 0.3, fill: { color: INK }, line: { color: INK, width: 0 } });
-    if (i >= 1) { s.addShape(pres.shapes.RECTANGLE, { x: x + 1.25, y: 2.7, w: 1.35, h: 0.55, fill: { color: i === 1 ? INK : BATI }, line: { color: i === 1 ? INK : BATI, width: 0 } }); s.addShape(pres.shapes.RECTANGLE, { x: x + 1.25, y: 3.25, w: 0.5, h: 0.5, fill: { color: i === 1 ? INK : BATI }, line: { color: i === 1 ? INK : BATI, width: 0 } }); }
+    boite(s, x, 2.05, 3.85, 3.2, bon ? BLEUP : SURF, bon ? { line: { color: BLEU, width: 2.5 } } : {});
+    s.addShape(pres.shapes.RECTANGLE, { x: x + 0.55, y: 2.3, w: 2.75, h: 1.8, fill: { color: BLANC }, line: { color: bon ? BLEU : 'C9C5BC', width: bon ? 2.5 : 1, dashType: bon ? 'solid' : 'dash' } });
+    if (i === 0) s.addShape(pres.shapes.OVAL, { x: x + 1.78, y: 3.05, w: 0.3, h: 0.3, fill: { color: INK }, line: { color: INK, width: 0 } });
+    if (i >= 1) { s.addShape(pres.shapes.RECTANGLE, { x: x + 1.25, y: 2.75, w: 1.35, h: 0.55, fill: { color: i === 1 ? INK : BATI }, line: { color: i === 1 ? INK : BATI, width: 0 } }); s.addShape(pres.shapes.RECTANGLE, { x: x + 1.25, y: 3.3, w: 0.5, h: 0.5, fill: { color: i === 1 ? INK : BATI }, line: { color: i === 1 ? INK : BATI, width: 0 } }); }
     T(s, t, { x: x + 0.3, y: 4.25, w: 3.3, h: 0.4, fontSize: 16, bold: true, color: bon ? BLEU : INK });
     T(s, d, { x: x + 0.3, y: 4.65, w: 3.3, h: 0.55, fontSize: 13, color: GRIS });
   });
-  boite(s, 0.6, 5.45, 12.15, 1.25, SURF);
-  await ic(s, 'TbArrowRight', 0.85, 5.82, 0.45, VIO);
-  T(s, [{ text: 'Transition. ', options: { bold: true, color: VIO } }, { text: 'Nos données situent maintenant les éléments dans l’espace. Leur particularité : elles peuvent être mises en relation grâce à leurs localisations. Comment exploiter cette propriété dans un SIG ?' }], { x: 1.5, y: 5.45, w: 11.05, h: 1.25, fontSize: 15, valign: 'middle' });
-  notes(s, '≈ 20 s · total 4:15', 'Une même réalité peut faire l’objet de différentes représentations spatiales. L’école peut être représentée par un point, par le polygone de son bâtiment ou par le polygone de son terrain. Dans notre exemple, le terrain est la représentation pertinente, puisque la réglementation fait référence à ses limites.\nTransition : nous disposons maintenant de données qui représentent différents éléments de notre réalité et qui permettent de les situer dans l’espace. Leur particularité est qu’elles peuvent également être mises en relation grâce à leurs localisations. Comment exploiter cette propriété dans un SIG ?');
+  await ic(s, 'TbCheck', 11.95, 2.2, 0.5, BLEU);
+  boite(s, 0.6, 5.5, 12.15, 1.2, SURF);
+  T(s, [{ text: 'Le choix de la représentation dépend de l’exploitation envisagée.', options: { bold: true } }], { x: 0.9, y: 5.5, w: 11.6, h: 1.2, fontSize: 18, valign: 'middle' });
+  notes(s, '3:40 – 4:00', '« Une même école peut être représentée de plusieurs façons. »\n\n« Laquelle de ces représentations convient à notre mandat ?\n\nLe polygone du terrain, puisque la loi fait référence à ses limites.\n\nLe choix de la représentation dépend donc de l’exploitation envisagée. »');
 
-  // ════════════ 13 · section 3 : le SIG
+  // ════════════ 12 · quatre axes, puis transition vers le SIG
+  s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '2 · Des données aux DRS' });
+  surtitre(s, '2 · Des données aux données à référence spatiale', BLEU); fil(s, 2);
+  s.addText('Bien caractériser nos données', { placeholder: 'title' });
+  s.addText('Donnée\nun commerce', { isTextBox: true, shape: pres.shapes.OVAL, x: 5.6, y: 2.75, w: 2.15, h: 1.8, fill: { color: INK }, line: { color: INK, width: 0 }, color: BLANC, bold: true, fontSize: 16, align: 'center', valign: 'middle', margin: 0 });
+  [['Contenu', 'Que représente-t-elle ?', 'Un commerce', 0.6, 1.95, INK], ['Référencement', 'Selon quels repères ?', 'Coordonnées, unité, date', 8.15, 1.95, BLEU], ['Représentation', 'Sous quelle forme ?', 'Point, tableau, polygone', 0.6, 3.75, INK], ['Documentation', 'Que sait-on d’elle ?', 'Source, précision', 8.15, 3.75, INK]].forEach(([t, q, e, x, y, c]) => {
+    boite(s, x, y, 4.6, 1.6, c === BLEU ? BLEUP : SURF);
+    T(s, t, { x: x + 0.3, y: y + 0.15, w: 4.0, h: 0.45, fontSize: 19, bold: true, color: c });
+    T(s, q, { x: x + 0.3, y: y + 0.62, w: 4.0, h: 0.38, fontSize: 13.5, italic: true, color: GRIS });
+    T(s, e, { x: x + 0.3, y: y + 1.0, w: 4.0, h: 0.45, fontSize: 15 });
+  });
+  trait(s, 5.2, 2.75, 5.75, 3.1, { color: PALE }); trait(s, 8.15, 2.75, 7.6, 3.1, { color: PALE }); trait(s, 5.2, 4.55, 5.75, 4.2, { color: PALE }); trait(s, 8.15, 4.55, 7.6, 4.2, { color: PALE });
+  boite(s, 0.6, 5.6, 12.15, 1.1, VIOP);
+  await ic(s, 'TbArrowRight', 0.85, 5.9, 0.5, VIO);
+  T(s, [{ text: 'Nous pouvons maintenant localiser nos éléments. ', options: { bold: true } }, { text: 'Voyons comment les mettre en relation.', options: { bold: true, color: VIO } }], { x: 1.55, y: 5.6, w: 11.0, h: 1.1, fontSize: 18, valign: 'middle' });
+  notes(s, '4:00 – 4:15', '« Finalement, pour bien caractériser nos données, nous devons connaître leur contenu, leur référencement, leur représentation et leur documentation, notamment leur source et leur précision.\n\nNous pouvons maintenant localiser nos éléments. Voyons comment les mettre en relation. »');
+
+  // ════════════ 13 · section 3 : tableur ou SIG
   pres.addSection({ title: '3 · Exploitation dans un SIG' });
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '3 · Exploitation dans un SIG' });
-  surtitre(s, '3 · Des données à référence spatiale à leur exploitation dans un SIG', VIO); fil(s, 3);
-  s.addText('Contenir des coordonnées ou les exploiter', { placeholder: 'title' });
-  boite(s, 0.6, 1.95, 12.15, 1.1, VIOP);
-  T(s, [{ text: 'SIG · ', options: { bold: true, color: VIO } }, { text: 'système qui permet notamment de gérer, d’intégrer, d’interroger, d’analyser et de représenter des données géographiques et leurs informations associées.' }], { x: 0.9, y: 1.95, w: 11.6, h: 1.1, fontSize: 16, valign: 'middle' });
-  boite(s, 0.6, 3.3, 5.9, 2.5, SURF);
-  await ic(s, 'TbTable', 0.9, 3.55, 0.55, GRIS);
-  T(s, 'Un tableur', { x: 1.6, y: 3.6, w: 4.5, h: 0.45, fontSize: 19, bold: true, color: GRIS });
-  T(s, 'peut contenir les coordonnées des commerces.', { x: 0.9, y: 4.3, w: 5.3, h: 0.5, fontSize: 16 });
-  T(s, 'Présence de données à référence spatiale', { x: 0.9, y: 5.05, w: 5.3, h: 0.5, fontSize: 13, italic: true, color: GRIS });
-  boite(s, 6.85, 3.3, 5.9, 2.5, VIO);
-  await ic(s, 'TbStack2', 7.15, 3.55, 0.55, BLANC);
-  T(s, 'Un SIG', { x: 7.85, y: 3.6, w: 4.5, h: 0.45, fontSize: 19, bold: true, color: BLANC });
-  T(s, 'exploite leurs géométries, leurs référentiels et leurs relations spatiales.', { x: 7.15, y: 4.3, w: 5.3, h: 0.75, fontSize: 16, color: BLANC });
-  T(s, 'Exploitation de données à référence spatiale', { x: 7.15, y: 5.05, w: 5.3, h: 0.5, fontSize: 13, italic: true, color: 'E6DDF2' });
-  T(s, 'La particularité du SIG : traiter l’espace comme une dimension de l’analyse.', { x: 0.6, y: 6.1, w: 12.15, h: 0.5, fontSize: 18, bold: true, color: VIO, align: 'center' });
-  notes(s, '≈ 30 s · total 4:45', 'Section 3 : comprendre pourquoi la dimension spatiale des données constitue une capacité particulière d’un SIG.\nUn système d’information géographique permet notamment de gérer, d’intégrer, d’interroger, d’analyser et de représenter des données géographiques et leurs informations associées.\nDistinguer la présence de données à référence spatiale de leur exploitation : un tableau Excel peut contenir les coordonnées des commerces ; un SIG permet d’exploiter leurs géométries, leurs référentiels et leurs relations spatiales. La particularité du SIG réside dans sa capacité à traiter l’espace comme une dimension de l’analyse.');
+  surtitre(s, '3 · L’exploitation des données à référence spatiale dans un SIG', VIO); fil(s, 3);
+  s.addText('Pourquoi un SIG ?', { placeholder: 'title' });
+  await question(s, '« Pourquoi ne pas simplement utiliser Excel ? »');
+  boite(s, 0.6, 2.05, 5.9, 3.0, SURF);
+  await ic(s, 'TbTable', 0.9, 2.3, 0.6, GRIS);
+  T(s, 'Un tableau Excel', { x: 1.65, y: 2.35, w: 4.5, h: 0.5, fontSize: 20, bold: true, color: GRIS });
+  T(s, 'peut contenir les coordonnées de nos commerces.', { x: 0.9, y: 3.15, w: 5.3, h: 0.9, fontSize: 18 });
+  s.addTable([[{ text: 'commerce', options: { bold: true } }, { text: 'X', options: { bold: true } }, { text: 'Y', options: { bold: true } }], [{ text: 'A' }, { text: '…' }, { text: '…' }], [{ text: 'B' }, { text: '…' }, { text: '…' }]], { x: 0.9, y: 4.0, w: 3.6, colW: [1.6, 1.0, 1.0], fontSize: 11, rowH: 0.28, fontFace: 'Courier New', border: { type: 'solid', pt: 0.5, color: 'C9C5BC' }, fill: { color: BLANC }, margin: [0.02, 0.06, 0.02, 0.06] });
+  boite(s, 6.85, 2.05, 5.9, 3.0, VIO);
+  await ic(s, 'TbStack2', 7.15, 2.3, 0.6, BLANC);
+  T(s, 'Un SIG', { x: 7.9, y: 2.35, w: 4.5, h: 0.5, fontSize: 20, bold: true, color: BLANC });
+  T(s, [{ text: 'gérer', options: { breakLine: true } }, { text: 'intégrer', options: { breakLine: true } }, { text: 'interroger', options: { breakLine: true } }, { text: 'analyser', options: { breakLine: true } }, { text: 'représenter' }], { x: 7.15, y: 3.05, w: 2.6, h: 1.9, fontSize: 17, bold: true, color: BLANC });
+  T(s, 'des données géographiques', { x: 9.6, y: 3.9, w: 2.9, h: 0.6, fontSize: 15, italic: true, color: 'E6DDF2' });
+  T(s, 'Contenir des coordonnées ≠ exploiter l’espace', { x: 0.6, y: 5.45, w: 12.15, h: 0.6, fontSize: 20, bold: true, color: VIO, align: 'center' });
+  notes(s, '4:15 – 4:40', '« Un tableau Excel peut contenir les coordonnées de nos commerces. Alors, qu’est-ce qu’un SIG nous permet de faire de particulier ?\n\nUn SIG permet de gérer, d’intégrer, d’interroger, d’analyser et de représenter des données géographiques. »');
 
-  // ════════════ 14 · intégration
+  // ════════════ 14 · intégrer trois jeux de données
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '3 · Exploitation dans un SIG' });
   surtitre(s, '3 · Exploitation dans un SIG', VIO); fil(s, 3);
-  s.addText('Relier des jeux sans identifiant commun', { placeholder: 'title' });
-  [['Structuration', 'organiser géométries et attributs sous une forme exploitable'], ['Harmonisation', 'rendre les données compatibles, notamment leurs référentiels'], ['Intégration spatiale', 'exploiter les données ensemble, selon leurs localisations et leurs relations']].forEach(([t, d], i) => {
-    const y = 1.95 + i * 1.18;
-    rond(s, i + 1, 0.6, y + 0.08, 0.46, VIO, BLANC, 14);
-    T(s, t, { x: 1.25, y, w: 4.6, h: 0.4, fontSize: 16, bold: true, color: VIO });
-    T(s, d, { x: 1.25, y: y + 0.4, w: 4.6, h: 0.65, fontSize: 13.5, color: GRIS });
-  });
-  boite(s, 0.6, 5.6, 5.3, 1.1, SURF);
-  T(s, [{ text: 'Le seuil de 150 m ', options: { bold: true } }, { text: 'n’a pas de position : cette donnée non spatiale participe aussi à l’analyse.' }], { x: 0.85, y: 5.6, w: 4.9, h: 1.1, fontSize: 13.5, valign: 'middle' });
-  // trois couches superposées
-  const couches = [['Commerces', 'points', INK], ['Terrain scolaire', 'polygone', BLEU], ['Voies publiques', 'polygones ou lignes', GRIS]];
+  s.addText('Trois jeux, aucun identifiant commun', { placeholder: 'title' });
+  const couches = [['Commerces', 'points · source 1', INK], ['Terrain scolaire', 'polygone · source 2', BLEU], ['Voies publiques', 'lignes · source 3', GRIS]];
   couches.forEach(([t, d, c], i) => {
-    const y = 2.0 + i * 1.35;
-    s.addShape(pres.shapes.PARALLELOGRAM, { x: 6.5, y, w: 3.8, h: 1.05, fill: { color: i === 1 ? BLEUP : SURF }, line: { color: c, width: 1.5 } });
-    T(s, t, { x: 7.0, y: y + 0.18, w: 3.0, h: 0.4, fontSize: 15, bold: true, color: c });
-    T(s, d, { x: 7.0, y: y + 0.55, w: 3.0, h: 0.35, fontSize: 12, color: GRIS });
+    const y = 1.95 + i * 1.45;
+    s.addShape(pres.shapes.PARALLELOGRAM, { x: 0.8, y, w: 4.6, h: 1.15, fill: { color: i === 1 ? BLEUP : SURF }, line: { color: c, width: 1.5 } });
+    T(s, t, { x: 1.4, y: y + 0.2, w: 3.6, h: 0.42, fontSize: 17, bold: true, color: c });
+    T(s, d, { x: 1.4, y: y + 0.62, w: 3.6, h: 0.35, fontSize: 12.5, color: GRIS });
   });
-  trait(s, 10.5, 2.5, 10.5, 5.2, { color: VIO, width: 2.5 });
-  trait(s, 10.3, 2.5, 10.5, 2.5, { color: VIO, width: 2.5 }); trait(s, 10.3, 3.85, 10.5, 3.85, { color: VIO, width: 2.5 }); trait(s, 10.3, 5.2, 10.5, 5.2, { color: VIO, width: 2.5 });
-  T(s, [{ text: 'Superposer', options: { breakLine: true } }, { text: 'Comparer', options: { breakLine: true } }, { text: 'Mettre en relation' }], { x: 10.7, y: 3.15, w: 2.1, h: 1.4, fontSize: 15, bold: true, color: VIO });
-  T(s, 'Trois jeux de sources différentes, sans identifiant commun, reliés par leur référence spatiale', { x: 6.5, y: 6.1, w: 6.25, h: 0.6, fontSize: 12.5, italic: true, color: GRIS });
-  notes(s, '≈ 35 s · total 5:20', 'Intégration des données. La structuration : organiser les géométries et les attributs sous une forme exploitable. L’harmonisation : rendre les données compatibles, notamment leurs référentiels. L’intégration spatiale : exploiter conjointement des données en fonction de leurs localisations et de leurs relations spatiales.\nDes données de sources différentes peuvent être mises en relation grâce à leur référencement spatial. Les commerces, le terrain scolaire et les voies publiques sont trois jeux distincts, sans identifiant commun ; leurs références spatiales permettent néanmoins de les superposer, de les comparer et d’exploiter leurs relations. Les données non spatiales, comme le seuil de 150 mètres, participent aussi à l’analyse.');
+  trait(s, 5.75, 2.5, 5.75, 5.4, { color: VIO, width: 2.5 });
+  [2.5, 3.95, 5.4].forEach((y) => trait(s, 5.55, y, 5.75, y, { color: VIO, width: 2.5 }));
+  trait(s, 5.75, 3.95, 6.5, 3.95, { color: VIO, width: 2.5, fleche: true });
+  boite(s, 6.65, 1.95, 6.1, 2.35, VIO);
+  T(s, 'INTÉGRATION GRÂCE AU RÉFÉRENCEMENT SPATIAL', { x: 6.95, y: 2.12, w: 5.6, h: 0.3, fontSize: 11.5, bold: true, color: 'E6DDF2', charSpacing: 1 });
+  T(s, 'Même sans identifiant commun, on les superpose, une fois leurs référentiels harmonisés.', { x: 6.95, y: 2.5, w: 5.6, h: 1.6, fontSize: 19, bold: true, color: BLANC });
+  [['Structurer', 'géométries et attributs'], ['Harmoniser', 'les référentiels (SCR)'], ['Superposer', 'par la position']].forEach(([t, d], i) => {
+    const x = 6.65 + i * 2.07;
+    boite(s, x, 4.5, 1.96, 1.45, VIOP);
+    rond(s, i + 1, x + 0.2, 4.68, 0.4, VIO, BLANC, 13);
+    T(s, t, { x: x + 0.2, y: 5.12, w: 1.65, h: 0.35, fontSize: 14.5, bold: true, color: VIO });
+    T(s, d, { x: x + 0.2, y: 5.47, w: 1.7, h: 0.42, fontSize: 11.5, color: GRIS });
+  });
+  T(s, 'Le seuil de 150 m, sans position, participe aussi à l’analyse.', { x: 6.65, y: 6.15, w: 6.1, h: 0.5, fontSize: 13, italic: true, color: GRIS });
+  notes(s, '4:40 – 5:05', '« Nous avons ici trois jeux de données provenant potentiellement de trois sources différentes. »\n\n(Intégration de jeux de données distincts grâce à leur référencement spatial.)\n\n« Même sans identifiant commun, nous pouvons les superposer après avoir harmonisé leurs référentiels. »');
 
-  // ════════════ 15 · propriétés et relations spatiales
+  // ════════════ 15 · relations spatiales ; à vol d'oiseau, la question
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '3 · Exploitation dans un SIG' });
   surtitre(s, '3 · Exploitation dans un SIG', VIO); fil(s, 3);
-  s.addText('Exploiter les relations spatiales', { placeholder: 'title' });
-  s.addTable([
-    [{ text: 'Propriété ou relation', options: { bold: true } }, { text: 'Exploitation dans notre SIG', options: { bold: true } }],
-    [{ text: 'Position', options: { bold: true, color: VIO } }, { text: 'Localiser les commerces' }],
-    [{ text: 'Distance', options: { bold: true, color: VIO } }, { text: 'Mesurer leur éloignement du terrain scolaire' }],
-    [{ text: 'Inclusion', options: { bold: true, color: VIO } }, { text: 'Déterminer leur appartenance à une municipalité' }],
-    [{ text: 'Intersection', options: { bold: true, color: VIO } }, { text: 'Identifier les voies qui rencontrent les limites du terrain' }],
-    [{ text: 'Connectivité', options: { bold: true, color: VIO } }, { text: 'Déterminer les parcours possibles entre les éléments' }],
-  ], { x: 0.6, y: 1.95, w: 6.1, colW: [2.0, 4.1], fontSize: 14, rowH: 0.62, valign: 'middle', border: { type: 'solid', pt: 0.75, color: 'D6D2C8' }, margin: [0.05, 0.12, 0.05, 0.12] });
-  T(s, [{ text: 'Relation spatiale : ', options: { bold: true } }, { text: 'relation fondée sur la configuration des éléments dans l’espace.', options: { breakLine: true } }, { text: 'Analyse spatiale : ', options: { bold: true } }, { text: 'exploitation des propriétés et relations spatiales pour répondre à une question.' }], { x: 0.6, y: 5.85, w: 6.1, h: 0.9, fontSize: 12.5, color: GRIS, paraSpaceAfter: 4 });
-  carte(s, 7.05, 1.95, 1.0, { oiseau: true, reseau: true, etiquettes: false });
-  const etiq = (t, x, y, w, c) => T(s, t, { x: 7.05 + x, y: 1.95 + y, w, h: 0.26, fontSize: 10.5, bold: true, color: c, align: 'center', fill: { color: BLANC }, valign: 'middle' });
-  etiq('100 m', 1.92, 1.82, 0.62, GRIS); etiq('100 m', 1.92, 2.82, 0.62, GRIS);
-  etiq('A · 120 m', 2.9, 1.36, 1.05, VIO); etiq('B · 240 m', 3.2, 2.42, 1.05, VIO);
-  T(s, [{ text: 'Tirets : à vol d’oiseau · ', options: { color: GRIS } }, { text: 'trait plein : par les voies publiques', options: { color: VIO, bold: true } }, { text: ' · scénario fictif, pas à l’échelle', options: { color: PALE } }], { x: 7.05, y: 6.42, w: 5.7, h: 0.3, fontSize: 10.5 });
-  notes(s, '≈ 40 s · total 6:00', 'Une relation spatiale : une relation entre des éléments fondée sur leur configuration dans l’espace. L’analyse spatiale : l’exploitation des propriétés et des relations spatiales des données pour répondre à une question. La position permet de localiser les commerces ; la distance, de mesurer leur éloignement du terrain scolaire ; l’inclusion, de déterminer leur appartenance à une municipalité ; l’intersection, d’identifier les voies qui rencontrent les limites du terrain ; la connectivité, de déterminer les parcours possibles.\nÀ vol d’oiseau, les deux commerces sont à 100 mètres du terrain. Par le réseau de voies publiques, ils sont respectivement à 120 et à 240 mètres. Le SIG exploite donc non seulement la localisation des éléments, mais aussi leur organisation et leurs connexions dans l’espace.\nTransition : en exploitant les propriétés spatiales de nos données initiales, nous avons obtenu de nouvelles données. Que nous apportent-elles par rapport à notre question de départ ?');
+  s.addText('Revenons à notre mandat', { placeholder: 'title' });
+  T(s, 'LE SIG EXPLOITE', { x: 0.6, y: 1.95, w: 5, h: 0.3, fontSize: 11.5, bold: true, color: VIO, charSpacing: 1.5 });
+  [['TbMapPin', 'les positions'], ['TbRuler2', 'les distances'], ['TbArrowsJoin', 'les intersections'], ['TbFilter', 'l’inclusion'], ['TbRoute', 'la connectivité']].forEach(([nm, t], i) => {
+    const y = 2.4 + i * 0.68;
+    s.addShape(pres.shapes.OVAL, { x: 0.6, y, w: 0.5, h: 0.5, fill: { color: VIOP }, line: { color: VIOP, width: 0 } });
+    T(s, t, { x: 1.25, y, w: 3.8, h: 0.5, fontSize: 17, bold: true, valign: 'middle' });
+  });
+  for (const [nm, i] of [['TbMapPin', 0], ['TbRuler2', 1], ['TbArrowsJoin', 2], ['TbFilter', 3], ['TbRoute', 4]]) await ic(s, nm, 0.7, 2.5 + i * 0.68, 0.3, VIO);
+  carte(s, 6.95, 1.95, 1.0, { oiseau: true, etiquettes: false });
+  const etq = (t, x, y, w, c) => T(s, t, { x: 6.95 + x, y: 1.95 + y, w, h: 0.26, fontSize: 10.5, bold: true, color: c, align: 'center', fill: { color: BLANC }, valign: 'middle' });
+  etq('100 m', 1.92, 1.82, 0.62, GRIS); etq('100 m', 1.92, 2.82, 0.62, GRIS);
+  T(s, 'Seuil : 150 m par voie publique. Schéma conceptuel, distances fictives, non à l’échelle.', { x: 6.95, y: 6.42, w: 5.8, h: 0.3, fontSize: 10.5, color: PALE });
+  boite(s, 0.6, 5.95, 5.9, 0.75, INK);
+  T(s, '« Devons-nous automatiquement exclure les deux ? »', { x: 0.8, y: 5.95, w: 5.6, h: 0.75, fontSize: 15, bold: true, italic: true, color: BLANC, valign: 'middle' });
+  notes(s, '5:05 – 5:25', '« Le SIG permet ainsi d’exploiter leurs positions, leurs distances, leurs intersections, leurs relations d’inclusion et leur connectivité.\n\nRevenons à notre mandat. Nos deux commerces sont situés à 100 mètres du terrain scolaire à vol d’oiseau.\n\nDevons-nous automatiquement exclure les deux ? »');
 
-  // ════════════ 16 · section 4 : production d'information
+  // ════════════ 16 · par les voies publiques : 120 et 240 m
+  s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '3 · Exploitation dans un SIG' });
+  surtitre(s, '3 · Exploitation dans un SIG', VIO); fil(s, 3);
+  s.addText('Par les voies publiques', { placeholder: 'title' });
+  [['A', '100 m', '120 m'], ['B', '100 m', '240 m']].forEach(([l, v, r], i) => {
+    const y = 1.95 + i * 1.75;
+    boite(s, 0.6, y, 5.9, 1.55, i === 0 ? SURF : VIOP);
+    rond(s, l, 0.9, y + 0.47, 0.6, INK, BLANC, 18);
+    T(s, [{ text: 'à vol d’oiseau', options: { fontSize: 12, color: GRIS, breakLine: true } }, { text: v, options: { fontSize: 22, bold: true, color: GRIS } }], { x: 1.75, y: y + 0.3, w: 1.6, h: 1.0 });
+    trait(s, 3.35, y + 0.82, 3.85, y + 0.82, { color: VIO, width: 2.5, fleche: true });
+    T(s, [{ text: 'par les voies publiques', options: { fontSize: 12, color: VIO, breakLine: true } }, { text: r, options: { fontSize: 32, bold: true, color: VIO } }], { x: 4.0, y: y + 0.22, w: 2.4, h: 1.15 });
+  });
+  boite(s, 0.6, 5.55, 5.9, 1.15, VIO);
+  T(s, 'Localiser les éléments, mais aussi exploiter leurs relations dans l’espace.', { x: 0.85, y: 5.55, w: 5.45, h: 1.15, fontSize: 16, bold: true, color: BLANC, valign: 'middle' });
+  carte(s, 6.95, 1.95, 1.0, { oiseau: true, reseau: true, etiquettes: false });
+  const etq2 = (t, x, y, w, c) => T(s, t, { x: 6.95 + x, y: 1.95 + y, w, h: 0.26, fontSize: 10.5, bold: true, color: c, align: 'center', fill: { color: BLANC }, valign: 'middle' });
+  etq2('A · 120 m', 2.9, 1.36, 1.05, VIO); etq2('B · 240 m', 3.2, 2.42, 1.05, VIO);
+  T(s, [{ text: 'Tirets : à vol d’oiseau · ', options: { color: GRIS } }, { text: 'trait plein : par les voies publiques', options: { color: VIO, bold: true } }, { text: ' · distances fictives', options: { color: PALE } }], { x: 6.95, y: 6.42, w: 5.8, h: 0.3, fontSize: 10.5 });
+  notes(s, '5:25 – 6:00', '« Non, puisque la réglementation fait référence au trajet par une voie publique.\n\nEn exploitant la géométrie et la connectivité du réseau, nous obtenons 120 mètres pour le commerce A et 240 mètres pour le commerce B.\n\nC’est précisément l’intérêt des données à référence spatiale : elles permettent non seulement de localiser les éléments, mais aussi d’exploiter leurs relations dans l’espace. »');
+
+  // ════════════ 17 · section 4 : production d'information
   pres.addSection({ title: '4 · Production d’information' });
   s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: '4 · Production d’information' });
   surtitre(s, '4 · De l’exploitation à la production d’information', ROUGE); fil(s, 4);
   s.addText('Des données dérivées à l’information', { placeholder: 'title' });
+  await question(s, '« Qu’avons-nous obtenu ? »');
   const flux = [
-    ['Donnée dérivée', 'produite par le traitement ou l’analyse de données existantes', 'Itinéraires et distances calculées, eux-mêmes spatialement référencés (des lignes)', INK, SURF],
-    ['Information dérivée', 'signification obtenue en interprétant les résultats dans un contexte', '', ROUGE, ROUGEP],
-    ['Réutilisation', 'les nouvelles données retournent dans le SIG', 'Les distances calculées ajoutées aux attributs des commerces', INK, SURF],
+    ['Données dérivées', 'les distances calculées et les itinéraires : de nouvelles données', INK, SURF],
+    ['Information', 'interprétées par rapport au seuil de 150 m', ROUGE, ROUGEP],
+    ['Réintégration', 'les résultats retournent dans notre SIG', INK, SURF],
   ];
-  flux.forEach(([t, d, e, c, f], i) => {
+  flux.forEach(([t, d, c, f], i) => {
     const x = 0.6 + i * 4.15;
-    boite(s, x, 1.95, 3.85, 3.15, f);
-    T(s, t, { x: x + 0.28, y: 2.1, w: 3.3, h: 0.45, fontSize: 18, bold: true, color: c });
-    T(s, d, { x: x + 0.28, y: 2.58, w: 3.3, h: 0.75, fontSize: 12.5, color: GRIS });
-    if (e) T(s, e, { x: x + 0.28, y: 3.45, w: 3.3, h: 1.4, fontSize: 14 });
-    if (i < 2) trait(s, x + 3.88, 3.5, x + 4.12, 3.5, { color: ROUGE, width: 2.25, fleche: true });
+    boite(s, x, 2.05, 3.85, 3.0, f);
+    T(s, t, { x: x + 0.28, y: 2.22, w: 3.3, h: 0.45, fontSize: 19, bold: true, color: c });
+    T(s, d, { x: x + 0.28, y: 2.7, w: 3.3, h: 0.8, fontSize: 14, color: GRIS });
+    if (i < 2) trait(s, x + 3.88, 3.55, x + 4.12, 3.55, { color: ROUGE, width: 2.25, fleche: true });
   });
-  T(s, [{ text: 'A · 120 m : ', options: { bold: true, color: ROUGE } }, { text: 'ne satisfait pas au critère', options: { breakLine: true } }, { text: 'B · 240 m : ', options: { bold: true, color: INK } }, { text: 'y satisfait, dans notre scénario' }], { x: 5.03, y: 3.45, w: 3.3, h: 1.4, fontSize: 14, paraSpaceAfter: 8 });
+  T(s, '120 m · 240 m', { x: 0.88, y: 3.65, w: 3.3, h: 0.6, fontSize: 24, bold: true, color: INK });
+  T(s, 'des lignes : elles-mêmes spatialement référencées', { x: 0.88, y: 4.3, w: 3.3, h: 0.6, fontSize: 12.5, color: GRIS });
+  T(s, [{ text: 'Seul le commerce B', options: { bold: true, color: ROUGE, breakLine: true } }, { text: 'satisfait au critère étudié', options: { color: ROUGE } }], { x: 5.03, y: 3.6, w: 3.3, h: 0.9, fontSize: 18 });
+  T(s, 'A · 120 m < 150 m · B · 240 m ≥ 150 m', { x: 5.03, y: 4.5, w: 3.3, h: 0.4, fontSize: 12.5, color: GRIS });
+  T(s, 'par exemple, la distance ajoutée aux attributs des commerces', { x: 9.18, y: 3.65, w: 3.3, h: 0.9, fontSize: 14 });
   boite(s, 0.6, 5.3, 12.15, 1.4, INK);
-  await ic(s, 'TbAlertTriangle', 0.9, 5.6, 0.55, 'F2C14E');
-  T(s, [{ text: 'Qualité des données : une condition transversale. ', options: { bold: true } }, { text: 'Une localisation incorrecte, un terrain mal représenté ou un réseau incomplet peuvent modifier les résultats.' }], { x: 1.65, y: 5.3, w: 7.4, h: 1.4, fontSize: 14.5, color: BLANC, valign: 'middle' });
-  T(s, 'Décision, simulation, optimisation, connaissances : le processus se poursuit, hors de cette séance.', { x: 9.3, y: 5.3, w: 3.25, h: 1.4, fontSize: 12, italic: true, color: 'CFCAC0', valign: 'middle' });
-  notes(s, '≈ 30 s · total 6:30', 'Section 4 : la finalité de l’exploitation dans un SIG. Une donnée dérivée est produite à partir du traitement ou de l’analyse de données existantes : les itinéraires et les distances calculées sont de nouvelles données, elles-mêmes spatialement référencées, par exemple sous forme de lignes.\nL’information dérivée : la signification obtenue en interprétant les résultats dans un contexte. Le commerce A, à 120 mètres par le réseau, ne satisfait pas au critère ; le commerce B, à 240 mètres, y satisfait dans les conditions de notre scénario.\nLa réutilisation : les distances calculées peuvent être ajoutées aux attributs des commerces.\nLa qualité des données est une condition transversale : une localisation incorrecte, un terrain mal représenté ou un réseau incomplet peuvent modifier les résultats. Le processus se poursuit (décision, simulation, connaissances), mais cela dépasse cette séance.');
-
-  // ════════════ 17 · synthèse du fil conducteur
-  pres.addSection({ title: 'Conclusion' });
-  s = pres.addSlide({ masterName: 'CONTENU', sectionTitle: 'Conclusion' });
-  surtitre(s, 'Synthèse du fil conducteur', INK); fil(s, 0);
-  s.addText('Quatre étapes, un objet d’étude', { placeholder: 'title' });
-  const syn = [['Représenter', 'Réalité → Données', 'Sélectionner et formaliser les caractéristiques pertinentes du quartier.'], ['Localiser et modéliser', 'Données → Données à référence spatiale', 'Associer des références spatiales et choisir des représentations adaptées.'], ['Intégrer et exploiter', 'Données à référence spatiale → SIG', 'Mettre en relation les représentations et exploiter leurs propriétés spatiales.'], ['Produire et interpréter', 'Exploitation dans un SIG → Information', 'Obtenir de nouvelles données et répondre à la question initiale ; les réutiliser.']];
-  syn.forEach(([t, de, d], i) => {
-    const x = 0.6 + i * 3.08, c = TON[i + 1], f = [SURF, BLEUP, VIOP, ROUGEP][i];
-    boite(s, x, 1.95, 2.92, 4.6, f);
-    rond(s, i + 1, x + 0.28, 2.2, 0.55, c, BLANC, 17);
-    T(s, t, { x: x + 0.28, y: 2.95, w: 2.4, h: 0.8, fontSize: 18, bold: true, color: c });
-    T(s, de, { x: x + 0.28, y: 3.8, w: 2.4, h: 0.85, fontSize: 13, bold: true, color: GRIS });
-    T(s, d, { x: x + 0.28, y: 4.7, w: 2.4, h: 1.6, fontSize: 14 });
-    if (i < 3) trait(s, x + 2.95, 4.25, x + 3.05, 4.25, { color: PALE, width: 2, fleche: true });
-  });
-  notes(s, '≈ 10 s · total 6:40', 'Synthèse du fil conducteur. 1, représenter : de la réalité aux données. 2, localiser et modéliser : des données aux données à référence spatiale. 3, intégrer et exploiter : dans un SIG. 4, produire et interpréter : obtenir de nouvelles données et répondre à la question initiale, avec une réutilisation possible des données produites.');
+  await ic(s, 'TbAlertTriangle', 0.9, 5.72, 0.55, 'F2C14E');
+  T(s, [{ text: 'Qualité des données : ', options: { bold: true } }, { text: 'une limite incorrecte ou un réseau incomplet pourrait modifier les résultats.' }], { x: 1.65, y: 5.3, w: 10.9, h: 1.4, fontSize: 17, color: BLANC, valign: 'middle' });
+  notes(s, '6:00 – 6:30', '« Les distances calculées et les itinéraires constituent de nouvelles données, appelées données dérivées.\n\nEn les interprétant par rapport au seuil réglementaire, nous produisons une information : seul le commerce B satisfait au critère étudié.\n\nCes résultats peuvent être réintégrés dans notre SIG.\n\nÉvidemment, leur validité dépend de la qualité de nos données initiales : une limite incorrecte ou un réseau incomplet pourrait modifier les résultats. »');
 
   // ════════════ 18 · conclusion et devoir
+  pres.addSection({ title: 'Conclusion' });
   s = pres.addSlide({ masterName: 'FIN', sectionTitle: 'Conclusion' });
   s.addImage({ path: img('route-BmQmqv6q.jpg'), x: 8.4, y: 0, w: 4.933, h: 7.5, sizing: { type: 'cover', w: 4.933, h: 7.5 }, transparency: 35 });
-  s.addText('À RETENIR', { placeholder: 'title', charSpacing: 1.5 });
-  s.addText([{ text: 'Les données à référence spatiale situent des représentations de la réalité dans l’espace. ', options: {} }, { text: 'Exploitées dans un SIG, elles se mettent en relation et produisent de nouvelles données et informations.', options: { color: 'B9C9F5' } }], { isTextBox: true, x: 0.8, y: 1.3, w: 7.2, h: 3.0, fontSize: 25, bold: true, color: BLANC, valign: 'top', margin: 0 });
+  s.addText('RETENEZ DEUX CHOSES', { placeholder: 'title', charSpacing: 1.5 });
+  [['Une donnée à référence spatiale permet de situer une représentation de la réalité dans l’espace.', 'B9C9F5', BLEU], ['Le SIG permet d’exploiter cette particularité pour mettre les données en relation et produire de nouvelles informations.', 'D8C8EE', VIO]].forEach(([t, c, f], i) => {
+    const y = 1.35 + i * 1.5;
+    rond(s, i + 1, 0.8, y + 0.08, 0.55, f, BLANC, 17);
+    T(s, t, { x: 1.6, y, w: 6.4, h: 1.3, fontSize: 19, bold: true, color: c });
+  });
   boite(s, 0.8, 4.55, 7.2, 2.15, '1F1F1F');
-  T(s, 'DEVOIR', { x: 1.1, y: 4.72, w: 6.6, h: 0.3, fontSize: 11.5, bold: true, color: 'F2C14E', charSpacing: 1.5 });
+  T(s, 'POUR LE PROCHAIN COURS', { x: 1.1, y: 4.72, w: 6.6, h: 0.3, fontSize: 11.5, bold: true, color: 'F2C14E', charSpacing: 1.5 });
   T(s, 'Choisissez une situation professionnelle et identifiez :', { x: 1.1, y: 5.05, w: 6.6, h: 0.35, fontSize: 14.5, bold: true, color: BLANC });
   T(s, [{ text: 'les données à référence spatiale nécessaires', options: { bullet: true, breakLine: true } }, { text: 'leurs modes de référencement et leurs représentations', options: { bullet: true, breakLine: true } }, { text: 'une exploitation possible dans un SIG', options: { bullet: true } }], { x: 1.1, y: 5.45, w: 6.6, h: 1.15, fontSize: 13.5, color: BLANC, paraSpaceAfter: 3 });
   credit(s, 'Photo : Musidoz, CC BY-SA 3.0', 8.6, 7.05, 4.4, true);
-  notes(s, '≈ 20 s · total 7:00', 'Revenons à la définition : une donnée à référence spatiale est une donnée dont la localisation est définie, directement ou indirectement, dans un espace de référence. Sa particularité est de permettre la localisation et la mise en relation spatiale des éléments représentés ; le SIG fournit les moyens d’exploiter cette particularité.\nÀ retenir : les données à référence spatiale se distinguent par leur capacité à situer des représentations de la réalité dans l’espace. Leur exploitation dans un SIG permet de mettre ces représentations en relation et de tirer parti de leurs propriétés spatiales pour produire de nouvelles données et informations.\nDevoir : choisissez une situation professionnelle et identifiez les données à référence spatiale nécessaires, leurs modes de référencement, leurs représentations et une exploitation possible dans un SIG.');
+  notes(s, '6:30 – 7:00', '« Pour conclure, retenez deux choses.\n\nUne donnée à référence spatiale permet de situer une représentation de la réalité dans l’espace. Le SIG permet d’exploiter cette particularité pour mettre les données en relation et produire de nouvelles informations.\n\nPour le prochain cours, choisissez une situation professionnelle et identifiez les données à référence spatiale nécessaires, leurs modes de référencement, leurs représentations et une exploitation possible dans un SIG. »');
 
   fs.mkdirSync(path.dirname(SORTIE), { recursive: true });
   await pres.writeFile({ fileName: SORTIE });
