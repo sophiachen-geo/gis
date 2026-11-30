@@ -5,7 +5,7 @@ Ce dossier contient deux livrables faits dans une conversation Claude (pas dans 
 | Dossier | Contenu | Artefact publié |
 | --- | --- | --- |
 | `cours/` | Le cours complet, une seule page autonome (`index.html` + `assets/`) | « Cours 1 : Les données à référence spatiale dans un contexte de SIG » (slug `bd18a916-1b29-4c74-95bd-79f2e78da551`) |
-| `schema/` | Le grand schéma interactif seul | « Données à référence spatiale » (slug `c8702dff-608c-453e-88bf-d1c4b0297446`) |
+| `schema/` | Le grand schéma interactif seul | « Données à référence spatiale » (slug `7b7c7c1c-5279-4d3d-ab19-8e2667b8fae9`, qui contenait la galerie des 8 directions ; copie identique : `c8702dff-608c-453e-88bf-d1c4b0297446`) |
 | `source/` | Les fichiers qui génèrent `cours/index.html` | — |
 | `analyse/` | Les scripts du calcul des distances (référence ; ils lisaient des données brutes absentes du dépôt) | — |
 
