@@ -55,7 +55,10 @@ out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cours', 'i
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html) // 1024, 'KB')
 
-# Grand schéma seul : même schema.js et schema.css que le cours
-page = R('schema_page.html').replace('/*@@SCHEMA_JS@@*/', R('schema.js').strip()).replace('/*@@SCHEMA_CSS@@*/', R('schema.css').strip())
+# Grand schéma seul : même schema.js et schema.css que le cours, plus le mini-SIG (cycle.js, cycle.css)
+page = (R('schema_page.html').replace('/*@@SCHEMA_JS@@*/', R('schema.js').strip()).replace('/*@@SCHEMA_CSS@@*/', R('schema.css').strip())
+        # mini-SIG « SIG déconstruit » : une vue par étape, sur les données réelles de map.json
+        .replace('/*@@CYCLE_JS@@*/', R('cycle.js').strip()).replace('/*@@CYCLE_CSS@@*/', R('cycle.css').strip())
+        .replace('/*@@MAP_JSON@@*/null', R('map.json').strip()))
 open(os.path.join(HERE, '..', 'schema', 'index.html'), 'w', encoding='utf-8').write(page)
 print('Schema', len(page.encode()) // 1024, 'KB')

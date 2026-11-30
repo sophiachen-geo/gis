@@ -51,7 +51,7 @@ cd refonte-rosemont/source
 python3 build.py   # écrit ../cours/index.html et ../schema/index.html
 ```
 
-Ne jamais modifier `cours/index.html` ni `schema/index.html` à la main : les deux sont réécrits à chaque build. Le schéma seul est assemblé à partir de `source/schema_page.html` avec les mêmes `schema.js` et `schema.css` que le cours, pour que les deux versions ne divergent pas.
+Ne jamais modifier `cours/index.html` ni `schema/index.html` à la main : les deux sont réécrits à chaque build. Le schéma seul est assemblé à partir de `source/schema_page.html` avec les mêmes `schema.js` et `schema.css` que le cours, pour que les deux versions ne divergent pas. La page du schéma seul pose l'exemple en problème, puis le résout dans un mini-SIG « SIG déconstruit » (`source/cycle.js`, `source/cycle.css`, données de `map.json`) : une vue par étape du schéma — liste des couches, table d'attributs, canevas, chaîne de traitement, barre d'état — en cycle.
 
 `build.py` assemble les sections (`gen_s0.py` à `gen_s5.py`, `gen_res.py`, gabarits dans `gen_parts.py`), le schéma (`schema.js`, `schema.css`), les cartes et figures (`map.js`, `figs.js`, données `map.json` et `zoomgrid.json` en coordonnées de page : x = X − 297 930, y = 5 046 900 − Y), le glossaire et les références (`content.js`), la présentation (`slides.js`) et la logique (`app.js`).
 
