@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&display=swap" rel="stylesheet">
 <style>
-:root{--encre:#0c0c0c;--gris:#5b5b5b;--surface:#f6f4ef;--reference:#2251c9;--reference-pale:#eef2fc;--entete:0px}
+:root{--encre:#0c0c0c;--gris:#5b5b5b;--surface:#f6f4ef;--reference:#2251c9;--reference-pale:#eef2fc;--sig:#6a3d9a;--info:#c9321d;--entete:0px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{font-family:Overpass,system-ui,sans-serif;color:var(--encre);background:#fff;font-size:16px;line-height:1.5}
@@ -17,6 +17,44 @@ h1{font-size:clamp(30px,3.6vw,46px);line-height:1.02;font-weight:800;margin:0 0 
 .intro{max-width:72ch;margin:0 0 6px;font-size:17px}
 .top .note{color:var(--gris);font-size:15px;margin:0;max-width:72ch}
 main{max-width:none;margin:0 auto;padding:16px clamp(16px,3vw,40px) 60px}
+/* ── le problème, puis sa résolution par le SIG (page du schéma seul) */
+.pb{padding:4px clamp(16px,3vw,40px) 8px;display:grid;gap:clamp(14px,1.6vw,22px)}
+.pb-k{margin:0;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+.pb h2{margin:0;font-size:clamp(22px,2.2vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.pb-bloc{display:grid;gap:10px}
+.pb-g + .pb-bloc,.pb-g + .pb-mot + .pb-bloc{margin-top:clamp(14px,2vw,30px)}
+.pb-g{list-style:none;margin:0;padding:0;display:grid;gap:clamp(10px,1.2vw,18px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.pb-g--3{grid-template-columns:repeat(3,minmax(0,1fr))}.pb-g--4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1180px){.pb-g--4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pb-c{display:grid;align-content:start;gap:6px;padding:16px 18px 18px;border-radius:14px;background:var(--surface)}
+.pb-c b{font-size:17px;line-height:1.25}
+.pb-c p{margin:0}
+.pb-c small{color:var(--gris);font-size:13.5px;line-height:1.4}
+.pb-c--q{background:var(--encre);color:#fff;align-content:center;gap:10px}
+.pb-c--q b{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#cfcac0}
+.pb-c--q p{font-size:clamp(21px,1.75vw,28px);line-height:1.22;font-weight:750;letter-spacing:-.005em}
+/* adresses : rond avec la lettre, jamais de point devant */
+.pb-adr{grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
+.pb-adr > *{grid-column:2}
+.pb-adr .pb-l{grid-column:1;grid-row:1 / span 3;align-self:start}
+.pb-l{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--encre);color:#fff;font-weight:800;font-size:19px;line-height:1}
+/* étapes : rond numéroté de la couleur de l'étape */
+.pb-g > li > a{height:100%}
+.pb-e{--t:var(--encre);display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:2px solid var(--surface);text-decoration:none;color:inherit}
+.pb-e:hover{border-color:var(--t)}
+.pb-e .pb-n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--t);color:#fff;font-weight:800;font-size:16px;line-height:1}
+.pb-e b{color:var(--t)}
+.pb-e span.pb-voir{margin-top:auto;padding-top:4px;font-size:14px;font-weight:700;color:var(--t)}
+.pb-e:hover span.pb-voir{text-decoration:underline}
+.pb-e[data-n="2"]{--t:var(--reference)}.pb-e[data-n="3"]{--t:var(--sig)}.pb-e[data-n="4"]{--t:var(--info)}
+/* réponse : l'information dérivée */
+.pb-k--info{color:var(--info)}
+.pb-r{display:inline-block;justify-self:start;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:750;border:1.5px solid var(--gris);color:var(--gris)}
+.pb-r--oui{background:var(--encre);border-color:var(--encre);color:#fff}
+.pb-c--oui{background:#fff;outline:2.5px solid var(--encre);outline-offset:-2.5px}
+.pb-mot{margin:0;max-width:90ch;font-size:16.5px}
+.pb-mot strong{color:var(--info)}
+.mode-emploi{margin:0 0 12px;color:var(--gris);font-size:15px;max-width:90ch}
 /*@@SCHEMA_CSS@@*/
 
 .sch .go{font-size:15px}
@@ -25,14 +63,55 @@ main{max-width:none;margin:0 auto;padding:16px clamp(16px,3vw,40px) 60px}
 <body>
 <header class="top">
 <h1>Données à référence spatiale : le grand schéma</h1>
-<p class="intro">Quatre transformations mènent de la réalité à l'information dérivée. <b>Une seule règle : un élément devient l'élément suivant en passant par un processus.</b> Cliquez sur le titre d'une étape, un encadré ou un processus : ses liens restent visibles, le reste s'efface. Basculez sur « L'exemple de Rosemont » pour voir ce que devient chaque encadré.</p>
-<p class="note">Exemple : une succursale de la SQDC près du Collège de Rosemont et de l'École secondaire Rosemont, à Montréal (Loi encadrant le cannabis, art. 33 : 150 m par une voie publique).</p>
 </header>
-<main><div id="schema"></div></main>
+<section class="pb" aria-labelledby="pb-titre">
+<div class="pb-bloc">
+<p class="pb-k">Le problème</p>
+<h2 id="pb-titre">Où la SQDC peut-elle ouvrir sa succursale ?</h2>
+</div>
+<ul class="pb-g pb-g--3">
+<li class="pb-c"><b>La situation</b><p>La Société québécoise du cannabis (SQDC) veut ouvrir une succursale dans Rosemont, à Montréal. Les trois adresses à l'étude sont tout près de deux établissements d'enseignement voisins : le <strong>Collège de Rosemont</strong> (6400, 16e Avenue) et l'<strong>École secondaire Rosemont</strong> (3737, rue Beaubien Est). Leurs terrains se font face, à 25 m l'un de l'autre.</p></li>
+<li class="pb-c"><b>La règle</b><p>À Montréal, le trajet le plus court <strong>par une voie publique</strong>, mesuré depuis les <strong>limites du terrain</strong> d'un établissement d'enseignement, doit faire au moins <strong>150 m</strong>.</p><small><em>Loi encadrant le cannabis</em>, RLRQ, c. C-5.3, art. 33 (paraphrase)</small></li>
+<li class="pb-c pb-c--q"><b>La question</b><p>Laquelle des trois adresses est à 150 m ou plus des deux terrains, par les voies publiques ?</p></li>
+</ul>
+<ul class="pb-g pb-g--3" aria-label="Les trois adresses à l'étude">
+<li class="pb-c pb-adr"><span class="pb-l" aria-hidden="true">A</span><b>6556-6558, 15e Avenue</b><small>Adresses ponctuelles, Ville de Montréal</small></li>
+<li class="pb-c pb-adr"><span class="pb-l" aria-hidden="true">B</span><b>3539-3543, rue Beaubien Est</b><small>Adresses ponctuelles, Ville de Montréal</small></li>
+<li class="pb-c pb-adr"><span class="pb-l" aria-hidden="true">C</span><b>3585, rue Beaubien Est</b><small>Un local commercial vacant en 2024 (occupation commerciale, Ville de Montréal)</small></li>
+</ul>
+<div class="pb-bloc">
+<p class="pb-k">La résolution</p>
+<h2>Exploiter des données à référence spatiale dans un SIG</h2>
+<p class="pb-mot">Les quatre étapes du schéma, appliquées au problème. Cliquez sur une étape pour la voir dans le schéma, avec l'exemple.</p>
+</div>
+<ol class="pb-g pb-g--4">
+<li><a class="pb-c pb-e" data-n="1" href="#etape-1"><span class="pb-n" aria-hidden="true">1</span><b>Représenter</b><p>Retenir ce que la loi mesure : les deux terrains, les trois adresses, les voies publiques. Ces données viennent de la Ville de Montréal et du ministère de l'Éducation ; le seuil vient de la loi.</p><span class="pb-voir">Voir l'étape 1 →</span></a></li>
+<li><a class="pb-c pb-e" data-n="2" href="#etape-2"><span class="pb-n" aria-hidden="true">2</span><b>Localiser et modéliser</b><p>Situer chaque donnée dans un même système, NAD83 / MTM 8. Les adresses deviennent des points, les terrains des polygones, et les voies publiques une grille de cellules de 0,5 m.</p><span class="pb-voir">Voir l'étape 2 →</span></a></li>
+<li><a class="pb-c pb-e" data-n="3" href="#etape-3"><span class="pb-n" aria-hidden="true">3</span><b>Intégrer et exploiter</b><p>Superposer des jeux qui n'ont aucun identifiant commun, grâce à leurs positions. Puis calculer, pour chaque adresse, le trajet le plus court par les voies publiques jusqu'à chaque terrain.</p><span class="pb-voir">Voir l'étape 3 →</span></a></li>
+<li><a class="pb-c pb-e" data-n="4" href="#etape-4"><span class="pb-n" aria-hidden="true">4</span><b>Produire et interpréter</b><p>Comparer au seuil de 150 m les six distances obtenues : trois adresses, deux terrains.</p><span class="pb-voir">Voir l'étape 4 →</span></a></li>
+</ol>
+<div class="pb-bloc">
+<p class="pb-k pb-k--info">La réponse&nbsp;·&nbsp;information dérivée</p>
+<h2>Seule l'adresse A respecte la loi</h2>
+<p class="pb-mot">Distances par les voies publiques, depuis les limites de chaque terrain.</p>
+</div>
+<ul class="pb-g pb-g--3" aria-label="Résultat pour chaque adresse">
+<li class="pb-c pb-adr pb-c--oui"><span class="pb-l" aria-hidden="true">A</span><span class="pb-r pb-r--oui">Respecte le critère</span><p>205 m de l'école, 163 m du collège.</p></li>
+<li class="pb-c pb-adr"><span class="pb-l" aria-hidden="true">B</span><span class="pb-r">Trop près du Collège</span><p>158 m de l'école, mais 32 m du collège.</p></li>
+<li class="pb-c pb-adr"><span class="pb-l" aria-hidden="true">C</span><span class="pb-r">Trop près des deux</span><p>78 m de l'école, 23 m du collège.</p></li>
+</ul>
+<p class="pb-mot">À vol d'oiseau, aucune adresse ne passerait : même A est à 116 m de l'école et à 145 m du collège. C'est <strong>le trajet par les voies publiques, calculé dans le SIG à partir des données à référence spatiale</strong>, qui change la réponse.</p>
+</section>
+<main>
+<p class="mode-emploi">Cliquez sur le titre d'une étape, un encadré ou un processus : ses liens restent visibles, le reste s'efface. Basculez sur « L'exemple de Rosemont » pour voir ce que devient chaque encadré.</p>
+<div id="schema"></div></main>
 <script>
 /*@@SCHEMA_JS@@*/
 
 window.drs=DRSchema(document.getElementById('schema'),{useHash:true});
+// une étape de la résolution : le schéma passe à l'exemple de Rosemont et défile jusqu'à l'étape
+// (grand écran : le fond de l'étape, le panneau reste collé à côté ; téléphone : le panneau qui l'explique)
+document.querySelectorAll('.pb-e').forEach(a=>a.addEventListener('click',()=>{window.drs.setMode('ex');const k=a.getAttribute('href').slice(1);setTimeout(()=>{const cible=innerWidth>=1100?document.querySelector(`#schema .zone[data-zone="${k}"]`):document.querySelector('#schema .sch-panel');(cible||document.getElementById('schema')).scrollIntoView({behavior:'smooth',block:'start'})},60)}));
 </script>
 </body>
 </html>
