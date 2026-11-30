@@ -34,6 +34,10 @@ Ouvrir `cours/index.html` dans un navigateur suffit : aucun service externe n'es
 
 Réutilisation : les mêmes grilles classent 17 des 27 locaux commerciaux de la carte à 150 m ou plus des deux terrains (13 à vol d'oiseau).
 
+## Présentation PowerPoint
+
+`presentation/cours1-donnees-reference-spatiale.pptx` : 18 diapositives, 7 min, construites sur le texte oral de l'enseignante (notes de chaque diapositive, avec la durée et le temps cumulé). Les diapositives donnent les repères : mots-clés, schémas, fil conducteur 1 → 4 en haut à droite. Comme le texte, elles utilisent un **scénario fictif** (deux commerces, une école secondaire ; 100 m à vol d'oiseau, 120 et 240 m par le réseau) et se terminent par un devoir : elles ne reprennent pas les données réelles de Rosemont du cours en ligne. Générateur : `source/pptx/presentation.cjs` (pptxgenjs, react-icons, sharp ; photos et crédits de `cours/assets/`).
+
 ## Données et méthode
 
 Sources : Ville de Montréal (Géobase, voirie : chaussées, trottoirs, intersections, bâtiments 2D 2016, adresses ponctuelles, unités d'évaluation foncière, occupation commerciale 2024) et ministère de l'Éducation (localisation des établissements d'enseignement, mise à jour du 2 juillet 2024). Les données brutes ont été lues depuis le miroir GitHub `5nguy/opendata`.
